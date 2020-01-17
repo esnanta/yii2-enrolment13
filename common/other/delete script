@@ -1,0 +1,41 @@
+DELETE FROM tx_comment;
+DELETE FROM tx_blog;
+DELETE FROM tx_photo;
+DELETE FROM tx_album;
+DELETE FROM tx_archive;
+DELETE FROM tx_author;
+DELETE FROM tx_counter;
+DELETE FROM tx_event;
+DELETE FROM tx_notification;
+DELETE FROM tx_quote;
+DELETE FROM tx_session;
+DELETE FROM tx_tag;
+
+DELETE FROM tx_applicant_standing;
+DELETE FROM tx_applicant_grade;
+DELETE FROM tx_applicant_family;
+DELETE FROM tx_applicant_document;
+DELETE FROM tx_applicant_almamater;
+DELETE FROM tx_applicant_academic;
+DELETE FROM tx_applicant;
+
+ALTER TABLE tx_comment          AUTO_INCREMENT = 0;
+ALTER TABLE tx_blog             AUTO_INCREMENT = 0;
+ALTER TABLE tx_photo            AUTO_INCREMENT = 0;
+ALTER TABLE tx_album            AUTO_INCREMENT = 0;
+ALTER TABLE tx_archive          AUTO_INCREMENT = 0;
+ALTER TABLE tx_author           AUTO_INCREMENT = 0;
+ALTER TABLE tx_counter          AUTO_INCREMENT = 0;
+ALTER TABLE tx_event            AUTO_INCREMENT = 0;
+ALTER TABLE tx_notification     AUTO_INCREMENT = 0;
+ALTER TABLE tx_quote            AUTO_INCREMENT = 0;
+ALTER TABLE tx_session          AUTO_INCREMENT = 0;
+ALTER TABLE tx_tag              AUTO_INCREMENT = 0;
+
+ALTER TABLE tx_applicant_standing   AUTO_INCREMENT = 0;
+ALTER TABLE tx_applicant_grade      AUTO_INCREMENT = 0;
+ALTER TABLE tx_applicant_family     AUTO_INCREMENT = 0;
+ALTER TABLE tx_applicant_document   AUTO_INCREMENT = 0;
+ALTER TABLE tx_applicant_almamater  AUTO_INCREMENT = 0;
+ALTER TABLE tx_applicant_academic   AUTO_INCREMENT = 0;
+ALTER TABLE tx_applicant            AUTO_INCREMENT = 0;
