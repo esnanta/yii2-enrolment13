@@ -1,0 +1,92 @@
+<?php
+
+namespace backend\models;
+
+use Yii;
+use yii\behaviors\BlameableBehavior;
+use yii\behaviors\TimestampBehavior;
+use yii\db\ActiveRecord;
+
+use backend\models\base\ApplicantAcademic as BaseApplicantAcademic;
+
+/**
+ * This is the model class for table "tx_applicant_academic".
+ */
+class ApplicantAcademic extends BaseApplicantAcademic
+{
+    /**
+     * @inheritdoc
+     */
+    public function rules()
+    {
+        
+        return [
+            
+            //TAMBAHAN
+            [['applicant_id'], 'required'],                
+            
+            [['applicant_id', 'academic_year_id', 'residence_id', 'transportation_id', 'tuition_payer_status', 'create_time', 'update_time', 'create_by', 'update_by', 'verlock'], 'integer'],
+            [['description'], 'string'],
+            [['title', 'address_street', 'address_village', 'address_sub_district', 'address_city', 'address_province'], 'string', 'max' => 50],
+            [['national_registration_number', 'school_registration_number'], 'string', 'max' => 20],
+            [['distance'], 'string', 'max' => 4],
+            [['verlock'], 'default', 'value' => '0'],
+            [['verlock'], 'mootensai\components\OptimisticLockValidator']     
+        ];        
+    }
+	
+    /**
+     * @inheritdoc
+     */
+    public function attributeLabels()
+    {
+        return [
+            'id'                            => 'ID',
+            'applicant_id'                  => Yii::$app->params['Attribute_Applicant'],
+            'title'                         => Yii::$app->params['Attribute_Title'],
+            'academic_year_id'              => Yii::$app->params['Attribute_AcademicYear'],
+            'national_registration_number'  => Yii::$app->params['Attribute_NationalRegistrationNumber'],
+            'school_registration_number'    => Yii::$app->params['Attribute_SchoolRegistrationNumber'],
+            'residence_id'                  => Yii::$app->params['Attribute_Residence'],
+            'address_street'                => Yii::$app->params['Attribute_AddressStreet'],
+            'address_village'               => Yii::$app->params['Attribute_AddressVillage'],
+            'address_sub_district'          => Yii::$app->params['Attribute_AddressSubDistrict'],
+            'address_city'                  => Yii::$app->params['Attribute_AddressCity'],
+            'address_province'              => Yii::$app->params['Attribute_AddressProvince'],
+            'distance'                      => Yii::$app->params['Attribute_Distance'],
+            'transportation_id'             => Yii::$app->params['Attribute_Transportation'],
+            'tuition_payer_status'          => Yii::$app->params['Attribute_TuitionPayer'],
+            'description'                   => Yii::$app->params['Attribute_Description'],
+            'create_time'                   => Yii::$app->params['Attribute_CreateTime'],
+            'update_time'                   => Yii::$app->params['Attribute_UpdateTime'],
+            'create_by'                     => Yii::$app->params['Attribute_CreateBy'],
+            'update_by'                     => Yii::$app->params['Attribute_UpdateBy'],
+            'verlock'                       => 'Verlock',
+        ];
+    }    
+    
+    /**
+     *
+     */
+    public function getUrl()
+    {
+        return Yii::$app->getUrlManager()->createUrl(['applicant-academic/view', 'id' => $this->id, 'title' => $this->title]);
+    }     
+    
+    public function behaviors() {
+        return [
+            [
+                'class' => BlameableBehavior::className(),
+                'createdByAttribute' => 'create_by',
+                'updatedByAttribute' => 'update_by',
+            ],
+            'timestamp' => [
+                'class' => TimestampBehavior::className(),
+                'attributes' => [
+                    ActiveRecord::EVENT_BEFORE_INSERT => ['create_time', 'update_time'],
+                    ActiveRecord::EVENT_BEFORE_UPDATE => ['update_time'],
+                ],
+            ],
+        ];
+    }     
+}

@@ -1,0 +1,74 @@
+<?php
+
+use yii\helpers\Html;
+use kartik\detail\DetailView;
+use kartik\datecontrol\DateControl;
+
+/**
+ * @var yii\web\View $this
+ * @var backend\models\Citizenship $model
+ */
+
+$this->title = $model->title;
+$this->params['breadcrumbs'][] = ['label' => 'Citizenships', 'url' => ['index']];
+$this->params['breadcrumbs'][] = $this->title;
+$create = Html::a('<i class="glyphicon glyphicon-plus"></i>', ['create'], ['class' => 'pull-right detail-button','style'=>'padding:0 5px']);
+?>
+<div class="citizenship-view">
+
+    <?= DetailView::widget([
+        'model' => $model,
+        'condensed' => false,
+        'hover' => true,
+        'mode' => Yii::$app->request->get('edit') == 't' ? DetailView::MODE_EDIT : DetailView::MODE_VIEW,
+        'panel' => [
+            'heading' => $this->title.$create,
+            'type' => DetailView::TYPE_INFO,
+        ],
+        'attributes' => [
+            'title',
+            'description:ntext',
+            [
+                'group'=>true,
+                'rowOptions'=>['class'=>'default']
+            ],                        
+            [
+                'columns' => [
+                    [
+                        'attribute'=>'create_time', 
+                        'format'=>'date',
+                        'type'=>DetailView::INPUT_HIDDEN,      
+                        'valueColOptions'=>['style'=>'width:30%']
+                    ],  
+                    [
+                        'attribute'=>'update_time', 
+                        'format'=>'date',
+                        'type'=>DetailView::INPUT_HIDDEN, 
+                        'valueColOptions'=>['style'=>'width:30%']
+                    ],                                
+                ],
+            ],
+            [
+                'columns' => [
+                    [
+                        'attribute'=>'create_by',
+                        'value'=>($model->create_by!=null) ? \backend\models\User::getName($model->create_by):'',
+                        'type'=>DetailView::INPUT_HIDDEN,
+                        'valueColOptions'=>['style'=>'width:30%']
+                    ],
+                    [
+                        'attribute'=>'update_by',
+                        'value'=>($model->update_by!=null) ? \backend\models\User::getName($model->update_by):'',
+                        'type'=>DetailView::INPUT_HIDDEN,
+                        'valueColOptions'=>['style'=>'width:30%']
+                    ],                                
+                ],
+            ],
+        ],
+        'deleteOptions' => [
+            'url' => ['delete', 'id' => $model->id],
+        ],
+        'enableEditMode' => true,
+    ]) ?>
+
+</div>

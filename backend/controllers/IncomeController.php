@@ -1,0 +1,157 @@
+<?php
+
+namespace backend\controllers;
+
+use Yii;
+use backend\models\Income;
+use backend\models\IncomeSearch;
+use yii\web\Controller;
+use yii\web\NotFoundHttpException;
+use yii\web\ForbiddenHttpException;
+use yii\filters\VerbFilter;
+
+use common\helper\Helper;
+/**
+ * IncomeController implements the CRUD actions for Income model.
+ */
+class IncomeController extends Controller
+{
+    public function behaviors()
+    {
+        return [
+            'verbs' => [
+                'class' => VerbFilter::className(),
+                'actions' => [
+                    'delete' => ['post'],
+                ],
+            ],
+        ];
+    }
+
+    /**
+     * Lists all Income models.
+     * @return mixed
+     */
+    public function actionIndex()
+    {
+        if(Yii::$app->user->can('index-income')){
+            $searchModel = new IncomeSearch;
+            $dataProvider = $searchModel->search(Yii::$app->request->getQueryParams());
+
+            return $this->render('index', [
+                'dataProvider' => $dataProvider,
+                'searchModel' => $searchModel,
+            ]);
+        }
+        else{
+            Yii::$app->getSession()->setFlash('danger', ['message' => Yii::t('app', Helper::getAccessDenied())]);
+            throw new ForbiddenHttpException;
+        }        
+    }
+
+    /**
+     * Displays a single Income model.
+     * @param integer $id
+     * @return mixed
+     */
+    public function actionView($id)
+    {
+        if(Yii::$app->user->can('view-income')){
+            $model = $this->findModel($id);
+
+            if ($model->load(Yii::$app->request->post()) && $model->save()) {
+                return $this->redirect(['view', 'id' => $model->id]);
+            } else {
+                return $this->render('view', ['model' => $model]);
+            }
+        }
+        else{
+            Yii::$app->getSession()->setFlash('danger', ['message' => Yii::t('app', Helper::getAccessDenied())]);
+            throw new ForbiddenHttpException;
+        }              
+    }
+
+    /**
+     * Creates a new Income model.
+     * If creation is successful, the browser will be redirected to the 'view' page.
+     * @return mixed
+     */
+    public function actionCreate()
+    {
+        if(Yii::$app->user->can('create-income')){
+            $model = new Income;
+
+            if ($model->load(Yii::$app->request->post()) && $model->save()) {
+                return $this->redirect(['view', 'id' => $model->id]);
+            } else {
+                return $this->render('create', [
+                    'model' => $model,
+                ]);
+            }
+        }
+        else{
+            Yii::$app->getSession()->setFlash('danger', ['message' => Yii::t('app', Helper::getAccessDenied())]);
+            throw new ForbiddenHttpException;
+        }        
+    }
+
+    /**
+     * Updates an existing Income model.
+     * If update is successful, the browser will be redirected to the 'view' page.
+     * @param integer $id
+     * @return mixed
+     */
+    public function actionUpdate($id)
+    {
+        if(Yii::$app->user->can('update-income')){
+            $model = $this->findModel($id);
+
+            if ($model->load(Yii::$app->request->post()) && $model->save()) {
+                return $this->redirect(['view', 'id' => $model->id]);
+            } else {
+                return $this->render('update', [
+                    'model' => $model,
+                ]);
+            }
+        }
+        else{
+            Yii::$app->getSession()->setFlash('danger', ['message' => Yii::t('app', Helper::getAccessDenied())]);
+            throw new ForbiddenHttpException;
+        }        
+    }
+
+    /**
+     * Deletes an existing Income model.
+     * If deletion is successful, the browser will be redirected to the 'index' page.
+     * @param integer $id
+     * @return mixed
+     */
+    public function actionDelete($id)
+    {
+        if(Yii::$app->user->can('delete-income')){
+            $this->findModel($id)->delete();
+
+            return $this->redirect(['index']);
+        }
+        else{
+            Yii::$app->getSession()->setFlash('danger', ['message' => Yii::t('app', Helper::getAccessDenied())]);
+            throw new ForbiddenHttpException;
+        }          
+    }
+
+    /**
+     * Finds the Income model based on its primary key value.
+     * If the model is not found, a 404 HTTP exception will be thrown.
+     * @param integer $id
+     * @return Income the loaded model
+     * @throws NotFoundHttpException if the model cannot be found
+     */
+    protected function findModel($id)
+    {
+        if (($model = Income::findOne($id)) !== null) {
+            return $model;
+        } else {
+            throw new NotFoundHttpException('The requested page does not exist.');
+        }
+    }
+}

@@ -1,0 +1,87 @@
+<?php
+
+namespace backend\models;
+
+use Yii;
+use yii\base\Model;
+use yii\data\ActiveDataProvider;
+use backend\models\ApplicantAlmamater;
+
+/**
+ * ApplicantAlmamaterSearch represents the model behind the search form about `backend\models\ApplicantAlmamater`.
+ */
+class ApplicantAlmamaterSearch extends ApplicantAlmamater
+{
+    
+    public $applicant_record_number;
+    public $applicant_title;
+        
+    public function rules()
+    {
+        return [
+            
+            //TAMBAHAN
+            [['applicant_record_number', 'applicant_title'], 'safe'],            
+                        
+            [['id', 'applicant_id', 'educational_stage_id', 'school_status', 'date_graduation', 'create_time', 'update_time', 'create_by', 'update_by', 'verlock'], 'integer'],
+            [['title', 'phone_number','national_registration_number', 'school_registration_number', 'study_time_length', 'certificate_serial_number', 'examination_serial_number', 'examination_card_number', 'description'], 'safe'],
+        ];
+    }
+
+    public function scenarios()
+    {
+        // bypass scenarios() implementation in the parent class
+        return Model::scenarios();
+    }
+
+    public function search($params)
+    {
+        $query = ApplicantAlmamater::find()->orderBy(['create_time'=>SORT_DESC]);
+
+        $dataProvider = new ActiveDataProvider([
+            'query' => $query,
+        ]);
+        $query->joinWith(['applicant']);
+        
+        // Important: here is how we set up the sorting
+        // The key is the attribute name on our "TourSearch" instance
+        $dataProvider->sort->attributes['applicant'] = [
+            // The tables are the ones our relation are configured to
+            // in my case they are prefixed with "tbl_"
+            'asc' => ['tx_applicant.record_number' => SORT_ASC],
+            'desc' => ['tx_applicant.record_number' => SORT_DESC],
+        ];          
+        
+        if (!($this->load($params) && $this->validate())) {
+            return $dataProvider;
+        }
+
+        $query->andFilterWhere([
+            'tx_applicant_almamater.id' => $this->id,
+            'tx_applicant_almamater.applicant_id' => $this->applicant_id,
+            'tx_applicant_almamater.educational_stage_id' => $this->educational_stage_id,
+            'tx_applicant_almamater.school_status' => $this->school_status,
+            'tx_applicant_almamater.date_graduation' => $this->date_graduation,
+            'tx_applicant_almamater.create_time' => $this->create_time,
+            'tx_applicant_almamater.update_time' => $this->update_time,
+            'tx_applicant_almamater.create_by' => $this->create_by,
+            'tx_applicant_almamater.update_by' => $this->update_by,
+            'tx_applicant_almamater.verlock' => $this->verlock,
+        ]);
+
+        $query->andFilterWhere(['like', 'tx_applicant_almamater.title', $this->title])
+            ->andFilterWhere(['like', 'tx_applicant_almamater.phone_number', $this->phone_number])                
+            ->andFilterWhere(['like', 'tx_applicant_almamater.national_registration_number', $this->national_registration_number])
+            ->andFilterWhere(['like', 'tx_applicant_almamater.school_registration_number', $this->school_registration_number])
+            ->andFilterWhere(['like', 'tx_applicant_almamater.study_time_length', $this->study_time_length])
+            ->andFilterWhere(['like', 'tx_applicant_almamater.certificate_serial_number', $this->certificate_serial_number])
+            ->andFilterWhere(['like', 'tx_applicant_almamater.examination_serial_number', $this->examination_serial_number])
+            ->andFilterWhere(['like', 'tx_applicant_almamater.examination_card_number', $this->examination_card_number])
+            ->andFilterWhere(['like', 'tx_applicant_almamater.description', $this->description]);
+
+        $query->andFilterWhere(['like', 'tx_applicant.record_number', $this->applicant_record_number])
+            ->andFilterWhere(['like', 'tx_applicant.title', $this->applicant_title]);   
+        
+        return $dataProvider;
+    }
+}

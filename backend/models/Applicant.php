@@ -1,0 +1,256 @@
+<?php
+
+namespace backend\models;
+
+use Yii;
+use backend\models\base\Applicant as BaseApplicant;
+use backend\models\ApplicantGrade;
+use backend\models\ApplicantStanding;
+use backend\models\Counter;
+use backend\models\Lookup;
+use common\helper\Helper as Helper;
+
+use yii\behaviors\BlameableBehavior;
+use yii\behaviors\TimestampBehavior;
+use yii\db\ActiveRecord;
+
+use yii\web\UploadedFile;
+use yii\helpers\FileHelper;
+
+/**
+ * This is the model class for table "tx_applicant".
+ */
+class Applicant extends BaseApplicant
+{
+    
+    public $image;
+    public $url;
+    public static $path='/uploads/applicant';     
+    
+    /**
+     * @inheritdoc
+     */
+    public function rules()
+    {
+        return [
+            //TAMBAHAN
+            [['image'], 'file', 'extensions' => 'jpg, gif, png, jpeg', 'maxSize' => (1024 * 1024), 'tooBig' => 'Limit is 1Mb'],             
+
+            [['user_id', 'gender_status', 'date_birth', 'religion_id', 'citizenship_id', 'blood_type', 'height', 'weight', 'child_status', 'create_time', 'update_time', 'create_by', 'update_by', 'verlock'], 'integer'],
+            [['hobby', 'illness', 'disablility', 'description'], 'string'],
+            [['record_number'], 'string', 'max' => 15],
+            [['identity_number', 'birth_place', 'address_street', 'address_village', 'address_sub_district', 'address_city', 'address_province', 'phone_number'], 'string', 'max' => 50],
+            [['birth_certificate_number', 'title', 'email', 'native_language', 'file_name'], 'string', 'max' => 100],
+            [['number_of_sibling', 'number_of_dependent', 'number_of_step_sibling', 'birth_order'], 'string', 'max' => 4],
+            [['verlock'], 'default', 'value' => '0'],
+            [['verlock'], 'mootensai\components\OptimisticLockValidator']  
+        ];        
+    }
+	 
+    public function beforeSave($insert) {
+        if (!parent::beforeSave($insert)) {
+            return false;
+        }
+
+        if(empty($this->record_number)) {
+            $this->record_number = Counter::getSerialNumber(Yii::$app->params['Counter_Applicant']); 
+        }
+        
+        if(empty($this->email)) {
+            $this->email = $this->user->email; 
+        }        
+        
+        $this->date_birth = Helper::setDateToNoon($this->date_birth);
+        
+        return true;
+    }    
+    
+    /**
+     * @inheritdoc
+     */
+    public function attributeLabels()
+    {
+        return [
+            'id'                        => 'ID',
+            'user_id'                   => Yii::$app->params['Attribute_User'],
+            'record_number'             => Yii::$app->params['Attribute_RecordNumber'],
+            'birth_certificate_number'  => Yii::$app->params['Attribute_BirthCertificateNumber'],
+            'identity_number'           => Yii::$app->params['Attribute_IdentityNumber'],
+            'title'                     => Yii::$app->params['Attribute_Title'],
+            'email'                     => Yii::$app->params['Attribute_Email'],
+            'gender_status'             => Yii::$app->params['Attribute_GenderStatus'],
+            'birth_place'               => Yii::$app->params['Attribute_BirthPlace'],
+            'date_birth'                => Yii::$app->params['Attribute_DateBirth'],
+            'religion_id'               => Yii::$app->params['Attribute_Religion'],
+            'citizenship_id'            => Yii::$app->params['Attribute_Citizenship'],
+            'address_street'            => Yii::$app->params['Attribute_AddressStreet'],
+            'address_village'           => Yii::$app->params['Attribute_AddressVillage'],
+            'address_sub_district'      => Yii::$app->params['Attribute_AddressSubDistrict'],
+            'address_city'              => Yii::$app->params['Attribute_AddressCity'],
+            'address_province'          => Yii::$app->params['Attribute_AddressProvince'],
+            'phone_number'              => Yii::$app->params['Attribute_PhoneNumber'],
+            'hobby'                     => Yii::$app->params['Attribute_Hobby'],
+            'blood_type'                => Yii::$app->params['Attribute_BloodType'],
+            
+            'number_of_dependent'       => Yii::$app->params['Attribute_Dependent'],
+            'number_of_sibling'         => Yii::$app->params['Attribute_Sibling'],
+            'number_of_step_sibling'    => Yii::$app->params['Attribute_StepSibling'],
+            'birth_order'               => Yii::$app->params['Attribute_BirthOrder'],
+            'child_status'              => Yii::$app->params['Attribute_ChildStatus'],
+            'native_language'           => Yii::$app->params['Attribute_NativeLanguage'],            
+            
+            'height'                    => Yii::$app->params['Attribute_Height'],
+            'weight'                    => Yii::$app->params['Attribute_Weight'],
+            'illness'                   => Yii::$app->params['Attribute_Illness'],
+            'disablility'               => Yii::$app->params['Attribute_Disability'],
+            'file_name'                 => Yii::$app->params['Attribute_FileName'],
+            'description'               => Yii::$app->params['Attribute_Description'],
+            'create_time'               => Yii::$app->params['Attribute_CreateTime'],
+            'update_time'               => Yii::$app->params['Attribute_UpdateTime'],
+            'create_by'                 => Yii::$app->params['Attribute_CreateBy'],
+            'update_by'                 => Yii::$app->params['Attribute_UpdateBy'],
+            'verlock'                   => 'Verlock',
+        ];
+    }    
+    
+    /**
+     *
+     */
+    public function getUrl()
+    {
+        return Yii::$app->getUrlManager()->createUrl(['applicant/view', 'id' => $this->id, 'title' => $this->title]);
+    }       
+    
+    /**
+     * fetch stored image file name with complete path 
+     * @return string
+     */
+    public function getImageFile() 
+    {
+        $directory = str_replace('frontend', 'backend', Yii::getAlias('@webroot')) . self::$path;
+        if (!is_dir($directory)) {
+            FileHelper::createDirectory($directory, $mode = 0777);      
+        }
+        return isset($this->file_name) ? $directory.'/'. $this->file_name : null;
+    }   
+    
+    /**
+     * fetch stored image url
+     * @return string
+     */
+    public function getImageUrl() 
+    {
+        // return a default image placeholder if your source avatar is not found
+        $file_name = isset($this->file_name) ? self::$path.'/'.$this->file_name : '/themes/home8/img/team/img32-md.jpg';
+        return Yii::$app->urlManager->baseUrl . $file_name;
+    }    
+
+    /**
+    * Process upload of image
+    *
+    * @return mixed the uploaded image instance
+    */
+    public function uploadImage() {
+        // get the uploaded file instance. for multiple file uploads
+        // the following data will return an array (you may need to use
+        // getInstances method)
+        $image = UploadedFile::getInstance($this, 'image');
+
+        // if no image was uploaded abort the upload
+        if (empty($image)) {
+            return false;
+        }
+        
+        // generate a unique file name
+        //$ext = end((explode(".", $image->name)));
+        $tmp = explode('.', $image->name);
+        $ext = end($tmp);  
+        $this->file_name = Yii::$app->security->generateRandomString().".{$ext}";
+
+        // the uploaded image instance
+        return $image;
+    }    
+    
+    /**
+    * Process deletion of image
+    *
+    * @return boolean the status of deletion
+    */
+    public function deleteImage() {
+        $file = $this->getImageFile();
+
+        // check if file exists on server
+        if (empty($file) || !file_exists($file)) {
+            return false;
+        }
+
+        // check if uploaded file can be deleted on server
+        if (!unlink($file)) {
+            return false;
+        }
+
+        // if deletion successful, reset your file attributes
+        $this->file_name = null;
+        $this->title = null;
+
+        return true;
+    }         
+    
+    public function sumAverage() {
+        $value = 0;
+        if(!empty($this->applicantGrades)){
+            $query      = ApplicantGrade::find()->where(['applicant_id'=>$this->id]);
+            $totalGrade = $query->asArray()->sum('grade');
+            $totalData  = $query->asArray()->count();
+            $value      = ($totalGrade/$totalData);
+        }        
+        return Yii::$app->formatter->asDecimal($value);
+    }    
+    
+    public function getFinalStatus(){
+
+        $cache              = Yii::$app->cache; 
+        $cacheToken         = Yii::$app->params['Cache_Token'];
+        
+        //TOKEN
+        $finalStatus        = $cache->getOrSet($cacheToken.Yii::$app->params['LookupToken_NA'], function () {
+                                return Lookup::getId(Yii::$app->params['LookupToken_NA']);
+                            });   
+
+        if(!empty($this->applicantStandings)){
+            $applicantStanding  = ApplicantStanding::find()->where(['applicant_id'=>$this->id])->one();
+            $finalStatus = $applicantStanding->final_status;
+        }
+        
+        return $finalStatus;
+    }
+    public function getDateFinal(){
+                 
+        
+        $dateFinal = strtotime('01'.'-'.'01'.'-'.'1900'.' 00:00:01'); 
+        
+        if(!empty($this->applicantStandings)){
+            $applicantStanding  = ApplicantStanding::find()->where(['applicant_id'=>$this->id])->one();
+            $dateFinal = $applicantStanding->date_final;
+        }        
+
+        return $dateFinal;
+    }    
+
+    public function behaviors() {
+        return [
+            [
+                'class' => BlameableBehavior::className(),
+                'createdByAttribute' => 'create_by',
+                'updatedByAttribute' => 'update_by',
+            ],
+            'timestamp' => [
+                'class' => TimestampBehavior::className(),
+                'attributes' => [
+                    ActiveRecord::EVENT_BEFORE_INSERT => ['create_time', 'update_time'],
+                    ActiveRecord::EVENT_BEFORE_UPDATE => ['update_time'],
+                ],
+            ],
+        ];
+    } 
+}

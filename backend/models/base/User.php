@@ -1,0 +1,162 @@
+<?php
+
+namespace backend\models\base;
+
+use Yii;
+use yii\behaviors\TimestampBehavior;
+use yii\behaviors\BlameableBehavior;
+
+/**
+ * This is the base model class for table "tx_user".
+ *
+ * @property integer $id
+ * @property string $username
+ * @property string $email
+ * @property string $password_hash
+ * @property string $auth_key
+ * @property string $unconfirmed_email
+ * @property string $registration_ip
+ * @property integer $flags
+ * @property integer $confirmed_at
+ * @property integer $blocked_at
+ * @property integer $updated_at
+ * @property integer $created_at
+ * @property integer $last_login_at
+ * @property string $auth_tf_key
+ * @property integer $auth_tf_enabled
+ *
+ * @property \backend\models\Applicant[] $applicants
+ * @property \backend\models\Author[] $authors
+ * @property \backend\models\Profile $profile
+ * @property \backend\models\SocialAccount[] $socialAccounts
+ * @property \backend\models\Token[] $tokens
+ */
+class User extends \yii\db\ActiveRecord
+{
+    use \mootensai\relation\RelationTrait;
+
+
+    /**
+    * This function helps \mootensai\relation\RelationTrait runs faster
+    * @return array relation names of this model
+    */
+    public function relationNames()
+    {
+        return [
+            'applicants',
+            'authors',
+            'profile',
+            'socialAccounts',
+            'tokens'
+        ];
+    }
+
+    /**
+     * @inheritdoc
+     */
+    public function rules()
+    {
+        return [
+            [['username', 'email', 'password_hash', 'auth_key', 'updated_at', 'created_at'], 'required'],
+            [['flags', 'confirmed_at', 'blocked_at', 'updated_at', 'created_at', 'last_login_at'], 'integer'],
+            [['username', 'email', 'unconfirmed_email'], 'string', 'max' => 255],
+            [['password_hash'], 'string', 'max' => 60],
+            [['auth_key'], 'string', 'max' => 32],
+            [['registration_ip'], 'string', 'max' => 45],
+            [['auth_tf_key'], 'string', 'max' => 16],
+            [['auth_tf_enabled'], 'string', 'max' => 1],
+            [['username'], 'unique'],
+            [['email'], 'unique']
+        ];
+    }
+
+    /**
+     * @inheritdoc
+     */
+    public static function tableName()
+    {
+        return 'tx_user';
+    }
+
+    /**
+     * @inheritdoc
+     */
+    public function attributeLabels()
+    {
+        return [
+            'id' => 'ID',
+            'username' => 'Username',
+            'email' => 'Email',
+            'password_hash' => 'Password Hash',
+            'auth_key' => 'Auth Key',
+            'unconfirmed_email' => 'Unconfirmed Email',
+            'registration_ip' => 'Registration Ip',
+            'flags' => 'Flags',
+            'confirmed_at' => 'Confirmed At',
+            'blocked_at' => 'Blocked At',
+            'last_login_at' => 'Last Login At',
+            'auth_tf_key' => 'Auth Tf Key',
+            'auth_tf_enabled' => 'Auth Tf Enabled',
+        ];
+    }
+    
+    /**
+     * @return \yii\db\ActiveQuery
+     */
+    public function getApplicants()
+    {
+        return $this->hasMany(\backend\models\Applicant::className(), ['user_id' => 'id']);
+    }
+        
+    /**
+     * @return \yii\db\ActiveQuery
+     */
+    public function getAuthors()
+    {
+        return $this->hasMany(\backend\models\Author::className(), ['user_id' => 'id']);
+    }
+        
+    /**
+     * @return \yii\db\ActiveQuery
+     */
+    public function getProfile()
+    {
+        return $this->hasOne(\backend\models\Profile::className(), ['user_id' => 'id']);
+    }
+        
+    /**
+     * @return \yii\db\ActiveQuery
+     */
+    public function getSocialAccounts()
+    {
+        return $this->hasMany(\backend\models\SocialAccount::className(), ['user_id' => 'id']);
+    }
+        
+    /**
+     * @return \yii\db\ActiveQuery
+     */
+    public function getTokens()
+    {
+        return $this->hasMany(\backend\models\Token::className(), ['user_id' => 'id']);
+    }
+    
+    /**
+     * @inheritdoc
+     * @return array mixed
+     */
+    public function behaviors()
+    {
+        return [
+            'timestamp' => [
+                'class' => TimestampBehavior::className(),
+                'createdAtAttribute' => 'create_time',
+                'updatedAtAttribute' => 'update_time',
+            ],
+            'blameable' => [
+                'class' => BlameableBehavior::className(),
+                'createdByAttribute' => 'create_by',
+                'updatedByAttribute' => 'update_by',
+            ],
+        ];
+    }
+}

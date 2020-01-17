@@ -1,0 +1,92 @@
+<?php
+
+namespace backend\models;
+
+use Yii;
+use yii\behaviors\BlameableBehavior;
+use yii\behaviors\TimestampBehavior;
+use yii\db\ActiveRecord;
+
+use backend\models\base\ApplicantFamily as BaseApplicantFamily;
+
+/**
+ * This is the model class for table "tx_applicant_family".
+ */
+class ApplicantFamily extends BaseApplicantFamily
+{
+    /**
+     * @inheritdoc
+     */
+    public function rules()
+    {
+        return [
+            
+            [['applicant_id'], 'required'],                
+            
+            [['applicant_id', 'family_type', 'date_birth', 'religion_id', 'educational_stage_id', 'occupation_id', 'income_id', 'citizenship_id', 'create_time', 'update_time', 'create_by', 'update_by', 'verlock'], 'integer'],
+            [['description'], 'string'],
+            [['title', 'birth_place'], 'string', 'max' => 100],
+            [['identity_number', 'phone_number', 'address_street', 'address_village', 'address_sub_district', 'address_city', 'address_province'], 'string', 'max' => 50],
+            [['verlock'], 'default', 'value' => '0'],
+            [['verlock'], 'mootensai\components\OptimisticLockValidator']  
+        ];             
+    }
+    
+    /**
+     * @inheritdoc
+     */
+    public function attributeLabels()
+    {
+        return [
+            'id'                            => 'ID',
+            'applicant_id'                  => Yii::$app->params['Attribute_Applicant'],
+            'family_type'                   => 'Kategori',
+            'title'                         => Yii::$app->params['Attribute_Title'],
+            'identity_number'               => Yii::$app->params['Attribute_IdentityNumber'],
+            'birth_place'                   => Yii::$app->params['Attribute_BirthPlace'],
+            'date_birth'                    => Yii::$app->params['Attribute_DateBirth'],
+            'religion_id'                   => Yii::$app->params['Attribute_Religion'],
+            'educational_stage_id'          => Yii::$app->params['Attribute_EducationalStage'],
+            'occupation_id'                 => Yii::$app->params['Attribute_Occupation'],
+            'income_id'                     => Yii::$app->params['Attribute_Income'],
+            'phone_number'                  => Yii::$app->params['Attribute_PhoneNumber'],
+            'citizenship_id'                => Yii::$app->params['Attribute_Citizenship'],
+            'address_street'                => Yii::$app->params['Attribute_AddressStreet'],
+            'address_village'               => Yii::$app->params['Attribute_AddressVillage'],
+            'address_sub_district'          => Yii::$app->params['Attribute_AddressSubDistrict'],
+            'address_city'                  => Yii::$app->params['Attribute_AddressCity'],
+            'address_province'              => Yii::$app->params['Attribute_AddressProvince'],
+            'description'                   => Yii::$app->params['Attribute_Description'],
+            'create_time'                   => Yii::$app->params['Attribute_CreateTime'],
+            'update_time'                   => Yii::$app->params['Attribute_UpdateTime'],
+            'create_by'                     => Yii::$app->params['Attribute_CreateBy'],
+            'update_by'                     => Yii::$app->params['Attribute_UpdateBy'],
+            'verlock'                       => 'Verlock',
+        ];
+    }    
+	
+    /**
+     *
+     */
+    public function getUrl()
+    {
+        return Yii::$app->getUrlManager()->createUrl(['applicant-family/view', 'id' => $this->id, 'title' => $this->title]);
+    }     
+    
+    public function behaviors() {
+        return [
+            [
+                'class' => BlameableBehavior::className(),
+                'createdByAttribute' => 'create_by',
+                'updatedByAttribute' => 'update_by',
+            ],
+            'timestamp' => [
+                'class' => TimestampBehavior::className(),
+                'attributes' => [
+                    ActiveRecord::EVENT_BEFORE_INSERT => ['create_time', 'update_time'],
+                    ActiveRecord::EVENT_BEFORE_UPDATE => ['update_time'],
+                ],
+            ],
+        ];
+    }       
+}

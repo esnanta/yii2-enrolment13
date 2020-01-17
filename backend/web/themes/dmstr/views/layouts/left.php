@@ -1,0 +1,237 @@
+<?php
+    use backend\models\Profile;
+
+    $cache          = Yii::$app->cache;
+    $cacheModel     = Yii::$app->params['Cache_Model'];
+
+    $profile        = $cache->getOrSet($cacheModel.Yii::$app->user->id, function () {
+                                return Profile::find()->where(['user_id' => Yii::$app->user->id])->one();
+                    });
+
+    $profileId = (!empty($profile) ? $profile->user_id : '#' );
+    $profileName = (!empty($profile) ? $profile->name : 'Guest' );
+    $profileImage = (!empty($profile) ? $profile->getImageUrl() : Yii::$app->urlManager->baseUrl.'/images/no_image.jpg' );
+
+
+?>
+<aside class="main-sidebar">
+
+    <section class="sidebar">
+
+        <!-- Sidebar user panel -->
+        <div class="user-panel">
+            <div class="pull-left image">
+                <img src="<?= $profileImage ?>" class="img-circle" style="width:70px;height:70px" alt="<?=$profileName;?>"/>
+            </div>
+            <div class="pull-left info">
+                <p><?= $profileName ?></p>
+
+                <a href="#"><i class="circle text-success"></i> Online</a>
+            </div>
+        </div>
+
+    </section>
+
+</aside>
+
+
+
+<?php if (!empty($profile)){ ?>
+    <aside class="main-sidebar">
+
+        <section class="sidebar">
+
+            <!-- Sidebar user panel -->
+            <div class="user-panel">
+                <div class="pull-left image">
+                    <img src="<?= $profileImage ?>" class="img-circle" style="width:50px;height:50px" alt="<?=$profileName;?>"/>
+                </div>
+                <div class="pull-left info">
+                    <p><?php echo $profileName ?></p>
+
+                    <a href="#"><i class="fa fa-circle text-success"></i> Online</a>
+                </div>
+            </div>
+
+            <?= dmstr\widgets\Menu::widget(
+                [
+                    'options' => ['class' => 'sidebar-menu tree', 'data-widget'=> 'tree'],
+                    'items' => [
+                        //['label' => 'Dashboard', 'icon' => 'dashboard', 'url' => ['/site/index'],],
+                        
+                        [
+                            'label' => 'Dashboard',
+                            'icon' => 'dashboard',
+                            'url' => ['#'],
+                            'items' => [
+                                ['label' => 'Index', 'icon' => 'angle-right', 'url' => ['/site/index'],],                               
+                                ['label' => 'Summary', 'icon' => 'angle-right', 'url' => ['/site/summary'],],
+                                [
+                                    'label' => 'Profile',
+                                    'icon' => 'caret-right',
+                                    'url' => ['#'],
+                                    'items' => [
+                                        ['label' => $profileName, 'icon' => 'angle-right', 'url' => ['/profile/view','id'=>$profileId]],
+                                        ['label' => 'Password', 'icon' => 'angle-right', 'url' => ['/admin/update','id'=>Yii::$app->user->id]],
+                                    ]
+                                ], 
+                                
+                            ]
+                        ],                        
+                        
+                        [
+                            'label' => 'Office',
+                            'icon' => 'university',
+                            'url' => ['#'],
+                            'items' => [
+                                ['label' => 'Office', 'icon' => 'angle-right', 'url' => ['/office/index'],],
+                                ['label' => 'Jabatan', 'icon' => 'angle-right', 'url' => ['/employment/index'],],
+                                ['label' => 'Staff', 'icon' => 'angle-right', 'url' => ['/staff/index'],],
+                            ]
+                        ],
+                        [
+                            'label' => 'Penulis',
+                            'icon' => 'male',
+                            'url' => ['#'],
+                            'items' => [
+                                ['label' => 'Ranking', 'icon' => 'angle-right', 'url' => ['/ranking/index'],],
+                                ['label' => 'Author', 'icon' => 'angle-right', 'url' => ['/author/index'],],
+                            ]
+                        ],
+                        [
+                            'label' => 'Blog',
+                            'icon' => 'newspaper-o',
+                            'url' => ['#'],
+                            'items' => [
+                                [
+                                    'label' => 'Page',
+                                    'icon' => 'caret-right',
+                                    'url' => ['#'],
+                                    'items' => [
+                                        ['label' => 'Jenis', 'icon' => 'angle-right', 'url' => ['/page-type/index'],],
+                                        ['label' => 'Page', 'icon' => 'angle-right', 'url' => ['/page/index'],],
+                                    ]
+                                ],
+                                ['label' => 'Kategori', 'icon' => 'angle-right', 'url' => ['/category/index'],],
+                                ['label' => 'Blog', 'icon' => 'angle-right', 'url' => ['/blog/index'],],
+                            ]
+                        ],
+                        [
+                            'label' => 'Enrolment',
+                            'icon' => 'file-text-o',
+                            'url' => ['#'],
+                            'visible' => Yii::$app->params['Enrolment-Enabled'],
+                            'items' => [
+                                [
+                                    'label' => 'Master',
+                                    'icon' => 'caret-right',
+                                    'url' => ['#'],
+                                    'items' => [
+                                        ['label' => 'Tahun Ajaran', 'icon' => 'angle-right', 'url' => ['/academic-year/index'],],
+                                        ['label' => 'Dokumen', 'icon' => 'angle-right', 'url' => ['/document/index'],],
+                                        ['label' => 'Semester', 'icon' => 'angle-right', 'url' => ['/semester/index'],],
+                                        ['label' => 'Kewarganegaraan', 'icon' => 'angle-right', 'url' => ['/citizenship/index'],],
+                                        ['label' => 'Mata Pelajaran', 'icon' => 'angle-right', 'url' => ['/course/index'],],
+                                        ['label' => 'Pendidikan', 'icon' => 'angle-right', 'url' => ['/educational-stage/index'],],
+                                        ['label' => 'Pekerjaan', 'icon' => 'angle-right', 'url' => ['/occupation/index'],],
+                                        ['label' => 'Pendapatan', 'icon' => 'angle-right', 'url' => ['/income/index'],],
+                                        ['label' => 'Agama', 'icon' => 'angle-right', 'url' => ['/religion/index'],],
+                                        ['label' => 'Kediaman', 'icon' => 'angle-right', 'url' => ['/residence/index'],],
+                                        ['label' => 'Transportasi', 'icon' => 'angle-right', 'url' => ['/transportation/index'],],
+
+                                    ]
+                                ],
+                                [
+                                    'label' => 'Registrasi',
+                                    'icon' => 'caret-right',
+                                    'url' => ['#'],
+                                    'items' => [
+                                        ['label' => 'Summary', 'icon' => 'angle-right', 'url' => ['/applicant/summary'],],
+                                        ['label' => 'Applicant', 'icon' => 'angle-right', 'url' => ['/applicant/index'],],
+                                        ['label' => 'Akademik', 'icon' => 'angle-right', 'url' => ['/applicant-academic/index'],],
+                                        ['label' => 'Almamater', 'icon' => 'angle-right', 'url' => ['/applicant-almamater/index'],],
+                                        ['label' => 'Keluarga', 'icon' => 'angle-right', 'url' => ['/applicant-family/index'],],
+                                        ['label' => 'Nilai', 'icon' => 'angle-right', 'url' => ['/applicant-grade/index'],],
+                                        ['label' => 'Dokumen', 'icon' => 'angle-right', 'url' => ['/applicant-document/index'],],
+                                        ['label' => 'Standing', 'icon' => 'angle-right', 'url' => ['/applicant-standing/index'],],
+                                    ]
+                                ],
+                                [
+                                    'label' => 'Report',
+                                    'icon' => 'caret-right',
+                                    'url' => ['#'],
+                                    'items' => [
+                                        ['label' => 'Nomor Peserta', 'icon' => 'angle-right', 'url' => ['/report/applicant'],],
+                                    ]
+                                ],                               
+                            ]
+                        ],
+                        [
+                            'label' => 'Portfolio',
+                            'icon' => 'suitcase',
+                            'url' => ['#'],
+                            'visible' => Yii::$app->params['Portfolio-Enabled'],
+                            'items' => [
+                                ['label' => 'Satuan', 'icon' => 'angle-right', 'url' => ['/measure/index'],],
+                                ['label' => 'Jenis', 'icon' => 'angle-right', 'url' => ['/product-type/index'],],
+                                ['label' => 'Feature', 'icon' => 'angle-right', 'url' => ['/feature/index'],],
+                                ['label' => 'Produk', 'icon' => 'angle-right', 'url' => ['/product/index'],],
+                                ['label' => 'Pricing', 'icon' => 'angle-right', 'url' => ['/pricing/index'],],
+                            ]
+                        ],
+
+
+
+                        [
+                            'label' => 'Master',
+                            'icon' => 'cloud',
+                            'url' => ['#'],
+                            'items' => [
+                                ['label' => 'Album', 'icon' => 'angle-right', 'url' => ['/album/index'],],
+                                //['label' => 'Photo', 'icon' => 'angle-right', 'url' => ['/photo/index'],],
+                                ['label' => 'Event', 'icon' => 'angle-right', 'url' => ['/event/index'],],
+                                ['label' => 'Archive', 'icon' => 'angle-right', 'url' => ['/archive/index'],],
+                                ['label' => 'Quote', 'icon' => 'angle-right', 'url' => ['/quote/index'],],
+                                //['label' => 'Subscriber', 'icon' => 'angle-right', 'url' => ['/subscriber/index'],],
+                            ]
+                        ],
+                        [
+                            'label' => 'Layout',
+                            'icon' => 'laptop',
+                            'url' => ['#'],
+                            'items' => [
+                                ['label' => 'Theme', 'icon' => 'angle-right', 'url' => ['/theme/index'],],
+                                ['label' => 'Index', 'icon' => 'angle-right', 'url' => ['/theme-detail/index'],],
+                                //['label' => 'Home', 'icon' => 'angle-right', 'url' => ['/theme-detail/home'],],
+                                //['label' => 'Term', 'icon' => 'angle-right', 'url' => ['/theme-detail/term'],],
+                                //['label' => 'About', 'icon' => 'angle-right', 'url' => ['/theme-detail/about'],],
+                                //['label' => 'Contact', 'icon' => 'angle-right', 'url' => ['/theme-detail/contact'],],
+                            ],
+                            'visible' => Yii::$app->user->identity->isAdmin
+                        ],
+
+                        [
+                            'label' => 'Admin',
+                            'icon' => 'database',
+                            'url' => ['#'],
+                            'items' => [
+                                ['label' => 'User', 'icon' => 'angle-right', 'url' => ['/user/admin/index'],],
+                                ['label' => 'Gii', 'icon' => 'angle-right', 'url' => ['/gii']],
+                                //['label' => 'Debug', 'icon' => 'angle-right', 'url' => ['/debug']],
+                                //['label' => 'Counter', 'icon' => 'angle-right', 'url' => ['/counter/index']],
+                                ['label' => 'Lookup', 'icon' => 'angle-right', 'url' => ['/lookup/index']],
+                                //['label' => 'Import', 'icon' => 'angle-right', 'url' => ['/import-data/index']],
+                            ],
+                            'visible' => Yii::$app->user->identity->isAdmin
+                        ],
+
+                        ['label' => 'Login', 'url' => ['site/login'], 'visible' => Yii::$app->user->isGuest],
+
+                    ],
+                ]
+            ) ?>
+
+        </section>
+
+    </aside>
+<?php } ?>
