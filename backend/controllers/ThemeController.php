@@ -68,8 +68,8 @@ class ThemeController extends Controller
                         'pagesize' => 50,
                 ],  
                 'sort' => [
-                    'attributes' => ['create_time'],
-                    'defaultOrder' => ['create_time' => SORT_ASC]
+                    'attributes' => ['token'],
+                    'defaultOrder' => ['token' => SORT_ASC]
                 ],               
             ]);     
 

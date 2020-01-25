@@ -43,7 +43,7 @@ $this->params['breadcrumbs'][] = $this->title;
             
             [
                 'group'=>true,
-                'label'=>'SECTION 1: Biodata',
+                'label'=>'SECTION 1: '.$this->title,
                 'rowOptions'=>['class'=>'default']
             ],            
             [

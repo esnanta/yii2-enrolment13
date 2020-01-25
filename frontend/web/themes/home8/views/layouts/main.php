@@ -11,10 +11,11 @@ use frontend\assets\Home8;
 use backend\models\Office as Office;
 use backend\models\Blog as Blog;
 use backend\models\Lookup as Lookup;
-use backend\models\Content as Content;
+use backend\models\ThemeDetail as ThemeDetail;
 use backend\models\Category as Category;
 use backend\models\PageType as PageType;
 
+use common\helper\CacheCloud;
 use common\widgets\Alert;
 
 $this->registerMetaTag(Yii::$app->params['og_title'], 'og_title');
@@ -37,42 +38,25 @@ $office         = Office::findOne(1);
 $categories     = Category::find()->orderBy(['sequence' => SORT_ASC])->all();
 $pageTypes      = PageType::find()->orderBy(['sequence' => SORT_ASC])->all();
 
+$footerLinks    = ThemeDetail::getByToken(Yii::$app->params['ContentToken_Links']);
+$description    = ThemeDetail::getByToken(Yii::$app->params['ContentToken_Description']);
+$keyword        = ThemeDetail::getByToken(Yii::$app->params['ContentToken_Keyword']);
 
-$cache                  = Yii::$app->cache; 
-$cacheModel             = Yii::$app->params['Cache_Model'];
-$cacheToken             = Yii::$app->params['Cache_Token'];
+$logo1          = ThemeDetail::getByToken(Yii::$app->params['ContentToken_Logo1']);
+$logo1Url       = str_replace('frontend', 'backend', $logo1->getImageUrl());
+$logo1Image     = Html::img($logo1Url, ['style'=>'height:45px'],['alt' => 'alt image']);
 
-//CACHE TOKEN
-$lookupTokenPublish     = $cache->getOrSet($cacheToken.Yii::$app->params['LookupToken_Publish'], function () {
-                                        return Lookup::getId(Yii::$app->params['LookupToken_Publish']);
-                        }); 
+$logo2          = ThemeDetail::getByToken(Yii::$app->params['ContentToken_Logo2']);
+$logo2Url       = str_replace('frontend', 'backend', $logo2->getImageUrl());
+$logo2Image     = Html::img($logo2Url, ['class' => 'footer-logo','id'=>'logo-footer', 'alt' => 'alt image','style'=>'height:35px']);
 
-//CACHE MODEL
-$footerLinks            = $cache->getOrSet($cacheModel.Yii::$app->params['ContentToken_Links'], function () {
-                                return Content::getByToken(Yii::$app->params['ContentToken_Links']);
-                        });
-                        
-$description            = $cache->getOrSet($cacheModel.Yii::$app->params['ContentToken_Description'], function () {
-                                return Content::getByToken(Yii::$app->params['ContentToken_Description']);
-                        });
-                        
-$keyword                = $cache->getOrSet($cacheModel.Yii::$app->params['ContentToken_Keyword'], function () {
-                                return Content::getByToken(Yii::$app->params['ContentToken_Keyword']);
-                        });
-
-$logo1                  = $cache->getOrSet($cacheModel.Yii::$app->params['ContentToken_Logo1'], function () {
-                                return Content::getByToken(Yii::$app->params['ContentToken_Logo1']);
-                        });                    
-                        
-$logo1Url               = str_replace('frontend', 'backend', $logo1->getImageUrl());
-$logo1Image             = Html::img($logo1Url, ['style'=>'height:45px'],['alt' => 'alt image']);
-
-$logo2                  = $cache->getOrSet($cacheModel.Yii::$app->params['ContentToken_Logo2'], function () {
-                                return Content::getByToken(Yii::$app->params['ContentToken_Logo2']);
-                        }); 
-                            
-$logo2Url               = str_replace('frontend', 'backend', $logo2->getImageUrl());
-$logo2Image             = Html::img($logo2Url, ['class' => 'footer-logo','id'=>'logo-footer', 'alt' => 'alt image','style'=>'height:35px']);
+$cacheCloud     = new CacheCloud();
+$blogLatests    = Blog::find()->limit(3)
+                    ->where([
+                        'publish_status' => $cacheCloud->getLookupToken(Yii::$app->params['LookupToken_Publish']) 
+                    ])
+                    ->orderBy(['create_time'=>SORT_DESC])
+                    ->all();
 
 Home8::register($this);
 
@@ -229,26 +213,7 @@ Home8::register($this);
                             <div class="headline"><h2>Terbaru</h2></div>
 
                             <ul class="list-unstyled latest-list">
-                                <?php
-                                    $footerQuery = Blog::find()->where(['publish_status' => $lookupTokenPublish]);
-
-                                    $footerProvider = new ActiveDataProvider([
-                                        'query' => $footerQuery,
-                                        'pagination' => [
-                                            'pageSize' => 3,
-                                        ],
-                                        'sort' => [
-                                            'defaultOrder' => [
-                                                'create_time' => SORT_DESC,
-                                                'title' => SORT_ASC,
-                                            ]
-                                        ],
-                                    ]);
-
-                                    // returns an array of Blog objects
-                                    $footerBlogs = $footerProvider->getModels();
-                                ?>
-                                <?php foreach ($footerBlogs as $footerBlogItemData) { ?>
+                                <?php foreach ($blogLatests as $i=>$footerBlogItemData) { ?>
                                     <li>
                                         <?= Html::a($footerBlogItemData->title, $footerBlogItemData->getUrl(), ['class' => '']) ?>
  

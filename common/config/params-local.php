@@ -10,21 +10,21 @@ return [
     'Website'               => 'http://www.escyber.com/',
     
     'Theme_Global'          => 'Global',
-    'Theme_Active'          => 'home14',    //college blog19 home14 unify196 home8    
+    'Theme_Active'          => 'home8',    
 
 /*
  * ENROLMENT FEATURE
  */    
 
-    'Enrolment-Enabled'         => false,
-    'Feat-Applicant'            => false,
-    'Feat-Applicant-Academic'   => false,
-    'Feat-Applicant-Almamater'  => false,
-    'Feat-Applicant-Family'     => false,
-    'Feat-Applicant-Grade'      => false,
-    'Feat-Applicant-Document'   => false,
-    'Feat-Applicant-Print'      => false,
-    'Register_Date_Due'         => '2019-03-09 23:59:59',
+    'Enrolment-Enabled'         => true,
+    'Feat-Applicant'            => true,
+    'Feat-Applicant-Academic'   => true,
+    'Feat-Applicant-Almamater'  => true,
+    'Feat-Applicant-Family'     => true,
+    'Feat-Applicant-Grade'      => true,
+    'Feat-Applicant-Document'   => true,
+    'Feat-Applicant-Print'      => true,
+    'Register_Date_Due'         => '2020-02-21 23:59:59',
     
 /*
  * *****************************************************************************

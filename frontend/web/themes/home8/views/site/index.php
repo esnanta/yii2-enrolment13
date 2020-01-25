@@ -2,7 +2,7 @@
 use yii\helpers\Html;
 
 use backend\models\Applicant;
-use backend\models\Content;
+use backend\models\ThemeDetail;
 use backend\models\Blog;
 use backend\models\Lookup;
 
@@ -13,15 +13,8 @@ $this->title = Yii::$app->name;
 $cache                  = Yii::$app->cache; 
 $cacheModel             = Yii::$app->params['Cache_Model'];
 
+$contentCallAction  = ThemeDetail::getByToken('601');
 
-$contentCallAction      = $cache->getOrSet($cacheModel.Yii::$app->params['ContentToken_CallAction'], function () {
-                                return Content::getByToken(Yii::$app->params['ContentToken_CallAction']);
-                        });
-                        
-$contentLeft            = $cache->getOrSet($cacheModel.Yii::$app->params['ContentToken_Left'], function () {
-                                return Content::getByToken(Yii::$app->params['ContentToken_Left']);
-                        });
-                        
 $blogLatests = Blog::find()->limit(6)
     ->where([
         'publish_status' => Lookup::getId(Yii::$app->params['LookupToken_Publish'])])

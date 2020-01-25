@@ -32,6 +32,16 @@ class ApplicantFamily extends BaseApplicantFamily
         ];             
     }
     
+    public function beforeSave($insert) {
+        if (!parent::beforeSave($insert)) {
+            return false;
+        }
+
+        $this->date_birth = Helper::setDateToNoon($this->date_birth);
+        
+        return true;
+    }    
+    
     /**
      * @inheritdoc
      */

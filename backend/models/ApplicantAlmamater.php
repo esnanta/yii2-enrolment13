@@ -53,7 +53,7 @@ class ApplicantAlmamater extends BaseApplicantAlmamater
         return [
             'id'                            => 'ID',
             'applicant_id'                  => Yii::$app->params['Attribute_Applicant'],
-            'title'                         => Yii::$app->params['Attribute_Title'],
+            'title'                         => 'Nama Sekolah',
             'national_registration_number'  => Yii::$app->params['Attribute_NationalRegistrationNumber'],
             'school_registration_number'    => Yii::$app->params['Attribute_SchoolRegistrationNumber'],
             'educational_stage_id'          => Yii::$app->params['Attribute_EducationalStage'],
