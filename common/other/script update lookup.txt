@@ -1,0 +1,13 @@
+/*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
+
+USE `zttrhcuc_psb`;
+
+ALTER TABLE `tx_applicant_standing` 
+	DROP FOREIGN KEY `FK_tx_applicant_standing_approval`,
+        DROP FOREIGN KEY `FK_tx_applicant_standing_final`;
+
+UPDATE tx_applicant_standing SET final_status = 1 WHERE final_status = 2;
+UPDATE tx_applicant_standing SET final_status = 2 WHERE final_status = 3;
+
+UPDATE tx_applicant_standing SET approval_status = 1 WHERE approval_status = 2;
+UPDATE tx_applicant_standing SET approval_status = 2 WHERE approval_status = 3;

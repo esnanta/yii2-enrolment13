@@ -55,7 +55,7 @@ $this->params['breadcrumbs'][] = $this->title;
                     'label' => Yii::$app->params['Attribute_FinalStatus'],
                     'value' => function($model){
                         if ($model->final_status)
-                        {return ($model->final_status!=null) ? $model->finalStatus->title:'';}
+                        {return ($model->final_status!=null) ? $model->getOneFinalStatus($model->final_status):'';}
                         else
                         {return NULL;}
                     },
@@ -67,14 +67,13 @@ $this->params['breadcrumbs'][] = $this->title;
                     'filterInputOptions' => ['placeholder' => 'Dokumen', 'id' => 'grid-outlet-search-final_status']
             ],                         
                         
-                        
             [
                     'attribute' => 'approval_status',
                     'format'=>'html',
                     'label' => Yii::$app->params['Attribute_ApprovalStatus'],
                     'value' => function($model){
                         if ($model->approval_status)
-                        {return ($model->approval_status!=null) ? $model->approvalStatus->title:'';}
+                        {return ($model->approval_status!=null) ? $model->getOneApprovalStatus($model->approval_status):'';}
                         else
                         {return NULL;}
                     },

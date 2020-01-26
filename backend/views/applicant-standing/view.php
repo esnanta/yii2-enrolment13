@@ -9,7 +9,7 @@ use kartik\datecontrol\DateControl;
  * @var backend\models\ApplicantStanding $model
  */
 
-$this->title = $model->title;
+$this->title = 'Finalisasi - '.$model->applicant->title;
 $this->params['breadcrumbs'][] = ['label' => 'Applicant Standings', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
 ?>
@@ -125,6 +125,47 @@ $this->params['breadcrumbs'][] = $this->title;
                     ],                                
                 ],
             ],
+            
+            
+            [
+                'group'=>true,
+                'rowOptions'=>['class'=>'default']
+            ],              
+
+            [
+                'columns' => [
+                    [
+                        'attribute'=>'create_time', 
+                        'format'=>'date',
+                        'type'=>DetailView::INPUT_HIDDEN,      
+                        'valueColOptions'=>['style'=>'width:30%']
+                    ],  
+                    [
+                        'attribute'=>'update_time', 
+                        'format'=>'date',
+                        'type'=>DetailView::INPUT_HIDDEN, 
+                        'valueColOptions'=>['style'=>'width:30%']
+                    ],                                
+                ],
+            ],
+            [
+                'columns' => [
+                    [
+                        'attribute'=>'create_by',
+                        'value'=>($model->create_by!=null) ? \backend\models\User::getName($model->create_by):'',
+                        'type'=>DetailView::INPUT_HIDDEN,
+                        'valueColOptions'=>['style'=>'width:30%']
+                    ],
+                    [
+                        'attribute'=>'update_by',
+                        'value'=>($model->update_by!=null) ? \backend\models\User::getName($model->update_by):'',
+                        'type'=>DetailView::INPUT_HIDDEN,
+                        'valueColOptions'=>['style'=>'width:30%']
+                    ],                                
+                ],
+            ],             
+            
+            
         ],
         'deleteOptions' => [
             'url' => ['delete', 'id' => $model->id],

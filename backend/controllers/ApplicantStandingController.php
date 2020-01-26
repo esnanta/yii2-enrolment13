@@ -6,7 +6,6 @@ use Yii;
 use backend\models\ApplicantStanding;
 use backend\models\ApplicantStandingSearch;
 use backend\models\Applicant;
-use backend\models\Lookup;
 
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
@@ -40,8 +39,8 @@ class ApplicantStandingController extends Controller
             $searchModel = new ApplicantStandingSearch;
             $dataProvider = $searchModel->search(Yii::$app->request->getQueryParams());
 
-            $finalStatusList       = ArrayHelper::map(Lookup::find()->where(['category' => Yii::$app->params['LookupCategory_YesNo']])->asArray()->all(), 'id','title');
-            $approvalStatusList    = ArrayHelper::map(Lookup::find()->where(['category' => Yii::$app->params['LookupCategory_YesNo']])->asArray()->all(), 'id','title');
+            $finalStatusList       = ApplicantStanding::getArrayFinalStatus();
+            $approvalStatusList    = ApplicantStanding::getArrayApprovalStatus();
 
             return $this->render('index', [
                 'dataProvider' => $dataProvider,
@@ -67,8 +66,8 @@ class ApplicantStandingController extends Controller
             $model = $this->findModel($id);
 
             $applicantList         = ArrayHelper::map(Applicant::find()->where(['id'=>$model->applicant_id])->asArray()->all(), 'id','title');
-            $finalStatusList       = ArrayHelper::map(Lookup::find()->where(['category' => Yii::$app->params['LookupCategory_YesNo']])->asArray()->all(), 'id','title');
-            $approvalStatusList    = ArrayHelper::map(Lookup::find()->where(['category' => Yii::$app->params['LookupCategory_YesNo']])->asArray()->all(), 'id','title');
+            $finalStatusList       = ApplicantStanding::getArrayFinalStatus();
+            $approvalStatusList    = ApplicantStanding::getArrayApprovalStatus();
 
             if ($model->load(Yii::$app->request->post()) && $model->save()) {
                 return $this->redirect(['view', 'id' => $model->id]);

@@ -75,9 +75,19 @@
                                         ['label' => 'Password', 'icon' => 'angle-right', 'url' => ['/admin/update','id'=>Yii::$app->user->id]],
                                     ]
                                 ], 
-                                
                             ]
                         ],                        
+                        
+                        [
+                            'label' => 'Charts',
+                            'icon' => 'area-chart',
+                            'url' => ['#'],
+                            'items' => [                                             
+                                ['label' => 'Registrasi', 'icon' => 'angle-right', 'url' => ['/chart-applicant/daily'],],
+
+                            ]
+
+                        ],                         
                         
                         [
                             'label' => 'Office',

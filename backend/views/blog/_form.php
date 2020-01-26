@@ -54,8 +54,6 @@ use bajadev\ckeditor\CKEditor;
                 ],                            
             ],                 
 
-            'description' => ['type' => Form::INPUT_TEXTAREA, 'options' => ['placeholder' => 'Enter Description...','rows' => 6]],
-
         ]
 
     ]);
@@ -80,6 +78,19 @@ use bajadev\ckeditor\CKEditor;
             'extraPlugins' => 'imageuploader,youtube',
         ],
     ]); 
+    
+    echo Form::widget([
+
+        'model' => $model,
+        'form' => $form,
+        'columns' => 1,
+        'attributes' => [
+            'description' => ['type' => Form::INPUT_TEXTAREA, 'options' => ['placeholder' => 'Enter Description...','rows' => 6]],
+
+        ]
+
+    ]);    
+    
     
     echo Html::submitButton($model->isNewRecord ? Yii::t('app', 'Create') : Yii::t('app', 'Update'),
         ['class' => $model->isNewRecord ? 'btn btn-success' : 'btn btn-primary']

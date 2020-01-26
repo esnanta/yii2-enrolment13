@@ -6,6 +6,7 @@ use Yii;
 use yii\web\Controller;
 use yii\helpers\ArrayHelper; 
 use backend\models\Blog;
+use backend\models\Applicant;
 use common\models\ChartYearly;
 
 
@@ -16,8 +17,7 @@ class ChartController extends Controller
 {
     
     private $yearList=[
-        '2011'=>'2011','2012'=>'2012','2013'=>'2013','2014'=>'2014','2015'=>'2015',
-        '2016'=>'2016','2017'=>'2017','2018'=>'2018','2019'=>'2019','2020'=>'2020',
+        '2020'=>'2020',
     ];    
     
     private $monthList =[
@@ -26,6 +26,53 @@ class ChartController extends Controller
                 'juli','agustus','september', 
                 'oktober','november', 'desember',          
     ];
+    
+    private $yearMonthList=[
+        '2019-03'=>'Mar 2019',
+        '2020-02'=>'Feb 2020',
+        '2020-03'=>'Mar 2020',
+    ];    
+    
+    private $dayList =[
+                '01','02','03',
+                '04','05','06',
+                '07','08','09',
+                '10','11','12',
+    ];    
+    
+    public function actionApplicantDaily()
+    {
+        ini_set('max_execution_time', 1200);//15 minutes
+
+        $model          = new ChartYearly;
+        $currYearMonth  = date('Y',time()).'-'.date('m',time());
+        
+        
+        $model->option_year = $currYearMonth;
+       
+        $dataset = [];
+        
+        if ($model->load(Yii::$app->request->post())) {
+            foreach($this->dayList as $i => $day){
+                $dataset[] = Applicant::countDaily($model->option_year, $day);
+            }                      
+        }
+        else{
+            foreach($this->dayList as $i => $day){
+                $dataset[] = Applicant::countDaily($currYearMonth, $day);
+            }                           
+        }
+        
+        return $this->render(
+            'applicant_daily',[
+                'model'=>$model,
+                'dayList'=>$this->dayList,
+                'yearMonthList'=>$this->yearMonthList,
+                'dataset'=>$dataset
+            ]
+        );        
+
+    }
     
     public function actionBlogYearly()
     {

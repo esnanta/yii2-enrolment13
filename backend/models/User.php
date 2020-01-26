@@ -43,8 +43,15 @@ class User extends BaseUser
         return true;
     }    
     
-    public static function getName($id){
-        $model = User::find()->where(['id'=>$id])->one();
-        return $model->username;
-    } 	
+    public static function getName($_id){ 
+        //https://www.yiiframework.com/doc/guide/2.0/en/caching-data
+        //$db = Yii::$app->db;// or Category::getDb()
+        $value = User::getDb()->cache(function () use ($_id) {
+            $model = User::find()->where(['id' => $_id])->one();
+            return $model->username;
+        });       
+
+       return $value;           
+        
+    }    
 }

@@ -236,7 +236,18 @@ class Applicant extends BaseApplicant
 
         return $dateFinal;
     }    
-
+    public static function countDaily($yearMonth,$day){
+   
+        $dateFirst      = strtotime($yearMonth.'-'.$day.' 00:00:01');
+        $dateLast       = strtotime($yearMonth.'-'.$day.' 23:59:59');        
+        
+        $query = Applicant::find()
+            ->where(['between', 'create_time',  $dateFirst, $dateLast]);        
+        //$query->andWhere(['month_period'=>$month]);
+        
+        $queryCount = $query->asArray()->count();
+        return (!empty($queryCount)) ? $queryCount: 0 ;     
+    }    
     public function behaviors() {
         return [
             [

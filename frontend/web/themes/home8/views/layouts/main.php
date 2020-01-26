@@ -10,7 +10,6 @@ use frontend\assets\Home8;
 
 use backend\models\Office as Office;
 use backend\models\Blog as Blog;
-use backend\models\Lookup as Lookup;
 use backend\models\ThemeDetail as ThemeDetail;
 use backend\models\Category as Category;
 use backend\models\PageType as PageType;

@@ -76,7 +76,7 @@ class Blog extends BaseBlog
             'id' => 'ID',
             'category_id'       => Yii::$app->params['Attribute_Category'],
             'author_id'         => Yii::$app->params['Attribute_Author'],
-            'title'             => Yii::$app->params['Attribute_Title'],
+            'title'             => 'Judul',
             'cover'             => Yii::$app->params['Attribute_Cover'],
             'url'               => 'Url',
             'content'           => Yii::$app->params['Attribute_Content'],

@@ -9,11 +9,19 @@ use yii\db\ActiveRecord;
 
 use backend\models\base\ApplicantStanding as BaseApplicantStanding;
 
+
 /**
  * This is the model class for table "tx_applicant_standing".
  */
 class ApplicantStanding extends BaseApplicantStanding
 {
+    const FINAL_STATUS_NO               = 1;    
+    const FINAL_STATUS_YES              = 2;    
+    
+    const APPROVAL_STATUS_UNCONFIRM     = 1; 
+    const APPROVAL_STATUS_REJECT        = 2;    
+    const APPROVAL_STATUS_APPROVE       = 3;      
+    
     /**
      * @inheritdoc
      */
@@ -29,6 +37,106 @@ class ApplicantStanding extends BaseApplicantStanding
         ]);
     }
 	
+    public function beforeSave($insert) {
+        if (!parent::beforeSave($insert)) {
+            return false;
+        }
+
+        if ($this->isNewRecord) {
+            $this->final_status = self::FINAL_STATUS_NO;
+            $this->approval_status = self::APPROVAL_STATUS_UNCONFIRM;
+        }
+
+        return true;
+    }    
+    
+    public static function getArrayFinalStatus()
+    {
+        return [
+            //MASTER
+            self::FINAL_STATUS_NO       => 'Belum',
+            self::FINAL_STATUS_YES      => 'Sudah',
+        ];
+    }
+
+    public static function getOneFinalStatus($_module = null)
+    {
+        if($_module)
+        {
+            $arrayModule = self::getArrayFinalStatus();
+            $returnValue = 'NULL';
+            
+            switch ($_module) {
+                case ($_module == self::FINAL_STATUS_NO):
+                    $returnValue = '<span class="label label-danger">'.$arrayModule[$_module].'</span>';
+                    break; 
+                case ($_module == self::FINAL_STATUS_YES):
+                    $returnValue = '<span class="label label-success">'.$arrayModule[$_module].'</span>';
+                    break;                            
+                default:
+                    $returnValue = '<span class="label label-default">'.$arrayModule[$_module].'</span>';                
+            }
+            
+            return $returnValue;
+            
+        }
+        else
+            return;
+    }
+
+    public static function getArrayApprovalStatus()
+    {
+        return [
+            //MASTER
+            self::APPROVAL_STATUS_UNCONFIRM     => 'Menunggu',
+            self::APPROVAL_STATUS_REJECT        => 'Ditolak',
+            self::APPROVAL_STATUS_APPROVE       => 'Disetujui',
+        ];
+    }
+
+    public static function getOneApprovalStatus($_module = null)
+    {
+        if($_module)
+        {
+            $arrayModule = self::getArrayApprovalStatus();
+            $returnValue = 'NULL';
+            
+            switch ($_module) {
+                case ($_module == self::APPROVAL_STATUS_UNCONFIRM):
+                    $returnValue = '<span class="label label-warning">'.$arrayModule[$_module].'</span>';
+                    break;                 
+                case ($_module == self::APPROVAL_STATUS_REJECT):
+                    $returnValue = '<span class="label label-danger">'.$arrayModule[$_module].'</span>';
+                    break; 
+                case ($_module == self::APPROVAL_STATUS_APPROVE):
+                    $returnValue = '<span class="label label-success">'.$arrayModule[$_module].'</span>';
+                    break;                            
+                default:
+                    $returnValue = '<span class="label label-default">'.$arrayModule[$_module].'</span>';                
+            }
+            
+            return $returnValue;            
+        }
+        else
+            return;
+    }    
+    
+    
+    
+    public static function countDaily($yearMonth,$day){
+   
+        $dateFirst      = strtotime($yearMonth.'-'.$day.' 00:00:01');
+        $dateLast       = strtotime($yearMonth.'-'.$day.' 23:59:59');        
+        
+        $query = ApplicantStanding::find()        
+            ->where(['between', 'date_final',  $dateFirst, $dateLast])
+            ->andWhere(['final_status'=>self::FINAL_STATUS_YES]);   
+        //$query->joinWith(['applicant']);
+
+        $queryCount = $query->asArray()->count();
+        return (!empty($queryCount)) ? $queryCount: 0 ;     
+    }        
+    
     /**
      * @inheritdoc
      */
