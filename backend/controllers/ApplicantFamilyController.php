@@ -47,7 +47,7 @@ class ApplicantFamilyController extends Controller
             $searchModel = new ApplicantFamilySearch;
             $dataProvider = $searchModel->search(Yii::$app->request->getQueryParams());
             
-            $familyTypeList          = ArrayHelper::map(Lookup::find()->where(['category' => Yii::$app->params['LookupCategory_FamilyType']])->asArray()->all(), 'id','title');
+            $familyTypeList = ApplicantFamily::getArrayModule();
             
             return $this->render('index', [
                 'dataProvider' => $dataProvider,
@@ -71,12 +71,13 @@ class ApplicantFamilyController extends Controller
         if(Yii::$app->user->can('view-applicant')){
             $model                  = $this->findModel($id);
             $applicantList          = ArrayHelper::map(Applicant::find()->where(['id'=>$model->applicant_id])->asArray()->all(), 'id','title');
-            $familyTypeList         = ArrayHelper::map(Lookup::find()->where(['category' => Yii::$app->params['LookupCategory_FamilyType']])->asArray()->all(), 'id','title');
             $religionList           = ArrayHelper::map(Religion::find()->asArray()->all(), 'id','title');
             $educationalStageList   = ArrayHelper::map(EducationalStage::find()->asArray()->all(), 'id','title');
             $occupationList         = ArrayHelper::map(Occupation::find()->asArray()->all(), 'id','title');
             $incomeList             = ArrayHelper::map(Income::find()->asArray()->all(), 'id','title');
             $citizenshipList        = ArrayHelper::map(Citizenship::find()->asArray()->all(), 'id','title');
+            
+            $familyTypeList         = $familyTypeList = ApplicantFamily::getArrayModule();
             
             if ($model->load(Yii::$app->request->post()) && $model->save()) {
                 return $this->redirect(['view', 'id' => $model->id]);

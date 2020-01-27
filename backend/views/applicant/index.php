@@ -40,7 +40,23 @@ $this->params['breadcrumbs'][] = $this->title;
             'record_number',
             'identity_number',
             'title',
-//            'gender', 
+            [
+                    'attribute' => 'gender_status',
+                    'format'=>'html',
+                    'label' => Yii::$app->params['Attribute_Status'],
+                    'value' => function($model){
+                        if ($model->gender_status)
+                        {return ($model->gender_status!=null) ? $model->getOneGenderStatus($model->gender_status):'-';}
+                        else
+                        {return NULL;}
+                    },
+                    'filterType' => GridView::FILTER_SELECT2,
+                    'filter' => $genderStatusList,
+                    'filterWidgetOptions' => [
+                        'pluginOptions' => ['allowClear' => true],
+                    ],
+                    'filterInputOptions' => ['placeholder' => 'Status', 'id' => 'grid-applicant-search-gender_status']
+            ], 
 //            'birth_place', 
 //            'date_birth', 
 //            'religion_id', 

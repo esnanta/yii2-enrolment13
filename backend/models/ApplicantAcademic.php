@@ -14,6 +14,14 @@ use backend\models\base\ApplicantAcademic as BaseApplicantAcademic;
  */
 class ApplicantAcademic extends BaseApplicantAcademic
 {
+    
+    
+    const TUITION_PAYER_FATHER      = 1; 
+    const TUITION_PAYER_MOTHER      = 2; 
+    const TUITION_PAYER_GUARDIAN    = 3; 
+    const TUITION_PAYER_SELF        = 4; 
+    
+    
     /**
      * @inheritdoc
      */
@@ -35,6 +43,47 @@ class ApplicantAcademic extends BaseApplicantAcademic
         ];        
     }
 	
+    public static function getArrayModule()
+    {
+        return [
+            //MASTER
+            self::TUITION_PAYER_FATHER      => 'Ayah',
+            self::TUITION_PAYER_MOTHER      => 'Ibu', 
+            self::TUITION_PAYER_GUARDIAN    => 'Wali', 
+            self::TUITION_PAYER_SELF        => 'Mandiri', 
+        ];
+    }    
+    
+    public static function getOneModule($_module = null)
+    {
+        if($_module)
+        {
+            $arrayModule = self::getArrayModule();
+            $returnValue = 'NULL';
+            
+            switch ($_module) {
+                case ($_module == self::TUITION_PAYER_FATHER):
+                    $returnValue = '<span class="label label-primary">'.$arrayModule[$_module].'</span>';
+                    break; 
+                case ($_module == self::TUITION_PAYER_MOTHER):
+                    $returnValue = '<span class="label label-success">'.$arrayModule[$_module].'</span>';
+                    break;    
+                case ($_module == self::TUITION_PAYER_GUARDIAN):
+                    $returnValue = '<span class="label label-warning">'.$arrayModule[$_module].'</span>';
+                    break;   
+                case ($_module == self::TUITION_PAYER_SELF):
+                    $returnValue = '<span class="label label-info">'.$arrayModule[$_module].'</span>';
+                    break;                   
+                default:
+                    $returnValue = '<span class="label label-default">'.$arrayModule[$_module].'</span>';                
+            }
+            
+            return $returnValue;            
+        }
+        else
+            return;
+    }    
+    
     /**
      * @inheritdoc
      */

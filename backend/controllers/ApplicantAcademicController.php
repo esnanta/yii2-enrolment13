@@ -71,7 +71,7 @@ class ApplicantAcademicController extends Controller
             $academicYearList       = ArrayHelper::map(AcademicYear::find()->asArray()->all(), 'id','title');
             $residenceList          = ArrayHelper::map(Residence::find()->asArray()->all(), 'id','title');
             $transportationList     = ArrayHelper::map(Transportation::find()->asArray()->all(), 'id','title');
-            $tuitionPayerList       = ArrayHelper::map(Lookup::find()->where(['category' => Yii::$app->params['LookupCategory_TuitionPayer']])->asArray()->all(), 'id','title');
+            $tuitionPayerList       = ApplicantAcademic::getArrayModule();
             
             if ($model->load(Yii::$app->request->post()) && $model->save()) {
                 return $this->redirect(['view', 'id' => $model->id]);

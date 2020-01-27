@@ -43,7 +43,7 @@ $this->params['breadcrumbs'][] = $this->title;
                     [
                         'attribute'=>'family_type', 
                         'format'=>'html',
-                        'value'=> (empty($model->family_type)) ? '-' : $model->familyType->title,
+                        'value'=> (empty($model->family_type)) ? '-' : $model->getOneModule($model->family_type),
                         'type'=>DetailView::INPUT_DROPDOWN_LIST, 
                         'options' => ['id' => 'family_type', 'prompt' => '', 'disabled'=>true],
                         'items' => $familyTypeList,

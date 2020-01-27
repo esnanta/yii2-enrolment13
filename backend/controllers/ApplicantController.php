@@ -51,12 +51,14 @@ class ApplicantController extends Controller
             $searchModel = new ApplicantSearch;
             $dataProvider = $searchModel->search(Yii::$app->request->getQueryParams());
 
-            $userList    = ArrayHelper::map(User::find()->asArray()->all(), 'id','email');
+            $genderStatusList   = Applicant::getArrayGenderStatus();
+            $userList           = ArrayHelper::map(User::find()->asArray()->all(), 'id','email');
 
             return $this->render('index', [
                 'dataProvider' => $dataProvider,
                 'searchModel' => $searchModel,
-                'userList'=>$userList
+                'userList' => $userList,
+                'genderStatusList' => $genderStatusList
             ]);  
         }
         else{
@@ -102,10 +104,10 @@ class ApplicantController extends Controller
             $userList           = ArrayHelper::map(User::find()->asArray()->where(['id'=>$model->user_id])->all(), 'id', 'email');
             $religionList       = ArrayHelper::map(Religion::find()->asArray()->all(), 'id','title');
             $citizenshipList    = ArrayHelper::map(Citizenship::find()->asArray()->all(), 'id','title');
-            $ganderList         = ArrayHelper::map(Lookup::find()->where(['category' => Yii::$app->params['LookupCategory_Gender']])->asArray()->all(), 'id','title');
-            $bloodTypeList      = ArrayHelper::map(Lookup::find()->where(['category' => Yii::$app->params['LookupCategory_BloodType']])->asArray()->all(), 'id','title');
-            $childStatusList    = ArrayHelper::map(Lookup::find()->where(['category' => Yii::$app->params['LookupCategory_ChildStatus']])->asArray()->all(), 'id','title');
-
+            
+            $ganderList         = Applicant::getArrayGenderStatus();
+            $bloodTypeList      = Applicant::getArrayBloodType();
+            $childStatusList    = Applicant::getArrayChildStatus();
 
             $oldFile = $model->getImageFile();
             $oldAvatar = $model->file_name;
@@ -163,7 +165,7 @@ class ApplicantController extends Controller
             $userList           = ArrayHelper::map(User::find()->asArray()->all(), 'id','email');
             $religionList       = ArrayHelper::map(Religion::find()->asArray()->all(), 'id','title');
             $citizenshipList    = ArrayHelper::map(Citizenship::find()->asArray()->all(), 'id','title');
-            $ganderList         = ArrayHelper::map(Lookup::find()->where(['category' => Yii::$app->params['LookupCategory_Gender']])->asArray()->all(), 'id','title');
+            $ganderList         = Applicant::getArrayGenderStatus();
 
             if ($model->load(Yii::$app->request->post()) && $model->save()) {
                 return $this->redirect(['view', 'id' => $model->id]);
@@ -196,7 +198,7 @@ class ApplicantController extends Controller
             $userList       = ArrayHelper::map(User::find()->asArray()->all(), 'id','email');
             $religionList       = ArrayHelper::map(Religion::find()->asArray()->all(), 'id','title');
             $citizenshipList    = ArrayHelper::map(Citizenship::find()->asArray()->all(), 'id','title');
-            $ganderList         = ArrayHelper::map(Lookup::find()->where(['category' => Yii::$app->params['LookupCategory_Gender']])->asArray()->all(), 'id','title');
+            $ganderList         = Applicant::getArrayGenderStatus();
 
             if ($model->load(Yii::$app->request->post()) && $model->save()) {
                 return $this->redirect(['view', 'id' => $model->id]);

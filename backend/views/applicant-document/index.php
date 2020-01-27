@@ -63,7 +63,7 @@ $this->params['breadcrumbs'][] = $this->title;
                     'filterWidgetOptions' => [
                         'pluginOptions' => ['allowClear' => true],
                     ],
-                    'filterInputOptions' => ['placeholder' => 'Dokumen', 'id' => 'grid-outlet-search-document_id']
+                    'filterInputOptions' => ['placeholder' => 'Dokumen', 'id' => 'grid-applicant-document-search-document_id']
             ],
             'quantity',
             [
@@ -72,16 +72,16 @@ $this->params['breadcrumbs'][] = $this->title;
                     'label' => Yii::$app->params['Attribute_Status'],
                     'value' => function($model){
                         if ($model->document_status)
-                        {return ($model->document_status!=null) ? $model->documentStatus->getLabel():'-';}
+                        {return ($model->document_status!=null) ? $model->getOneModule($model->document_status):'-';}
                         else
                         {return NULL;}
                     },
                     'filterType' => GridView::FILTER_SELECT2,
-                    'filter' => $yesNoList,
+                    'filter' => $documentStatusList,
                     'filterWidgetOptions' => [
                         'pluginOptions' => ['allowClear' => true],
                     ],
-                    'filterInputOptions' => ['placeholder' => 'Status', 'id' => 'grid-outlet-search-document_status']
+                    'filterInputOptions' => ['placeholder' => 'Status', 'id' => 'grid-applicant-document-search-document_status']
             ],
             [
                 'class' => 'common\widgets\ActionColumn',

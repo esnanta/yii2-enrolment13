@@ -55,7 +55,7 @@ $this->params['breadcrumbs'][] = $this->title;
                     'label' => Yii::$app->params['Attribute_Type'],
                     'value' => function($model){
                         if ($model->family_type)
-                        {return ($model->family_type!=null) ? $model->familyType->getLabel():'-';}
+                        {return ($model->family_type!=null) ? $model->getOneModule($model->family_type):'-';}
                         else
                         {return NULL;}
                     },

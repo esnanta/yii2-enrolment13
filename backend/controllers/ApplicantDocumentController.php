@@ -53,13 +53,13 @@ class ApplicantDocumentController extends Controller
             $dataProvider = $searchModel->search(Yii::$app->request->getQueryParams());
 
             $documentList       = ArrayHelper::map(Document::find()->asArray()->all(), 'id','title');
-            $yesNoList          = ArrayHelper::map(Lookup::find()->where(['category' => Yii::$app->params['LookupCategory_YesNo']])->asArray()->all(), 'id','title');
+            $documentStatusList = ApplicantDocument::getArrayModule();
 
             return $this->render('index', [
                 'dataProvider' => $dataProvider,
                 'searchModel' => $searchModel,
                 'documentList' => $documentList,
-                'yesNoList' => $yesNoList
+                'documentStatusList' => $documentStatusList
             ]);
         }
         else{

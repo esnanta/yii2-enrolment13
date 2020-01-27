@@ -11,3 +11,50 @@ UPDATE tx_applicant_standing SET final_status = 2 WHERE final_status = 3;
 
 UPDATE tx_applicant_standing SET approval_status = 1 WHERE approval_status = 2;
 UPDATE tx_applicant_standing SET approval_status = 2 WHERE approval_status = 3;
+
+
+ALTER TABLE `tx_applicant_family` 
+	DROP FOREIGN KEY `FK_tx_applicant_family_type`;
+
+UPDATE tx_applicant_family SET family_type = 1 WHERE family_type = 28;
+UPDATE tx_applicant_family SET family_type = 2 WHERE family_type = 29;
+UPDATE tx_applicant_family SET family_type = 3 WHERE family_type = 30;
+
+
+ALTER TABLE `tx_applicant_document` 
+	DROP FOREIGN KEY `FK_tx_applicant_document_lookup_status`;
+
+ALTER TABLE `tx_applicant_almamater` 
+	DROP FOREIGN KEY `FK_tx_applicant_almamater_school_status`;
+
+UPDATE tx_applicant_almamater SET school_status = 1 WHERE school_status = 26;
+UPDATE tx_applicant_almamater SET school_status = 2 WHERE school_status = 27;
+
+
+ALTER TABLE `tx_applicant_academic` 
+	DROP FOREIGN KEY `FK_tx_applicant_academic_tuition`;
+
+UPDATE tx_applicant_academic SET tuition_payer_status = 1 WHERE tuition_payer_status = 22;
+UPDATE tx_applicant_academic SET tuition_payer_status = 2 WHERE tuition_payer_status = 23;
+UPDATE tx_applicant_academic SET tuition_payer_status = 3 WHERE tuition_payer_status = 24;
+UPDATE tx_applicant_academic SET tuition_payer_status = 4 WHERE tuition_payer_status = 25;
+
+
+ALTER TABLE `tx_applicant` 
+	DROP FOREIGN KEY `FK_tx_applicant_gender`,
+        DROP FOREIGN KEY `FK_tx_applicant_blood_type`,
+        DROP FOREIGN KEY `FK_tx_applicant_child_status`;
+
+UPDATE tx_applicant SET gender_status = 1 WHERE gender_status = 11;
+UPDATE tx_applicant SET gender_status = 2 WHERE gender_status = 12;
+
+UPDATE tx_applicant SET blood_type = 1 WHERE blood_type = 18; //A
+UPDATE tx_applicant SET blood_type = 2 WHERE blood_type = 19; //B
+UPDATE tx_applicant SET blood_type = 3 WHERE blood_type = 20; //AB
+UPDATE tx_applicant SET blood_type = 4 WHERE blood_type = 21; //O
+
+UPDATE tx_applicant SET child_status = 1 WHERE child_status = 15; //kandung
+UPDATE tx_applicant SET child_status = 2 WHERE child_status = 16; //tiri
+UPDATE tx_applicant SET child_status = 3 WHERE child_status = 17; //angkat
+
+

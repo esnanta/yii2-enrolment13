@@ -14,6 +14,10 @@ use common\helper\Helper as Helper;
  */
 class ApplicantAlmamater extends BaseApplicantAlmamater
 {
+    
+    const SCHOOL_STATUS_NATIONAL    = 1; 
+    const SCHOOL_STATUS_PRIVATE     = 2;     
+    
     /**
      * @inheritdoc
      */
@@ -35,6 +39,39 @@ class ApplicantAlmamater extends BaseApplicantAlmamater
         ];   
     }
 	
+    public static function getArrayModule()
+    {
+        return [
+            //MASTER
+            self::SCHOOL_STATUS_NATIONAL   => 'Negeri',
+            self::SCHOOL_STATUS_PRIVATE    => 'Swasta', 
+        ];
+    }    
+    
+    public static function getOneModule($_module = null)
+    {
+        if($_module)
+        {
+            $arrayModule = self::getArrayModule();
+            $returnValue = 'NULL';
+            
+            switch ($_module) {
+                case ($_module == self::SCHOOL_STATUS_NATIONAL):
+                    $returnValue = '<span class="label label-primary">'.$arrayModule[$_module].'</span>';
+                    break; 
+                case ($_module == self::SCHOOL_STATUS_PRIVATE):
+                    $returnValue = '<span class="label label-success">'.$arrayModule[$_module].'</span>';
+                    break;                    
+                default:
+                    $returnValue = '<span class="label label-default">'.$arrayModule[$_module].'</span>';                
+            }
+            
+            return $returnValue;            
+        }
+        else
+            return;
+    }       
+    
     public function beforeSave($insert) {
         if (!parent::beforeSave($insert)) {
             return false;

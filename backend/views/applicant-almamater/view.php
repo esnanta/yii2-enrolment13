@@ -76,7 +76,7 @@ $this->params['breadcrumbs'][] = $this->title;
                     [
                         'attribute'=>'school_status', 
                         'format'=>'html',
-                        'value'=> (empty($model->school_status)) ? '-' : Html::a($model->schoolStatus->title, $model->schoolStatus->getUrl()),
+                        'value'=> (empty($model->school_status)) ? '-' : $model->getOneModule($model->school_status),
                         'type'=>DetailView::INPUT_DROPDOWN_LIST, 
                         'options' => ['id' => 'school_status', 'prompt' => '', 'disabled'=>false],
                         'items' => $schoolStatusList,

@@ -54,7 +54,7 @@ $this->params['breadcrumbs'][] = $this->title;
             [
                 'attribute'=>'document_status', 
                 'format'=>'html',
-                'value'=> (empty($model->document_status)) ? '-' : $model->documentStatus->title,
+                'value'=> (empty($model->document_status)) ? '-' : $model->getOneModule($model->document_status),
                 'type'=>DetailView::INPUT_DROPDOWN_LIST, 
                 'options' => ['id' => 'document_status', 'prompt' => '', 'disabled'=>false],
                 'items' => $documentStatusList,

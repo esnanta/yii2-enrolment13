@@ -27,6 +27,25 @@ class Applicant extends BaseApplicant
     public $url;
     public static $path='/uploads/applicant';     
     
+    const GENDER_STATUS_MALE        = 1;    
+    const GENDER_STATUS_FEMALE      = 2;    
+    
+    const BLOOD_TYPE_A              = 1; 
+    const BLOOD_TYPE_B              = 2; 
+    const BLOOD_TYPE_AB             = 3; 
+    const BLOOD_TYPE_O              = 4;     
+    
+    const CHILD_STATUS_BIOLOGICAL   = 1; 
+    const CHILD_STATUS_STEP         = 2;      
+    const CHILD_STATUS_ADOPTED      = 3;    
+    
+    const FINAL_STATUS_NO               = 1;    
+    const FINAL_STATUS_YES              = 2;    
+    
+    const APPROVAL_STATUS_UNCONFIRM     = 1; 
+    const APPROVAL_STATUS_REJECT        = 2;    
+    const APPROVAL_STATUS_APPROVE       = 3;        
+    
     /**
      * @inheritdoc
      */
@@ -46,7 +65,7 @@ class Applicant extends BaseApplicant
             [['verlock'], 'mootensai\components\OptimisticLockValidator']  
         ];        
     }
-	 
+	  
     public function beforeSave($insert) {
         if (!parent::beforeSave($insert)) {
             return false;
@@ -264,4 +283,184 @@ class Applicant extends BaseApplicant
             ],
         ];
     } 
+    
+    
+    
+    
+    public static function getArrayGenderStatus()
+    {
+        return [
+            //MASTER
+            self::GENDER_STATUS_MALE       => 'Laki-laki',
+            self::GENDER_STATUS_FEMALE     => 'Perempuan',
+        ];
+    }
+
+    public static function getOneGenderStatus($_module = null)
+    {
+        if($_module)
+        {
+            $arrayModule = self::getArrayGenderStatus();
+            $returnValue = 'NULL';
+            
+            switch ($_module) {
+                case ($_module == self::GENDER_STATUS_MALE):
+                    $returnValue = '<span class="label label-primary">'.$arrayModule[$_module].'</span>';
+                    break; 
+                case ($_module == self::GENDER_STATUS_FEMALE):
+                    $returnValue = '<span class="label label-info">'.$arrayModule[$_module].'</span>';
+                    break;                            
+                default:
+                    $returnValue = '<span class="label label-default">'.$arrayModule[$_module].'</span>';                
+            }
+            
+            return $returnValue;
+            
+        }
+        else
+            return;
+    }    
+    
+    public static function getArrayBloodType()
+    {
+        return [
+            self::BLOOD_TYPE_A      => 'A',
+            self::BLOOD_TYPE_B      => 'B',
+            self::BLOOD_TYPE_AB     => 'AB',
+            self::BLOOD_TYPE_O      => 'O',
+        ];
+    }
+
+    public static function getOneBloodType($_module = null){
+        if($_module){
+            $arrayModule = self::getArrayBloodType();
+            $returnValue = 'NULL';
+            
+            switch ($_module) {
+                case ($_module == self::BLOOD_TYPE_A):
+                    $returnValue = '<span class="label label-primary">'.$arrayModule[$_module].'</span>';
+                    break; 
+                case ($_module == self::BLOOD_TYPE_B):
+                    $returnValue = '<span class="label label-success">'.$arrayModule[$_module].'</span>';
+                    break;   
+                case ($_module == self::BLOOD_TYPE_AB):
+                    $returnValue = '<span class="label label-warning">'.$arrayModule[$_module].'</span>';
+                    break;  
+                case ($_module == self::BLOOD_TYPE_O):
+                    $returnValue = '<span class="label label-danger">'.$arrayModule[$_module].'</span>';
+                    break;                  
+                default:
+                    $returnValue = '<span class="label label-default">'.$arrayModule[$_module].'</span>';                
+            }
+            return $returnValue;
+        }
+        else
+            return;
+    }     
+    
+    
+    public static function getArrayChildStatus()
+    {
+        return [
+            self::CHILD_STATUS_BIOLOGICAL   => 'Anak Kandung',
+            self::CHILD_STATUS_STEP         => 'Anak Tiri',
+            self::CHILD_STATUS_ADOPTED      => 'Anak Angkat',
+        ];
+    }
+
+    public static function getOneChildStatus($_module = null){
+        if($_module){
+            $arrayModule = self::getArrayChildStatus();
+            $returnValue = 'NULL';
+            
+            switch ($_module) {
+                case ($_module == self::CHILD_STATUS_BIOLOGICAL):
+                    $returnValue = '<span class="label label-primary">'.$arrayModule[$_module].'</span>';
+                    break; 
+                case ($_module == self::CHILD_STATUS_STEP):
+                    $returnValue = '<span class="label label-info">'.$arrayModule[$_module].'</span>';
+                    break;   
+                case ($_module == self::CHILD_STATUS_ADOPTED):
+                    $returnValue = '<span class="label label-success">'.$arrayModule[$_module].'</span>';
+                    break;                 
+                default:
+                    $returnValue = '<span class="label label-default">'.$arrayModule[$_module].'</span>';                
+            }
+            return $returnValue;
+        }
+        else
+            return;
+    }    
+    
+    public static function getArrayFinalStatus()
+    {
+        return [
+            //MASTER
+            self::FINAL_STATUS_NO       => 'Belum',
+            self::FINAL_STATUS_YES      => 'Sudah',
+        ];
+    }
+
+    public static function getOneFinalStatus($_module = null)
+    {
+        if($_module)
+        {
+            $arrayModule = self::getArrayFinalStatus();
+            $returnValue = 'NULL';
+            
+            switch ($_module) {
+                case ($_module == self::FINAL_STATUS_NO):
+                    $returnValue = '<span class="label label-danger">'.$arrayModule[$_module].'</span>';
+                    break; 
+                case ($_module == self::FINAL_STATUS_YES):
+                    $returnValue = '<span class="label label-success">'.$arrayModule[$_module].'</span>';
+                    break;                            
+                default:
+                    $returnValue = '<span class="label label-default">'.$arrayModule[$_module].'</span>';                
+            }
+            
+            return $returnValue;
+            
+        }
+        else
+            return;
+    }
+
+    public static function getArrayApprovalStatus()
+    {
+        return [
+            //MASTER
+            self::APPROVAL_STATUS_UNCONFIRM     => 'Menunggu',
+            self::APPROVAL_STATUS_REJECT        => 'Ditolak',
+            self::APPROVAL_STATUS_APPROVE       => 'Disetujui',
+        ];
+    }
+
+    public static function getOneApprovalStatus($_module = null)
+    {
+        if($_module)
+        {
+            $arrayModule = self::getArrayApprovalStatus();
+            $returnValue = 'NULL';
+            
+            switch ($_module) {
+                case ($_module == self::APPROVAL_STATUS_UNCONFIRM):
+                    $returnValue = '<span class="label label-warning">'.$arrayModule[$_module].'</span>';
+                    break;                 
+                case ($_module == self::APPROVAL_STATUS_REJECT):
+                    $returnValue = '<span class="label label-danger">'.$arrayModule[$_module].'</span>';
+                    break; 
+                case ($_module == self::APPROVAL_STATUS_APPROVE):
+                    $returnValue = '<span class="label label-success">'.$arrayModule[$_module].'</span>';
+                    break;                            
+                default:
+                    $returnValue = '<span class="label label-default">'.$arrayModule[$_module].'</span>';                
+            }
+            
+            return $returnValue;            
+        }
+        else
+            return;
+    }        
+    
 }

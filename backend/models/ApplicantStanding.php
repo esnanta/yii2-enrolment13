@@ -120,23 +120,7 @@ class ApplicantStanding extends BaseApplicantStanding
         else
             return;
     }    
-    
-    
-    
-    public static function countDaily($yearMonth,$day){
-   
-        $dateFirst      = strtotime($yearMonth.'-'.$day.' 00:00:01');
-        $dateLast       = strtotime($yearMonth.'-'.$day.' 23:59:59');        
-        
-        $query = ApplicantStanding::find()        
-            ->where(['between', 'date_final',  $dateFirst, $dateLast])
-            ->andWhere(['final_status'=>self::FINAL_STATUS_YES]);   
-        //$query->joinWith(['applicant']);
 
-        $queryCount = $query->asArray()->count();
-        return (!empty($queryCount)) ? $queryCount: 0 ;     
-    }        
-    
     /**
      * @inheritdoc
      */
@@ -174,5 +158,53 @@ class ApplicantStanding extends BaseApplicantStanding
                 ],
             ],
         ];
+    } 
+    
+    
+    public static function countFinal($yearMonth,$day){
+   
+        $dateFirst      = strtotime($yearMonth.'-'.$day.' 00:00:01');
+        $dateLast       = strtotime($yearMonth.'-'.$day.' 23:59:59');        
+        
+        $query = ApplicantStanding::find()        
+            ->where(['between', 'date_final',  $dateFirst, $dateLast])
+            ->andWhere(['final_status'=>self::FINAL_STATUS_YES]);   
+
+        $queryCount = $query->asArray()->count();
+        return (!empty($queryCount)) ? $queryCount: 0 ;     
+    }  
+    
+    public static function countGender($_genderStatus){
+
+        $query = ApplicantStanding::find()        
+            ->where(['gender_status'=>$_genderStatus])
+            ->andWhere(['final_status'=>self::FINAL_STATUS_YES]);   
+        $query->joinWith(['applicant']);
+
+        $queryCount = $query->asArray()->count();
+        return (!empty($queryCount)) ? $queryCount: 0 ;     
+    }       
+    
+    public static function countChildStatus($_childStatus){
+
+        $query = ApplicantStanding::find()        
+            ->where(['child_status'=>$_childStatus])
+            ->andWhere(['final_status'=>self::FINAL_STATUS_YES]);   
+        $query->joinWith(['applicant']);
+
+        $queryCount = $query->asArray()->count();
+        return (!empty($queryCount)) ? $queryCount: 0 ;     
     }      
+    
+    public static function countSchoolStatus($_childStatus){
+
+        $query = ApplicantStanding::find()        
+            ->where(['child_status'=>$_childStatus])
+            ->andWhere(['final_status'=>self::FINAL_STATUS_YES]);   
+        $query->joinWith(['applicant']);
+
+        $queryCount = $query->asArray()->count();
+        return (!empty($queryCount)) ? $queryCount: 0 ;     
+    }       
+    
 }

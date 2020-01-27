@@ -147,7 +147,7 @@ $this->params['breadcrumbs'][] = $this->title;
                     [
                         'attribute'=>'tuition_payer_status', 
                         'format'=>'html',
-                        'value'=> (empty($model->tuition_payer_status)) ? '-' : $model->tuitionPayerStatus->title,
+                        'value'=> (empty($model->tuition_payer_status)) ? '-' : $model->getOneModule($model->tuition_payer_status),
                         'type'=>DetailView::INPUT_DROPDOWN_LIST, 
                         'options' => ['id' => 'tuition_payer_status', 'prompt' => '', 'disabled'=>false],
                         'items' => $tuitionPayerList,

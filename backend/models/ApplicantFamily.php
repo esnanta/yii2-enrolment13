@@ -14,6 +14,49 @@ use backend\models\base\ApplicantFamily as BaseApplicantFamily;
  */
 class ApplicantFamily extends BaseApplicantFamily
 {
+    
+    const FAMILY_TYPE_FATHER        = 1; 
+    const FAMILY_TYPE_MOTHER        = 2;    
+    const FAMILY_TYPE_GUARDIAN      = 3;     
+    
+    
+    public static function getArrayModule()
+    {
+        return [
+            //MASTER
+            self::FAMILY_TYPE_FATHER     => 'Ayah',
+            self::FAMILY_TYPE_MOTHER     => 'Ibu', 
+            self::FAMILY_TYPE_GUARDIAN   => 'Wali', 
+        ];
+    }    
+    
+    public static function getOneModule($_module = null)
+    {
+        if($_module)
+        {
+            $arrayModule = self::getArrayModule();
+            $returnValue = 'NULL';
+            
+            switch ($_module) {
+                case ($_module == self::FAMILY_TYPE_FATHER):
+                    $returnValue = '<span class="label label-primary">'.$arrayModule[$_module].'</span>';
+                    break; 
+                case ($_module == self::FAMILY_TYPE_MOTHER):
+                    $returnValue = '<span class="label label-success">'.$arrayModule[$_module].'</span>';
+                    break;   
+                case ($_module == self::FAMILY_TYPE_GUARDIAN):
+                    $returnValue = '<span class="label label-warning">'.$arrayModule[$_module].'</span>';
+                    break;                  
+                default:
+                    $returnValue = '<span class="label label-default">'.$arrayModule[$_module].'</span>';                
+            }
+            
+            return $returnValue;            
+        }
+        else
+            return;
+    }        
+    
     /**
      * @inheritdoc
      */

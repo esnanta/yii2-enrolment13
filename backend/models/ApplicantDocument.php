@@ -25,7 +25,11 @@ class ApplicantDocument extends BaseApplicantDocument
     //END HANYA UNTUK INFO DI VIEW BACKEND    
     
     
-    public static $path='/uploads/document';    
+    public static $path='/uploads/document';
+
+    const DOCUMENT_TYPE_NO      = 1; 
+    const DOCUMENT_TYPE_YES     = 2; 
+    
     /**
      * @inheritdoc
      */
@@ -45,6 +49,39 @@ class ApplicantDocument extends BaseApplicantDocument
         ];        
     }
 
+    public static function getArrayModule()
+    {
+        return [
+            //MASTER
+            self::DOCUMENT_TYPE_NO     => 'Belum',
+            self::DOCUMENT_TYPE_YES    => 'Sudah', 
+        ];
+    }    
+    
+    public static function getOneModule($_module = null)
+    {
+        if($_module)
+        {
+            $arrayModule = self::getArrayModule();
+            $returnValue = 'NULL';
+            
+            switch ($_module) {
+                case ($_module == self::DOCUMENT_TYPE_NO):
+                    $returnValue = '<span class="label label-danger">'.$arrayModule[$_module].'</span>';
+                    break; 
+                case ($_module == self::DOCUMENT_TYPE_YES):
+                    $returnValue = '<span class="label label-success">'.$arrayModule[$_module].'</span>';
+                    break;                    
+                default:
+                    $returnValue = '<span class="label label-default">'.$arrayModule[$_module].'</span>';                
+            }
+            
+            return $returnValue;            
+        }
+        else
+            return;
+    }        
+    
     /**
      * @inheritdoc
      */

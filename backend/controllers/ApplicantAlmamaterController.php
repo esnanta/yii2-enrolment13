@@ -43,11 +43,13 @@ class ApplicantAlmamaterController extends Controller
             $dataProvider           = $searchModel->search(Yii::$app->request->getQueryParams());
             
             $educationalStageList   = ArrayHelper::map(EducationalStage::find()->asArray()->all(), 'id','title');
+            $schoolStatusList       = ApplicantAlmamater::getArrayModule();
             
             return $this->render('index', [
                 'dataProvider' => $dataProvider,
                 'searchModel' => $searchModel,
-                'educationalStageList' => $educationalStageList
+                'educationalStageList' => $educationalStageList,
+                'schoolStatusList' => $schoolStatusList
             ]);      
         }
         else{
@@ -67,7 +69,7 @@ class ApplicantAlmamaterController extends Controller
             $model                  = $this->findModel($id);
             $applicantList          = ArrayHelper::map(Applicant::find()->where(['id'=>$model->applicant_id])->asArray()->all(), 'id','title');
             $educationalStageList   = ArrayHelper::map(EducationalStage::find()->asArray()->all(), 'id','title');
-            $schoolStatusList       = ArrayHelper::map(Lookup::find()->where(['category' => Yii::$app->params['LookupCategory_SchoolStatus']])->asArray()->all(), 'id','title');
+            $schoolStatusList       = ApplicantAlmamater::getArrayModule();
             
             if ($model->load(Yii::$app->request->post()) && $model->save()) {
                 return $this->redirect(['view', 'id' => $model->id]);

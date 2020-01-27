@@ -43,7 +43,7 @@ $this->params['breadcrumbs'][] = $this->title;
                     [
                         'attribute'=>'final_status', 
                         'format'=>'html',
-                        'value'=> (empty($model->final_status)) ? '-' : $model->finalStatus->title,
+                        'value'=> (empty($model->final_status)) ? '-' : $model->getOneFinalStatus($model->final_status),
                         'type'=>DetailView::INPUT_DROPDOWN_LIST, 
                         'options' => ['id' => 'final_status', 'prompt' => '', 'disabled'=>false],
                         'items' => $finalStatusList,
@@ -68,7 +68,7 @@ $this->params['breadcrumbs'][] = $this->title;
                     [
                         'attribute'=>'approval_status', 
                         'format'=>'html',
-                        'value'=> (empty($model->approval_status)) ? '-' : $model->approvalStatus->title,
+                        'value'=> (empty($model->approval_status)) ? '-' : $model->getOneApprovalStatus($model->approval_status),
                         'type'=>DetailView::INPUT_DROPDOWN_LIST, 
                         'options' => ['id' => 'approval_status', 'prompt' => '', 'disabled'=>false],
                         'items' => $approvalStatusList,

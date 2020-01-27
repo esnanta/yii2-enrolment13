@@ -65,6 +65,23 @@ $this->params['breadcrumbs'][] = $this->title;
                 'filterInputOptions'=>['placeholder'=>''],
                 'format'=>'raw'
             ],  
+            [
+                    'attribute' => 'school_status',
+                    'format'=>'html',
+                    'label' => Yii::$app->params['Attribute_Status'],
+                    'value' => function($model){
+                        if ($model->school_status)
+                        {return ($model->school_status!=null) ? $model->getOneModule($model->school_status):'-';}
+                        else
+                        {return NULL;}
+                    },
+                    'filterType' => GridView::FILTER_SELECT2,
+                    'filter' => $schoolStatusList,
+                    'filterWidgetOptions' => [
+                        'pluginOptions' => ['allowClear' => true],
+                    ],
+                    'filterInputOptions' => ['placeholder' => 'Status', 'id' => 'grid-outlet-search-document_status']
+            ],                        
 //            'educational_stage_id', 
 //            'school_status', 
 //            'date_graduation', 

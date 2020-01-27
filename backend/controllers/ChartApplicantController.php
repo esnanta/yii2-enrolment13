@@ -30,7 +30,7 @@ class ChartApplicantController extends Controller
         '10','11','12',
     ];    
     
-    public function actionDaily()
+    public function actionFinal()
     {
         ini_set('max_execution_time', 1200);//15 minutes
 
@@ -44,13 +44,13 @@ class ChartApplicantController extends Controller
         if ($model->load(Yii::$app->request->post())) {
             foreach($this->dayList as $i => $day){
                 $dataset[] = Applicant::countDaily($model->option_year, $day);
-                $datasetFinal[] = ApplicantStanding::countDaily($model->option_year, $day);
+                $datasetFinal[] = ApplicantStanding::countFinal($model->option_year, $day);
             }                      
         }
         else{
             foreach($this->dayList as $i => $day){
                 $dataset[] = Applicant::countDaily($currYearMonth, $day);
-                $datasetFinal[] = ApplicantStanding::countDaily($model->option_year, $day);
+                $datasetFinal[] = ApplicantStanding::countFinal($model->option_year, $day);
             }                           
         }
         
@@ -63,9 +63,38 @@ class ChartApplicantController extends Controller
                 'datasetFinal'=>$datasetFinal
             ]
         );        
-
     }
     
+    public function actionGender()
+    {
+        ini_set('max_execution_time', 1200);//15 minutes
+       
+        $datasetMale[] = ApplicantStanding::countGender(Applicant::GENDER_STATUS_MALE);
+        $datasetFemale[] = ApplicantStanding::countGender(Applicant::GENDER_STATUS_FEMALE);
 
+        return $this->render(
+            'view_gender',[
+                'datasetMale'=>$datasetMale,
+                'datasetFemale'=>$datasetFemale
+            ]
+        );        
+    }    
+    
+    public function actionChildStatus()
+    {
+        ini_set('max_execution_time', 1200);//15 minutes
+       
+        $datasetBiological[] = ApplicantStanding::countChildStatus(Applicant::CHILD_STATUS_BIOLOGICAL);
+        $datasetAdopted[] = ApplicantStanding::countChildStatus(Applicant::CHILD_STATUS_ADOPTED);
+        $datasetStep[] = ApplicantStanding::countChildStatus(Applicant::CHILD_STATUS_STEP);
+
+        return $this->render(
+            'view_child_status',[
+                'datasetBiological'=>$datasetBiological,
+                'datasetAdopted'=>$datasetAdopted,
+                'datasetStep'=>$datasetStep
+            ]
+        );        
+    }      
 }
 
