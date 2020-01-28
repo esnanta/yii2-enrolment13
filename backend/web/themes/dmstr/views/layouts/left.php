@@ -83,7 +83,7 @@
                             'icon' => 'area-chart',
                             'url' => ['#'],
                             'items' => [   
-                                
+                              
                                 [
                                     'label' => 'Bio',
                                     'icon' => 'caret-right',
@@ -92,19 +92,20 @@
                                         ['label' => 'Finalisasi', 'icon' => 'angle-right', 'url' => ['/chart-applicant/final'],],
                                         ['label' => 'Jenis Kelamin', 'icon' => 'angle-right', 'url' => ['/chart-applicant/gender'],],
                                         ['label' => 'Status Anak', 'icon' => 'angle-right', 'url' => ['/chart-applicant/child-status'],],
-                                    ]
-                                ],                                
-                            [
-                                    'label' => 'Bio',
-                                    'icon' => 'caret-right',
-                                    'url' => ['#'],
-                                    'items' => [
-                                        ['label' => 'Finalisasi', 'icon' => 'angle-right', 'url' => ['/chart-applicant/final'],],
-                                        ['label' => 'Jenis Kelamin', 'icon' => 'angle-right', 'url' => ['/chart-applicant/gender'],],
-                                        ['label' => 'Status Anak', 'icon' => 'angle-right', 'url' => ['/chart-applicant/child-status'],],
+                                        ['label' => 'Status Approval', 'icon' => 'angle-right', 'url' => ['/chart-applicant/approval-status'],],
                                     ]
                                 ],                                 
 
+                                [
+                                    'label' => 'Almamater',
+                                    'icon' => 'caret-right',
+                                    'url' => ['#'],
+                                    'items' => [
+                                        ['label' => 'Status Sekolah', 'icon' => 'angle-right', 'url' => ['/chart-applicant-almamater/school-status'],],
+                                    ]
+                                ],                                      
+                                
+                                
                             ]
 
                         ],                         

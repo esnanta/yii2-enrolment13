@@ -176,6 +176,7 @@ return [
     'Attribute_AssemblyType'            => 'Jenis',
     'Attribute_AssemblyCost'            => 'Biaya Pasang',
     'Attribute_ApprovalStatus'          => 'Approval',
+    'Attribute_ApprovedBy'              => 'Disetujui Oleh',
     
     'Attribute_BirthCertificateNumber'  => 'No Akte Kelahiran',
     'Attribute_BillingStatus'           => 'Tagihan',

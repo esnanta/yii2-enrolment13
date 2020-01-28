@@ -48,13 +48,13 @@ ALTER TABLE `tx_applicant`
 UPDATE tx_applicant SET gender_status = 1 WHERE gender_status = 11;
 UPDATE tx_applicant SET gender_status = 2 WHERE gender_status = 12;
 
-UPDATE tx_applicant SET blood_type = 1 WHERE blood_type = 18; //A
-UPDATE tx_applicant SET blood_type = 2 WHERE blood_type = 19; //B
-UPDATE tx_applicant SET blood_type = 3 WHERE blood_type = 20; //AB
-UPDATE tx_applicant SET blood_type = 4 WHERE blood_type = 21; //O
+UPDATE tx_applicant SET blood_type = 1 WHERE blood_type = 18; 
+UPDATE tx_applicant SET blood_type = 2 WHERE blood_type = 19; 
+UPDATE tx_applicant SET blood_type = 3 WHERE blood_type = 20; 
+UPDATE tx_applicant SET blood_type = 4 WHERE blood_type = 21; 
 
-UPDATE tx_applicant SET child_status = 1 WHERE child_status = 15; //kandung
-UPDATE tx_applicant SET child_status = 2 WHERE child_status = 16; //tiri
-UPDATE tx_applicant SET child_status = 3 WHERE child_status = 17; //angkat
+UPDATE tx_applicant SET child_status = 1 WHERE child_status = 15; 
+UPDATE tx_applicant SET child_status = 2 WHERE child_status = 16; 
+UPDATE tx_applicant SET child_status = 3 WHERE child_status = 17; 
 
 

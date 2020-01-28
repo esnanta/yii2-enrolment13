@@ -22,30 +22,31 @@ use yii\helpers\FileHelper;
  */
 class Applicant extends BaseApplicant
 {
-    
+
     public $image;
     public $url;
-    public static $path='/uploads/applicant';     
-    
-    const GENDER_STATUS_MALE        = 1;    
-    const GENDER_STATUS_FEMALE      = 2;    
-    
-    const BLOOD_TYPE_A              = 1; 
-    const BLOOD_TYPE_B              = 2; 
-    const BLOOD_TYPE_AB             = 3; 
-    const BLOOD_TYPE_O              = 4;     
-    
-    const CHILD_STATUS_BIOLOGICAL   = 1; 
-    const CHILD_STATUS_STEP         = 2;      
-    const CHILD_STATUS_ADOPTED      = 3;    
-    
-    const FINAL_STATUS_NO               = 1;    
-    const FINAL_STATUS_YES              = 2;    
-    
-    const APPROVAL_STATUS_UNCONFIRM     = 1; 
-    const APPROVAL_STATUS_REJECT        = 2;    
-    const APPROVAL_STATUS_APPROVE       = 3;        
-    
+    public static $path='/uploads/applicant';
+
+    const GENDER_STATUS_MALE            = 1;
+    const GENDER_STATUS_FEMALE          = 2;
+
+    const BLOOD_TYPE_A                  = 1;
+    const BLOOD_TYPE_B                  = 2;
+    const BLOOD_TYPE_AB                 = 3;
+    const BLOOD_TYPE_O                  = 4;
+
+    const CHILD_STATUS_BIOLOGICAL       = 1;
+    const CHILD_STATUS_STEP             = 2;
+    const CHILD_STATUS_ADOPTED          = 3;
+
+    const FINAL_STATUS_NO               = 1;
+    const FINAL_STATUS_YES              = 2;
+
+    const APPROVAL_STATUS_UNCONFIRM     = 1;
+    const APPROVAL_STATUS_APPROVE       = 2;
+    const APPROVAL_STATUS_REJECT        = 3;
+  
+
     /**
      * @inheritdoc
      */
@@ -53,37 +54,43 @@ class Applicant extends BaseApplicant
     {
         return [
             //TAMBAHAN
-            [['image'], 'file', 'extensions' => 'jpg, gif, png, jpeg', 'maxSize' => (1024 * 1024), 'tooBig' => 'Limit is 1Mb'],             
+            [['image'], 'file', 'extensions' => 'jpg, gif, png, jpeg', 'maxSize' => (1024 * 1024), 'tooBig' => 'Limit is 1Mb'],
 
-            [['user_id', 'gender_status', 'date_birth', 'religion_id', 'citizenship_id', 'blood_type', 'height', 'weight', 'child_status', 'create_time', 'update_time', 'create_by', 'update_by', 'verlock'], 'integer'],
+            [['user_id', 'gender_status', 'date_birth', 'religion_id', 'citizenship_id', 'blood_type', 'height', 'weight', 'child_status', 'final_status', 'date_final', 'approval_status', 'date_approval', 'approved_by', 'create_time', 'update_time', 'create_by', 'update_by', 'verlock'], 'integer'],
             [['hobby', 'illness', 'disablility', 'description'], 'string'],
             [['record_number'], 'string', 'max' => 15],
-            [['identity_number', 'birth_place', 'address_street', 'address_village', 'address_sub_district', 'address_city', 'address_province', 'phone_number'], 'string', 'max' => 50],
+            [['identity_number'], 'string', 'max' => 20],
             [['birth_certificate_number', 'title', 'email', 'native_language', 'file_name'], 'string', 'max' => 100],
+            [['birth_place', 'address_street', 'address_village', 'address_sub_district', 'address_city', 'address_province', 'phone_number'], 'string', 'max' => 50],
             [['number_of_sibling', 'number_of_dependent', 'number_of_step_sibling', 'birth_order'], 'string', 'max' => 4],
             [['verlock'], 'default', 'value' => '0'],
-            [['verlock'], 'mootensai\components\OptimisticLockValidator']  
-        ];        
+            [['verlock'], 'mootensai\components\OptimisticLockValidator']
+        ];
     }
-	  
+
     public function beforeSave($insert) {
         if (!parent::beforeSave($insert)) {
             return false;
         }
+        
+        if ($this->isNewRecord) {
+            $this->final_status = self::FINAL_STATUS_NO;
+            $this->approval_status = self::APPROVAL_STATUS_UNCONFIRM;
+        }        
 
         if(empty($this->record_number)) {
-            $this->record_number = Counter::getSerialNumber(Yii::$app->params['Counter_Applicant']); 
+            $this->record_number = Counter::getSerialNumber(Yii::$app->params['Counter_Applicant']);
         }
-        
+
         if(empty($this->email)) {
-            $this->email = $this->user->email; 
-        }        
-        
+            $this->email = $this->user->email;
+        }
+
         $this->date_birth = Helper::setDateToNoon($this->date_birth);
-        
+
         return true;
-    }    
-    
+    }
+
     /**
      * @inheritdoc
      */
@@ -110,19 +117,26 @@ class Applicant extends BaseApplicant
             'phone_number'              => Yii::$app->params['Attribute_PhoneNumber'],
             'hobby'                     => Yii::$app->params['Attribute_Hobby'],
             'blood_type'                => Yii::$app->params['Attribute_BloodType'],
-            
+
             'number_of_dependent'       => Yii::$app->params['Attribute_Dependent'],
             'number_of_sibling'         => Yii::$app->params['Attribute_Sibling'],
             'number_of_step_sibling'    => Yii::$app->params['Attribute_StepSibling'],
             'birth_order'               => Yii::$app->params['Attribute_BirthOrder'],
             'child_status'              => Yii::$app->params['Attribute_ChildStatus'],
-            'native_language'           => Yii::$app->params['Attribute_NativeLanguage'],            
-            
+            'native_language'           => Yii::$app->params['Attribute_NativeLanguage'],
+
             'height'                    => Yii::$app->params['Attribute_Height'],
             'weight'                    => Yii::$app->params['Attribute_Weight'],
             'illness'                   => Yii::$app->params['Attribute_Illness'],
             'disablility'               => Yii::$app->params['Attribute_Disability'],
             'file_name'                 => Yii::$app->params['Attribute_FileName'],
+
+            'final_status'              => Yii::$app->params['Attribute_FinalStatus'],
+            'date_final'                => Yii::$app->params['Attribute_DateFinal'],
+            'approval_status'           => Yii::$app->params['Attribute_ApprovalStatus'],
+            'date_approval'             => Yii::$app->params['Attribute_DateApproval'],
+            'approved_by'               => Yii::$app->params['Attribute_ApprovedBy'],
+
             'description'               => Yii::$app->params['Attribute_Description'],
             'create_time'               => Yii::$app->params['Attribute_CreateTime'],
             'update_time'               => Yii::$app->params['Attribute_UpdateTime'],
@@ -130,39 +144,39 @@ class Applicant extends BaseApplicant
             'update_by'                 => Yii::$app->params['Attribute_UpdateBy'],
             'verlock'                   => 'Verlock',
         ];
-    }    
-    
+    }
+
     /**
      *
      */
     public function getUrl()
     {
         return Yii::$app->getUrlManager()->createUrl(['applicant/view', 'id' => $this->id, 'title' => $this->title]);
-    }       
-    
+    }
+
     /**
-     * fetch stored image file name with complete path 
+     * fetch stored image file name with complete path
      * @return string
      */
-    public function getImageFile() 
+    public function getImageFile()
     {
         $directory = str_replace('frontend', 'backend', Yii::getAlias('@webroot')) . self::$path;
         if (!is_dir($directory)) {
-            FileHelper::createDirectory($directory, $mode = 0777);      
+            FileHelper::createDirectory($directory, $mode = 0777);
         }
         return isset($this->file_name) ? $directory.'/'. $this->file_name : null;
-    }   
-    
+    }
+
     /**
      * fetch stored image url
      * @return string
      */
-    public function getImageUrl() 
+    public function getImageUrl()
     {
         // return a default image placeholder if your source avatar is not found
         $file_name = isset($this->file_name) ? self::$path.'/'.$this->file_name : '/themes/home8/img/team/img32-md.jpg';
         return Yii::$app->urlManager->baseUrl . $file_name;
-    }    
+    }
 
     /**
     * Process upload of image
@@ -179,17 +193,17 @@ class Applicant extends BaseApplicant
         if (empty($image)) {
             return false;
         }
-        
+
         // generate a unique file name
         //$ext = end((explode(".", $image->name)));
         $tmp = explode('.', $image->name);
-        $ext = end($tmp);  
+        $ext = end($tmp);
         $this->file_name = Yii::$app->security->generateRandomString().".{$ext}";
 
         // the uploaded image instance
         return $image;
-    }    
-    
+    }
+
     /**
     * Process deletion of image
     *
@@ -213,8 +227,8 @@ class Applicant extends BaseApplicant
         $this->title = null;
 
         return true;
-    }         
-    
+    }
+
     public function sumAverage() {
         $value = 0;
         if(!empty($this->applicantGrades)){
@@ -222,51 +236,40 @@ class Applicant extends BaseApplicant
             $totalGrade = $query->asArray()->sum('grade');
             $totalData  = $query->asArray()->count();
             $value      = ($totalGrade/$totalData);
-        }        
+        }
         return Yii::$app->formatter->asDecimal($value);
-    }    
-    
+    }
+
     public function getFinalStatus(){
 
-        $cache              = Yii::$app->cache; 
+        $cache              = Yii::$app->cache;
         $cacheToken         = Yii::$app->params['Cache_Token'];
-        
+
         //TOKEN
         $finalStatus        = $cache->getOrSet($cacheToken.Yii::$app->params['LookupToken_NA'], function () {
                                 return Lookup::getId(Yii::$app->params['LookupToken_NA']);
-                            });   
+                            });
 
         if(!empty($this->applicantStandings)){
             $applicantStanding  = ApplicantStanding::find()->where(['applicant_id'=>$this->id])->one();
             $finalStatus = $applicantStanding->final_status;
         }
-        
+
         return $finalStatus;
     }
     public function getDateFinal(){
-                 
-        
-        $dateFinal = strtotime('01'.'-'.'01'.'-'.'1900'.' 00:00:01'); 
-        
+
+
+        $dateFinal = strtotime('01'.'-'.'01'.'-'.'1900'.' 00:00:01');
+
         if(!empty($this->applicantStandings)){
             $applicantStanding  = ApplicantStanding::find()->where(['applicant_id'=>$this->id])->one();
             $dateFinal = $applicantStanding->date_final;
-        }        
+        }
 
         return $dateFinal;
-    }    
-    public static function countDaily($yearMonth,$day){
-   
-        $dateFirst      = strtotime($yearMonth.'-'.$day.' 00:00:01');
-        $dateLast       = strtotime($yearMonth.'-'.$day.' 23:59:59');        
-        
-        $query = Applicant::find()
-            ->where(['between', 'create_time',  $dateFirst, $dateLast]);        
-        //$query->andWhere(['month_period'=>$month]);
-        
-        $queryCount = $query->asArray()->count();
-        return (!empty($queryCount)) ? $queryCount: 0 ;     
-    }    
+    }
+
     public function behaviors() {
         return [
             [
@@ -282,11 +285,8 @@ class Applicant extends BaseApplicant
                 ],
             ],
         ];
-    } 
-    
-    
-    
-    
+    }
+
     public static function getArrayGenderStatus()
     {
         return [
@@ -302,25 +302,25 @@ class Applicant extends BaseApplicant
         {
             $arrayModule = self::getArrayGenderStatus();
             $returnValue = 'NULL';
-            
+
             switch ($_module) {
                 case ($_module == self::GENDER_STATUS_MALE):
                     $returnValue = '<span class="label label-primary">'.$arrayModule[$_module].'</span>';
-                    break; 
+                    break;
                 case ($_module == self::GENDER_STATUS_FEMALE):
                     $returnValue = '<span class="label label-info">'.$arrayModule[$_module].'</span>';
-                    break;                            
+                    break;
                 default:
-                    $returnValue = '<span class="label label-default">'.$arrayModule[$_module].'</span>';                
+                    $returnValue = '<span class="label label-default">'.$arrayModule[$_module].'</span>';
             }
-            
+
             return $returnValue;
-            
+
         }
         else
             return;
-    }    
-    
+    }
+
     public static function getArrayBloodType()
     {
         return [
@@ -335,30 +335,29 @@ class Applicant extends BaseApplicant
         if($_module){
             $arrayModule = self::getArrayBloodType();
             $returnValue = 'NULL';
-            
+
             switch ($_module) {
                 case ($_module == self::BLOOD_TYPE_A):
                     $returnValue = '<span class="label label-primary">'.$arrayModule[$_module].'</span>';
-                    break; 
+                    break;
                 case ($_module == self::BLOOD_TYPE_B):
                     $returnValue = '<span class="label label-success">'.$arrayModule[$_module].'</span>';
-                    break;   
+                    break;
                 case ($_module == self::BLOOD_TYPE_AB):
                     $returnValue = '<span class="label label-warning">'.$arrayModule[$_module].'</span>';
-                    break;  
+                    break;
                 case ($_module == self::BLOOD_TYPE_O):
                     $returnValue = '<span class="label label-danger">'.$arrayModule[$_module].'</span>';
-                    break;                  
+                    break;
                 default:
-                    $returnValue = '<span class="label label-default">'.$arrayModule[$_module].'</span>';                
+                    $returnValue = '<span class="label label-default">'.$arrayModule[$_module].'</span>';
             }
             return $returnValue;
         }
         else
             return;
-    }     
-    
-    
+    }
+
     public static function getArrayChildStatus()
     {
         return [
@@ -372,26 +371,26 @@ class Applicant extends BaseApplicant
         if($_module){
             $arrayModule = self::getArrayChildStatus();
             $returnValue = 'NULL';
-            
+
             switch ($_module) {
                 case ($_module == self::CHILD_STATUS_BIOLOGICAL):
                     $returnValue = '<span class="label label-primary">'.$arrayModule[$_module].'</span>';
-                    break; 
+                    break;
                 case ($_module == self::CHILD_STATUS_STEP):
                     $returnValue = '<span class="label label-info">'.$arrayModule[$_module].'</span>';
-                    break;   
+                    break;
                 case ($_module == self::CHILD_STATUS_ADOPTED):
                     $returnValue = '<span class="label label-success">'.$arrayModule[$_module].'</span>';
-                    break;                 
+                    break;
                 default:
-                    $returnValue = '<span class="label label-default">'.$arrayModule[$_module].'</span>';                
+                    $returnValue = '<span class="label label-default">'.$arrayModule[$_module].'</span>';
             }
             return $returnValue;
         }
         else
             return;
-    }    
-    
+    }
+
     public static function getArrayFinalStatus()
     {
         return [
@@ -407,20 +406,20 @@ class Applicant extends BaseApplicant
         {
             $arrayModule = self::getArrayFinalStatus();
             $returnValue = 'NULL';
-            
+
             switch ($_module) {
                 case ($_module == self::FINAL_STATUS_NO):
                     $returnValue = '<span class="label label-danger">'.$arrayModule[$_module].'</span>';
-                    break; 
+                    break;
                 case ($_module == self::FINAL_STATUS_YES):
                     $returnValue = '<span class="label label-success">'.$arrayModule[$_module].'</span>';
-                    break;                            
+                    break;
                 default:
-                    $returnValue = '<span class="label label-default">'.$arrayModule[$_module].'</span>';                
+                    $returnValue = '<span class="label label-default">'.$arrayModule[$_module].'</span>';
             }
-            
+
             return $returnValue;
-            
+
         }
         else
             return;
@@ -442,25 +441,80 @@ class Applicant extends BaseApplicant
         {
             $arrayModule = self::getArrayApprovalStatus();
             $returnValue = 'NULL';
-            
+
             switch ($_module) {
                 case ($_module == self::APPROVAL_STATUS_UNCONFIRM):
                     $returnValue = '<span class="label label-warning">'.$arrayModule[$_module].'</span>';
-                    break;                 
+                    break;
                 case ($_module == self::APPROVAL_STATUS_REJECT):
                     $returnValue = '<span class="label label-danger">'.$arrayModule[$_module].'</span>';
-                    break; 
+                    break;
                 case ($_module == self::APPROVAL_STATUS_APPROVE):
                     $returnValue = '<span class="label label-success">'.$arrayModule[$_module].'</span>';
-                    break;                            
+                    break;
                 default:
-                    $returnValue = '<span class="label label-default">'.$arrayModule[$_module].'</span>';                
+                    $returnValue = '<span class="label label-default">'.$arrayModule[$_module].'</span>';
             }
-            
-            return $returnValue;            
+
+            return $returnValue;
         }
         else
             return;
-    }        
+    }
+
+    public static function countDaily($yearMonth,$day){
+
+        $dateFirst      = strtotime($yearMonth.'-'.$day.' 00:00:01');
+        $dateLast       = strtotime($yearMonth.'-'.$day.' 23:59:59');
+
+        $query = Applicant::find()
+            ->where(['between', 'create_time',  $dateFirst, $dateLast]);
+
+        $queryCount = $query->asArray()->count();
+        return (!empty($queryCount)) ? $queryCount: 0 ;
+    }
+
+    public static function countFinal($yearMonth,$day){
+
+        $dateFirst      = strtotime($yearMonth.'-'.$day.' 00:00:01');
+        $dateLast       = strtotime($yearMonth.'-'.$day.' 23:59:59');
+
+        $query = Applicant::find()
+            ->where(['between', 'date_final',  $dateFirst, $dateLast])
+            ->andWhere(['final_status'=>self::FINAL_STATUS_YES]);
+
+        $queryCount = $query->asArray()->count();
+        return (!empty($queryCount)) ? $queryCount: 0 ;
+    }
+
+    public static function countGender($_genderStatus){
+
+        $query = Applicant::find()
+            ->where(['gender_status'=>$_genderStatus])
+            ->andWhere(['final_status'=>self::FINAL_STATUS_YES]);
+
+        $queryCount = $query->asArray()->count();
+        return (!empty($queryCount)) ? $queryCount: 0 ;
+    }
+
+    public static function countChildStatus($_childStatus){
+
+        $query = Applicant::find()
+            ->where(['child_status'=>$_childStatus])
+            ->andWhere(['final_status'=>self::FINAL_STATUS_YES]);
+
+        $queryCount = $query->asArray()->count();
+        return (!empty($queryCount)) ? $queryCount: 0 ;
+    }
     
+    public static function countApprovalStatus($_approvalStatus){
+
+        $query = Applicant::find()
+            ->where(['approval_status'=>$_approvalStatus])
+            ->andWhere(['final_status'=>self::FINAL_STATUS_YES]);
+
+        $queryCount = $query->asArray()->count();
+        return (!empty($queryCount)) ? $queryCount: 0 ;
+    }    
+
 }

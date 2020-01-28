@@ -15,8 +15,10 @@ use common\helper\Helper as Helper;
 class ApplicantAlmamater extends BaseApplicantAlmamater
 {
     
-    const SCHOOL_STATUS_NATIONAL    = 1; 
-    const SCHOOL_STATUS_PRIVATE     = 2;     
+    const SCHOOL_STATUS_NATIONAL            = 1; 
+    const SCHOOL_STATUS_PRIVATE             = 2;     
+    const SCHOOL_STATUS_RELIGIOUS_NATIONAL  = 3; 
+    const SCHOOL_STATUS_RELIGIOUS_PRIVATE   = 4; 
     
     /**
      * @inheritdoc
@@ -43,8 +45,10 @@ class ApplicantAlmamater extends BaseApplicantAlmamater
     {
         return [
             //MASTER
-            self::SCHOOL_STATUS_NATIONAL   => 'Negeri',
-            self::SCHOOL_STATUS_PRIVATE    => 'Swasta', 
+            self::SCHOOL_STATUS_NATIONAL            => 'Negeri',
+            self::SCHOOL_STATUS_PRIVATE             => 'Swasta', 
+            self::SCHOOL_STATUS_RELIGIOUS_NATIONAL  => 'MTsN',
+            self::SCHOOL_STATUS_RELIGIOUS_PRIVATE   => 'MTsS',
         ];
     }    
     
@@ -61,7 +65,13 @@ class ApplicantAlmamater extends BaseApplicantAlmamater
                     break; 
                 case ($_module == self::SCHOOL_STATUS_PRIVATE):
                     $returnValue = '<span class="label label-success">'.$arrayModule[$_module].'</span>';
-                    break;                    
+                    break;   
+                case ($_module == self::SCHOOL_STATUS_RELIGIOUS_NATIONAL):
+                    $returnValue = '<span class="label label-info">'.$arrayModule[$_module].'</span>';
+                    break; 
+                case ($_module == self::SCHOOL_STATUS_RELIGIOUS_PRIVATE):
+                    $returnValue = '<span class="label label-danger">'.$arrayModule[$_module].'</span>';
+                    break;                 
                 default:
                     $returnValue = '<span class="label label-default">'.$arrayModule[$_module].'</span>';                
             }
@@ -133,5 +143,18 @@ class ApplicantAlmamater extends BaseApplicantAlmamater
                 ],
             ],
         ];
-    }       
+    }     
+    
+    
+    public static function countSchoolStatus($_schoolStatus){
+
+        $query = ApplicantAlmamater::find()
+            ->where(['school_status'=>$_schoolStatus])
+            ->andWhere(['tx_applicant.final_status'=> Applicant::FINAL_STATUS_YES]);
+        $query->joinWith(['applicant']);
+        
+        $queryCount = $query->asArray()->count();
+        return (!empty($queryCount)) ? $queryCount: 0 ;
+    }    
+    
 }

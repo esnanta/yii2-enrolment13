@@ -9,7 +9,7 @@ use dosamigos\chartjs\ChartJs;
 <div class="panel panel-info">
     <div class="panel-heading">
         <div class="panel-title">
-            Chart Berdasarkan Status Anak
+            Chart Status Anak
             <div class="pull-right">
                 <i class="fa fa-info"></i> Sudah Finalisasi
             </div>            
@@ -34,7 +34,7 @@ use dosamigos\chartjs\ChartJs;
                 </tr>                   
                 <tr>
                     <td><strong>Total</strong></td>
-                    <td><span class="label label-danger"><?= $datasetBiological[0]+$datasetAdopted[0]+$datasetStep[0];?></span></td>
+                    <td><span class="label label-default"><?= $datasetBiological[0]+$datasetAdopted[0]+$datasetStep[0];?></span></td>
                 </tr>                  
             </table>             
             

@@ -30,7 +30,7 @@ use dosamigos\chartjs\ChartJs;
                 </tr>      
                 <tr>
                     <td><strong>Total</strong></td>
-                    <td><span class="label label-danger"><?= $datasetMale[0]+$datasetFemale[0];?></span></td>
+                    <td><span class="label label-default"><?= $datasetMale[0]+$datasetFemale[0];?></span></td>
                 </tr>                  
             </table>             
             

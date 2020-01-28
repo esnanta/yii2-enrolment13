@@ -9,9 +9,9 @@ use dosamigos\chartjs\ChartJs;
 <div class="panel panel-info">
     <div class="panel-heading">
         <div class="panel-title">
-            Please fill out the form below
+            Chart Registrasi Harian
             <div class="pull-right">
-                Chart Registrasi Harian            
+                -            
             </div>            
         </div>
     </div>

@@ -40,17 +40,19 @@ use yii\behaviors\BlameableBehavior;
  * @property string $illness
  * @property string $disablility
  * @property string $file_name
+ * @property integer $final_status
+ * @property integer $date_final
+ * @property integer $approval_status
+ * @property integer $date_approval
+ * @property integer $approved_by
  * @property string $description
  * @property integer $create_time
  * @property integer $update_time
  * @property integer $create_by
  * @property integer $update_by
- * @property string $verlock
+ * @property integer $verlock
  *
- * @property \backend\models\Lookup $bloodType
- * @property \backend\models\Lookup $childStatus
  * @property \backend\models\Citizenship $citizenship
- * @property \backend\models\Lookup $genderStatus
  * @property \backend\models\Religion $religion
  * @property \backend\models\User $user
  * @property \backend\models\ApplicantAcademic[] $applicantAcademics
@@ -72,10 +74,7 @@ class Applicant extends \yii\db\ActiveRecord
     public function relationNames()
     {
         return [
-            'bloodType',
-            'childStatus',
             'citizenship',
-            'genderStatus',
             'religion',
             'user',
             'applicantAcademics',
@@ -93,11 +92,12 @@ class Applicant extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['user_id', 'gender_status', 'date_birth', 'religion_id', 'citizenship_id', 'blood_type', 'height', 'weight', 'child_status', 'create_time', 'update_time', 'create_by', 'update_by', 'verlock'], 'integer'],
+            [['user_id', 'gender_status', 'date_birth', 'religion_id', 'citizenship_id', 'blood_type', 'height', 'weight', 'child_status', 'final_status', 'date_final', 'approval_status', 'date_approval', 'approved_by', 'create_time', 'update_time', 'create_by', 'update_by', 'verlock'], 'integer'],
             [['hobby', 'illness', 'disablility', 'description'], 'string'],
             [['record_number'], 'string', 'max' => 15],
-            [['identity_number', 'birth_place', 'address_street', 'address_village', 'address_sub_district', 'address_city', 'address_province', 'phone_number'], 'string', 'max' => 50],
+            [['identity_number'], 'string', 'max' => 20],
             [['birth_certificate_number', 'title', 'email', 'native_language', 'file_name'], 'string', 'max' => 100],
+            [['birth_place', 'address_street', 'address_village', 'address_sub_district', 'address_city', 'address_province', 'phone_number'], 'string', 'max' => 50],
             [['number_of_sibling', 'number_of_dependent', 'number_of_step_sibling', 'birth_order'], 'string', 'max' => 4],
             [['verlock'], 'default', 'value' => '0'],
             [['verlock'], 'mootensai\components\OptimisticLockValidator']
@@ -160,6 +160,11 @@ class Applicant extends \yii\db\ActiveRecord
             'illness' => 'Illness',
             'disablility' => 'Disablility',
             'file_name' => 'File Name',
+            'final_status' => 'Final Status',
+            'date_final' => 'Date Final',
+            'approval_status' => 'Approval Status',
+            'date_approval' => 'Date Approval',
+            'approved_by' => 'Approved By',
             'description' => 'Description',
             'create_time' => 'Create Time',
             'update_time' => 'Update Time',
@@ -172,33 +177,9 @@ class Applicant extends \yii\db\ActiveRecord
     /**
      * @return \yii\db\ActiveQuery
      */
-    public function getBloodType()
-    {
-        return $this->hasOne(\backend\models\Lookup::className(), ['id' => 'blood_type']);
-    }
-        
-    /**
-     * @return \yii\db\ActiveQuery
-     */
-    public function getChildStatus()
-    {
-        return $this->hasOne(\backend\models\Lookup::className(), ['id' => 'child_status']);
-    }
-        
-    /**
-     * @return \yii\db\ActiveQuery
-     */
     public function getCitizenship()
     {
         return $this->hasOne(\backend\models\Citizenship::className(), ['id' => 'citizenship_id']);
-    }
-        
-    /**
-     * @return \yii\db\ActiveQuery
-     */
-    public function getGenderStatus()
-    {
-        return $this->hasOne(\backend\models\Lookup::className(), ['id' => 'gender_status']);
     }
         
     /**
@@ -276,6 +257,7 @@ class Applicant extends \yii\db\ActiveRecord
                 'class' => TimestampBehavior::className(),
                 'createdAtAttribute' => 'create_time',
                 'updatedAtAttribute' => 'update_time',
+                'value' => new \yii\db\Expression('NOW()'),
             ],
             'blameable' => [
                 'class' => BlameableBehavior::className(),
