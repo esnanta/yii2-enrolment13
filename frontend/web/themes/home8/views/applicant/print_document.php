@@ -16,7 +16,7 @@ $width2 = '300px';
     <div class="col-xs-6 invoice-numb text-center">
         <h3>Formulir Pendaftaran Siswa Baru</h3>
         <h3>SMA Negeri Modal Bangsa Arun</h3>
-        <h3>Tahun Ajaran 2019/2020</h3>
+        <h3>Tahun Ajaran 2020/2019</h3>
     </div>
     <div class="col-xs-3">
         <?= Html::img(str_replace('frontend', 'backend', $logoRight->getImageUrl()), ['class'=>'img-responsive pull-right','style'=>'width:100px;height:120px'])?> 
@@ -66,7 +66,7 @@ $width2 = '300px';
                             </tr>   
                             <tr>
                                 <td>Status</td>
-                                <td>: <?= (empty($applicantAlmamater->school_status)) ? '-':$applicantAlmamater->schoolStatus->title;?></td>
+                                <td>: <?= (empty($applicantAlmamater->school_status)) ? '-':$applicantAlmamater->getOneModule($model->school_status);?></td>
                             </tr>   
                             <tr>
                                 <td>Rata-rata</td>

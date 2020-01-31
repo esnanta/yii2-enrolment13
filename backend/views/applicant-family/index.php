@@ -48,7 +48,43 @@ $this->params['breadcrumbs'][] = $this->title;
                     else
                     {return NULL;}
                 },                
-            ],  
+            ],      
+            'title',
+            'phone_number', 
+            [
+                    'attribute' => 'occupation_id',
+                    'format'=>'html',
+                    'label' => Yii::$app->params['Attribute_Occupation'],
+                    'value' => function($model){
+                        if ($model->occupation_id)
+                        {return ($model->occupation_id!=null) ? $model->occupation->title:'-';}
+                        else
+                        {return NULL;}
+                    },
+                    'filterType' => GridView::FILTER_SELECT2,
+                    'filter' => $occupationList,
+                    'filterWidgetOptions' => [
+                        'pluginOptions' => ['allowClear' => true],
+                    ],
+                    'filterInputOptions' => ['placeholder' => '', 'id' => 'grid-applicant-family-search-occupation_id']
+            ],   
+            [
+                    'attribute' => 'income_id',
+                    'format'=>'html',
+                    'label' => Yii::$app->params['Attribute_Income'],
+                    'value' => function($model){
+                        if ($model->income_id)
+                        {return ($model->income_id!=null) ? $model->income->title:'-';}
+                        else
+                        {return NULL;}
+                    },
+                    'filterType' => GridView::FILTER_SELECT2,
+                    'filter' => $incomeList,
+                    'filterWidgetOptions' => [
+                        'pluginOptions' => ['allowClear' => true],
+                    ],
+                    'filterInputOptions' => ['placeholder' => '', 'id' => 'grid-applicant-family-search-income_id']
+            ],                             
             [
                     'attribute' => 'family_type',
                     'format'=>'html',
@@ -64,30 +100,8 @@ $this->params['breadcrumbs'][] = $this->title;
                     'filterWidgetOptions' => [
                         'pluginOptions' => ['allowClear' => true],
                     ],
-                    'filterInputOptions' => ['placeholder' => 'Status', 'id' => 'grid-outlet-search-family_type']
-            ],                        
-    
-            'title',
-            'identity_number',
-//            'birth_place', 
-//            'date_birth', 
-//            'religion_id', 
-//            'educational_stage_id', 
-//            'occupation_id', 
-//            'income_id', 
-            'phone_number', 
-//            'citizenship_id', 
-//            'address_street', 
-//            'address_village', 
-//            'address_sub_district', 
-//            'address_city', 
-//            'address_province', 
-//            'description:ntext', 
-//            'create_time:datetime', 
-//            'update_time:datetime', 
-//            'create_by', 
-//            'update_by', 
-//            'verlock', 
+                    'filterInputOptions' => ['placeholder' => '', 'id' => 'grid-outlet-search-family_type']
+            ],                              
             [
                 'class' => 'common\widgets\ActionColumn',
                 'contentOptions' => ['style' => 'white-space:nowrap;'],

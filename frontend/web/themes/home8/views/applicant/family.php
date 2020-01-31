@@ -9,7 +9,7 @@ use kartik\datecontrol\DateControl;
  * @var yii\web\View $this
  * @var backend\models\ApplicantFamily $model
  */
-$this->title = 'Data '.$model->familyType->title.' '.$model->applicant->title;
+$this->title = 'Data '.$model->getOneModule($model->family_type).' '.$model->applicant->title;
 $this->params['breadcrumbs'][] = ['label' => 'Applicant Families', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
 ?>
@@ -20,7 +20,7 @@ $this->params['breadcrumbs'][] = $this->title;
         'hover' => true,
         'mode' => Yii::$app->request->get('edit') == 't' ? DetailView::MODE_EDIT : DetailView::MODE_VIEW,
         'panel' => [
-            'heading' => 'Data '.$model->familyType->title.' <span class="pull pull-right">Nomor : '.$model->applicant->record_number.'</span>',
+            'heading' => 'Data '.$model->getOneModule($model->family_type).' <span class="pull pull-right">Nomor : '.$model->applicant->record_number.'</span>',
             'type' => DetailView::TYPE_INFO,
         ],
         'buttons1' => '{update}',

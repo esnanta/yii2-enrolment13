@@ -46,7 +46,7 @@ $this->params['breadcrumbs'][] = $this->title;
             
             [
                 'group'=>true,
-                'label'=>'SECTION 1: Biodata',
+                'label'=>'Biodata',
                 'rowOptions'=>['class'=>'default']
             ],           
             
@@ -138,6 +138,7 @@ $this->params['breadcrumbs'][] = $this->title;
                 'columns' => [
                     [
                         'attribute'=>'gender_status', 
+                        'format'=>'html',
                         'value'=>(!empty($model->gender_status)) ? $model->getOneGenderStatus($model->gender_status):'-',
                         'type'=>DetailView::INPUT_SELECT2, 
                         'options' => ['id' => 'gender_status', 'prompt' => '', 'disabled'=>false],
@@ -150,6 +151,7 @@ $this->params['breadcrumbs'][] = $this->title;
                     ],                    
                     [
                         'attribute'=>'blood_type', 
+                        'format'=>'html',
                         'value'=>(!empty($model->blood_type)) ? $model->getOneBloodType($model->blood_type):'-',
                         'type'=>DetailView::INPUT_SELECT2, 
                         'options' => ['id' => 'blood_type', 'prompt' => '', 'disabled'=>false],
@@ -180,7 +182,7 @@ $this->params['breadcrumbs'][] = $this->title;
             
             [
                 'group'=>true,
-                'label'=>'SECTION 2: Alamat',
+                'label'=>'Alamat',
                 'rowOptions'=>['class'=>'default']
             ],            
             [
@@ -228,7 +230,7 @@ $this->params['breadcrumbs'][] = $this->title;
             
             [
                 'group'=>true,
-                'label'=>'SECTION 3: Keluarga',
+                'label'=>'Keluarga',
                 'rowOptions'=>['class'=>'default']
             ],  
             
@@ -241,6 +243,7 @@ $this->params['breadcrumbs'][] = $this->title;
                     ],            
                     [
                         'attribute'=>'child_status', 
+                        'format'=>'html',
                         'value'=>(!empty($model->child_status)) ? $model->getOneChildStatus($model->child_status):'-',
                         'type'=>DetailView::INPUT_SELECT2, 
                         'options' => ['id' => 'child_status', 'prompt' => '', 'disabled'=>false],
@@ -285,7 +288,7 @@ $this->params['breadcrumbs'][] = $this->title;
             
             [
                 'group'=>true,
-                'label'=>'SECTION 4: Lainnya',
+                'label'=>'Lainnya',
                 'rowOptions'=>['class'=>'default']
             ],    
             [
@@ -305,7 +308,7 @@ $this->params['breadcrumbs'][] = $this->title;
             ],             
             [
                 'group'=>true,
-                'label'=>'SECTION 5: Deskripsi',
+                'label'=>'Deskripsi',
                 'rowOptions'=>['class'=>'default']
             ],   
             
@@ -321,7 +324,7 @@ $this->params['breadcrumbs'][] = $this->title;
             
             [
                 'group'=>true,
-                'label'=>'SECTION 6: Sistem',
+                'label'=>'Sistem',
                 'rowOptions'=>['class'=>'default']
             ],              
 

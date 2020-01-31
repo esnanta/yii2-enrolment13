@@ -80,7 +80,7 @@ $this->params['breadcrumbs'][] = $this->title;
                     ],                  
                     [
                         'attribute'=>'school_status', 
-                        'value'=>(!empty($model->school_status)) ? $model->schoolStatus->title:'-',
+                        'value'=>(!empty($model->school_status)) ? $model->getOneModule($model->school_status):'-',
                         'type'=>DetailView::INPUT_SELECT2, 
                         'options' => ['id' => 'school_status', 'prompt' => '', 'disabled'=>false],
                         'items' => $schoolStatusList,

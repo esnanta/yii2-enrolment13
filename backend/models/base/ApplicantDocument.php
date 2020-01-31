@@ -21,11 +21,10 @@ use yii\behaviors\BlameableBehavior;
  * @property integer $update_time
  * @property integer $create_by
  * @property integer $update_by
- * @property string $verlock
+ * @property integer $verlock
  *
  * @property \backend\models\Applicant $applicant
  * @property \backend\models\Document $document
- * @property \backend\models\Lookup $documentStatus
  */
 class ApplicantDocument extends \yii\db\ActiveRecord
 {
@@ -40,8 +39,7 @@ class ApplicantDocument extends \yii\db\ActiveRecord
     {
         return [
             'applicant',
-            'document',
-            'documentStatus'
+            'document'
         ];
     }
 
@@ -116,14 +114,6 @@ class ApplicantDocument extends \yii\db\ActiveRecord
     {
         return $this->hasOne(\backend\models\Document::className(), ['id' => 'document_id']);
     }
-        
-    /**
-     * @return \yii\db\ActiveQuery
-     */
-    public function getDocumentStatus()
-    {
-        return $this->hasOne(\backend\models\Lookup::className(), ['id' => 'document_status']);
-    }
     
     /**
      * @inheritdoc
@@ -136,6 +126,7 @@ class ApplicantDocument extends \yii\db\ActiveRecord
                 'class' => TimestampBehavior::className(),
                 'createdAtAttribute' => 'create_time',
                 'updatedAtAttribute' => 'update_time',
+                'value' => new \yii\db\Expression('NOW()'),
             ],
             'blameable' => [
                 'class' => BlameableBehavior::className(),

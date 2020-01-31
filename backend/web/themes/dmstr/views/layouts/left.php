@@ -65,7 +65,6 @@
                             'url' => ['#'],
                             'items' => [
                                 ['label' => 'Index', 'icon' => 'angle-right', 'url' => ['/site/index'],],                               
-                                ['label' => 'Summary', 'icon' => 'angle-right', 'url' => ['/site/summary'],],
                                 [
                                     'label' => 'Profile',
                                     'icon' => 'caret-right',
@@ -77,7 +76,55 @@
                                 ], 
                             ]
                         ],                        
-                        
+                        [
+                            'label' => 'Enrolment',
+                            'icon' => 'file-text-o',
+                            'url' => ['#'],
+                            'visible' => Yii::$app->params['Enrolment-Enabled'],
+                            'items' => [
+                                [
+                                    'label' => 'Master',
+                                    'icon' => 'caret-right',
+                                    'url' => ['#'],
+                                    'items' => [
+                                        ['label' => 'Tahun Ajaran', 'icon' => 'angle-right', 'url' => ['/academic-year/index'],],
+                                        ['label' => 'Dokumen', 'icon' => 'angle-right', 'url' => ['/document/index'],],
+                                        ['label' => 'Semester', 'icon' => 'angle-right', 'url' => ['/semester/index'],],
+                                        ['label' => 'Kewarganegaraan', 'icon' => 'angle-right', 'url' => ['/citizenship/index'],],
+                                        ['label' => 'Mata Pelajaran', 'icon' => 'angle-right', 'url' => ['/course/index'],],
+                                        ['label' => 'Pendidikan', 'icon' => 'angle-right', 'url' => ['/educational-stage/index'],],
+                                        ['label' => 'Pekerjaan', 'icon' => 'angle-right', 'url' => ['/occupation/index'],],
+                                        ['label' => 'Pendapatan', 'icon' => 'angle-right', 'url' => ['/income/index'],],
+                                        ['label' => 'Agama', 'icon' => 'angle-right', 'url' => ['/religion/index'],],
+                                        ['label' => 'Kediaman', 'icon' => 'angle-right', 'url' => ['/residence/index'],],
+                                        ['label' => 'Transportasi', 'icon' => 'angle-right', 'url' => ['/transportation/index'],],
+
+                                    ]
+                                ],
+                                [
+                                    'label' => 'Registrasi',
+                                    'icon' => 'caret-right',
+                                    'url' => ['#'],
+                                    'items' => [
+                                        ['label' => 'Pendaftar', 'icon' => 'angle-right', 'url' => ['/applicant/index'],],
+                                        ['label' => 'Akademik', 'icon' => 'angle-right', 'url' => ['/applicant-academic/index'],],
+                                        ['label' => 'Almamater', 'icon' => 'angle-right', 'url' => ['/applicant-almamater/index'],],
+                                        ['label' => 'Keluarga', 'icon' => 'angle-right', 'url' => ['/applicant-family/index'],],
+                                        ['label' => 'Nilai', 'icon' => 'angle-right', 'url' => ['/applicant-grade/index'],],
+                                        ['label' => 'Dokumen', 'icon' => 'angle-right', 'url' => ['/applicant-document/index'],],
+                                        ['label' => 'Finalisasi', 'icon' => 'angle-right', 'url' => ['/applicant/finalize'],],
+                                    ]
+                                ],
+                                [
+                                    'label' => 'Report',
+                                    'icon' => 'caret-right',
+                                    'url' => ['#'],
+                                    'items' => [
+                                        ['label' => 'Nomor Peserta', 'icon' => 'angle-right', 'url' => ['/report/applicant'],],
+                                    ]
+                                ],                               
+                            ]
+                        ],                        
                         [
                             'label' => 'Charts',
                             'icon' => 'area-chart',
@@ -134,6 +181,7 @@
                             'icon' => 'newspaper-o',
                             'url' => ['#'],
                             'items' => [
+                                ['label' => 'Summary', 'icon' => 'angle-right', 'url' => ['/site/summary'],],//BLOG SUMMARY
                                 [
                                     'label' => 'Page',
                                     'icon' => 'caret-right',
@@ -145,56 +193,6 @@
                                 ],
                                 ['label' => 'Kategori', 'icon' => 'angle-right', 'url' => ['/category/index'],],
                                 ['label' => 'Blog', 'icon' => 'angle-right', 'url' => ['/blog/index'],],
-                            ]
-                        ],
-                        [
-                            'label' => 'Enrolment',
-                            'icon' => 'file-text-o',
-                            'url' => ['#'],
-                            'visible' => Yii::$app->params['Enrolment-Enabled'],
-                            'items' => [
-                                [
-                                    'label' => 'Master',
-                                    'icon' => 'caret-right',
-                                    'url' => ['#'],
-                                    'items' => [
-                                        ['label' => 'Tahun Ajaran', 'icon' => 'angle-right', 'url' => ['/academic-year/index'],],
-                                        ['label' => 'Dokumen', 'icon' => 'angle-right', 'url' => ['/document/index'],],
-                                        ['label' => 'Semester', 'icon' => 'angle-right', 'url' => ['/semester/index'],],
-                                        ['label' => 'Kewarganegaraan', 'icon' => 'angle-right', 'url' => ['/citizenship/index'],],
-                                        ['label' => 'Mata Pelajaran', 'icon' => 'angle-right', 'url' => ['/course/index'],],
-                                        ['label' => 'Pendidikan', 'icon' => 'angle-right', 'url' => ['/educational-stage/index'],],
-                                        ['label' => 'Pekerjaan', 'icon' => 'angle-right', 'url' => ['/occupation/index'],],
-                                        ['label' => 'Pendapatan', 'icon' => 'angle-right', 'url' => ['/income/index'],],
-                                        ['label' => 'Agama', 'icon' => 'angle-right', 'url' => ['/religion/index'],],
-                                        ['label' => 'Kediaman', 'icon' => 'angle-right', 'url' => ['/residence/index'],],
-                                        ['label' => 'Transportasi', 'icon' => 'angle-right', 'url' => ['/transportation/index'],],
-
-                                    ]
-                                ],
-                                [
-                                    'label' => 'Registrasi',
-                                    'icon' => 'caret-right',
-                                    'url' => ['#'],
-                                    'items' => [
-                                        ['label' => 'Summary', 'icon' => 'angle-right', 'url' => ['/applicant/summary'],],
-                                        ['label' => 'Applicant', 'icon' => 'angle-right', 'url' => ['/applicant/index'],],
-                                        ['label' => 'Akademik', 'icon' => 'angle-right', 'url' => ['/applicant-academic/index'],],
-                                        ['label' => 'Almamater', 'icon' => 'angle-right', 'url' => ['/applicant-almamater/index'],],
-                                        ['label' => 'Keluarga', 'icon' => 'angle-right', 'url' => ['/applicant-family/index'],],
-                                        ['label' => 'Nilai', 'icon' => 'angle-right', 'url' => ['/applicant-grade/index'],],
-                                        ['label' => 'Dokumen', 'icon' => 'angle-right', 'url' => ['/applicant-document/index'],],
-                                        ['label' => 'Standing', 'icon' => 'angle-right', 'url' => ['/applicant-standing/index'],],
-                                    ]
-                                ],
-                                [
-                                    'label' => 'Report',
-                                    'icon' => 'caret-right',
-                                    'url' => ['#'],
-                                    'items' => [
-                                        ['label' => 'Nomor Peserta', 'icon' => 'angle-right', 'url' => ['/report/applicant'],],
-                                    ]
-                                ],                               
                             ]
                         ],
                         [

@@ -47,12 +47,16 @@ class ApplicantFamilyController extends Controller
             $searchModel = new ApplicantFamilySearch;
             $dataProvider = $searchModel->search(Yii::$app->request->getQueryParams());
             
+            $occupationList = ArrayHelper::map(Occupation::find()->asArray()->all(), 'id','title');
+            $incomeList     = ArrayHelper::map(Income::find()->asArray()->all(), 'id','title');
             $familyTypeList = ApplicantFamily::getArrayModule();
             
             return $this->render('index', [
                 'dataProvider' => $dataProvider,
                 'searchModel' => $searchModel,
-                'familyTypeList' => $familyTypeList
+                'familyTypeList' => $familyTypeList,
+                'occupationList' => $occupationList,
+                'incomeList' => $incomeList
             ]); 
         }
         else{

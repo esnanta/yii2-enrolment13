@@ -56,13 +56,12 @@ class Applicant extends BaseApplicant
             //TAMBAHAN
             [['image'], 'file', 'extensions' => 'jpg, gif, png, jpeg', 'maxSize' => (1024 * 1024), 'tooBig' => 'Limit is 1Mb'],
 
-            [['user_id', 'gender_status', 'date_birth', 'religion_id', 'citizenship_id', 'blood_type', 'height', 'weight', 'child_status', 'final_status', 'date_final', 'approval_status', 'date_approval', 'approved_by', 'create_time', 'update_time', 'create_by', 'update_by', 'verlock'], 'integer'],
+            [['user_id', 'gender_status', 'date_birth', 'religion_id', 'citizenship_id', 'blood_type', 'height', 'weight', 'number_of_sibling', 'number_of_dependent', 'number_of_step_sibling', 'child_status', 'birth_order', 'final_status', 'date_final', 'approval_status', 'date_approval', 'approved_by', 'create_time', 'update_time', 'create_by', 'update_by', 'verlock'], 'integer'],
             [['hobby', 'illness', 'disablility', 'description'], 'string'],
             [['record_number'], 'string', 'max' => 15],
             [['identity_number'], 'string', 'max' => 20],
             [['birth_certificate_number', 'title', 'email', 'native_language', 'file_name'], 'string', 'max' => 100],
             [['birth_place', 'address_street', 'address_village', 'address_sub_district', 'address_city', 'address_province', 'phone_number'], 'string', 'max' => 50],
-            [['number_of_sibling', 'number_of_dependent', 'number_of_step_sibling', 'birth_order'], 'string', 'max' => 4],
             [['verlock'], 'default', 'value' => '0'],
             [['verlock'], 'mootensai\components\OptimisticLockValidator']
         ];

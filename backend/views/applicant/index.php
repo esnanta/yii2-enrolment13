@@ -38,47 +38,42 @@ $this->params['breadcrumbs'][] = $this->title;
                 },                
             ],             
             'record_number',
-            'identity_number',
             'title',
+            'phone_number',
+//            [
+//                    'attribute' => 'gender_status',
+//                    'format'=>'html',
+//                    'label' => Yii::$app->params['Attribute_GenderStatus'],
+//                    'value' => function($model){
+//                        if ($model->gender_status)
+//                        {return ($model->gender_status!=null) ? $model->getOneGenderStatus($model->gender_status):'-';}
+//                        else
+//                        {return NULL;}
+//                    },
+//                    'filterType' => GridView::FILTER_SELECT2,
+//                    'filter' => $genderStatusList,
+//                    'filterWidgetOptions' => [
+//                        'pluginOptions' => ['allowClear' => true],
+//                    ],
+//                    'filterInputOptions' => ['placeholder' => 'Status', 'id' => 'grid-applicant-search-gender_status']
+//            ], 
             [
-                    'attribute' => 'gender_status',
+                    'attribute' => 'final_status',
                     'format'=>'html',
-                    'label' => Yii::$app->params['Attribute_Status'],
+                    'label' => Yii::$app->params['Attribute_FinalStatus'],
                     'value' => function($model){
-                        if ($model->gender_status)
-                        {return ($model->gender_status!=null) ? $model->getOneGenderStatus($model->gender_status):'-';}
+                        if ($model->final_status)
+                        {return ($model->final_status!=null) ? $model->getOneFinalStatus($model->final_status):'';}
                         else
                         {return NULL;}
                     },
                     'filterType' => GridView::FILTER_SELECT2,
-                    'filter' => $genderStatusList,
+                    'filter' => $finalStatusList,
                     'filterWidgetOptions' => [
                         'pluginOptions' => ['allowClear' => true],
                     ],
-                    'filterInputOptions' => ['placeholder' => 'Status', 'id' => 'grid-applicant-search-gender_status']
-            ], 
-//            'birth_place', 
-//            'date_birth', 
-//            'religion_id', 
-//            'citizenship_id', 
-//            'address_street', 
-//            'address_village', 
-//            'address_sub_district', 
-//            'address_city', 
-//            'address_province', 
-//            'phone_number', 
-//            'hobby:ntext', 
-//            'blood_type', 
-//            'height', 
-//            'weight', 
-//            'illness:ntext', 
-//            'disablility:ntext', 
-//            'description:ntext', 
-//            'create_time:datetime', 
-//            'update_time:datetime', 
-//            'create_by', 
-//            'update_by', 
-//            'verlock', 
+                    'filterInputOptions' => ['placeholder' => '', 'id' => 'grid-outlet-search-final_status']
+            ],                             
 
             [
                 'class' => 'common\widgets\ActionColumn',
@@ -87,7 +82,7 @@ $this->params['breadcrumbs'][] = $this->title;
                 'buttons' => [
                     'update' => function ($url, $model) {
                         return Html::a('<span class="glyphicon glyphicon-pencil"></span>',
-                            Yii::$app->urlManager->createUrl(['applicant/view/view', 'id' => $model->id, 'edit' => 't']),
+                            Yii::$app->urlManager->createUrl(['applicant/view', 'id' => $model->id, 'edit' => 't']),
                             [
                                 'title' => Yii::t('yii', 'Edit'),
                                 'class'=>'btn btn-sm btn-info',

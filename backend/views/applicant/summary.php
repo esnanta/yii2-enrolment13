@@ -68,8 +68,6 @@ $this->title = 'Dashboard';
             <?= Html::a('More info <i class="fa fa-arrow-circle-right"></i>', ['staff/index'],['class'=>'small-box-footer']); ?>
         </div>
     </div>        `    
-    
-    
-    
+
 </div>
 <!-- /.row -->

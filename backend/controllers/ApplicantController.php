@@ -7,7 +7,6 @@ use backend\models\Applicant;
 use backend\models\User;
 use backend\models\Religion;
 use backend\models\Citizenship;
-use backend\models\Lookup;
 use backend\models\ApplicantSearch;
 
 use backend\models\ApplicantAcademic;
@@ -52,12 +51,14 @@ class ApplicantController extends Controller
             $dataProvider = $searchModel->search(Yii::$app->request->getQueryParams());
 
             $genderStatusList   = Applicant::getArrayGenderStatus();
+            $finalStatusList    = Applicant::getArrayFinalStatus();
             $userList           = ArrayHelper::map(User::find()->asArray()->all(), 'id','email');
 
             return $this->render('index', [
                 'dataProvider' => $dataProvider,
                 'searchModel' => $searchModel,
                 'userList' => $userList,
+                'finalStatusList'=>$finalStatusList,
                 'genderStatusList' => $genderStatusList
             ]);  
         }
@@ -71,24 +72,81 @@ class ApplicantController extends Controller
      * Lists all Applicant models.
      * @return mixed
      */
-    public function actionSummary()
+    public function actionFinalize()
     {
-        if(Yii::$app->user->can('index-applicant')){
+        if(Yii::$app->user->can('create-applicant')){
             $searchModel = new ApplicantSearch;
             $dataProvider = $searchModel->search(Yii::$app->request->getQueryParams());
 
-            $userList    = ArrayHelper::map(User::find()->asArray()->all(), 'id','email');
+            $userList               = ArrayHelper::map(User::find()->asArray()->all(), 'id','email');
+            $finalStatusList        = Applicant::getArrayFinalStatus();
+            $approvalStatusList     = Applicant::getArrayApprovalStatus();
 
-            return $this->render('summary', [
+            return $this->render('finalize', [
                 'dataProvider' => $dataProvider,
                 'searchModel' => $searchModel,
-                'userList'=>$userList
-            ]);  
+                'userList' => $userList,
+                'finalStatusList' => $finalStatusList,
+                'approvalStatusList' => $approvalStatusList
+            ]);
+
         }
         else{
             Yii::$app->getSession()->setFlash('danger', ['message' => Yii::t('app', Helper::getAccessDenied())]);
             throw new ForbiddenHttpException;
         }          
+    }    
+    
+    public function actionApprove($id){
+        if(Yii::$app->user->can('create-applicant')){
+            
+            $transaction = \Yii::$app->db->beginTransaction();
+            try {             
+            
+                $model                  = Applicant::find()->where(['id'=>$id])->one();
+                $model->approval_status = Applicant::APPROVAL_STATUS_APPROVE;
+                $model->date_approval   = time();
+                $model->approved_by     = Yii::$app->user->id;
+                $model->save();
+                $transaction->commit();
+                Yii::$app->getSession()->setFlash('success', ['message' => Yii::t('app', 'Data '.'['.$model->record_number.'] '. $model->title.' disetujui!')]);
+                return $this->redirect(['finalize']);                
+            }
+            catch (\Exception $e) {
+                $transaction->rollBack();
+                throw $e;
+            }             
+        }
+        else{
+            Yii::$app->getSession()->setFlash('danger', ['message' => Yii::t('app', Helper::getAccessDenied())]);
+            throw new ForbiddenHttpException;
+        }         
+    }
+    
+    public function actionReject($id){
+        if(Yii::$app->user->can('create-applicant')){
+            
+            $transaction = \Yii::$app->db->beginTransaction();
+            try {             
+                $model                  = Applicant::find()->where(['id'=>$id])->one();
+                $model->approval_status = Applicant::APPROVAL_STATUS_REJECT;
+                $model->approved_by     = Yii::$app->user->id;
+                $model->date_approval   = time();
+                $model->date_final      = time();
+                $model->save();
+                $transaction->commit();
+                Yii::$app->getSession()->setFlash('danger', ['message' => Yii::t('app', 'Data '.' ['.$model->record_number.'] '.$model->title.' ditolak!')]);
+                return $this->redirect(['finalize']);                
+            }
+            catch (\Exception $e) {
+                $transaction->rollBack();
+                throw $e;
+            }                       
+        }
+        else{
+            Yii::$app->getSession()->setFlash('danger', ['message' => Yii::t('app', Helper::getAccessDenied())]);
+            throw new ForbiddenHttpException;
+        }           
     }    
     
     /**
@@ -194,8 +252,8 @@ class ApplicantController extends Controller
     public function actionUpdate($id)
     {
         if(Yii::$app->user->can('update-applicant')){
-            $model          = $this->findModel($id);
-            $userList       = ArrayHelper::map(User::find()->asArray()->all(), 'id','email');
+            $model              = $this->findModel($id);
+            $userList           = ArrayHelper::map(User::find()->asArray()->all(), 'id','email');
             $religionList       = ArrayHelper::map(Religion::find()->asArray()->all(), 'id','title');
             $citizenshipList    = ArrayHelper::map(Citizenship::find()->asArray()->all(), 'id','title');
             $ganderList         = Applicant::getArrayGenderStatus();

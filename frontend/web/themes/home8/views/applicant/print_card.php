@@ -48,7 +48,7 @@ $width2 = '300px';
                             </tr>   
                             <tr>
                                 <td>Status</td>
-                                <td>: <?= (empty($applicantAlmamater->school_status)) ? '-':$applicantAlmamater->schoolStatus->title;?></td>
+                                <td>: <?= (empty($applicantAlmamater->school_status)) ? '-':$applicantAlmamater->getOneModule($model->school_status);?></td>
                             </tr>   
                             <tr>
                                 <td>Rata-rata</td>

@@ -168,7 +168,7 @@ return [
     'Attribute_AddressSubDistrict'      => 'Kecamatan',
     'Attribute_AddressCity'             => 'Kota',
     'Attribute_AddressProvince'         => 'Provinsi',
-    'Attribute_Applicant'               => 'Applicant',
+    'Attribute_Applicant'               => 'Pendaftar',
     'Attribute_Album'                   => 'Album',
     'Attribute_Amount'                  => 'Jumlah',
     'Attribute_Author'                  => 'Penulis',

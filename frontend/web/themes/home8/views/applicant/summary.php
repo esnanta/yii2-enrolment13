@@ -4,6 +4,8 @@ use yii\helpers\Html;
 use kartik\detail\DetailView;
 use kartik\datecontrol\DateControl;
 
+use backend\models\Applicant;
+
 /**
  * @var yii\web\View $this
  * @var backend\models\Applicant $applicant
@@ -13,22 +15,22 @@ $this->title = $applicant->title;
 $this->params['breadcrumbs'][] = ['label' => 'Applicants', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
 
-$finalStatus        = $applicant->getFinalStatus();
-$buttonText         = ($finalStatus == $lookupTokenYes) ? 'Selesai pada '.Yii::$app->formatter->format($applicant->getDateFinal(), 'datetime') : 'Finalisasi';
-$buttonIcon         = ($finalStatus == $lookupTokenYes) ? '<i class="fa fa-check"></i>' :'<i class="fa fa-exclamation-circle"></i>';
-$buttonLabel        = ($finalStatus == $lookupTokenYes) ? 'primary' :'danger';
+$finalStatus        = $applicant->final_status;
+$buttonText         = ($finalStatus == Applicant::FINAL_STATUS_YES) ? 'Selesai pada '.Yii::$app->formatter->format($applicant->date_final, 'datetime') : 'Finalisasi';
+$buttonIcon         = ($finalStatus == Applicant::FINAL_STATUS_YES) ? '<i class="fa fa-check"></i>' :'<i class="fa fa-exclamation-circle"></i>';
+$buttonLabel        = ($finalStatus == Applicant::FINAL_STATUS_YES) ? 'primary' :'danger';
 
-$finalDisplayStatus         = ($finalStatus == $lookupTokenYes) ? 
+$finalDisplayStatus         = ($finalStatus == Applicant::FINAL_STATUS_YES) ? 
                                 '<button type="button" class="btn btn-md btn-'.$buttonLabel.'" disabled>'.$buttonIcon.' '.$buttonText.'</button>'
                                 : 
                                 Html::a($buttonIcon.' '.$buttonText, ['final','title'=>$applicant->title], ['data-method' => 'POST', 'data-confirm'=>'Data setelah finalisasi tidak bisa diedit. Lanjutkan?','class' => 'btn btn-'.$buttonLabel]) ;
 
-$printBerkasDisplay   = ($finalStatus == $lookupTokenYes) ? 
+$printBerkasDisplay   = ($finalStatus == Applicant::FINAL_STATUS_YES) ? 
                                 Html::a('<i class="fa fa-print"></i> Print Berkas', ['print-document','title'=>$applicant->title], ['class' => 'btn btn-success']) 
                                 :
                                 '<button type="button" class="btn btn-md btn-success" disabled><i class="fa fa-print"></i> Print Berkas</button>';
 
-$printKartuDisplay   = ($finalStatus == $lookupTokenYes) ? 
+$printKartuDisplay   = ($finalStatus == Applicant::FINAL_STATUS_YES) ? 
                                 Html::a('<i class="fa fa-print"></i> Print Kartu', ['print-card','title'=>$applicant->title], ['class' => 'btn btn-success']) 
                                 :
                                 '<button type="button" class="btn btn-md btn-success" disabled><i class="fa fa-print"></i> Print Kartu</button>';
@@ -61,7 +63,7 @@ $printKartuDisplay   = ($finalStatus == $lookupTokenYes) ?
             if(Yii::$app->params['Feat-Applicant']){
                 
                 $fieldFilled     = 0;              
-                $totalField     = 20;
+                $totalField     = 19;
                 
                 /*01*/(!empty($applicant->identity_number)) ? ($fieldFilled+=1) : ($fieldFilled+0);
                 /*02*/(!empty($applicant->title)) ? ($fieldFilled+=1) : ($fieldFilled+0);
@@ -82,7 +84,7 @@ $printKartuDisplay   = ($finalStatus == $lookupTokenYes) ?
                 /*17*/(!empty($applicant->weight)) ? ($fieldFilled+=1) : ($fieldFilled+0);
                 /*18*/(!empty($applicant->illness)) ? ($fieldFilled+=1) : ($fieldFilled+0);
                 /*19*/(!empty($applicant->disablility)) ? ($fieldFilled+=1) : ($fieldFilled+0);
-                /*20*/(!empty($applicant->description)) ? ($fieldFilled+=1) : ($fieldFilled+0);
+                /*20*///(!empty($applicant->description)) ? ($fieldFilled+=1) : ($fieldFilled+0);
 
                 $percentEmpty = ($fieldFilled == 0) ? 0 :ceil((($fieldFilled/$totalField)*100));
         ?>
@@ -97,7 +99,7 @@ $printKartuDisplay   = ($finalStatus == $lookupTokenYes) ?
             if(Yii::$app->params['Feat-Applicant-Academic']){
                 
                 $fieldFilled     = 0;              
-                $totalField     = 14;
+                $totalField     = 13;
                 
                 /*01*/(!empty($applicantAcademic->title)) ? ($fieldFilled+=1) : ($fieldFilled+0);
                 /*02*/(!empty($applicantAcademic->academic_year_id)) ? ($fieldFilled+=1) : ($fieldFilled+0);
@@ -112,7 +114,7 @@ $printKartuDisplay   = ($finalStatus == $lookupTokenYes) ?
                 /*11*/(!empty($applicantAcademic->distance)) ? ($fieldFilled+=1) : ($fieldFilled+0);
                 /*12*/(!empty($applicantAcademic->transportation_id)) ? ($fieldFilled+=1) : ($fieldFilled+0);
                 /*13*/(!empty($applicantAcademic->tuition_payer_status)) ? ($fieldFilled+=1) : ($fieldFilled+0);
-                /*14*/(!empty($applicantAcademic->description)) ? ($fieldFilled+=1) : ($fieldFilled+0);
+                /*14*///(!empty($applicantAcademic->description)) ? ($fieldFilled+=1) : ($fieldFilled+0);
 
                 $percentEmpty = ($fieldFilled == 0) ? 0 :ceil((($fieldFilled/$totalField)*100));
         ?>
@@ -127,7 +129,7 @@ $printKartuDisplay   = ($finalStatus == $lookupTokenYes) ?
             if(Yii::$app->params['Feat-Applicant-Almamater']){
                 
                 $fieldFilled     = 0;              
-                $totalField     = 8;
+                $totalField     = 7;
                 
                 /*01*/(!empty($applicantAlmamater->title)) ? ($fieldFilled+=1) : ($fieldFilled+0);
                 /*02*/(!empty($applicantAlmamater->national_registration_number)) ? ($fieldFilled+=1) : ($fieldFilled+0);
@@ -139,7 +141,7 @@ $printKartuDisplay   = ($finalStatus == $lookupTokenYes) ?
                 /*08*///(!empty($applicantAlmamater->certificate_serial_number)) ? ($fieldFilled+=1) : ($fieldFilled+0);
                 /*09*///(!empty($applicantAlmamater->examination_serial_number)) ? ($fieldFilled+=1) : ($fieldFilled+0);
                 /*10*///(!empty($applicantAlmamater->examination_card_number)) ? ($fieldFilled+=1) : ($fieldFilled+0);
-                /*11*/(!empty($applicantAlmamater->description)) ? ($fieldFilled+=1) : ($fieldFilled+0);
+                /*11*///(!empty($applicantAlmamater->description)) ? ($fieldFilled+=1) : ($fieldFilled+0);
 
                 $percentEmpty = ($fieldFilled == 0) ? 0 :ceil((($fieldFilled/$totalField)*100));
         ?>
@@ -154,7 +156,7 @@ $printKartuDisplay   = ($finalStatus == $lookupTokenYes) ?
             if(Yii::$app->params['Feat-Applicant-Family']){
                 
                 $fieldFilled     = 0;              
-                $totalField     = 16;
+                $totalField     = 15;
 
                 /*01*/(!empty($applicantFather->title)) ? ($fieldFilled+=1) : ($fieldFilled+0);
                 /*02*/(!empty($applicantFather->identity_number)) ? ($fieldFilled+=1) : ($fieldFilled+0);
@@ -171,7 +173,7 @@ $printKartuDisplay   = ($finalStatus == $lookupTokenYes) ?
                 /*13*/(!empty($applicantFather->address_sub_district)) ? ($fieldFilled+=1) : ($fieldFilled+0);
                 /*14*/(!empty($applicantFather->address_city)) ? ($fieldFilled+=1) : ($fieldFilled+0);
                 /*15*/(!empty($applicantFather->address_province)) ? ($fieldFilled+=1) : ($fieldFilled+0);
-                /*16*/(!empty($applicantFather->description)) ? ($fieldFilled+=1) : ($fieldFilled+0);
+                /*16*///(!empty($applicantFather->description)) ? ($fieldFilled+=1) : ($fieldFilled+0);
                 $percentEmpty = ($fieldFilled == 0) ? 0 :ceil((($fieldFilled/$totalField)*100));
         ?>
                 <h3 class="heading-xs">Data Ayah <span class="pull-right"><?=$percentEmpty;?>%</span></h3>
@@ -185,7 +187,7 @@ $printKartuDisplay   = ($finalStatus == $lookupTokenYes) ?
             if(Yii::$app->params['Feat-Applicant-Family']){
                 
                 $fieldFilled     = 0;              
-                $totalField     = 16;
+                $totalField     = 15;
 
                 /*01*/(!empty($applicantMother->title)) ? ($fieldFilled+=1) : ($fieldFilled+0);
                 /*02*/(!empty($applicantMother->identity_number)) ? ($fieldFilled+=1) : ($fieldFilled+0);
@@ -202,7 +204,7 @@ $printKartuDisplay   = ($finalStatus == $lookupTokenYes) ?
                 /*13*/(!empty($applicantMother->address_sub_district)) ? ($fieldFilled+=1) : ($fieldFilled+0);
                 /*14*/(!empty($applicantMother->address_city)) ? ($fieldFilled+=1) : ($fieldFilled+0);
                 /*15*/(!empty($applicantMother->address_province)) ? ($fieldFilled+=1) : ($fieldFilled+0);
-                /*16*/(!empty($applicantMother->description)) ? ($fieldFilled+=1) : ($fieldFilled+0);
+                /*16*///(!empty($applicantMother->description)) ? ($fieldFilled+=1) : ($fieldFilled+0);
                 $percentEmpty = ($fieldFilled == 0) ? 0 :ceil((($fieldFilled/$totalField)*100));
         ?>
                 <h3 class="heading-xs">Data Ibu <span class="pull-right"><?=$percentEmpty;?>%</span></h3>
@@ -216,7 +218,7 @@ $printKartuDisplay   = ($finalStatus == $lookupTokenYes) ?
             if(Yii::$app->params['Feat-Applicant-Family']){
                 
                 $fieldFilled     = 0;              
-                $totalField     = 16;
+                $totalField     = 15;
 
                 /*01*/(!empty($applicantGuardian->title)) ? ($fieldFilled+=1) : ($fieldFilled+0);
                 /*02*/(!empty($applicantGuardian->identity_number)) ? ($fieldFilled+=1) : ($fieldFilled+0);
@@ -233,7 +235,7 @@ $printKartuDisplay   = ($finalStatus == $lookupTokenYes) ?
                 /*13*/(!empty($applicantGuardian->address_sub_district)) ? ($fieldFilled+=1) : ($fieldFilled+0);
                 /*14*/(!empty($applicantGuardian->address_city)) ? ($fieldFilled+=1) : ($fieldFilled+0);
                 /*15*/(!empty($applicantGuardian->address_province)) ? ($fieldFilled+=1) : ($fieldFilled+0);
-                /*16*/(!empty($applicantGuardian->description)) ? ($fieldFilled+=1) : ($fieldFilled+0);
+                /*16*///(!empty($applicantGuardian->description)) ? ($fieldFilled+=1) : ($fieldFilled+0);
                 $percentEmpty = ($fieldFilled == 0) ? 0 :ceil((($fieldFilled/$totalField)*100));
         ?>
                 <h3 class="heading-xs">Data Wali <span class="pull-right"><?=$percentEmpty;?>%</span></h3>
@@ -289,7 +291,7 @@ $printKartuDisplay   = ($finalStatus == $lookupTokenYes) ?
                     ])->one();
                     
                     if(!empty($applicantDocument)){
-                        /*01*/($applicantDocument->document_status == $lookupTokenYes) ? ($fieldFilled+=1) : ($fieldFilled+0);
+                        /*01*/($applicantDocument->document_status == backend\models\ApplicantDocument::DOCUMENT_TYPE_YES) ? ($fieldFilled+=1) : ($fieldFilled+0);
                     }
                     
                 }

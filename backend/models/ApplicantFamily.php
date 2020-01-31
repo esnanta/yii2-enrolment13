@@ -94,7 +94,7 @@ class ApplicantFamily extends BaseApplicantFamily
             'id'                            => 'ID',
             'applicant_id'                  => Yii::$app->params['Attribute_Applicant'],
             'family_type'                   => 'Kategori',
-            'title'                         => Yii::$app->params['Attribute_Title'],
+            'title'                         => 'Orang Tua',
             'identity_number'               => Yii::$app->params['Attribute_IdentityNumber'],
             'birth_place'                   => Yii::$app->params['Attribute_BirthPlace'],
             'date_birth'                    => Yii::$app->params['Attribute_DateBirth'],

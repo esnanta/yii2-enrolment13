@@ -77,9 +77,9 @@ class ApplicantController extends Controller
             $userList           = ArrayHelper::map(User::find()->asArray()->all(), 'id','email');
             $religionList       = ArrayHelper::map(Religion::find()->asArray()->all(), 'id','title');
             $citizenshipList    = ArrayHelper::map(Citizenship::find()->asArray()->all(), 'id','title');
-            $ganderList         = ArrayHelper::map(Lookup::find()->where(['category' => Yii::$app->params['LookupCategory_Gender']])->asArray()->all(), 'id','title');
-
-            $bloodType= \Applicant::getArrayModule();
+            
+            $ganderList         = Applicant::getArrayGenderStatus();
+            $bloodType          = Applicant::getArrayBloodType();
 
             if ($model->load(Yii::$app->request->post()) && $model->save()) {
                 return $this->redirect(['summary', 'title'=>$model->title]);
@@ -159,49 +159,17 @@ class ApplicantController extends Controller
                 $model = $this->findModelByUser(Yii::$app->user->identity->id);
             }
 
-            $cache          = Yii::$app->cache;
-            $cacheModel     = Yii::$app->params['Cache_Model'];
-            $cacheToken     = Yii::$app->params['Cache_Token'];
-
-            $lookupTokenYes         = $cache->getOrSet($cacheToken.Yii::$app->params['LookupToken_YES'], function () {
-                                        return Lookup::getId(Yii::$app->params['LookupToken_YES']);
-                                    });            
-            $lookupTokenNo          = $cache->getOrSet($cacheToken.Yii::$app->params['LookupToken_NO'], function () {
-                                        return Lookup::getId(Yii::$app->params['LookupToken_NO']);
-                                    }); 
-                            
-            //CACHE MODEL
-            $lookupTypeFather       = $cache->getOrSet($cacheModel.Yii::$app->params['LookupToken_FamilyFather'], function () {
-                                            return Lookup::find()->where(['token'=>Yii::$app->params['LookupToken_FamilyFather']])->one();
-                                    });
-
-            $lookupTypeMother       = $cache->getOrSet($cacheModel.Yii::$app->params['LookupToken_FamilyMother'], function () {
-                                            return Lookup::find()->where(['token'=>Yii::$app->params['LookupToken_FamilyMother']])->one();
-                                    });
-
-            $lookupTypeGuardian     = $cache->getOrSet($cacheModel.Yii::$app->params['LookupToken_FamilyGuardian'], function () {
-                                            return Lookup::find()->where(['token'=>Yii::$app->params['LookupToken_FamilyGuardian']])->one();
-                                    });
-
             $applicant              = $this->findModelByUser(Yii::$app->user->identity->id);
             $applicantAcademic      = ApplicantAcademic::find()->where(['applicant_id'=>$applicant->id])->one();
             $applicantAlmamater     = ApplicantAlmamater::find()->where(['applicant_id'=>$applicant->id])->one();
-            $applicantFather        = ApplicantFamily::find()->where(['applicant_id'=>$applicant->id,'family_type'=>$lookupTypeFather->id])->one();
-            $applicantMother        = ApplicantFamily::find()->where(['applicant_id'=>$applicant->id,'family_type'=>$lookupTypeMother->id])->one();
-            $applicantGuardian      = ApplicantFamily::find()->where(['applicant_id'=>$applicant->id,'family_type'=>$lookupTypeGuardian->id])->one();
+            $applicantFather        = ApplicantFamily::find()->where(['applicant_id'=>$applicant->id,'family_type'=>ApplicantFamily::FAMILY_TYPE_FATHER])->one();
+            $applicantMother        = ApplicantFamily::find()->where(['applicant_id'=>$applicant->id,'family_type'=>ApplicantFamily::FAMILY_TYPE_MOTHER])->one();
+            $applicantGuardian      = ApplicantFamily::find()->where(['applicant_id'=>$applicant->id,'family_type'=>ApplicantFamily::FAMILY_TYPE_GUARDIAN])->one();
 
             $semesters              = Semester::find()->all();
             $courses                = Course::find()->all();
             $documents              = Document::find()->all();
             
-            if(empty($model->applicantStandings)){
-                $applicantStanding = new ApplicantStanding;
-                $applicantStanding->applicant_id = $model->id;
-                $applicantStanding->title = $model->title;
-                $applicantStanding->final_status = $lookupTokenNo;
-                $applicantStanding->approval_status = $lookupTokenNo;
-                $applicantStanding->save();                  
-            }
 
             if ($model->load(Yii::$app->request->post()) && $model->save()) {
                 return $this->redirect(['summary', 'title'=>$model->title]);
@@ -216,7 +184,6 @@ class ApplicantController extends Controller
                     'semesters'             => $semesters,
                     'courses'               => $courses,
                     'documents'             => $documents,
-                    'lookupTokenYes'        => $lookupTokenYes
                 ]);
             }
         }
@@ -228,20 +195,11 @@ class ApplicantController extends Controller
 
     public function actionFinal($title=null){
         if(Yii::$app->user->can('update-applicant')){
-            $model = $this->findModelByUser(Yii::$app->user->identity->id);
-            
-            $cache              = Yii::$app->cache;
-            $cacheToken         = Yii::$app->params['Cache_Token'];
+            $model                  = $this->findModelByUser(Yii::$app->user->identity->id);
+            $model->final_status    = Applicant::FINAL_STATUS_YES;
+            $model->date_final      = time();
+            $model->save();
 
-            $lookupTokenYes     = $cache->getOrSet($cacheToken.Yii::$app->params['LookupToken_YES'], function () {
-                                        return Lookup::getId(Yii::$app->params['LookupToken_YES']);
-                                });         
-            
-            $applicantStanding = ApplicantStanding::find()->where(['applicant_id'=>$model->id])->one();
-            $applicantStanding->final_status = $lookupTokenYes;
-            $applicantStanding->date_final = time();
-            $applicantStanding->save();
-            
             $this->redirect(['summary', 'title'=>$model->title]);
         }
         else{
@@ -266,25 +224,17 @@ class ApplicantController extends Controller
                 
                 $model = $this->findModelByUser(Yii::$app->user->identity->id);
             }            
-            
-            
+
             $model->date_birth      = (empty($model->date_birth)) ? time() : $model->date_birth;
 
             $userList               = ArrayHelper::map(User::find()->asArray()->where(['id'=>$model->user_id])->all(), 'id', 'email');
             $religionList           = ArrayHelper::map(Religion::find()->asArray()->all(), 'id','title');
             $citizenshipList        = ArrayHelper::map(Citizenship::find()->asArray()->all(), 'id','title');
-            $ganderList             = ArrayHelper::map(Lookup::find()->where(['category' => Yii::$app->params['LookupCategory_Gender']])->asArray()->all(), 'id','title');
-            $bloodTypeList          = ArrayHelper::map(Lookup::find()->where(['category' => Yii::$app->params['LookupCategory_BloodType']])->asArray()->all(), 'id','title');
-            $childStatusList        = ArrayHelper::map(Lookup::find()->where(['category' => Yii::$app->params['LookupCategory_ChildStatus']])->asArray()->all(), 'id','title');
+            $ganderList             = Applicant::getArrayGenderStatus();
+            $bloodTypeList          = Applicant::getArrayBloodType();
+            $childStatusList        = Applicant::getArrayChildStatus();
 
-            $cache              = Yii::$app->cache;
-            $cacheToken         = Yii::$app->params['Cache_Token'];
-
-            $lookupTokenYes     = $cache->getOrSet($cacheToken.Yii::$app->params['LookupToken_YES'], function () {
-                                        return Lookup::getId(Yii::$app->params['LookupToken_YES']);
-                                });             
-
-            $editMode           = ($model->getFinalStatus() == $lookupTokenYes) ? false : true;            
+            $editMode           = ($model->final_status == Applicant::FINAL_STATUS_YES) ? false : true;            
             
             
             if ($model->load(Yii::$app->request->post()) && $model->save()) {
@@ -326,22 +276,14 @@ class ApplicantController extends Controller
 
                 $model = ApplicantAcademic::find()->where(['applicant_id'=>$applicant->id])->one();
             }  
-            
-            
-            $cache                  = Yii::$app->cache;
-            $cacheToken             = Yii::$app->params['Cache_Token'];
 
-            $lookupTokenYes         = $cache->getOrSet($cacheToken.Yii::$app->params['LookupToken_YES'], function () {
-                                            return Lookup::getId(Yii::$app->params['LookupToken_YES']);
-                                    });             
-
-            $editMode               = ($applicant->getFinalStatus() == $lookupTokenYes) ? false : true;              
+            $editMode           = ($model->final_status == Applicant::FINAL_STATUS_YES) ? false : true;          
             
             $applicantList          = ArrayHelper::map(Applicant::find()->asArray()->where(['user_id'=>$applicant->user_id])->all(), 'id', 'title');
             $academicYearList       = ArrayHelper::map(AcademicYear::find()->asArray()->all(), 'id','title');
             $residenceList          = ArrayHelper::map(Residence::find()->asArray()->all(), 'id','title');
             $transportationList     = ArrayHelper::map(Transportation::find()->asArray()->all(), 'id','title');
-            $tuitionPayerList       = ArrayHelper::map(Lookup::find()->where(['category' => Yii::$app->params['LookupCategory_TuitionPayer']])->asArray()->all(), 'id','title');
+            $tuitionPayerList       = ApplicantAcademic::getArrayModule();
        
             if ($model->load(Yii::$app->request->post()) && $model->save()) {
                 return $this->redirect(['applicant/academic', 'title'=>$model->title]);
@@ -371,8 +313,8 @@ class ApplicantController extends Controller
     public function actionAlmamater($title=null)
     {
         if(Yii::$app->user->can('update-applicant')){
-            $applicant              = $this->findModelByUser(Yii::$app->user->identity->id);
-            $model                  = ApplicantAlmamater::find()->where(['applicant_id'=>$applicant->id])->one();
+            $applicant      = $this->findModelByUser(Yii::$app->user->identity->id);
+            $model          = ApplicantAlmamater::find()->where(['applicant_id'=>$applicant->id])->one();
             
             if(empty($model)){
                 
@@ -383,18 +325,11 @@ class ApplicantController extends Controller
                 $model = ApplicantAlmamater::find()->where(['applicant_id'=>$applicant->id])->one();
             } 
             
-            $cache                  = Yii::$app->cache;
-            $cacheToken             = Yii::$app->params['Cache_Token'];
-
-            $lookupTokenYes         = $cache->getOrSet($cacheToken.Yii::$app->params['LookupToken_YES'], function () {
-                                            return Lookup::getId(Yii::$app->params['LookupToken_YES']);
-                                    });             
-
-            $editMode               = ($applicant->getFinalStatus() == $lookupTokenYes) ? false : true;              
+            $editMode           = ($model->final_status == Applicant::FINAL_STATUS_YES) ? false : true;
             
             $applicantList          = ArrayHelper::map(Applicant::find()->asArray()->where(['user_id'=>$applicant->user_id])->all(), 'id', 'title');
             $educationalStageList   = ArrayHelper::map(EducationalStage::find()->asArray()->all(), 'id','title');
-            $schoolStatusList       = ArrayHelper::map(Lookup::find()->where(['category' => Yii::$app->params['LookupCategory_SchoolStatus']])->asArray()->all(), 'id','title');
+            $schoolStatusList       = ApplicantAlmamater::getArrayModule();
 
             (empty($model->description)) ? $model->description='No Telpon Wali Kelas & Guru BP : ' : $model->description;
             
@@ -425,31 +360,16 @@ class ApplicantController extends Controller
     {
         if(Yii::$app->user->can('update-applicant')){
             $applicant      = $this->findModelByUser(Yii::$app->user->identity->id);
-            $cache          = Yii::$app->cache;
-            $cacheToken     = Yii::$app->params['Cache_Token'];
+            $familyTypeId   = ApplicantFamily::FAMILY_TYPE_FATHER;
 
-            $familyTypeId   = $cache->getOrSet($cacheToken.Yii::$app->params['LookupToken_FamilyFather'], function () {
-                                        return Lookup::getId(Yii::$app->params['LookupToken_FamilyFather']);
-                            });
-
-            if($type==Yii::$app->params['LookupToken_FamilyMother']){
-                $familyTypeId   = $cache->getOrSet($cacheToken.Yii::$app->params['LookupToken_FamilyMother'], function () {
-                                            return Lookup::getId(Yii::$app->params['LookupToken_FamilyMother']);
-                                });
+            if($type==ApplicantFamily::FAMILY_TYPE_MOTHER){
+                $familyTypeId   = ApplicantFamily::FAMILY_TYPE_MOTHER;
             }
-            elseif($type==Yii::$app->params['LookupToken_FamilyGuardian']){
-                $familyTypeId   = $cache->getOrSet($cacheToken.Yii::$app->params['LookupToken_FamilyGuardian'], function () {
-                                            return Lookup::getId(Yii::$app->params['LookupToken_FamilyGuardian']);
-                                });
+            elseif($type==ApplicantFamily::FAMILY_TYPE_GUARDIAN){
+                $familyTypeId   = ApplicantFamily::FAMILY_TYPE_GUARDIAN;
             }
 
-            
-            $lookupTokenYes         = $cache->getOrSet($cacheToken.Yii::$app->params['LookupToken_YES'], function () {
-                                            return Lookup::getId(Yii::$app->params['LookupToken_YES']);
-                                    });             
-
-            $editMode               = ($applicant->getFinalStatus() == $lookupTokenYes) ? false : true;                  
-            
+            $editMode   = ($applicant->final_status == Applicant::FINAL_STATUS_YES) ? false : true;                  
             
             $checkApplicantFamily = ApplicantFamily::find()
                     ->where(['applicant_id'=>$applicant->id, 'family_type'=>$familyTypeId])
@@ -468,7 +388,7 @@ class ApplicantController extends Controller
                             'family_type'=>$familyTypeId,
                         ])->one();
 
-            $familyTypeList         = ArrayHelper::map(Lookup::find()->where(['category' => Yii::$app->params['LookupCategory_FamilyType']])->asArray()->all(), 'id','title');
+            $familyTypeList         = ApplicantFamily::getArrayModule();
             $religionList           = ArrayHelper::map(Religion::find()->asArray()->all(), 'id','title');
             $educationalStageList   = ArrayHelper::map(EducationalStage::find()->asArray()->all(), 'id','title');
             $occupationList         = ArrayHelper::map(Occupation::find()->asArray()->all(), 'id','title');
@@ -508,16 +428,7 @@ class ApplicantController extends Controller
             $model      = Semester::find()->where(['id'=>$id])->one();
             $applicant  = $this->findModelByUser(Yii::$app->user->identity->id);
 
-            
-            $cache                  = Yii::$app->cache;
-            $cacheToken             = Yii::$app->params['Cache_Token'];
-
-            $lookupTokenYes         = $cache->getOrSet($cacheToken.Yii::$app->params['LookupToken_YES'], function () {
-                                            return Lookup::getId(Yii::$app->params['LookupToken_YES']);
-                                    });             
-
-            $editMode               = ($applicant->getFinalStatus() == $lookupTokenYes) ? false : true;             
-            
+            $editMode   = ($applicant->final_status == Applicant::FINAL_STATUS_YES) ? false : true;          
             
             $searchModel = new ApplicantGradeSearch;
             $dataProvider = $searchModel->search(Yii::$app->request->getQueryParams());
@@ -677,7 +588,7 @@ class ApplicantController extends Controller
             $applicant              = $this->findModelByUser(Yii::$app->user->identity->id);
             $model                  = ApplicantDocument::find()->where(['id'=>$id, 'applicant_id'=>$applicant->id])->one();
             $documentList           = ArrayHelper::map(Document::find()->asArray()->all(), 'id','title');
-            $documentStatusList     = ArrayHelper::map(Lookup::find()->where(['category' => Yii::$app->params['LookupCategory_YesNo']])->asArray()->all(), 'id','title');
+            $documentStatusList     = ApplicantDocument::getArrayModule();
             
             $checkApplicantDocument = ApplicantDocument::find()
                 ->where(['applicant_id'=>$applicant->id])->all();
@@ -757,33 +668,16 @@ class ApplicantController extends Controller
     }
 
     public function actionPrintDocument($title=null){
-
-        $cache          = Yii::$app->cache;
-        $cacheModel     = Yii::$app->params['Cache_Model'];
-
-
+        
         $logoLeft               = Content::find()->where(['token'=>Yii::$app->params['Home8_Logo_Report_Kiri']])->one();
         $logoRight              = Content::find()->where(['token'=>Yii::$app->params['Home8_Logo_Report_Kanan']])->one();
-
-        //CACHE MODEL
-        $lookupTypeFather       = $cache->getOrSet($cacheModel.Yii::$app->params['LookupToken_FamilyFather'], function () {
-                                        return Lookup::find()->where(['token'=>Yii::$app->params['LookupToken_FamilyFather']])->one();
-                                });
-
-        $lookupTypeMother       = $cache->getOrSet($cacheModel.Yii::$app->params['LookupToken_FamilyMother'], function () {
-                                        return Lookup::find()->where(['token'=>Yii::$app->params['LookupToken_FamilyMother']])->one();
-                                });
-
-        $lookupTypeGuardian     = $cache->getOrSet($cacheModel.Yii::$app->params['LookupToken_FamilyGuardian'], function () {
-                                        return Lookup::find()->where(['token'=>Yii::$app->params['LookupToken_FamilyGuardian']])->one();
-                                });
 
         $applicant              = $this->findModelByUser(Yii::$app->user->identity->id);
         $applicantAcademic      = ApplicantAcademic::find()->where(['applicant_id'=>$applicant->id])->one();
         $applicantAlmamater     = ApplicantAlmamater::find()->where(['applicant_id'=>$applicant->id])->one();
-        $applicantFather        = ApplicantFamily::find()->where(['applicant_id'=>$applicant->id,'family_type'=>$lookupTypeFather->id])->one();
-        $applicantMother        = ApplicantFamily::find()->where(['applicant_id'=>$applicant->id,'family_type'=>$lookupTypeMother->id])->one();
-        $applicantGuardian      = ApplicantFamily::find()->where(['applicant_id'=>$applicant->id,'family_type'=>$lookupTypeGuardian->id])->one();
+        $applicantFather        = ApplicantFamily::find()->where(['applicant_id'=>$applicant->id,'family_type'=>ApplicantFamily::FAMILY_TYPE_FATHER])->one();
+        $applicantMother        = ApplicantFamily::find()->where(['applicant_id'=>$applicant->id,'family_type'=>ApplicantFamily::FAMILY_TYPE_MOTHER])->one();
+        $applicantGuardian      = ApplicantFamily::find()->where(['applicant_id'=>$applicant->id,'family_type'=>ApplicantFamily::FAMILY_TYPE_GUARDIAN])->one();
 
         
         $courses                = Course::find()->orderBy(['id'=>SORT_ASC])->all();
@@ -792,17 +686,17 @@ class ApplicantController extends Controller
         $userList               = ArrayHelper::map(User::find()->asArray()->where(['id'=>$applicant->user_id])->all(), 'id', 'email');
         $religionList           = ArrayHelper::map(Religion::find()->asArray()->all(), 'id','title');
         $citizenshipList        = ArrayHelper::map(Citizenship::find()->asArray()->all(), 'id','title');
-        $ganderList             = ArrayHelper::map(Lookup::find()->where(['category' => Yii::$app->params['LookupCategory_Gender']])->asArray()->all(), 'id','title');
-        $bloodTypeList          = ArrayHelper::map(Lookup::find()->where(['category' => Yii::$app->params['LookupCategory_BloodType']])->asArray()->all(), 'id','title');
-        $childStatusList        = ArrayHelper::map(Lookup::find()->where(['category' => Yii::$app->params['LookupCategory_ChildStatus']])->asArray()->all(), 'id','title');
+        $ganderList             = Applicant::getArrayGenderStatus();
+        $bloodTypeList          = Applicant::getArrayBloodType();
+        $childStatusList        = Applicant::getArrayChildStatus();
         $applicantList          = ArrayHelper::map(Applicant::find()->asArray()->where(['user_id'=>$applicant->user_id])->all(), 'id', 'title');
         $academicYearList       = ArrayHelper::map(AcademicYear::find()->asArray()->all(), 'id','title');
         $residenceList          = ArrayHelper::map(Residence::find()->asArray()->all(), 'id','title');
         $transportationList     = ArrayHelper::map(Transportation::find()->asArray()->all(), 'id','title');
-        $tuitionPayerList       = ArrayHelper::map(Lookup::find()->where(['category' => Yii::$app->params['LookupCategory_TuitionPayer']])->asArray()->all(), 'id','title');
+        $tuitionPayerList       = ApplicantAcademic::getArrayModule();
         $educationalStageList   = ArrayHelper::map(EducationalStage::find()->asArray()->all(), 'id','title');
-        $schoolStatusList       = ArrayHelper::map(Lookup::find()->where(['category' => Yii::$app->params['LookupCategory_SchoolStatus']])->asArray()->all(), 'id','title');
-        $familyTypeList         = ArrayHelper::map(Lookup::find()->where(['category' => Yii::$app->params['LookupCategory_FamilyType']])->asArray()->all(), 'id','title');
+        $schoolStatusList       = ApplicantAlmamater::getArrayModule();;
+        $familyTypeList         = ApplicantFamily::getArrayModule();
         $occupationList         = ArrayHelper::map(Occupation::find()->asArray()->all(), 'id','title');
         $incomeList             = ArrayHelper::map(Income::find()->asArray()->all(), 'id','title');
 

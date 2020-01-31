@@ -74,6 +74,13 @@ EDIT JUGA THEME PARAM-LOCAL COMMON
                                 ],
                                 'basePath' => '@app/web/themes/home8',
                                 'baseUrl' => '@web/web/themes/home8',
+                
+//                'pathMap' =>    [
+//                                    '@app/views' => '@app/web/themes/comingsoon/views',
+//                                    '@dektrium/user/views' => '@app/web/themes/comingsoon/views/user'
+//                                ],
+//                                'basePath' => '@app/web/themes/comingsoon',
+//                                'baseUrl' => '@web/web/themes/comingsoon',                
             ],
         ],
 

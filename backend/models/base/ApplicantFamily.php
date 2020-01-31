@@ -32,7 +32,7 @@ use yii\behaviors\BlameableBehavior;
  * @property integer $update_time
  * @property integer $create_by
  * @property integer $update_by
- * @property string $verlock
+ * @property integer $verlock
  *
  * @property \backend\models\Applicant $applicant
  * @property \backend\models\Citizenship $citizenship
@@ -40,7 +40,6 @@ use yii\behaviors\BlameableBehavior;
  * @property \backend\models\Income $income
  * @property \backend\models\Occupation $occupation
  * @property \backend\models\Religion $religion
- * @property \backend\models\Lookup $familyType
  */
 class ApplicantFamily extends \yii\db\ActiveRecord
 {
@@ -59,8 +58,7 @@ class ApplicantFamily extends \yii\db\ActiveRecord
             'educationalStage',
             'income',
             'occupation',
-            'religion',
-            'familyType'
+            'religion'
         ];
     }
 
@@ -178,14 +176,6 @@ class ApplicantFamily extends \yii\db\ActiveRecord
     {
         return $this->hasOne(\backend\models\Religion::className(), ['id' => 'religion_id']);
     }
-        
-    /**
-     * @return \yii\db\ActiveQuery
-     */
-    public function getFamilyType()
-    {
-        return $this->hasOne(\backend\models\Lookup::className(), ['id' => 'family_type']);
-    }
     
     /**
      * @inheritdoc
@@ -198,6 +188,7 @@ class ApplicantFamily extends \yii\db\ActiveRecord
                 'class' => TimestampBehavior::className(),
                 'createdAtAttribute' => 'create_time',
                 'updatedAtAttribute' => 'update_time',
+                'value' => new \yii\db\Expression('NOW()'),
             ],
             'blameable' => [
                 'class' => BlameableBehavior::className(),
