@@ -10,6 +10,7 @@ $this->beginContent('@app/views/layouts/main.php');
 
 use yii\helpers\Html;
 use backend\models\Applicant;
+use backend\models\ApplicantFamily;
 use backend\models\Semester;
 use backend\models\Document;
 use backend\models\Lookup;
@@ -30,21 +31,13 @@ $lookupTokenYes         = $cache->getOrSet($cacheToken.Yii::$app->params['Lookup
                                         return Lookup::getId(Yii::$app->params['LookupToken_YES']);
                         }); 
 
-$familyTypeFather       = $cache->getOrSet($cacheModel.Yii::$app->params['LookupToken_FamilyFather'], function () { 
-                                return Lookup::find()->where(['token'=>Yii::$app->params['LookupToken_FamilyFather']])->one();
-                        });
+$familyTypeFather       = ApplicantFamily::find()->where(['applicant_id'=>$applicant->id,'family_type'=>ApplicantFamily::FAMILY_TYPE_FATHER])->one();
+$familyTypeMother       = ApplicantFamily::find()->where(['applicant_id'=>$applicant->id,'family_type'=>ApplicantFamily::FAMILY_TYPE_MOTHER])->one();
+$familyTypeGuardian     = ApplicantFamily::find()->where(['applicant_id'=>$applicant->id,'family_type'=>ApplicantFamily::FAMILY_TYPE_GUARDIAN])->one();
 
-$familyTypeMother       = $cache->getOrSet($cacheModel.Yii::$app->params['LookupToken_FamilyMother'], function () { 
-                                return Lookup::find()->where(['token'=>Yii::$app->params['LookupToken_FamilyMother']])->one();
-                        });
-
-$familyTypeGuardian     = $cache->getOrSet($cacheModel.Yii::$app->params['LookupToken_FamilyGuardian'], function () { 
-                                return Lookup::find()->where(['token'=>Yii::$app->params['LookupToken_FamilyGuardian']])->one();
-                        });
-
-$finalStatus    = $applicant->getFinalStatus();
-$buttonIcon     = ($finalStatus == $lookupTokenYes) ? '<i class="fa fa-check"></i>' :'<i class="fa fa-exclamation-circle"></i>';
-$buttonLabel    = ($finalStatus == $lookupTokenYes) ? 'primary' :'danger';                        
+$finalStatus    = $applicant->final_status;
+$buttonIcon     = ($finalStatus == Applicant::FINAL_STATUS_YES) ? '<i class="fa fa-check"></i>' :'<i class="fa fa-exclamation-circle"></i>';
+$buttonLabel    = ($finalStatus == Applicant::FINAL_STATUS_YES) ? 'primary' :'danger';                        
 ?>
 
 <!--=== Breadcrumbs ===-->
@@ -61,7 +54,8 @@ $buttonLabel    = ($finalStatus == $lookupTokenYes) ? 'primary' :'danger';
 
         <div class="col-md-3 md-margin-bottom-40 hidden-print">
             
-                <?= Html::img(str_replace('frontend', 'backend', $applicant->getImageUrl()), ['class' => 'img-responsive img-thumbnail profile-img margin-bottom-10']); ?>
+                <?= Html::img(str_replace('frontend', 'backend', $applicant->getImageUrl()), ['class' => 'img-responsive img-thumbnail profile-img margin-bottom-5']); ?>
+                <br>
                 <?= Html::a('<i class="fa fa-picture-o"></i> Change Picture', ['applicant/picture'], ['class' => 'btn-u btn-u-sm margin-bottom-10']);?>
                 
                 <ul class="list-group sidebar-nav-v1 margin-bottom-40" id="sidebar-nav-1">
@@ -92,9 +86,9 @@ $buttonLabel    = ($finalStatus == $lookupTokenYes) ? 'primary' :'danger';
                         
                             $isFamilyActive = '';
                             $collapseInFamily = '';
-                            if (stripos($url, 'applicant/family?type='.Yii::$app->params['LookupToken_FamilyFather']) !== false ||
-                                    stripos($url, 'applicant/family?type='.Yii::$app->params['LookupToken_FamilyMother']) !== false ||
-                                    stripos($url, 'applicant/family?type='.Yii::$app->params['LookupToken_FamilyGuardian']) !== false) {
+                            if (stripos($url, 'applicant/family?type='.ApplicantFamily::FAMILY_TYPE_FATHER) !== false ||
+                                    stripos($url, 'applicant/family?type='.ApplicantFamily::FAMILY_TYPE_MOTHER) !== false ||
+                                    stripos($url, 'applicant/family?type='.ApplicantFamily::FAMILY_TYPE_GUARDIAN) !== false) {
                                     $isFamilyActive='active';
                                     $collapseInFamily='in';
                             }                              
@@ -102,9 +96,9 @@ $buttonLabel    = ($finalStatus == $lookupTokenYes) ? 'primary' :'danger';
                         <li class="list-group-item list-toggle <?=$isFamilyActive;?>">
                             <a data-toggle="collapse" data-parent="#sidebar-nav-1" href="#collapse-family"><i class="fa fa-users"></i> Keluarga</a>
                             <ul id="collapse-family" class="collapse <?=$collapseInFamily;?>">
-                                <li class="list-group-item"><?= Html::a('<i class="fa fa-angle-right "></i> Data '.$father, ['applicant/family','type'=>Yii::$app->params['LookupToken_FamilyFather'],'title'=>$applicant->title]);?></li>
-                                <li class="list-group-item"><?= Html::a('<i class="fa fa-angle-right "></i> Data '.$mother, ['applicant/family','type'=>Yii::$app->params['LookupToken_FamilyMother'],'title'=>$applicant->title]);?></li>
-                                <li class="list-group-item"><?= Html::a('<i class="fa fa-angle-right "></i> Data '.$guardian, ['applicant/family','type'=>Yii::$app->params['LookupToken_FamilyGuardian'],'title'=>$applicant->title]);?></li>
+                                <li class="list-group-item"><?= Html::a('<i class="fa fa-angle-right "></i> Data '.$father, ['applicant/family','type'=>ApplicantFamily::FAMILY_TYPE_FATHER,'title'=>$applicant->title]);?></li>
+                                <li class="list-group-item"><?= Html::a('<i class="fa fa-angle-right "></i> Data '.$mother, ['applicant/family','type'=>ApplicantFamily::FAMILY_TYPE_MOTHER,'title'=>$applicant->title]);?></li>
+                                <li class="list-group-item"><?= Html::a('<i class="fa fa-angle-right "></i> Data '.$guardian, ['applicant/family','type'=>ApplicantFamily::FAMILY_TYPE_GUARDIAN,'title'=>$applicant->title]);?></li>
                             </ul>                        
                         </li>                       
                     <?php } ?>  

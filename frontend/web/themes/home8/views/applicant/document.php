@@ -25,6 +25,7 @@ $this->params['breadcrumbs'][] = $this->title;
             'heading' => $this->title,
             'type' => DetailView::TYPE_INFO,
         ],
+        'buttons1' => '{update}',
         'attributes' => [
 
             [
@@ -43,6 +44,7 @@ $this->params['breadcrumbs'][] = $this->title;
                     ], 
                     [
                         'attribute'=>'document_status', 
+                        'format'=>'html',
                         'value'=>(!empty($model->document_status)) ? $model->getOneModule($model->document_status):'-',
                         'type'=>DetailView::INPUT_SELECT2, 
                         'options' => ['id' => 'document_status', 'prompt' => '', 'disabled'=>true],

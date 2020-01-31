@@ -166,7 +166,9 @@ class ApplicantController extends Controller
             $ganderList         = Applicant::getArrayGenderStatus();
             $bloodTypeList      = Applicant::getArrayBloodType();
             $childStatusList    = Applicant::getArrayChildStatus();
-
+            $finalStatusList    = Applicant::getArrayFinalStatus();
+            $approvalStatusList = Applicant::getArrayApprovalStatus();
+            
             $oldFile = $model->getImageFile();
             $oldAvatar = $model->file_name;
             //$oldFileName = $model->title;
@@ -195,13 +197,15 @@ class ApplicantController extends Controller
             }        
             else {
                 return $this->render('view', [
-                    'model'             => $model,
-                    'userList'          => $userList,
-                    'religionList'      => $religionList,
-                    'citizenshipList'   => $citizenshipList,
-                    'ganderList'        => $ganderList,
-                    'bloodTypeList'     => $bloodTypeList,
-                    'childStatusList'   => $childStatusList
+                    'model'                 => $model,
+                    'userList'              => $userList,
+                    'religionList'          => $religionList,
+                    'citizenshipList'       => $citizenshipList,
+                    'ganderList'            => $ganderList,
+                    'bloodTypeList'         => $bloodTypeList,
+                    'childStatusList'       => $childStatusList,
+                    'finalStatusList'       => $finalStatusList,
+                    'approvalStatusList'    => $approvalStatusList
                 ]);
             }             
         }

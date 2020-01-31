@@ -63,19 +63,22 @@ $create = Html::a('<i class="glyphicon glyphicon-plus"></i>', ['create'], ['clas
             ],   
 
             [
-                'class' => 'yii\grid\ActionColumn',
+                'class' => 'common\widgets\ActionColumn',
+                'contentOptions' => ['style' => 'white-space:nowrap;'],
                 'template'=>'{view} {update}',
                 'buttons' => [
                     'view' => function ($url, $model) {
                         return Html::a('<span class="glyphicon glyphicon-eye-open"></span>',
                             Yii::$app->urlManager->createUrl(['theme-detail/view', 'id' => $model->id]),
-                            ['title' => Yii::t('yii', 'View'),]
+                            ['title' => Yii::t('yii', 'View'),
+                                'class'=>'btn btn-sm btn-primary',]
                         );
                     },                        
                     'update' => function ($url, $model) {
                         return Html::a('<span class="glyphicon glyphicon-pencil"></span>',
                             Yii::$app->urlManager->createUrl(['theme-detail/view', 'id' => $model->id, 'edit' => 't']),
-                            ['title' => Yii::t('yii', 'Edit'),]
+                            ['title' => Yii::t('yii', 'Edit'),
+                                'class'=>'btn btn-sm btn-info',]
                         );
                     }
                 ],

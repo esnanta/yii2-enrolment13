@@ -20,7 +20,7 @@ use kartik\widgets\Select2;
         <div class="row">
             <div class="col-xs-12">
                 <i class="fa fa-info-circle"></i> Mohon diisi sesuai dengan dokumen yang sah/berlaku.<br>
-                <i class="fa fa-info-circle"></i> Gunakan <span class="text-primary">titik "."</span> sebagai pemisah bilangan desimal.
+                <i class="fa fa-info-circle"></i> Gunakan tanda baca <span class="text-danger label label-danger">TITIK</span> sebagai pemisah bilangan desimal.
             </div>
         </div>
     </div>

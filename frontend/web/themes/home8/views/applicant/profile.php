@@ -132,7 +132,8 @@ $this->params['breadcrumbs'][] = $this->title;
                 'columns' => [
                     [
                         'attribute'=>'gender_status', 
-                        'value'=>(!empty($model->gender_status)) ? $model->genderStatus->title:'-',
+                        'format'=>'html',
+                        'value'=>(!empty($model->gender_status)) ? $model->getOneGenderStatus($model->gender_status):'-',
                         'type'=>DetailView::INPUT_SELECT2, 
                         'options' => ['id' => 'gender_status', 'prompt' => '', 'disabled'=>false],
                         'items' => $ganderList,
@@ -144,7 +145,8 @@ $this->params['breadcrumbs'][] = $this->title;
                     ],                    
                     [
                         'attribute'=>'blood_type', 
-                        'value'=>(!empty($model->blood_type)) ? $model->bloodType->title:'-',
+                        'format'=>'html',
+                        'value'=>(!empty($model->blood_type)) ? $model->getOneBloodType($model->blood_type):'-',
                         'type'=>DetailView::INPUT_SELECT2, 
                         'options' => ['id' => 'blood_type', 'prompt' => '', 'disabled'=>false],
                         'items' => $bloodTypeList,
@@ -235,7 +237,8 @@ $this->params['breadcrumbs'][] = $this->title;
                     ],            
                     [
                         'attribute'=>'child_status', 
-                        'value'=>(!empty($model->child_status)) ? $model->childStatus->title:'-',
+                        'format'=>'html',
+                        'value'=>(!empty($model->child_status)) ? $model->getOneChildStatus($model->child_status):'-',
                         'type'=>DetailView::INPUT_SELECT2, 
                         'options' => ['id' => 'child_status', 'prompt' => '', 'disabled'=>false],
                         'items' => $childStatusList,

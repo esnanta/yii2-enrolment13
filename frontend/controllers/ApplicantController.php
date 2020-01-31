@@ -33,7 +33,7 @@ use backend\models\AcademicYear as AcademicYear;
 use backend\models\EducationalStage as EducationalStage;
 use backend\models\Residence as Residence;
 use backend\models\Transportation as Transportation;
-use backend\models\Content as Content;
+use backend\models\ThemeDetail as ThemeDetail;
 
 use common\helper\Helper;
 /**
@@ -277,7 +277,7 @@ class ApplicantController extends Controller
                 $model = ApplicantAcademic::find()->where(['applicant_id'=>$applicant->id])->one();
             }  
 
-            $editMode           = ($model->final_status == Applicant::FINAL_STATUS_YES) ? false : true;          
+            $editMode           = ($applicant->final_status == Applicant::FINAL_STATUS_YES) ? false : true;          
             
             $applicantList          = ArrayHelper::map(Applicant::find()->asArray()->where(['user_id'=>$applicant->user_id])->all(), 'id', 'title');
             $academicYearList       = ArrayHelper::map(AcademicYear::find()->asArray()->all(), 'id','title');
@@ -325,7 +325,7 @@ class ApplicantController extends Controller
                 $model = ApplicantAlmamater::find()->where(['applicant_id'=>$applicant->id])->one();
             } 
             
-            $editMode           = ($model->final_status == Applicant::FINAL_STATUS_YES) ? false : true;
+            $editMode           = ($applicant->final_status == Applicant::FINAL_STATUS_YES) ? false : true;
             
             $applicantList          = ArrayHelper::map(Applicant::find()->asArray()->where(['user_id'=>$applicant->user_id])->all(), 'id', 'title');
             $educationalStageList   = ArrayHelper::map(EducationalStage::find()->asArray()->all(), 'id','title');
@@ -669,8 +669,8 @@ class ApplicantController extends Controller
 
     public function actionPrintDocument($title=null){
         
-        $logoLeft               = Content::find()->where(['token'=>Yii::$app->params['Home8_Logo_Report_Kiri']])->one();
-        $logoRight              = Content::find()->where(['token'=>Yii::$app->params['Home8_Logo_Report_Kanan']])->one();
+        $logoLeft               = ThemeDetail::find()->where(['token'=>Yii::$app->params['Home8_Logo_Report_Kiri']])->one();
+        $logoRight              = ThemeDetail::find()->where(['token'=>Yii::$app->params['Home8_Logo_Report_Kanan']])->one();
 
         $applicant              = $this->findModelByUser(Yii::$app->user->identity->id);
         $applicantAcademic      = ApplicantAcademic::find()->where(['applicant_id'=>$applicant->id])->one();
@@ -742,9 +742,9 @@ class ApplicantController extends Controller
     public function actionPrintCard($title=null){
 
         //CACHE CONTENT
-        $logoLeft           = Content::find()->where(['token'=>Yii::$app->params['Home8_Logo_Report_Kiri']])->one();
-        $logoRight          = Content::find()->where(['token'=>Yii::$app->params['Home8_Logo_Report_Kanan']])->one();
-        $keteranganKartu    = Content::find()->where(['token'=>Yii::$app->params['Home8_Keterangan_Kartu']])->one();
+        $logoLeft           = ThemeDetail::find()->where(['token'=>Yii::$app->params['Home8_Logo_Report_Kiri']])->one();
+        $logoRight          = ThemeDetail::find()->where(['token'=>Yii::$app->params['Home8_Logo_Report_Kanan']])->one();
+        $keteranganKartu    = ThemeDetail::find()->where(['token'=>Yii::$app->params['Home8_Keterangan_Kartu']])->one();
                                    
                         
         $applicant              = $this->findModelByUser(Yii::$app->user->identity->id);

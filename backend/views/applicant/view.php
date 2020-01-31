@@ -42,7 +42,69 @@ $this->params['breadcrumbs'][] = $this->title;
                 'group'=>true,
                 'label'=>'',
                 'rowOptions'=>['class'=>'default']
+            ],             
+            
+            [
+                'group'=>true,
+                'label'=>'Finalisasi',
+                'rowOptions'=>['class'=>'default']
             ],               
+            
+            [
+                'columns' => [
+                    [
+                        'attribute'=>'final_status', 
+                        'format'=>'html',
+                        'value'=>(!empty($model->final_status)) ? $model->getOneFinalStatus($model->final_status):'-',
+                        'type'=>DetailView::INPUT_SELECT2, 
+                        'options' => ['id' => 'final_status', 'prompt' => '', 'disabled'=>false],
+                        'items' => $finalStatusList,
+                        'widgetOptions'=>[
+                            'class'=> Select2::className(),
+                            'data'=>$finalStatusList,
+                        ],
+                        'valueColOptions'=>['style'=>'width:30%']
+                    ],     
+                    [
+                        'attribute'=>'date_final', 
+                        'format'=>'date',
+                        'type'=>DetailView::INPUT_WIDGET,             
+                        'widgetOptions'=>[
+                            'class'=>DateControl::classname(),
+                            'type'=>DateControl::FORMAT_DATE,  
+                        ], 
+                        'valueColOptions'=>['style'=>'width:30%']
+                    ],                      
+                ],
+            ],             
+            
+            [
+                'columns' => [
+                    [
+                        'attribute'=>'approval_status', 
+                        'format'=>'html',
+                        'value'=>(!empty($model->approval_status)) ? $model->getOneApprovalStatus($model->approval_status):'-',
+                        'type'=>DetailView::INPUT_SELECT2, 
+                        'options' => ['id' => 'approval_status', 'prompt' => '', 'disabled'=>false],
+                        'items' => $approvalStatusList,
+                        'widgetOptions'=>[
+                            'class'=> Select2::className(),
+                            'data'=>$approvalStatusList,
+                        ],
+                        'valueColOptions'=>['style'=>'width:30%']
+                    ],     
+                    [
+                        'attribute'=>'date_approval', 
+                        'format'=>'date',
+                        'type'=>DetailView::INPUT_WIDGET,             
+                        'widgetOptions'=>[
+                            'class'=>DateControl::classname(),
+                            'type'=>DateControl::FORMAT_DATE,  
+                        ], 
+                        'valueColOptions'=>['style'=>'width:30%']
+                    ],                      
+                ],
+            ],             
             
             [
                 'group'=>true,

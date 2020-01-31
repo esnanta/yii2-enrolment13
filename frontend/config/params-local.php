@@ -25,11 +25,11 @@ return [
  */      
     
     
-    'Home8_Call_Action'             => '500',
-    'Home8_Syarat_Ketentuan'        => '501',
-    'Home8_Keterangan_Kartu'        => '502',
-    'Home8_Keterangan_Dokumen'      => '503',
-    'Home8_Logo_Report_Kiri'        => '504',
-    'Home8_Logo_Report_Kanan'       => '505',
+    'Home8_Call_Action'             => '601',
+    'Home8_Syarat_Ketentuan'        => '602',
+    'Home8_Keterangan_Kartu'        => '603',
+    'Home8_Keterangan_Dokumen'      => '604',
+    'Home8_Logo_Report_Kiri'        => '605',
+    'Home8_Logo_Report_Kanan'       => '606',
     
 ];

@@ -1,16 +1,16 @@
 <?php
 
 use yii\helpers\Html;
-use backend\models\Content;
+use backend\models\ThemeDetail;
 
-$contentSliders = Content::find()
+$contentSliders = ThemeDetail::find()
                     ->where(['token' => Yii::$app->params['Unify196_About_Slider_1']])
                     ->orWhere(['token' => Yii::$app->params['Unify196_About_Slider_2']])
                     ->orWhere(['token' => Yii::$app->params['Unify196_About_Slider_3']])
                     ->orderBy(['create_time'=>SORT_ASC])
                     ->all();  
 
-$about          = Content::getByToken(Yii::$app->params['Unify196_About']);
+$about          = ThemeDetail::getByToken(Yii::$app->params['Unify196_About']);
 
 $img            = Html::img(str_replace('frontend', 'backend', $about->getImageUrl()), 
                     ['class'=>'img-responsive img-thumbnail full-width']);

@@ -22,7 +22,7 @@ return [
     'Feat-Applicant-Almamater'  => true,
     'Feat-Applicant-Family'     => true,
     'Feat-Applicant-Grade'      => true,
-    'Feat-Applicant-Document'   => true,
+    'Feat-Applicant-Document'   => false,
     'Feat-Applicant-Print'      => true,
     'Register_Date_Due'         => '2020-02-21 23:59:59',
     

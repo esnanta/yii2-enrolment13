@@ -110,7 +110,7 @@ class ApplicantDocument extends BaseApplicantDocument
         }
 
         if ($this->isNewRecord) {
-            $this->document_status  = Lookup::getId(Yii::$app->params['LookupToken_NO']);
+            $this->document_status  = ApplicantDocument::DOCUMENT_TYPE_NO;
         }
         
         return true;
