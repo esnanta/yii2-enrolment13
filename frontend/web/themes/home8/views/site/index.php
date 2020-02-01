@@ -15,12 +15,21 @@ $cacheModel             = Yii::$app->params['Cache_Model'];
 
 $contentCallAction  = ThemeDetail::getByToken('601');
 
-$blogLatests = Blog::find()->limit(6)
+$blogLatests = Blog::find()->limit(3)
     ->where([
         'publish_status' => Lookup::getId(Yii::$app->params['LookupToken_Publish'])])
     ->orderBy(['create_time'=>SORT_DESC])
     ->all();                        
-                        
+                   
+$blogPinned = Blog::find()
+    ->where([
+        'publish_status' => Lookup::getId(Yii::$app->params['LookupToken_Publish']),
+        'pinned_status' => Lookup::getId(Yii::$app->params['LookupToken_YES'])])
+    ->orderBy(['create_time'=>SORT_DESC])
+    ->one();
+
+$unset      = '#NA';
+
 ?>
 
 
@@ -59,32 +68,29 @@ $blogLatests = Blog::find()->limit(6)
     <div class="row category margin-bottom-20">
         <!-- Info Blocks -->
         <div class="col-md-7 col-sm-6">
-            
-            <?php
-                foreach ($blogLatests as $i => $blogInfoModel) {
-                    if($i < 4){
-                        $imageLastest   = (empty($blogInfoModel->author_id)) ? $blogInfoModel->getDefaultAuthorImage() : $blogInfoModel->author->getImageUrl();
-                        $authorLatest   = str_replace('frontend', 'backend', $imageLastest);             
-            ?>
-
-                        <div class="service">
-                            <?= Html::img($authorLatest, ['class'=>'rounded-x img-bordered','style'=>'float:left;width:60px;height:60px'],['alt' => 'alt image']);?>
-                            <div class="desc">
-                                <h4><?= $blogInfoModel->title;?></h4>
-                                <p><?= strip_tags($blogInfoModel->readMore()).' '.$blogInfoModel->getLabel();?></p>
-                                <p>
-                                    <span style="float:left">
-                                        <small><i class="fa fa-calendar"></i> <?= Yii::$app->formatter->format($blogInfoModel->create_time, 'date');?></small> / 
-                                        <small><i class="fa fa-eye"></i> <?= $blogInfoModel->view_counter;?></small>
-                                    </span>
-                                    <span style="float:right"><?= Html::a('<i class="fa fa-angle-double-right"></i> read more', $blogInfoModel->getUrl());?></span>
-                                </p>
-                            </div>
-                        </div>
-            <?php            
+            <h4><?= (empty($blogPinned)) ? 'No Pinned Post' : Html::a($blogPinned->title, $blogPinned->getUrl()).' '.$blogPinned->getLabel(); ?></h4>
+            <div class="row">
+                <div class="col-sm-4">
+                    
+                <?php 
+                
+                    if(!empty($blogPinned)){
+                        $src = str_replace('frontend', 'backend', $blogPinned->getCover($blogPinned->content));
+                        //,'style'=>'width:230px;height:145px'
+                        echo Html::img($src, ['class'=>'img-responsive margin-bottom-20']);
                     }
-                }
-            ?>            
+                ?>
+                </div>
+                <div class="col-sm-8">
+                    <p>
+                        <?= (empty($blogPinned)) ? 'No Pinned Post' : strip_tags($blogPinned->readMore(400));?>
+                        <br>
+                        <?= (empty($blogPinned)) ? 'No Pinned Post' : Html::a('<i class="fa fa-angle-double-right"></i> read more', $blogPinned->getUrl());?>
+                        
+                    </p>
+
+                </div>
+            </div>                     
             
         </div>
         <!-- End Info Blocks -->
@@ -211,4 +217,41 @@ $blogLatests = Blog::find()->limit(6)
         </div>
     </div>
     <!-- End Section-Block -->
+ 
+    <!-- Recent Works -->
+    <div class="headline"><h2>Informasi</h2></div>
+    <!-- Service Blocks -->
+    <div class="row margin-bottom-30">
+
+        <?php
+            foreach ($blogLatests as $i => $blogInfoModel) {
+                if($i < 3){
+                    $imageLastest   = (empty($blogInfoModel->author_id)) ? $blogInfoModel->getDefaultAuthorImage() : $blogInfoModel->author->getImageUrl();
+                    $authorLatest   = str_replace('frontend', 'backend', $imageLastest);             
+        ?>
+
+                    <div class="col-md-4">
+                        <div class="service">
+                            <?= Html::img($authorLatest, ['class'=>'rounded-x img-bordered','style'=>'float:left;width:60px;height:60px'],['alt' => 'alt image']);?>
+                            <div class="desc">
+                                <h4><?=Html::a($blogInfoModel->title, $blogInfoModel->getUrl());?></h4>
+                                <p><?= strip_tags($blogInfoModel->readMore()).' '.$blogInfoModel->getLabel();?></p>
+                                <p>
+                                    <span style="float:left"><small><i class="fa fa-calendar"></i> <?= Yii::$app->formatter->format($blogInfoModel->create_time, 'date');?></small></span>
+                                    <span style="float:right"><?= Html::a('<i class="fa fa-angle-double-right"></i> read more', $blogInfoModel->getUrl());?></span>
+                                </p>
+                            </div>
+                        </div>
+                    </div>            
+
+        <?php            
+                }
+            }
+        ?>
+
+
+    </div>
+    <!-- End Service Blokcs -->
+    <!-- End Recent Works -->       
+    
 </div>

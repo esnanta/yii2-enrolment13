@@ -1,6 +1,6 @@
 /*
 SQLyog Ultimate v13.1.1 (64 bit)
-MySQL - 10.3.15-MariaDB : Database - yii2-escyber13
+MySQL - 10.3.15-MariaDB : Database - yii2-enrolment13
 *********************************************************************
 */
 
@@ -12,9 +12,9 @@ MySQL - 10.3.15-MariaDB : Database - yii2-escyber13
 /*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
 /*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
 /*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
-CREATE DATABASE /*!32312 IF NOT EXISTS*/`yii2-escyber13` /*!40100 DEFAULT CHARACTER SET latin1 */;
+CREATE DATABASE /*!32312 IF NOT EXISTS*/`yii2-enrolment13` /*!40100 DEFAULT CHARACTER SET latin1 */;
 
-USE `yii2-escyber13`;
+USE `yii2-enrolment13`;
 
 /*Table structure for table `tx_academic_year` */
 
@@ -88,15 +88,20 @@ CREATE TABLE `tx_applicant` (
   `blood_type` int(11) DEFAULT NULL,
   `height` int(11) DEFAULT NULL,
   `weight` int(11) DEFAULT NULL,
-  `number_of_sibling` tinyint(4) DEFAULT NULL,
-  `number_of_dependent` tinyint(4) DEFAULT NULL,
-  `number_of_step_sibling` tinyint(4) DEFAULT NULL,
+  `number_of_sibling` int(4) DEFAULT NULL,
+  `number_of_dependent` int(4) DEFAULT NULL,
+  `number_of_step_sibling` int(4) DEFAULT NULL,
+  `birth_order` int(4) DEFAULT NULL,
   `child_status` int(11) DEFAULT NULL,
-  `birth_order` tinyint(4) DEFAULT NULL,
   `native_language` varchar(100) DEFAULT NULL,
   `illness` tinytext DEFAULT NULL,
   `disablility` tinytext DEFAULT NULL,
   `file_name` varchar(100) DEFAULT NULL,
+  `final_status` int(11) DEFAULT NULL,
+  `date_final` int(11) DEFAULT NULL,
+  `approval_status` int(11) DEFAULT NULL,
+  `date_approval` int(11) DEFAULT NULL,
+  `approved_by` int(11) DEFAULT NULL,
   `description` tinytext DEFAULT NULL,
   `create_time` int(11) DEFAULT NULL,
   `update_time` int(11) DEFAULT NULL,
@@ -110,18 +115,15 @@ CREATE TABLE `tx_applicant` (
   KEY `FK_tx_applicant_gender` (`gender_status`),
   KEY `FK_tx_applicant_blood_type` (`blood_type`),
   KEY `FK_tx_applicant_child_status` (`child_status`),
-  CONSTRAINT `FK_tx_applicant_blood_type` FOREIGN KEY (`blood_type`) REFERENCES `tx_lookup` (`id`),
-  CONSTRAINT `FK_tx_applicant_child_status` FOREIGN KEY (`child_status`) REFERENCES `tx_lookup` (`id`),
   CONSTRAINT `FK_tx_applicant_citizenship` FOREIGN KEY (`citizenship_id`) REFERENCES `tx_citizenship` (`id`),
-  CONSTRAINT `FK_tx_applicant_gender` FOREIGN KEY (`gender_status`) REFERENCES `tx_lookup` (`id`),
   CONSTRAINT `FK_tx_applicant_religion` FOREIGN KEY (`religion_id`) REFERENCES `tx_religion` (`id`),
   CONSTRAINT `FK_tx_applicant_user` FOREIGN KEY (`user_id`) REFERENCES `tx_user` (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=latin1;
 
 /*Data for the table `tx_applicant` */
 
-insert  into `tx_applicant`(`id`,`user_id`,`record_number`,`identity_number`,`birth_certificate_number`,`title`,`gender_status`,`birth_place`,`date_birth`,`religion_id`,`citizenship_id`,`address_street`,`address_village`,`address_sub_district`,`address_city`,`address_province`,`phone_number`,`email`,`hobby`,`blood_type`,`height`,`weight`,`number_of_sibling`,`number_of_dependent`,`number_of_step_sibling`,`child_status`,`birth_order`,`native_language`,`illness`,`disablility`,`file_name`,`description`,`create_time`,`update_time`,`create_by`,`update_by`,`verlock`) values 
-(3,4,'1900002','','','',NULL,'',18000,NULL,NULL,'','','','','','','test@oke.com','',NULL,NULL,NULL,NULL,NULL,NULL,15,NULL,'','','','oH0mciXn5dcisXDxW6jUDdZ-pfsx7JQ1.jpg','',1551370567,1551625925,NULL,4,5);
+insert  into `tx_applicant`(`id`,`user_id`,`record_number`,`identity_number`,`birth_certificate_number`,`title`,`gender_status`,`birth_place`,`date_birth`,`religion_id`,`citizenship_id`,`address_street`,`address_village`,`address_sub_district`,`address_city`,`address_province`,`phone_number`,`email`,`hobby`,`blood_type`,`height`,`weight`,`number_of_sibling`,`number_of_dependent`,`number_of_step_sibling`,`birth_order`,`child_status`,`native_language`,`illness`,`disablility`,`file_name`,`final_status`,`date_final`,`approval_status`,`date_approval`,`approved_by`,`description`,`create_time`,`update_time`,`create_by`,`update_by`,`verlock`) values 
+(3,4,'1900002','','','',NULL,'',18000,NULL,NULL,'','','','','','','test@oke.com','',NULL,NULL,NULL,NULL,NULL,NULL,NULL,1,'','','','oH0mciXn5dcisXDxW6jUDdZ-pfsx7JQ1.jpg',NULL,NULL,NULL,NULL,NULL,'',1551370567,1551625925,NULL,4,5);
 
 /*Table structure for table `tx_applicant_academic` */
 
@@ -158,7 +160,6 @@ CREATE TABLE `tx_applicant_academic` (
   CONSTRAINT `FK_tx_applicant_academic` FOREIGN KEY (`applicant_id`) REFERENCES `tx_applicant` (`id`),
   CONSTRAINT `FK_tx_applicant_academic_residence` FOREIGN KEY (`residence_id`) REFERENCES `tx_residence` (`id`),
   CONSTRAINT `FK_tx_applicant_academic_transportation` FOREIGN KEY (`transportation_id`) REFERENCES `tx_transportation` (`id`),
-  CONSTRAINT `FK_tx_applicant_academic_tuition` FOREIGN KEY (`tuition_payer_status`) REFERENCES `tx_lookup` (`id`),
   CONSTRAINT `FK_tx_applicant_academic_year` FOREIGN KEY (`academic_year_id`) REFERENCES `tx_academic_year` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 
@@ -193,14 +194,13 @@ CREATE TABLE `tx_applicant_almamater` (
   KEY `FK_tx_applicant_almamater_school_status` (`school_status`),
   KEY `FK_tx_applicant_almamater_educational_stage` (`educational_stage_id`),
   CONSTRAINT `FK_tx_applicant_almamater` FOREIGN KEY (`applicant_id`) REFERENCES `tx_applicant` (`id`),
-  CONSTRAINT `FK_tx_applicant_almamater_educational_stage` FOREIGN KEY (`educational_stage_id`) REFERENCES `tx_educational_stage` (`id`),
-  CONSTRAINT `FK_tx_applicant_almamater_school_status` FOREIGN KEY (`school_status`) REFERENCES `tx_lookup` (`id`)
+  CONSTRAINT `FK_tx_applicant_almamater_educational_stage` FOREIGN KEY (`educational_stage_id`) REFERENCES `tx_educational_stage` (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=latin1;
 
 /*Data for the table `tx_applicant_almamater` */
 
 insert  into `tx_applicant_almamater`(`id`,`applicant_id`,`title`,`national_registration_number`,`school_registration_number`,`educational_stage_id`,`school_status`,`phone_number`,`date_graduation`,`study_time_length`,`certificate_serial_number`,`examination_serial_number`,`examination_card_number`,`description`,`create_time`,`update_time`,`create_by`,`update_by`,`verlock`) values 
-(3,3,'asdf','24234','23424',3,26,'6465',1552366800,3,'2342','234','234','No Telpon Wali Kelas & Guru BP : ',1551370567,1551623991,NULL,4,2);
+(3,3,'asdf','24234','23424',3,1,'6465',1552366800,3,'2342','234','234','No Telpon Wali Kelas & Guru BP : ',1551370567,1551623991,NULL,4,2);
 
 /*Table structure for table `tx_applicant_document` */
 
@@ -225,8 +225,7 @@ CREATE TABLE `tx_applicant_document` (
   KEY `FK_tx_applicant_document_document` (`document_id`),
   KEY `FK_tx_applicant_document_lookup_status` (`document_status`),
   CONSTRAINT `FK_tx_applicant_document_applicant` FOREIGN KEY (`applicant_id`) REFERENCES `tx_applicant` (`id`),
-  CONSTRAINT `FK_tx_applicant_document_document` FOREIGN KEY (`document_id`) REFERENCES `tx_document` (`id`),
-  CONSTRAINT `FK_tx_applicant_document_lookup_status` FOREIGN KEY (`document_status`) REFERENCES `tx_lookup` (`id`)
+  CONSTRAINT `FK_tx_applicant_document_document` FOREIGN KEY (`document_id`) REFERENCES `tx_document` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 
 /*Data for the table `tx_applicant_document` */
@@ -273,17 +272,16 @@ CREATE TABLE `tx_applicant_family` (
   CONSTRAINT `FK_tx_applicant_family_educational_stage` FOREIGN KEY (`educational_stage_id`) REFERENCES `tx_educational_stage` (`id`),
   CONSTRAINT `FK_tx_applicant_family_income` FOREIGN KEY (`income_id`) REFERENCES `tx_income` (`id`),
   CONSTRAINT `FK_tx_applicant_family_occupation` FOREIGN KEY (`occupation_id`) REFERENCES `tx_occupation` (`id`),
-  CONSTRAINT `FK_tx_applicant_family_religion` FOREIGN KEY (`religion_id`) REFERENCES `tx_religion` (`id`),
-  CONSTRAINT `FK_tx_applicant_family_type` FOREIGN KEY (`family_type`) REFERENCES `tx_lookup` (`id`)
+  CONSTRAINT `FK_tx_applicant_family_religion` FOREIGN KEY (`religion_id`) REFERENCES `tx_religion` (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=latin1;
 
 /*Data for the table `tx_applicant_family` */
 
 insert  into `tx_applicant_family`(`id`,`applicant_id`,`family_type`,`title`,`identity_number`,`birth_place`,`date_birth`,`religion_id`,`educational_stage_id`,`occupation_id`,`income_id`,`phone_number`,`citizenship_id`,`address_street`,`address_village`,`address_sub_district`,`address_city`,`address_province`,`description`,`create_time`,`update_time`,`create_by`,`update_by`,`verlock`) values 
 (6,3,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,1551370567,1551370567,NULL,NULL,0),
-(7,3,28,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,1551445246,1551445246,4,4,0),
-(8,3,29,'asdfasdf','asdf','asdf',1553446800,4,NULL,NULL,NULL,'',NULL,'','','','','','',1551445253,1551602076,4,4,1),
-(9,3,30,'wwerwre','werwer','werwrw',1553533200,4,4,5,NULL,'',1,'','','','','','',1551445522,1551602159,4,4,1);
+(7,3,1,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,1551445246,1551445246,4,4,0),
+(8,3,2,'asdfasdf','asdf','asdf',1553446800,4,NULL,NULL,NULL,'',NULL,'','','','','','',1551445253,1551602076,4,4,1),
+(9,3,3,'wwerwre','werwer','werwrw',1553533200,4,4,5,NULL,'',1,'','','','','','',1551445522,1551602159,4,4,1);
 
 /*Table structure for table `tx_applicant_grade` */
 
@@ -353,15 +351,13 @@ CREATE TABLE `tx_applicant_standing` (
   KEY `FK_tx_applicant_standing_applicant` (`applicant_id`),
   KEY `FK_tx_applicant_standing_final` (`final_status`),
   KEY `FK_tx_applicant_standing_approval` (`approval_status`),
-  CONSTRAINT `FK_tx_applicant_standing_applicant` FOREIGN KEY (`applicant_id`) REFERENCES `tx_applicant` (`id`),
-  CONSTRAINT `FK_tx_applicant_standing_approval` FOREIGN KEY (`approval_status`) REFERENCES `tx_lookup` (`id`),
-  CONSTRAINT `FK_tx_applicant_standing_final` FOREIGN KEY (`final_status`) REFERENCES `tx_lookup` (`id`)
+  CONSTRAINT `FK_tx_applicant_standing_applicant` FOREIGN KEY (`applicant_id`) REFERENCES `tx_applicant` (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=latin1;
 
 /*Data for the table `tx_applicant_standing` */
 
 insert  into `tx_applicant_standing`(`id`,`applicant_id`,`title`,`final_status`,`date_final`,`approval_status`,`date_approval`,`description`,`create_time`,`update_time`,`create_by`,`update_by`,`verlock`) values 
-(2,3,NULL,2,1551624039,2,NULL,NULL,1551370607,1551625153,4,1,8);
+(2,3,NULL,1,1551624039,1,NULL,NULL,1551370607,1551625153,4,1,8);
 
 /*Table structure for table `tx_archive` */
 
@@ -1064,13 +1060,14 @@ CREATE TABLE `tx_blog` (
   CONSTRAINT `FK_tx_blog_category` FOREIGN KEY (`category_id`) REFERENCES `tx_category` (`id`),
   CONSTRAINT `FK_tx_blog_pinned` FOREIGN KEY (`pinned_status`) REFERENCES `tx_lookup` (`id`),
   CONSTRAINT `FK_tx_blog_publish` FOREIGN KEY (`publish_status`) REFERENCES `tx_lookup` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8;
 
 /*Data for the table `tx_blog` */
 
 insert  into `tx_blog`(`id`,`category_id`,`author_id`,`title`,`cover`,`url`,`content`,`description`,`tags`,`month_period`,`publish_status`,`pinned_status`,`view_counter`,`rating`,`date_issued`,`create_time`,`update_time`,`create_by`,`update_by`,`verlock`) values 
 (1,1,1,'PSB 2019-2020',NULL,NULL,'<ol>\r\n	<li><strong>SYARAT-SYARAT PENDAFTARAN</strong></li>\r\n</ol>\r\n\r\n<p>1. Beragama Islam</p>\r\n\r\n<p>2. Nilai Raport SMP/MTs (Pelajaran Agama, Bahasa Indonesia, Bahasa Inggris, Matematika dan IPA) dari semester 3, 4 dan 5 rata-rata minimal 72,00</p>\r\n\r\n<p>3. Foto copy Buku Raport SMP/MTs semester 3, 4 dan 5.</p>\r\n\r\n<p>4. Bagi siswa yang juara I , II dan III Olimpiade sains, tingkat Kab/Kota, Provinsi atau Nasional dibebaskan Tes Tulis dengan memperlihatkan sertifikat juaranya (asli dan foto Copy)</p>\r\n\r\n<p>5. Bagi siswa yang juara I Olimpiade sains tingkat Provinsi akan mendapatkan diskon dana Komite 100%, dan siswa yang juara I tingkat Kab/Kota akan mendapatkan diskon dana Komite 50%.</p>\r\n\r\n<p>6. Siswa yang Ranking I kelas, Juara MTQ kab/kota/Provinsi, Tahfiz 10 juz diberikan BEBAS Tes Tulis (sertakan sertifikat)</p>\r\n\r\n<p>7. Mengisi formulir pendaftaran secara online</p>\r\n\r\n<p>8. Mampu membaca Al- Quran dengan baik dan benar</p>\r\n\r\n<p>9. Memiliki kemampuan dasar berbahasa Inggris</p>\r\n\r\n<p>10. Berbadan sehat, tidak cacat fisik yang dapat mengganggu proses belajar</p>\r\n\r\n<p>&nbsp;</p>\r\n\r\n<ol start=\"2\">\r\n	<li><strong>WAKTU DAN TEMPAT PENDAFTARAN</strong></li>\r\n</ol>\r\n\r\n<p>1. Pendaftaran mulai tanggal 1 s.d 9 Maret 2019 dengan mengisi fomulir pendaftaran secara online melalui website<a href=\"https://psb.smanmba.sch.id/\" rel=\"nofollow\">https://psb.smanmba.sch.id</a>&nbsp;dan dapat juga pendaftaran di Kampus SMA Negeri Modal Bangsa Arun. Jln.Bontang Komplek Perumahan PT. PAG, Batuphat, Lhokseumawe ( pukul 08.30 s.d 16.00 WIB ).</p>\r\n\r\n<p>2. Tes Tahap I ( Ujian Tulis /Akademik ) dilaksanakan pada hari Minggu tanggal 10 Maret 2019, peserta tes wajib menggunakan seragam sekolah asal.</p>\r\n\r\n<p>3. Pengumuman Tes Tahap I akan diinformasikan saat Tes Tahap I.</p>\r\n\r\n<p>4. Tes Tahap II ( Wawancara dan Kesehatan ) akan diinformasikan saat Tes Tahap I</p>\r\n\r\n<p>5. Pengumuman Tes Tahap-II akan diinformasikan saat Tes Tahap II</p>\r\n\r\n<p>6. Pendaftaran ulang dan Tes Psikotes akan diinformasikan pada saat Pengumuman hasil Tes Tahap II (Pengumuman Kelulusan).</p>\r\n\r\n<p>&nbsp;</p>\r\n\r\n<ol start=\"3\">\r\n	<li><strong>ADM PENGAMBILAN KARTU PESERTA PPDB</strong></li>\r\n</ol>\r\n\r\n<p>1. Mengisi Formulir Pendaftaran secara online (<a href=\"https://psb.smanmba.sch.id/\" rel=\"nofollow\">https://psb.smanmba.sch.id</a>)</p>\r\n\r\n<p>2. Memperlihatkan rapor asli SMP/MTs atau yang sederajat.</p>\r\n\r\n<p>3. Surat keterangan dari Kepala Sekolah yang menyatakan pendaftar sebagai calon peserta UN 2019 dilengkapi dengan Nomor Peserta UN dan NISN.</p>\r\n\r\n<p>4. Foto copy Sertifikat Juara I,II &amp; III Olimpiade tingkat kota, provinsi atau nasional.</p>\r\n\r\n<p>5. Pasfoto Warna ukuran 3 x 4 cm, 2 lembar (latar merah)</p>\r\n\r\n<p>6. Bahan yang tersebut pada poin c, d, e dimasukkan dalam Map Merah (laki-laki) dan Map Kuning (perempuan).</p>\r\n\r\n<p>7. Berkas yang sudah diserahkan ke panitia menjadi milik Panitia Penerima Peserta Didik Baru SMA Negeri Modal Bangsa Arun dan tidak dapat dikembalikan.</p>\r\n\r\n<p>8. Ketentuan lainnya dapat ditanyakan pada waktu pendaftaran.</p>\r\n','PSB 2019-2020','psb','032019',7,2,4,NULL,1551589200,1551601251,1570027080,1,NULL,5),
-(2,1,1,'test','',NULL,'<p><img alt=\"\" src=\"/application/yii2-escyber13/admin/uploads/blog/zPe8Ojlx_mU5kg7x.jpg\" style=\"height:900px; width:641px\" /></p>\r\n','-','','112019',7,2,2,NULL,1572670800,1572675864,1572676934,1,NULL,4);
+(2,1,1,'test','',NULL,'<p><img alt=\"\" src=\"/application/yii2-escyber13/admin/uploads/blog/zPe8Ojlx_mU5kg7x.jpg\" style=\"height:900px; width:641px\" /></p>\r\n','-','','112019',7,3,4,NULL,1572670800,1572675864,1580576500,1,NULL,7),
+(3,1,1,'PPDB TAHUN PELAJARAN 2020-2021',NULL,NULL,'<ol style=\"list-style-type:upper-alpha\">\r\n	<li><strong><span style=\"font-family:&quot;Times New Roman&quot;,serif\">PERSYARATAN UMUM</span></strong></li>\r\n</ol>\r\n\r\n<ol>\r\n	<li style=\"text-align:justify\"><span style=\"font-family:&quot;Times New Roman&quot;,serif\">Mampu membaca Alquran.</span></li>\r\n	<li style=\"text-align:justify\"><span style=\"font-family:&quot;Times New Roman&quot;,serif\">Memiliki kemampuan dasar berbahasa inggris.</span></li>\r\n	<li style=\"text-align:justify\"><span style=\"font-family:&quot;Times New Roman&quot;,serif\">Sehat jasmani dan rohani serta bebas dari narkoba.</span></li>\r\n	<li style=\"text-align:justify\"><span style=\"font-family:&quot;Times New Roman&quot;,serif\">Sanggup tinggal di asrama selama pendidikan dan bersedia mematuhi peraturan/tata tertib sekolah dan asrama.</span></li>\r\n	<li style=\"text-align:justify\"><span style=\"font-family:&quot;Times New Roman&quot;,serif\">Memiliki nilai raport SMP/MTs untuk mata pelajaran Agama, Bahasa Indonesia, Bahasa Inggris, Matematika dan IPA dari semester 3, 4 dan 5 dengan rata-rata minimal 72. </span></li>\r\n	<li style=\"text-align:justify\"><span style=\"font-family:&quot;Times New Roman&quot;,serif\">Mengisi formulir pendaftaran secara Online.</span></li>\r\n</ol>\r\n\r\n<p style=\"margin-left:54.0pt\">&nbsp;</p>\r\n\r\n<ol start=\"2\" style=\"list-style-type:upper-alpha\">\r\n	<li><strong><span style=\"font-family:&quot;Times New Roman&quot;,serif\">WAKTU DAN TEMPAT PENDAFTARAN</span></strong></li>\r\n</ol>\r\n\r\n<p>&nbsp;</p>\r\n\r\n<ol>\r\n	<li style=\"text-align:justify\"><span style=\"font-family:&quot;Times New Roman&quot;,serif\">Pendaftaran mulai tanggal 10 &ndash; 20 Februari 2020 dengan mengisi formulir pendaftaran secara Online melalui web resmi : </span><a href=\"https://psb.smanmba.sch.id/\"><span style=\"font-family:&quot;Times New Roman&quot;,serif\">https://psb.smanmba.sch.id</span></a><span style=\"font-family:&quot;Times New Roman&quot;,serif\">.</span></li>\r\n	<li style=\"text-align:justify\"><span style=\"font-family:&quot;Times New Roman&quot;,serif\">Pengesahan kartu ujian dan penyerahan berkas mulai tanggal 10 &ndash; 21 Februari 2020 di SMA Negeri Modal Bangsa Arun.</span></li>\r\n	<li style=\"text-align:justify\"><span style=\"font-family:&quot;Times New Roman&quot;,serif\">Tes Tahap I (Ujian tulis/Akademik) dilaksanakan pada hari Minggu tanggal 23 Februari 2020 pukul 08.00 s/d selesai di SMA Negeri Modal Bangsa Arun. Peserta tes wajib memakai seragam sekolah asal dan membawa pensil 2B dan papan alas (untuk sistem LJK).</span></li>\r\n	<li style=\"text-align:justify\"><span style=\"font-family:&quot;Times New Roman&quot;,serif\">Pengumuman Tes Tahap I pada Hari Rabu tanggal 26 Februari 2020.</span></li>\r\n	<li style=\"text-align:justify\"><span style=\"font-family:&quot;Times New Roman&quot;,serif\">Tes Tahap II (Wawancara, Baca Alqur&rsquo;an, Bahasa Inggris, kepribadian dan kesehatan) dilaksanakan pada hari Sabtu dan Minggu tanggal 29 Februari 2020 dan 01 Maret 2020</span></li>\r\n	<li style=\"text-align:justify\"><span style=\"font-family:&quot;Times New Roman&quot;,serif\">Pengumuman Tes Tahap II pada hari Kamis tanggal 05 Maret 2020.</span></li>\r\n	<li style=\"text-align:justify\"><span style=\"font-family:&quot;Times New Roman&quot;,serif\">Pendaftaran Ulang tanggal 09 s/d 14 Maret 2020 pukul 08.30 s/d 16.00 WIB (Kecuali Hari Sabtu pukul 08:30 s/d 12:00 ).</span></li>\r\n	<li style=\"text-align:justify\"><span style=\"font-family:&quot;Times New Roman&quot;,serif\">Bila tidak mendaftar ulang sampai dengan batas waktu yang ditentukan, calon siswa tersebut dianggap gugur.</span></li>\r\n	<li style=\"text-align:justify\"><span style=\"font-family:&quot;Times New Roman&quot;,serif\">Informasi pendaftaran dan pengumuman dapat di akses melalui laman <strong>www.smanmba.sch.id.</strong></span></li>\r\n</ol>\r\n\r\n<p style=\"margin-left:54.0pt\">&nbsp;</p>\r\n\r\n<ol start=\"3\" style=\"list-style-type:upper-alpha\">\r\n	<li><strong><span style=\"font-family:&quot;Times New Roman&quot;,serif\">KELENGKAPAN ADMINISTRASI PENGESAHAN KARTU UJIAN</span></strong></li>\r\n</ol>\r\n\r\n<p>&nbsp;</p>\r\n\r\n<ol>\r\n	<li><span style=\"font-family:&quot;Times New Roman&quot;,serif\">Mengembalikan formulir pendaftaran dan kartu peserta ujian yang telah di cetak, untuk putra dimasukkan dalam Map Merah dan Putri Map Kuning.</span></li>\r\n	<li><span style=\"font-family:&quot;Times New Roman&quot;,serif\">Asli dan Fotocopi Raport SMP/MTs semester 3, 4 dan 5 sebanyak 1 eks</span></li>\r\n	<li><span style=\"font-family:&quot;Times New Roman&quot;,serif\">Asli dan Fotocopy sertifikat lomba, jika ada</span></li>\r\n	<li><span style=\"font-family:&quot;Times New Roman&quot;,serif\">Pasfoto warna ukuran 3 x 4 cm sebanyak 3 lembar (Latar merah)</span></li>\r\n</ol>\r\n\r\n<p style=\"margin-left:54.0pt\">&nbsp;</p>\r\n\r\n<ol start=\"4\" style=\"list-style-type:upper-alpha\">\r\n	<li><strong><span style=\"font-family:&quot;Times New Roman&quot;,serif\">PENGHARGAAN UNTUK CALON SISWA BERPRESTASI :</span></strong></li>\r\n</ol>\r\n\r\n<p style=\"margin-left:36.0pt\"><span style=\"font-family:&quot;Times New Roman&quot;,serif\">SMA Negeri Modal Bangsa Arun memberikan penghargaan kepada calon siswa berprestasi dengan kriteria sbb :</span></p>\r\n\r\n<ol>\r\n	<li><span style=\"font-family:&quot;Times New Roman&quot;,serif\">Bebas tes tahap I (Ujian Tulis/Akademik) untuk :</span></li>\r\n</ol>\r\n\r\n<ol style=\"list-style-type:lower-alpha\">\r\n	<li><span style=\"font-family:&quot;Times New Roman&quot;,serif\">Juara 1, 2 dan 3 OSN/KSM, SMP/MTs Tingkat Propinsi/Kab/Kota,</span></li>\r\n	<li><span style=\"font-family:&quot;Times New Roman&quot;,serif\">Juara 1, 2 dan 3 MTQ tingkat Kab/Kota/Propinsi,</span></li>\r\n	<li><span style=\"font-family:&quot;Times New Roman&quot;,serif\">Siswa rangking 1 Kelas IX Semester V,</span></li>\r\n	<li><span style=\"font-family:&quot;Times New Roman&quot;,serif\">Juara 1, 2 dan 3 FIRST AXIOMORA mata lomba Olimpiade dan Cerdas Cermat,</span></li>\r\n	<li><span style=\"font-family:&quot;Times New Roman&quot;,serif\">Juara 1, 2 dan 3 Desain Poster FLS2N SMP Tingkat Propinsi/Kab/Kota,</span></li>\r\n	<li><span style=\"font-family:&quot;Times New Roman&quot;,serif\">Juara 1, 2 dan 3 Gitar Solo FLS2N SMP Tingkat Propinsi/Kab/Kota,</span></li>\r\n	<li><span style=\"font-family:&quot;Times New Roman&quot;,serif\">Juara 1, 2 dan 3 Nyanyi Solo FLS2N SMP Tingkat Propinsi/Kab/Kota,</span></li>\r\n	<li><span style=\"font-family:&quot;Times New Roman&quot;,serif\">Tahfiz 2 Juz,</span></li>\r\n</ol>\r\n\r\n<ol start=\"2\">\r\n	<li><span style=\"font-family:&quot;Times New Roman&quot;,serif\">Discount Sumbangan Dana Komite Sekolah untuk :</span></li>\r\n</ol>\r\n\r\n<ol style=\"list-style-type:lower-alpha\">\r\n	<li><span style=\"font-family:&quot;Times New Roman&quot;,serif\">Peserta OSN/KSM, SMP/MTs Tingkat Nasional sebesar 100%</span></li>\r\n	<li><span style=\"font-family:&quot;Times New Roman&quot;,serif\">Juara 1 OSN/KSM SMP/MTs Tingkat Kab/Kota sebesar 25%</span></li>\r\n</ol>\r\n','SMA NEGERI MODAL BANGSA ARUN MENERIMA PESERTA DIDIK BARU (PPDB) TAHUN PELAJARAN 2020/2021\r\n\r\n','psb','022020',7,3,1,NULL,1580619600,1580580839,1580585595,1,NULL,3);
 
 /*Table structure for table `tx_category` */
 
@@ -2199,7 +2196,7 @@ CREATE TABLE `tx_tag` (
 /*Data for the table `tx_tag` */
 
 insert  into `tx_tag`(`id`,`tag_name`,`frequency`) values 
-(1,'psb',1);
+(1,'psb',2);
 
 /*Table structure for table `tx_theme` */
 
@@ -2216,13 +2213,14 @@ CREATE TABLE `tx_theme` (
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `title_UNIQUE` (`title`)
-) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=latin1;
 
 /*Data for the table `tx_theme` */
 
 insert  into `tx_theme`(`id`,`title`,`description`,`create_time`,`update_time`,`create_by`,`update_by`,`verlock`) values 
 (1,'Global','Dipakai di semua halaman',1512226913,1512226962,1,1,0),
-(3,'Blog19','Unify V 1.9.6\r\nStart Code 200',1512226913,1512226962,1,1,1);
+(3,'Blog19','Unify V 1.9.6\r\nStart Code 200',1512226913,1512226962,1,1,1),
+(7,'Home8','Unify249 Start Code 601',2147483647,2147483647,1,1,0);
 
 /*Table structure for table `tx_theme_detail` */
 
@@ -2244,13 +2242,13 @@ CREATE TABLE `tx_theme_detail` (
   UNIQUE KEY `layout_code_UNIQUE` (`token`),
   KEY `FK_tx_content_theme` (`theme_id`),
   CONSTRAINT `FK_tx_theme_detail_theme` FOREIGN KEY (`theme_id`) REFERENCES `tx_theme` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=21 DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB AUTO_INCREMENT=27 DEFAULT CHARSET=latin1;
 
 /*Data for the table `tx_theme_detail` */
 
 insert  into `tx_theme_detail`(`id`,`theme_id`,`title`,`token`,`content`,`description`,`create_time`,`update_time`,`create_by`,`update_by`,`verlock`) values 
-(1,1,'Logo 1','001','b3MYTwJeYCkb4IUmLrPkjcePntzALUBi.png','Logo 1 - Bagian Atas Kiri',1515422835,1515422835,1,1,0),
-(2,1,'Logo 2','002','q8Z7e_TqQrBwU8URdcZ4I7t62u3-EHCm.png','Logo 2 - Bagian Bawah Kiri',1515422835,1515422835,1,1,0),
+(1,1,'Logo 1','001','xc-RNk_jET8rJlkgzs01Srfx8DUpGvuG.png','Logo 1 - Bagian Atas Kiri',1515422835,1580583373,1,1,2),
+(2,1,'Logo 2','002','TxMAJVfFlFmM-TkM-qcs3FfrNBAWOzvP.jpg','Logo 2 - Bagian Bawah Kiri',1515422835,1579886539,1,1,1),
 (3,1,'Profile','005','/uploads/web/img5985a8c7b0133.jpg','0',1515422835,1515422835,1,1,0),
 (4,1,'Deskripsi Bawah','006','','-',1515422835,1515422835,1,1,0),
 (5,1,'Footer Links','007','<ul>\r\n	<li><a href=\"http://www.escyber.com\">www.escyber.com</a></li>\r\n</ul>\r\n',NULL,1515422835,1515422835,1,1,0),
@@ -2268,7 +2266,13 @@ insert  into `tx_theme_detail`(`id`,`theme_id`,`title`,`token`,`content`,`descri
 (17,1,'Pinterest','025','<i class=\"fa fa-pinterest\"></i>',NULL,1515422835,1515422835,1,1,0),
 (18,1,'Twitter','026','<i class=\"fa fa-twitter\"></i>',NULL,1515422835,1515422835,1,1,0),
 (19,1,'Dribbble','027','<i class=\"fa fa-dribbble\"></i>',NULL,1515422835,1515422835,1,1,0),
-(20,3,'Tentang JHI','200','VD6pJHgk7ikBhHW6gmW59mfrWLQhjpFx.png','Donec id elit y DESCRIPTION.',1512228835,1512229165,1,1,0);
+(20,3,'Tentang JHI','200','VD6pJHgk7ikBhHW6gmW59mfrWLQhjpFx.png','Donec id elit y DESCRIPTION.',1512228835,1512229165,1,1,0),
+(21,7,'Call Action','601','<p>Penerimaan Siswa Baru SMAN Modal Bangsa Arun&nbsp;dimulai tanggal 01 s.d.&nbsp;09 Maret 2019. Calon peserta diharapkan melengkapi data online dan <a href=\"http://psb.smanmba.sch.id/blog/2?title=Pengumpulan+Berkas\">mengumpulkan berkas</a> sesuai <a href=\"http://psb.smanmba.sch.id/blog/1?title=Syarat+%26+Ketentuan\">syarat dan ketentuan</a>.</p>\r\n','call-action',2147483647,2147483647,1,1,0),
+(22,7,'Syarat & Ketentuan','602','<ol style=\"list-style-type:upper-alpha\">\r\n	<li><span style=\"font-size:14px\"><strong><span style=\"font-family:&quot;Futura Md BT&quot;,sans-serif\">SYARAT-SYARAT PENDAFTARAN</span></strong></span></li>\r\n</ol>\r\n\r\n<p style=\"margin-left:66px; text-align:start\"><span style=\"font-size:14px\"><span style=\"color:#555555\"><span style=\"font-family:&quot;Helvetica Neue&quot;,Helvetica,Arial,sans-serif\"><span style=\"background-color:#ffffff\"><span style=\"font-family:&quot;Futura Md BT&quot;,sans-serif\">1. Beragama Islam</span></span></span></span></span></p>\r\n\r\n<p style=\"margin-left:66px; text-align:start\"><span style=\"font-size:14px\"><span style=\"color:#555555\"><span style=\"font-family:&quot;Helvetica Neue&quot;,Helvetica,Arial,sans-serif\"><span style=\"background-color:#ffffff\"><span style=\"font-family:&quot;Futura Md BT&quot;,sans-serif\">2. Nilai Raport SMP/MTs (Pelajaran Agama, Bahasa Indonesia, Bahasa Inggris, Matematika dan IPA) dari semester 3, 4 dan 5 rata-rata minimal 72,00</span></span></span></span></span></p>\r\n\r\n<p style=\"margin-left:66px; text-align:start\"><span style=\"font-size:14px\"><span style=\"color:#555555\"><span style=\"font-family:&quot;Helvetica Neue&quot;,Helvetica,Arial,sans-serif\"><span style=\"background-color:#ffffff\"><span style=\"font-family:&quot;Futura Md BT&quot;,sans-serif\">3. Foto copy Buku Raport SMP/MTs semester 3, 4 dan 5.</span></span></span></span></span></p>\r\n\r\n<p style=\"margin-left:66px; text-align:start\"><span style=\"font-size:14px\"><span style=\"color:#555555\"><span style=\"font-family:&quot;Helvetica Neue&quot;,Helvetica,Arial,sans-serif\"><span style=\"background-color:#ffffff\"><span style=\"font-family:&quot;Futura Md BT&quot;,sans-serif\">4. Bagi siswa yang juara I , II dan III Olimpiade sains, tingkat Kab/Kota, Provinsi atau Nasional dibebaskan Tes Tulis dengan memperlihatkan sertifikat juaranya (asli dan foto Copy)</span></span></span></span></span></p>\r\n\r\n<p style=\"margin-left:66px; text-align:start\"><span style=\"font-size:14px\"><span style=\"font-family:&quot;Futura Md BT&quot;,sans-serif\">5. Bagi siswa yang juara I Olimpiade sains tingkat Provinsi akan mendapatkan diskon dana Komite 100%, dan siswa yang juara I tingkat Kab/Kota akan mendapatkan diskon dana Komite 50%.</span></span></p>\r\n\r\n<p style=\"margin-left:66px; text-align:start\"><span style=\"font-size:14px\"><span style=\"color:#555555\"><span style=\"font-family:&quot;Helvetica Neue&quot;,Helvetica,Arial,sans-serif\"><span style=\"background-color:#ffffff\"><span style=\"font-family:&quot;Futura Md BT&quot;,sans-serif\">6. Siswa yang Ranking I kelas, Juara MTQ kab/kota/Provinsi, Tahfiz 10 juz diberikan BEBAS Tes Tulis (sertakan sertifikat)</span></span></span></span></span></p>\r\n\r\n<p style=\"margin-left:66px; text-align:start\"><span style=\"font-size:14px\"><span style=\"color:#555555\"><span style=\"font-family:&quot;Helvetica Neue&quot;,Helvetica,Arial,sans-serif\"><span style=\"background-color:#ffffff\"><span style=\"font-family:&quot;Futura Md BT&quot;,sans-serif\">7. Mengisi formulir pendaftaran secara online</span></span></span></span></span></p>\r\n\r\n<p style=\"margin-left:66px; text-align:start\"><span style=\"font-size:14px\"><span style=\"color:#555555\"><span style=\"font-family:&quot;Helvetica Neue&quot;,Helvetica,Arial,sans-serif\"><span style=\"background-color:#ffffff\"><span style=\"font-family:&quot;Futura Md BT&quot;,sans-serif\">8. Mampu membaca Al- Quran dengan baik dan benar</span></span></span></span></span></p>\r\n\r\n<p style=\"margin-left:66px; text-align:start\"><span style=\"font-size:14px\"><span style=\"color:#555555\"><span style=\"font-family:&quot;Helvetica Neue&quot;,Helvetica,Arial,sans-serif\"><span style=\"background-color:#ffffff\"><span style=\"font-family:&quot;Futura Md BT&quot;,sans-serif\">9. Memiliki kemampuan dasar berbahasa Inggris</span></span></span></span></span></p>\r\n\r\n<p style=\"margin-left:66px; text-align:start\"><span style=\"font-size:14px\"><span style=\"color:#555555\"><span style=\"font-family:&quot;Helvetica Neue&quot;,Helvetica,Arial,sans-serif\"><span style=\"background-color:#ffffff\"><span style=\"font-family:&quot;Futura Md BT&quot;,sans-serif\">10. Berbadan sehat, tidak cacat fisik yang dapat mengganggu proses belajar</span></span></span></span></span></p>\r\n\r\n<p style=\"margin-left:66px; text-align:start\"><span style=\"font-size:14px\"><span style=\"color:#555555\"><span style=\"font-family:&quot;Helvetica Neue&quot;,Helvetica,Arial,sans-serif\"><span style=\"background-color:#ffffff\">&nbsp;</span></span></span></span></p>\r\n\r\n<ol start=\"2\" style=\"list-style-type:upper-alpha\">\r\n	<li><span style=\"font-size:14px\"><strong><span style=\"font-family:&quot;Futura Md BT&quot;,sans-serif\">WAKTU DAN TEMPAT PENDAFTARAN</span></strong></span></li>\r\n</ol>\r\n\r\n<p style=\"margin-left:66px; text-align:start\"><span style=\"font-size:14px\"><span style=\"color:#555555\"><span style=\"font-family:&quot;Helvetica Neue&quot;,Helvetica,Arial,sans-serif\"><span style=\"background-color:#ffffff\"><span style=\"font-family:&quot;Futura Md BT&quot;,sans-serif\">1. Pendaftaran mulai tanggal 1 s.d 9 Maret 2019 dengan mengisi fomulir pendaftaran secara online melalui website<a class=\"vglnk\" href=\"https://psb.smanmba.sch.id/\" rel=\"nofollow\" style=\"box-sizing:border-box; border-radius:0px; color:#72c02c; text-decoration:none; outline:0px !important\">https://psb.smanmba.sch.id</a>&nbsp;dan dapat juga pendaftaran di Kampus SMA Negeri Modal Bangsa Arun. Jln.Bontang Komplek Perumahan PT. PAG, Batuphat, Lhokseumawe ( pukul 08.30 s.d 16.00 WIB ).</span></span></span></span></span></p>\r\n\r\n<p style=\"margin-left:66px; text-align:start\"><span style=\"font-size:14px\"><span style=\"font-family:&quot;Futura Md BT&quot;,sans-serif\">2. Tes Tahap I ( Ujian Tulis /Akademik ) dilaksanakan pada hari Minggu tanggal 10 Maret 2019, peserta tes wajib menggunakan seragam sekolah asal.</span></span></p>\r\n\r\n<p style=\"margin-left:66px; text-align:start\"><span style=\"font-size:14px\"><span style=\"color:#555555\"><span style=\"font-family:&quot;Helvetica Neue&quot;,Helvetica,Arial,sans-serif\"><span style=\"background-color:#ffffff\"><span style=\"font-family:&quot;Futura Md BT&quot;,sans-serif\">3. Pengumuman Tes Tahap I akan diinformasikan saat Tes Tahap I.</span></span></span></span></span></p>\r\n\r\n<p style=\"margin-left:66px; text-align:start\"><span style=\"font-size:14px\"><span style=\"color:#555555\"><span style=\"font-family:&quot;Helvetica Neue&quot;,Helvetica,Arial,sans-serif\"><span style=\"background-color:#ffffff\"><span style=\"font-family:&quot;Futura Md BT&quot;,sans-serif\">4. Tes Tahap II ( Wawancara dan Kesehatan ) akan diinformasikan saat Tes Tahap I</span></span></span></span></span></p>\r\n\r\n<p style=\"margin-left:66px; text-align:start\"><span style=\"font-size:14px\"><span style=\"color:#555555\"><span style=\"font-family:&quot;Helvetica Neue&quot;,Helvetica,Arial,sans-serif\"><span style=\"background-color:#ffffff\"><span style=\"font-family:&quot;Futura Md BT&quot;,sans-serif\">5. Pengumuman Tes Tahap-II akan diinformasikan saat Tes Tahap II</span></span></span></span></span></p>\r\n\r\n<p style=\"margin-left:66px; text-align:start\"><span style=\"font-size:14px\"><span style=\"color:#555555\"><span style=\"font-family:&quot;Helvetica Neue&quot;,Helvetica,Arial,sans-serif\"><span style=\"background-color:#ffffff\"><span style=\"font-family:&quot;Futura Md BT&quot;,sans-serif\">6. Pendaftaran ulang dan Tes Psikotes akan diinformasikan pada saat Pengumuman hasil Tes Tahap II (Pengumuman Kelulusan).</span></span></span></span></span></p>\r\n\r\n<p style=\"margin-left:66px; text-align:start\"><span style=\"font-size:14px\"><span style=\"color:#555555\"><span style=\"font-family:&quot;Helvetica Neue&quot;,Helvetica,Arial,sans-serif\"><span style=\"background-color:#ffffff\">&nbsp;</span></span></span></span></p>\r\n\r\n<ol start=\"3\" style=\"list-style-type:upper-alpha\">\r\n	<li><span style=\"font-size:14px\"><strong><span style=\"font-family:&quot;Futura Md BT&quot;,sans-serif\">ADM PENGAMBILAN KARTU PESERTA PPDB</span></strong></span></li>\r\n</ol>\r\n\r\n<p style=\"margin-left:66px; text-align:start\"><span style=\"font-size:14px\"><span style=\"color:#555555\"><span style=\"font-family:&quot;Helvetica Neue&quot;,Helvetica,Arial,sans-serif\"><span style=\"background-color:#ffffff\"><span style=\"font-family:&quot;Futura Md BT&quot;,sans-serif\">1. Mengisi Formulir Pendaftaran secara online (<a class=\"vglnk\" href=\"https://psb.smanmba.sch.id/\" rel=\"nofollow\" style=\"box-sizing:border-box; border-radius:0px; color:#72c02c; text-decoration:none; outline:0px !important\">https://psb.smanmba.sch.id</a>)</span></span></span></span></span></p>\r\n\r\n<p style=\"margin-left:66px; text-align:start\"><span style=\"font-size:14px\"><span style=\"color:#555555\"><span style=\"font-family:&quot;Helvetica Neue&quot;,Helvetica,Arial,sans-serif\"><span style=\"background-color:#ffffff\"><span style=\"font-family:&quot;Futura Md BT&quot;,sans-serif\">2. Memperlihatkan rapor asli SMP/MTs atau yang sederajat.</span></span></span></span></span></p>\r\n\r\n<p style=\"margin-left:66px; text-align:start\"><span style=\"font-size:14px\"><span style=\"color:#555555\"><span style=\"font-family:&quot;Helvetica Neue&quot;,Helvetica,Arial,sans-serif\"><span style=\"background-color:#ffffff\"><span style=\"font-family:&quot;Futura Md BT&quot;,sans-serif\">3. Surat keterangan dari Kepala Sekolah yang menyatakan pendaftar sebagai calon peserta UN 2019 dilengkapi dengan Nomor Peserta UN dan NISN.</span></span></span></span></span></p>\r\n\r\n<p style=\"margin-left:66px; text-align:start\"><span style=\"font-size:14px\"><span style=\"color:#555555\"><span style=\"font-family:&quot;Helvetica Neue&quot;,Helvetica,Arial,sans-serif\"><span style=\"background-color:#ffffff\"><span style=\"font-family:&quot;Futura Md BT&quot;,sans-serif\">4. Foto copy Sertifikat Juara I,II &amp; III Olimpiade tingkat kota, provinsi atau nasional.</span></span></span></span></span></p>\r\n\r\n<p style=\"margin-left:66px; text-align:start\"><span style=\"font-size:14px\"><span style=\"color:#555555\"><span style=\"font-family:&quot;Helvetica Neue&quot;,Helvetica,Arial,sans-serif\"><span style=\"background-color:#ffffff\"><span style=\"font-family:&quot;Futura Md BT&quot;,sans-serif\">5. Pasfoto Warna ukuran 3 x 4 cm, 2 lembar (latar merah)</span></span></span></span></span></p>\r\n\r\n<p style=\"margin-left:66px; text-align:start\"><span style=\"font-size:14px\"><span style=\"color:#555555\"><span style=\"font-family:&quot;Helvetica Neue&quot;,Helvetica,Arial,sans-serif\"><span style=\"background-color:#ffffff\"><span style=\"font-family:&quot;Futura Md BT&quot;,sans-serif\">6. Bahan yang tersebut pada poin c, d, e dimasukkan dalam Map Merah (laki-laki) dan Map Kuning (perempuan).</span></span></span></span></span></p>\r\n\r\n<p style=\"margin-left:66px; text-align:start\"><span style=\"font-size:14px\"><span style=\"color:#555555\"><span style=\"font-family:&quot;Helvetica Neue&quot;,Helvetica,Arial,sans-serif\"><span style=\"background-color:#ffffff\"><span style=\"font-family:&quot;Futura Md BT&quot;,sans-serif\">7. Berkas yang sudah diserahkan ke panitia menjadi milik Panitia Penerima Peserta Didik Baru SMA Negeri Modal Bangsa Arun dan tidak dapat dikembalikan.</span></span></span></span></span></p>\r\n\r\n<p style=\"margin-left:66px; text-align:start\"><span style=\"font-size:14px\"><span style=\"color:#555555\"><span style=\"font-family:&quot;Helvetica Neue&quot;,Helvetica,Arial,sans-serif\"><span style=\"background-color:#ffffff\"><span style=\"font-family:&quot;Futura Md BT&quot;,sans-serif\">8. Ketentuan lainnya dapat ditanyakan pada waktu pendaftaran.</span></span></span></span></span></p>\r\n\r\n<p style=\"margin-left:66px; text-align:start\">&nbsp;</p>\r\n\r\n<blockquote>\r\n<p style=\"margin-left:66px; text-align:start\"><span style=\"font-size:14px\"><strong>Narahubung Informasi:</strong></span></p>\r\n\r\n<p style=\"margin-left:66px; text-align:start\"><span style=\"font-size:14px\"><strong>1. Helmi Dedi Wartana, S. Pd (081360520101)</strong></span></p>\r\n\r\n<p style=\"margin-left:66px; text-align:start\"><span style=\"font-size:14px\"><strong>2. Azhar, S. Pd (08126579362)</strong></span></p>\r\n\r\n<p style=\"margin-left:66px; text-align:start\"><span style=\"font-size:14px\"><strong>3. Drs. Mustafa Umar (08126431694)</strong></span></p>\r\n\r\n<p style=\"margin-left:66px; text-align:start\"><span style=\"font-size:14px\"><strong>4. Nilawati, S. Pd (085260089398)</strong></span></p>\r\n\r\n<p style=\"margin-left:66px; text-align:start\"><span style=\"font-size:14px\"><strong>5. Junaidi Effendi, S. Si (08126900702)</strong></span></p>\r\n\r\n<p style=\"margin-left:66px; text-align:start\"><span style=\"font-size:14px\"><strong>6. Drs. Mahdani Usman (085373853222)</strong></span></p>\r\n\r\n<p style=\"margin-left:66px; text-align:start\">&nbsp;</p>\r\n\r\n<p style=\"margin-left:66px; text-align:start\"><span style=\"font-size:14px\"><strong>Narahubung Web Admin:</strong></span></p>\r\n\r\n<p style=\"margin-left:66px; text-align:start\"><span style=\"font-size:14px\"><strong>1. Nanta Es (081 804 292926)</strong></span></p>\r\n</blockquote>\r\n\r\n<p style=\"margin-left:66px; text-align:start\">&nbsp;</p>\r\n','Content box sebelah kiri',2147483647,2147483647,1,1,0),
+(23,7,'Keterangan','603','<p>-</p>\r\n','Catatan tambahan untuk cetak kartu',2147483647,2147483647,1,1,0),
+(24,7,'Keterangan','604','<p>-</p>\r\n','Catatan tambahan untuk cetak dokumen',2147483647,2147483647,1,1,0),
+(25,7,'Report Kiri','605','','Logo Report Kiri',2147483647,2147483647,1,1,0),
+(26,7,'Report Kanan','606','','Logo Report Kanan',2147483647,2147483647,1,1,0);
 
 /*Table structure for table `tx_token` */
 
@@ -2346,8 +2350,8 @@ CREATE TABLE `tx_user` (
 /*Data for the table `tx_user` */
 
 insert  into `tx_user`(`id`,`username`,`email`,`password_hash`,`auth_key`,`unconfirmed_email`,`registration_ip`,`flags`,`confirmed_at`,`blocked_at`,`updated_at`,`created_at`,`last_login_at`,`auth_tf_key`,`auth_tf_enabled`) values 
-(1,'admin','ombakrinai@gmail.com','$2y$12$exl6mG/cWOt.DgoW11kiKuRkPKvQ/iYFNj.6FlwHLNtk3IYq8GmoO','JpJ77Y4v9Ffj8zN5lLGb2WN9-sotAgUx',NULL,'::1',0,1525156961,NULL,1527960555,1507741399,1572675487,NULL,0),
-(4,'test@oke.com','test@oke.com','$2y$12$YKUWn6imQB0CjQougTuQMe7Y/Rc7TQbkd3AJWvBY6rCnL7hDA2J.S','Khr76CyfLgAqA8F8VLHohXOQvNdyOdyA',NULL,'::1',0,1551370594,NULL,1551370567,1551370567,1551623092,NULL,0);
+(1,'admin','ombakrinai@gmail.com','$2y$12$exl6mG/cWOt.DgoW11kiKuRkPKvQ/iYFNj.6FlwHLNtk3IYq8GmoO','JpJ77Y4v9Ffj8zN5lLGb2WN9-sotAgUx',NULL,'::1',0,1525156961,NULL,1527960555,1507741399,1580574115,NULL,0),
+(4,'test@oke.com','test@oke.com','$2y$12$712OHfaaFyUmz3zBNtXJyeY7cRlLnPmIt7rSQboE1fQ4nzI.2ygi6','Khr76CyfLgAqA8F8VLHohXOQvNdyOdyA',NULL,'::1',0,1551370594,NULL,1579889845,1551370567,1579889851,NULL,0);
 
 /*Table structure for table `tx_village` */
 

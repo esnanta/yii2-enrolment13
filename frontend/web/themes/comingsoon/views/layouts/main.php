@@ -79,7 +79,7 @@ ComingSoon::register($this);
 <body>
     
 <?php $this->beginBody() ?>
-
+    
         <?= Alert::widget() ?>         
         <?= $content ?>    
 

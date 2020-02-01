@@ -12,7 +12,7 @@ use bajadev\ckeditor\CKEditor;
  * @var yii\widgets\ActiveForm $form
  */
 ?>
-
+   
 <div class="blog-form">
 
     <?php $form = ActiveForm::begin(['type' => ActiveForm::TYPE_HORIZONTAL]); 
