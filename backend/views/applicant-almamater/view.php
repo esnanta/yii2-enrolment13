@@ -9,7 +9,7 @@ use kartik\datecontrol\DateControl;
  * @var backend\models\ApplicantAlmamater $model
  */
 
-$this->title = $model->title;
+$this->title = 'Data Almamater ['.$model->applicant->record_number.'] '.$model->applicant->title;
 $this->params['breadcrumbs'][] = ['label' => 'Applicant Almamaters', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
 ?>
@@ -26,39 +26,24 @@ $this->params['breadcrumbs'][] = $this->title;
         ],
         'attributes' => [
             [
-                'columns' => [
-                    [
-                        'attribute'=>'applicant_id', 
-                        'format'=>'html',
-                        'value'=>Html::a('['.$model->applicant->record_number.'] '.$model->applicant->title, $model->applicant->getUrl()),
-                        'type'=>DetailView::INPUT_DROPDOWN_LIST, 
-                        'options' => ['id' => 'applicant_id', 'prompt' => '', 'disabled'=>true],
-                        'items' => $applicantList,
-                        'widgetOptions'=>[
-                            'data'=>$applicantList,
-                        ],
-                        'valueColOptions'=>['style'=>'width:30%']
-                    ],
-                    [
-                        'attribute'=>'title', 
-                        'valueColOptions'=>['style'=>'width:30%']
-                    ],                                                     
-                ],
-            ],
-
+                'group'=>true,
+                'label'=>'Almamater',
+                'rowOptions'=>['class'=>'default']
+            ],              
+                   
             [
                 'columns' => [
                     [
-                        'attribute'=>'national_registration_number', 
+                        'attribute'=>'title', 
                         'valueColOptions'=>['style'=>'width:30%']
-                    ],  
+                    ],                     
                     [
-                        'attribute'=>'school_registration_number', 
+                        'attribute'=>'national_school_principal_number', 
                         'valueColOptions'=>['style'=>'width:30%']
-                    ],                                 
+                    ],                                                   
                 ],
-            ],  
-            
+            ],
+
             [
                 'columns' => [
                     [
@@ -76,7 +61,7 @@ $this->params['breadcrumbs'][] = $this->title;
                     [
                         'attribute'=>'school_status', 
                         'format'=>'html',
-                        'value'=> (empty($model->school_status)) ? '-' : $model->getOneModule($model->school_status),
+                        'value'=> (empty($model->school_status)) ? '-' : $model->getOneSchoolStatus($model->school_status),
                         'type'=>DetailView::INPUT_DROPDOWN_LIST, 
                         'options' => ['id' => 'school_status', 'prompt' => '', 'disabled'=>false],
                         'items' => $schoolStatusList,
@@ -86,8 +71,26 @@ $this->params['breadcrumbs'][] = $this->title;
                         'valueColOptions'=>['style'=>'width:30%']
                     ],                                 
                 ],
+            ],                           
+
+            [
+                'group'=>true,
+                'label'=>'Siswa',
+                'rowOptions'=>['class'=>'default']
             ],             
             
+            [
+                'columns' => [
+                    [
+                        'attribute'=>'national_registration_number', 
+                        'valueColOptions'=>['style'=>'width:30%']
+                    ],  
+                    [
+                        'attribute'=>'school_registration_number', 
+                        'valueColOptions'=>['style'=>'width:30%']
+                    ],                                 
+                ],
+            ],             
             [
                 'columns' => [
                     [
@@ -105,11 +108,26 @@ $this->params['breadcrumbs'][] = $this->title;
                     ],                                 
                 ],
             ],              
-            
-            'phone_number',
+            [
+                'columns' => [  
+                    [
+                        'attribute'=>'tuition_payer', 
+                        'format'=>'html',
+                        'value'=> (empty($model->tuition_payer)) ? '-' : $model->getOneTuitionPayer($model->tuition_payer),
+                        'type'=>DetailView::INPUT_DROPDOWN_LIST, 
+                        'options' => ['id' => 'tuition_payer', 'prompt' => '', 'disabled'=>false],
+                        'items' => $tuitionPayerList,
+                        'widgetOptions'=>[
+                            'data'=>$tuitionPayerList,
+                        ],
+                        'valueColOptions'=>['class'=>'pull-left','style'=>'width:38%']
+                    ],                                                  
+                ],
+            ],
             
             [
                 'group'=>true,
+                'label'=>'Kelulusan',
                 'rowOptions'=>['class'=>'default']
             ], 
             
@@ -124,7 +142,7 @@ $this->params['breadcrumbs'][] = $this->title;
                         'valueColOptions'=>['style'=>'width:30%']
                     ],                                 
                 ],
-            ],            
+            ],     
             
             [
                 'columns' => [
@@ -138,8 +156,98 @@ $this->params['breadcrumbs'][] = $this->title;
                     ],                                 
                 ],
             ],
+            
             [
                 'group'=>true,
+                'label'=>'Alamat Sekolah',
+                'rowOptions'=>['class'=>'default']
+            ], 
+
+
+            [
+                'columns' => [
+                    [
+                        'attribute'=>'address_street', 
+                        'valueColOptions'=>['style'=>'width:30%']
+                    ],  
+                    [
+                        'attribute'=>'address_village', 
+                        'valueColOptions'=>['style'=>'width:30%']
+                    ],                                 
+                ],
+            ],
+            [
+                'columns' => [
+                    [
+                        'attribute'=>'address_sub_district', 
+                        'valueColOptions'=>['style'=>'width:30%']
+                    ],  
+                    [
+                        'attribute'=>'address_city', 
+                        'valueColOptions'=>['style'=>'width:30%']
+                    ],                                 
+                ],
+            ],   
+            
+            [
+                'columns' => [
+                    [
+                        'attribute'=>'address_province', 
+                        'valueColOptions'=>['style'=>'width:30%']
+                    ],  
+                    [
+                        'attribute'=>'phone_number', 
+                        'valueColOptions'=>['style'=>'width:30%']
+                    ],                                 
+                ],
+            ],
+            
+            [
+                'group'=>true,
+                'label'=>'Rumah Ke Sekolah',
+                'rowOptions'=>['class'=>'default']
+            ],             
+            
+            
+            [
+                'columns' => [  
+                    [
+                        'attribute'=>'residence_id', 
+                        'format'=>'html',
+                        'value'=>(empty($model->residence_id)) ? '-' : Html::a($model->residence->title, $model->residence->getUrl()),
+                        'type'=>DetailView::INPUT_DROPDOWN_LIST, 
+                        'options' => ['id' => 'residence_id', 'prompt' => '', 'disabled'=>false],
+                        'items' => $residenceList,
+                        'widgetOptions'=>[
+                            'data'=>$residenceList,
+                        ],
+                    ],                     
+                    [
+                        'attribute'=>'transportation_id', 
+                        'format'=>'html',
+                        'value'=>(empty($model->transportation_id)) ? '-' : Html::a($model->transportation->title, $model->transportation->getUrl()),
+                        'type'=>DetailView::INPUT_DROPDOWN_LIST, 
+                        'options' => ['id' => 'transportation_id', 'prompt' => '', 'disabled'=>false],
+                        'items' => $transportationList,
+                        'widgetOptions'=>[
+                            'data'=>$transportationList,
+                        ],
+                    ],                                               
+                ],
+            ],             
+            
+            [
+                'columns' => [  
+                    [
+                        'attribute'=>'distance', 
+                        'valueColOptions'=>['class'=>'pull-left','style'=>'width:38%']
+                    ],                                                  
+                ],
+            ],             
+
+            [
+                'group'=>true,
+                'label'=>'System',
                 'rowOptions'=>['class'=>'default']
             ],                        
             [

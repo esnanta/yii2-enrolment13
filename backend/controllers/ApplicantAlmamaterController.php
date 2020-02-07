@@ -7,7 +7,8 @@ use backend\models\ApplicantAlmamater;
 use backend\models\ApplicantAlmamaterSearch;
 use backend\models\EducationalStage;
 use backend\models\Applicant;
-use backend\models\Lookup;
+use backend\models\Residence;
+use backend\models\Transportation;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\web\ForbiddenHttpException;
@@ -43,13 +44,19 @@ class ApplicantAlmamaterController extends Controller
             $dataProvider           = $searchModel->search(Yii::$app->request->getQueryParams());
             
             $educationalStageList   = ArrayHelper::map(EducationalStage::find()->asArray()->all(), 'id','title');
-            $schoolStatusList       = ApplicantAlmamater::getArrayModule();
-            
+            $residenceList          = ArrayHelper::map(Residence::find()->asArray()->all(), 'id','title');
+            $transportationList     = ArrayHelper::map(Transportation::find()->asArray()->all(), 'id','title');
+            $schoolStatusList       = ApplicantAlmamater::getArraySchoolStatus();
+            $tuitionPayerList       = ApplicantAlmamater::getArrayTuitionPayer();            
+
             return $this->render('index', [
-                'dataProvider' => $dataProvider,
-                'searchModel' => $searchModel,
-                'educationalStageList' => $educationalStageList,
-                'schoolStatusList' => $schoolStatusList
+                'dataProvider'          => $dataProvider,
+                'searchModel'           => $searchModel,
+                'educationalStageList'  => $educationalStageList,
+                'residenceList'         => $residenceList,
+                'transportationList'    => $transportationList,
+                'schoolStatusList'      => $schoolStatusList,
+                'tuitionPayerList'      => $tuitionPayerList
             ]);      
         }
         else{
@@ -69,16 +76,22 @@ class ApplicantAlmamaterController extends Controller
             $model                  = $this->findModel($id);
             $applicantList          = ArrayHelper::map(Applicant::find()->where(['id'=>$model->applicant_id])->asArray()->all(), 'id','title');
             $educationalStageList   = ArrayHelper::map(EducationalStage::find()->asArray()->all(), 'id','title');
-            $schoolStatusList       = ApplicantAlmamater::getArrayModule();
+            $residenceList          = ArrayHelper::map(Residence::find()->asArray()->all(), 'id','title');
+            $transportationList     = ArrayHelper::map(Transportation::find()->asArray()->all(), 'id','title');
+            $schoolStatusList       = ApplicantAlmamater::getArraySchoolStatus();
+            $tuitionPayerList       = ApplicantAlmamater::getArrayTuitionPayer();
             
             if ($model->load(Yii::$app->request->post()) && $model->save()) {
                 return $this->redirect(['view', 'id' => $model->id]);
             } else {
                 return $this->render('view', [
-                    'model' => $model,
-                    'applicantList' => $applicantList,
-                    'educationalStageList' => $educationalStageList,
-                    'schoolStatusList' => $schoolStatusList
+                    'model'                 => $model,
+                    'applicantList'         => $applicantList,
+                    'educationalStageList'  => $educationalStageList,
+                    'residenceList'         => $residenceList,
+                    'transportationList'    => $transportationList,
+                    'schoolStatusList'      => $schoolStatusList,
+                    'tuitionPayerList'      => $tuitionPayerList
                 ]);
             }  
         }

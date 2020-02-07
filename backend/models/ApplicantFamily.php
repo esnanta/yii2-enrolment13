@@ -9,6 +9,8 @@ use yii\db\ActiveRecord;
 
 use backend\models\base\ApplicantFamily as BaseApplicantFamily;
 
+use common\helper\Helper as Helper;
+
 /**
  * This is the model class for table "tx_applicant_family".
  */
@@ -102,7 +104,7 @@ class ApplicantFamily extends BaseApplicantFamily
             'id'                            => 'ID',
             'applicant_id'                  => Yii::$app->params['Attribute_Applicant'],
             'family_type'                   => 'Kategori',
-            'title'                         => 'Orang Tua',
+            'title'                         => Yii::$app->params['Attribute_Title'],
             'identity_number'               => Yii::$app->params['Attribute_IdentityNumber'],
             'birth_place'                   => Yii::$app->params['Attribute_BirthPlace'],
             'date_birth'                    => Yii::$app->params['Attribute_DateBirth'],

@@ -20,7 +20,7 @@ class ApplicantGrade extends BaseApplicantGrade
     public function rules()
     {
         return [
-            [['applicant_id'], 'required'],                    
+            //[['applicant_id'], 'required'],                    
 
             [['applicant_id', 'course_id', 'semester_id', 'create_time', 'update_time', 'create_by', 'update_by', 'verlock'], 'integer'],
             [['grade'], 'number'],
@@ -30,16 +30,7 @@ class ApplicantGrade extends BaseApplicantGrade
             [['verlock'], 'mootensai\components\OptimisticLockValidator']
         ];          
     }
-	
-    public function beforeSave($insert) {
-        if (!parent::beforeSave($insert)) {
-            return false;
-        }
-        
-        //ATUR HURUF BESAR DI AWAL KATA-KATA
-        $this->title    = ucwords($this->title);        
-    }
-    
+	   
     /**
      * @inheritdoc
      */

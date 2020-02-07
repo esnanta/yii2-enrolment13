@@ -18,7 +18,7 @@ use kartik\widgets\ActiveForm;
  * @var dektrium\user\Module $module
  */
 
-$this->title = Yii::t('user', 'Registration');
+$this->title = Yii::t('user', 'Pendaftaran');
 //$this->params['breadcrumbs'][] = $this->title;
 $model->username = 'dummy';
 
@@ -34,7 +34,7 @@ $dateDueFormatted   = Yii::$app->formatter->format($dateDue, 'date');
 <!-- Signup -->
 <section class="container g-py-100">
     <div class="row justify-content-center">
-        <div class="col-md-4 col-md-offset-4 col-sm-6 col-sm-offset-3">
+        <div class="col-md-6 col-md-offset-3 col-sm-6 col-sm-offset-3">
             <div class="g-brd-around g-brd-gray-light-v4 rounded g-py-40 g-px-30">
                 
                 <div class="panel panel-primary margin-top-20 margin-bottom-20">
@@ -56,10 +56,9 @@ $dateDueFormatted   = Yii::$app->formatter->format($dateDue, 'date');
                             else{
                         ?>
                                 <div class="tag-box tag-box-v2">
-                                    <p>Isilah dengan email aktif untuk membuat akun.
-                                    Link aktivasi akan dikirim ke alamat email yang didaftarkan.
-                                    Mohon diperiksa.
-                                    </p>
+                                    <p>Isilah dengan email aktif untuk membuat akun.</p>
+                                    <p>Link aktivasi akan dikirim ke alamat email yang didaftarkan.</p>
+                                    <p>Segera periksa email anda setelah sign-up.</p>
                                 </div>                        
 
                                 <?php $form = ActiveForm::begin([

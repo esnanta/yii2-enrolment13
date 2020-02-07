@@ -10,7 +10,7 @@ use yii\helpers\Html;
  * @var backend\models\Applicant $model
  */
 
-$this->title = 'Peserta : '.$model->record_number.' ['.$model->title.']';
+$this->title = 'Biodata : '.$model->record_number.' ['.$model->title.']';
 $this->params['breadcrumbs'][] = ['label' => 'Applicants', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
 ?>
@@ -43,10 +43,21 @@ $this->params['breadcrumbs'][] = $this->title;
             
             [
                 'group'=>true,
-                'label'=>'SECTION 1: Biodata',
+                'label'=>'1: Biodata',
                 'rowOptions'=>['class'=>'default']
             ],           
-            
+            [
+                'attribute'=>'user_id', 
+                'value'=>(!empty($model->user_id)) ? $model->user->email:'-',
+                'type'=>DetailView::INPUT_SELECT2, 
+                'options' => ['id' => 'user_id', 'prompt' => '', 'disabled'=>false],
+                'items' => $userList,
+                'widgetOptions'=>[
+                    'class'=> Select2::className(),
+                    'data'=>$userList,
+                ],
+                'valueColOptions'=>['class'=>'pull-left','style'=>'width:38%']
+            ],             
             [
                 'columns' => [
                     [
@@ -55,17 +66,10 @@ $this->params['breadcrumbs'][] = $this->title;
                         'valueColOptions'=>['style'=>'width:30%']
                     ],    
                     [
-                        'attribute'=>'user_id', 
-                        'value'=>(!empty($model->user_id)) ? $model->user->email:'-',
-                        'type'=>DetailView::INPUT_SELECT2, 
-                        'options' => ['id' => 'user_id', 'prompt' => '', 'disabled'=>false],
-                        'items' => $userList,
-                        'widgetOptions'=>[
-                            'class'=> Select2::className(),
-                            'data'=>$userList,
-                        ],
+                        'attribute' => 'nick_name',
+                        'type'=>DetailView::INPUT_TEXT, 
                         'valueColOptions'=>['style'=>'width:30%']
-                    ],                       
+                    ],                        
                 ],
             ],             
             
@@ -179,7 +183,7 @@ $this->params['breadcrumbs'][] = $this->title;
             
             [
                 'group'=>true,
-                'label'=>'SECTION 2: Alamat',
+                'label'=>'2: Alamat',
                 'rowOptions'=>['class'=>'default']
             ],            
             [
@@ -227,7 +231,7 @@ $this->params['breadcrumbs'][] = $this->title;
             
             [
                 'group'=>true,
-                'label'=>'SECTION 3: Keluarga',
+                'label'=>'3: Keluarga',
                 'rowOptions'=>['class'=>'default']
             ],  
             
@@ -285,7 +289,7 @@ $this->params['breadcrumbs'][] = $this->title;
             
             [
                 'group'=>true,
-                'label'=>'SECTION 4: Lainnya',
+                'label'=>'4: Lainnya',
                 'rowOptions'=>['class'=>'default']
             ],    
             [
@@ -305,7 +309,7 @@ $this->params['breadcrumbs'][] = $this->title;
             ],             
             [
                 'group'=>true,
-                'label'=>'SECTION 5: Deskripsi',
+                'label'=>'5: Deskripsi',
                 'rowOptions'=>['class'=>'default']
             ],   
             

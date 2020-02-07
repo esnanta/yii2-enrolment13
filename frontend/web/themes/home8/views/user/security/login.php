@@ -24,8 +24,9 @@ $this->title = Yii::t('user', 'Sign in');
 $this->params['breadcrumbs'][] = $this->title;
 ?>
 
-<div class="row">
-    <div class="col-md-4 col-md-offset-4 col-sm-6 col-sm-offset-3">
+<section class="container g-py-100">
+    <div class="row justify-content-center">
+    <div class="col-md-6 col-md-offset-3 col-sm-6 col-sm-offset-3">
         <div class="panel panel-success margin-top-20 margin-bottom-20">
             <div class="panel-heading">
                 <h3 class="panel-title"><i class="fa fa-sign-in"></i> <?= Html::encode($this->title) ?></h3>
@@ -109,4 +110,5 @@ $this->params['breadcrumbs'][] = $this->title;
 //            ]);
         ?>
     </div>
-</div>
+    </div>
+</section>

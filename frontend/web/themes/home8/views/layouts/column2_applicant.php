@@ -80,9 +80,9 @@ $buttonLabel    = ($finalStatus == Applicant::FINAL_STATUS_YES) ? 'primary' :'da
                     <?php if(Yii::$app->params['Feat-Applicant-Family']){?>
                         <?php
                         
-                            $father     = (empty($familyTypeFather)) ? '-' : $familyTypeFather->title;
-                            $mother     = (empty($familyTypeMother)) ? '-' : $familyTypeMother->title;
-                            $guardian   = (empty($familyTypeGuardian)) ? '-' : $familyTypeGuardian->title;
+                            $father     = 'Ayah';
+                            $mother     = 'Ibu';
+                            $guardian   = 'Wali';
                         
                             $isFamilyActive = '';
                             $collapseInFamily = '';

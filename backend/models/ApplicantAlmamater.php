@@ -20,6 +20,11 @@ class ApplicantAlmamater extends BaseApplicantAlmamater
     const SCHOOL_STATUS_RELIGIOUS_NATIONAL  = 3; 
     const SCHOOL_STATUS_RELIGIOUS_PRIVATE   = 4; 
     
+    const TUITION_PAYER_FATHER              = 1; 
+    const TUITION_PAYER_MOTHER              = 2; 
+    const TUITION_PAYER_GUARDIAN            = 3; 
+    const TUITION_PAYER_SELF                = 4;     
+    
     /**
      * @inheritdoc
      */
@@ -30,18 +35,59 @@ class ApplicantAlmamater extends BaseApplicantAlmamater
             //TAMBAHAN
             [['applicant_id'], 'required'],    
                 
-            [['applicant_id', 'educational_stage_id', 'school_status', 'date_graduation', 'create_time', 'update_time', 'create_by', 'update_by', 'verlock'], 'integer'],
-            [['description'], 'string'],
+            [['applicant_id', 'educational_stage_id', 'school_status', 'date_graduation', 'study_time_length', 'tuition_payer', 'residence_id', 'distance', 'transportation_id', 'create_time', 'update_time', 'create_by', 'update_by', 'verlock'], 'integer'],
+            [['address_street', 'address_village', 'address_sub_district', 'address_city', 'address_province', 'description'], 'string'],
             [['title', 'phone_number'], 'string', 'max' => 100],
-            [['national_registration_number', 'school_registration_number'], 'string', 'max' => 20],
-            [['study_time_length'], 'string', 'max' => 4],
+            [['national_school_principal_number','national_registration_number', 'school_registration_number'], 'string', 'max' => 20],
             [['certificate_serial_number', 'examination_serial_number', 'examination_card_number'], 'string', 'max' => 15],
             [['verlock'], 'default', 'value' => '0'],
-            [['verlock'], 'mootensai\components\OptimisticLockValidator']     
+            [['verlock'], 'mootensai\components\OptimisticLockValidator'] 
         ];   
     }
 	
-    public static function getArrayModule()
+    
+    public static function getArrayTuitionPayer()
+    {
+        return [
+            //MASTER
+            self::TUITION_PAYER_FATHER      => 'Ayah',
+            self::TUITION_PAYER_MOTHER      => 'Ibu', 
+            self::TUITION_PAYER_GUARDIAN    => 'Wali', 
+            self::TUITION_PAYER_SELF        => 'Mandiri', 
+        ];
+    }    
+    
+    public static function getOneTuitionPayer($_module = null)
+    {
+        if($_module)
+        {
+            $arrayModule = self::getArrayModule();
+            $returnValue = 'NULL';
+            
+            switch ($_module) {
+                case ($_module == self::TUITION_PAYER_FATHER):
+                    $returnValue = '<span class="label label-primary">'.$arrayModule[$_module].'</span>';
+                    break; 
+                case ($_module == self::TUITION_PAYER_MOTHER):
+                    $returnValue = '<span class="label label-success">'.$arrayModule[$_module].'</span>';
+                    break;    
+                case ($_module == self::TUITION_PAYER_GUARDIAN):
+                    $returnValue = '<span class="label label-warning">'.$arrayModule[$_module].'</span>';
+                    break;   
+                case ($_module == self::TUITION_PAYER_SELF):
+                    $returnValue = '<span class="label label-info">'.$arrayModule[$_module].'</span>';
+                    break;                   
+                default:
+                    $returnValue = '<span class="label label-default">'.$arrayModule[$_module].'</span>';                
+            }
+            
+            return $returnValue;            
+        }
+        else
+            return;
+    }      
+    
+    public static function getArraySchoolStatus()
     {
         return [
             //MASTER
@@ -52,11 +98,11 @@ class ApplicantAlmamater extends BaseApplicantAlmamater
         ];
     }    
     
-    public static function getOneModule($_module = null)
+    public static function getOneSchoolStatus($_module = null)
     {
         if($_module)
         {
-            $arrayModule = self::getArrayModule();
+            $arrayModule = self::getArraySchoolStatus();
             $returnValue = 'NULL';
             
             switch ($_module) {
@@ -90,7 +136,12 @@ class ApplicantAlmamater extends BaseApplicantAlmamater
         $this->date_graduation = Helper::setDateToNoon($this->date_graduation);
         
         //ATUR HURUF BESAR DI AWAL KATA-KATA
-        $this->title    = ucwords($this->title);
+        $this->title                    = ucwords($this->title);
+        $this->address_street           = ucwords($this->address_street);
+        $this->address_village          = ucwords($this->address_village);
+        $this->address_sub_district     = ucwords($this->address_sub_district);
+        $this->address_city             = ucwords($this->address_city);
+        $this->address_province         = ucwords($this->address_province);        
         
         return true;
     }   
@@ -101,20 +152,30 @@ class ApplicantAlmamater extends BaseApplicantAlmamater
     public function attributeLabels()
     {
         return [
-            'id'                            => 'ID',
-            'applicant_id'                  => Yii::$app->params['Attribute_Applicant'],
-            'title'                         => 'Nama Sekolah',
-            'national_registration_number'  => Yii::$app->params['Attribute_NationalRegistrationNumber'],
-            'school_registration_number'    => Yii::$app->params['Attribute_SchoolRegistrationNumber'],
-            'educational_stage_id'          => Yii::$app->params['Attribute_EducationalStage'],
-            'school_status'                 => Yii::$app->params['Attribute_Status'],
-            'date_graduation'               => Yii::$app->params['Attribute_DateGraduation'],
-            'phone_number'                  => Yii::$app->params['Attribute_PhoneNumber'].' (Kasek)',
-            'study_time_length'             => Yii::$app->params['Attribute_StudyTimeLength'],
-            'certificate_serial_number'     => Yii::$app->params['Attribute_CertificateSerialNumber'],
-            'examination_serial_number'     => Yii::$app->params['Attribute_ExaminationSerialNumber'],
-            'examination_card_number'       => Yii::$app->params['Attribute_ExaminationCardNumber'],
-            'description'                   => Yii::$app->params['Attribute_Description'],
+            'id'                                => 'ID',
+            'applicant_id'                      => Yii::$app->params['Attribute_Applicant'],
+            'title'                             => 'Nama Sekolah',
+            'national_school_principal_number'  => Yii::$app->params['Attribute_NationalSchoolPrincipalNumber'],
+            'national_registration_number'      => Yii::$app->params['Attribute_NationalRegistrationNumber'],
+            'school_registration_number'        => Yii::$app->params['Attribute_SchoolRegistrationNumber'],
+            'educational_stage_id'              => Yii::$app->params['Attribute_EducationalStage'],
+            'school_status'                     => Yii::$app->params['Attribute_Status'],
+            'date_graduation'                   => Yii::$app->params['Attribute_DateGraduation'],
+            'phone_number'                      => Yii::$app->params['Attribute_PhoneNumber'].' (Kasek)',
+            'study_time_length'                 => Yii::$app->params['Attribute_StudyTimeLength'],
+            'tuition_payer'                     => Yii::$app->params['Attribute_TuitionPayer'],
+            'certificate_serial_number'         => Yii::$app->params['Attribute_CertificateSerialNumber'],
+            'examination_serial_number'         => Yii::$app->params['Attribute_ExaminationSerialNumber'],
+            'examination_card_number'           => Yii::$app->params['Attribute_ExaminationCardNumber'],
+            'address_street'                    => Yii::$app->params['Attribute_AddressStreet'],
+            'address_village'                   => Yii::$app->params['Attribute_AddressVillage'],
+            'address_sub_district'          => Yii::$app->params['Attribute_AddressSubDistrict'],
+            'address_city'                  => Yii::$app->params['Attribute_AddressCity'],
+            'address_province'              => Yii::$app->params['Attribute_AddressProvince'],
+            'residence_id'                  => Yii::$app->params['Attribute_Residence'],
+            'distance'                      => Yii::$app->params['Attribute_Distance'],
+            'transportation_id'             => Yii::$app->params['Attribute_Transportation'], 
+            'description'                   => Yii::$app->params['Attribute_Description'],            
             'create_time'                   => Yii::$app->params['Attribute_CreateTime'],
             'update_time'                   => Yii::$app->params['Attribute_UpdateTime'],
             'create_by'                     => Yii::$app->params['Attribute_CreateBy'],

@@ -26,7 +26,18 @@ $this->params['breadcrumbs'][] = $this->title;
             'type' => DetailView::TYPE_INFO,
         ],
         'attributes' => [
-            
+            [
+                'attribute'=>'user_id', 
+                'value'=>(!empty($model->user_id)) ? $model->user->email:'-',
+                'type'=>DetailView::INPUT_SELECT2, 
+                'options' => ['id' => 'user_id', 'prompt' => '', 'disabled'=>false],
+                'items' => $userList,
+                'widgetOptions'=>[
+                    'class'=> Select2::className(),
+                    'data'=>$userList,
+                ],
+                //'valueColOptions'=>['style'=>'width:30%']
+            ],            
             [
                 'attribute' => 'image',
                 'value' => ($model->getImageUrl()),
@@ -37,7 +48,6 @@ $this->params['breadcrumbs'][] = $this->title;
                     'class'=> FileInput::classname(),
                 ]           
             ],      
-
             [
                 'group'=>true,
                 'label'=>'',
@@ -120,17 +130,10 @@ $this->params['breadcrumbs'][] = $this->title;
                         'valueColOptions'=>['style'=>'width:30%']
                     ],    
                     [
-                        'attribute'=>'user_id', 
-                        'value'=>(!empty($model->user_id)) ? $model->user->email:'-',
-                        'type'=>DetailView::INPUT_SELECT2, 
-                        'options' => ['id' => 'user_id', 'prompt' => '', 'disabled'=>false],
-                        'items' => $userList,
-                        'widgetOptions'=>[
-                            'class'=> Select2::className(),
-                            'data'=>$userList,
-                        ],
+                        'attribute' => 'nick_name',
+                        'type'=>DetailView::INPUT_TEXT, 
                         'valueColOptions'=>['style'=>'width:30%']
-                    ],                       
+                    ],                                              
                 ],
             ],             
             

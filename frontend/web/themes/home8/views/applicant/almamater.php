@@ -20,7 +20,7 @@ $this->params['breadcrumbs'][] = $this->title;
         'hover' => true,
         'mode' => Yii::$app->request->get('edit') == 't' ? DetailView::MODE_EDIT : DetailView::MODE_VIEW,
         'panel' => [
-            'heading' => 'Data Almamater '.' <span class="pull pull-right">Nomor : '.$model->applicant->record_number.'</span>',
+            'heading' => $this->title.' : '.$model->applicant->record_number,
             'type' => DetailView::TYPE_INFO,
         ],
         'buttons1' => '{update}',
@@ -41,30 +41,71 @@ $this->params['breadcrumbs'][] = $this->title;
             
             [
                 'group'=>true,
-                'label'=>'SECTION 1: Sekolah Asal',
+                'label'=>'1 : Profil Sekolah',
                 'rowOptions'=>['class'=>'default']
-            ],            
+            ],   
+            
             [
                 'columns' => [
                     [
-                        'attribute' => 'title',
-                        'type'=>DetailView::INPUT_TEXT, 
+                        'attribute'=>'title', 
                         'valueColOptions'=>['style'=>'width:30%']
-                    ],                   
+                    ],                     
+                    [
+                        'attribute'=>'national_school_principal_number', 
+                        'valueColOptions'=>['style'=>'width:30%']
+                    ],                                                   
+                ],
+            ],
+
+            [
+                'columns' => [
                     [
                         'attribute'=>'educational_stage_id', 
-                        'value'=>(!empty($model->educational_stage_id)) ? $model->educationalStage->title:'-',
-                        'type'=>DetailView::INPUT_SELECT2, 
+                        'format'=>'html',
+                        'value'=>(empty($model->educational_stage_id)) ? '-' : Html::a($model->educationalStage->title, $model->educationalStage->getUrl()),
+                        'type'=>DetailView::INPUT_DROPDOWN_LIST, 
                         'options' => ['id' => 'educational_stage_id', 'prompt' => '', 'disabled'=>false],
                         'items' => $educationalStageList,
                         'widgetOptions'=>[
-                            'class'=> Select2::className(),
                             'data'=>$educationalStageList,
                         ],
                         'valueColOptions'=>['style'=>'width:30%']
                     ],
+                    [
+                        'attribute'=>'school_status', 
+                        'format'=>'html',
+                        'value'=> (empty($model->school_status)) ? '-' : $model->getOneSchoolStatus($model->school_status),
+                        'type'=>DetailView::INPUT_DROPDOWN_LIST, 
+                        'options' => ['id' => 'school_status', 'prompt' => '', 'disabled'=>false],
+                        'items' => $schoolStatusList,
+                        'widgetOptions'=>[
+                            'data'=>$schoolStatusList,
+                        ],
+                        'valueColOptions'=>['style'=>'width:30%']
+                    ],                                 
                 ],
-            ],
+            ],              
+            
+
+            [
+                'group'=>true,
+                'label'=>'2 : Siswa',
+                'rowOptions'=>['class'=>'default']
+            ],             
+            
+            [
+                'columns' => [
+                    [
+                        'attribute'=>'national_registration_number', 
+                        'valueColOptions'=>['style'=>'width:30%']
+                    ],  
+                    [
+                        'attribute'=>'school_registration_number', 
+                        'valueColOptions'=>['style'=>'width:30%']
+                    ],                                 
+                ],
+            ],             
             [
                 'columns' => [
                     [
@@ -74,87 +115,159 @@ $this->params['breadcrumbs'][] = $this->title;
                         'widgetOptions'=>[
                             'class'=>DateControl::classname(),
                             'type'=>DateControl::FORMAT_DATE,  
-                        ], 
-                        'options' => ['disabled'=>true],
-                        'valueColOptions'=>['style'=>'width:30%']
-                    ],                  
+                        ],            
+                    ], 
                     [
-                        'attribute'=>'school_status', 
+                        'attribute'=>'study_time_length', 
+                        'valueColOptions'=>['style'=>'width:30%']
+                    ],                                 
+                ],
+            ],              
+            [
+                'columns' => [  
+                    [
+                        'attribute'=>'tuition_payer', 
                         'format'=>'html',
-                        'value'=>(!empty($model->school_status)) ? $model->getOneModule($model->school_status):'-',
-                        'type'=>DetailView::INPUT_SELECT2, 
-                        'options' => ['id' => 'school_status', 'prompt' => '', 'disabled'=>false],
-                        'items' => $schoolStatusList,
+                        'value'=> (empty($model->tuition_payer)) ? '-' : $model->getOneTuitionPayer($model->tuition_payer),
+                        'type'=>DetailView::INPUT_DROPDOWN_LIST, 
+                        'options' => ['id' => 'tuition_payer', 'prompt' => '', 'disabled'=>false],
+                        'items' => $tuitionPayerList,
                         'widgetOptions'=>[
-                            'class'=> Select2::className(),
-                            'data'=>$schoolStatusList,
+                            'data'=>$tuitionPayerList,
                         ],
-                        'valueColOptions'=>['style'=>'width:30%']
-                    ],
+                        'valueColOptions'=>['class'=>'pull-left','style'=>'width:38%']
+                    ],                                                  
                 ],
-            ],            
+            ],
+            
+            [
+                'group'=>true,
+                'label'=>'3. Kelulusan',
+                'rowOptions'=>['class'=>'default']
+            ], 
+            
             [
                 'columns' => [
                     [
-                        'attribute' => 'national_registration_number',
-                        'type'=>DetailView::INPUT_TEXT, 
+                        'attribute'=>'certificate_serial_number', 
                         'valueColOptions'=>['style'=>'width:30%']
-                    ],       
-                    [
-                        'attribute' => 'school_registration_number',
-                        'type'=>DetailView::INPUT_TEXT, 
-                        'valueColOptions'=>['style'=>'width:30%']
-                    ],                       
-                ],
-            ],             
-            [
-                'columns' => [
-                    [
-                        'attribute' => 'certificate_serial_number',
-                        'type'=>DetailView::INPUT_TEXT, 
-                        'valueColOptions'=>['style'=>'width:30%'],
-                        'options' => ['disabled'=>false],
-                    ],                   
-                    [
-                        'attribute' => 'examination_serial_number',
-                        'type'=>DetailView::INPUT_TEXT, 
-                        'valueColOptions'=>['style'=>'width:30%'],
-                        'options' => ['disabled'=>false],
                     ],  
+                    [
+                        'attribute'=>'examination_serial_number', 
+                        'valueColOptions'=>['style'=>'width:30%']
+                    ],                                 
+                ],
+            ],     
+            
+            [
+                'columns' => [
+                    [
+                        'attribute'=>'examination_card_number', 
+                        'valueColOptions'=>['class'=>'pull-left','style'=>'width:38%']
+                    ],                                 
+                ],
+            ],
+            
+            [
+                'group'=>true,
+                'label'=>'4 : Alamat Sekolah',
+                'rowOptions'=>['class'=>'default']
+            ], 
+
+
+            [
+                'columns' => [
+                    [
+                        'attribute'=>'address_street', 
+                        'valueColOptions'=>['style'=>'width:30%']
+                    ],  
+                    [
+                        'attribute'=>'address_village', 
+                        'valueColOptions'=>['style'=>'width:30%']
+                    ],                                 
                 ],
             ],
             [
                 'columns' => [
                     [
-                        'attribute' => 'examination_card_number',
-                        'type'=>DetailView::INPUT_TEXT, 
-                        'valueColOptions'=>['style'=>'width:30%'],
-                        'options' => ['disabled'=>false],
-                    ],                   
-                    [
-                        'attribute' => 'study_time_length',
-                        'type'=>DetailView::INPUT_TEXT, 
+                        'attribute'=>'address_sub_district', 
                         'valueColOptions'=>['style'=>'width:30%']
                     ],  
+                    [
+                        'attribute'=>'address_city', 
+                        'valueColOptions'=>['style'=>'width:30%']
+                    ],                                 
                 ],
-            ],            
+            ],   
+            
+            [
+                'columns' => [
+                    [
+                        'attribute'=>'address_province', 
+                        'valueColOptions'=>['class'=>'pull-left','style'=>'width:38%']
+                    ],                                  
+                ],
+            ],
+            
+            [
+                'group'=>true,
+                'label'=>'5 : Rumah Ke Sekolah',
+                'rowOptions'=>['class'=>'default']
+            ],             
+            
+            
+            [
+                'columns' => [  
+                    [
+                        'attribute'=>'residence_id', 
+                        'format'=>'html',
+                        'value'=>(empty($model->residence_id)) ? '-' : Html::a($model->residence->title, $model->residence->getUrl()),
+                        'type'=>DetailView::INPUT_DROPDOWN_LIST, 
+                        'options' => ['id' => 'residence_id', 'prompt' => '', 'disabled'=>false],
+                        'items' => $residenceList,
+                        'widgetOptions'=>[
+                            'data'=>$residenceList,
+                        ],
+                    ],                     
+                    [
+                        'attribute'=>'transportation_id', 
+                        'format'=>'html',
+                        'value'=>(empty($model->transportation_id)) ? '-' : Html::a($model->transportation->title, $model->transportation->getUrl()),
+                        'type'=>DetailView::INPUT_DROPDOWN_LIST, 
+                        'options' => ['id' => 'transportation_id', 'prompt' => '', 'disabled'=>false],
+                        'items' => $transportationList,
+                        'widgetOptions'=>[
+                            'data'=>$transportationList,
+                        ],
+                    ],                                               
+                ],
+            ],             
+            
+            [
+                'columns' => [  
+                    [
+                        'attribute'=>'distance', 
+                        'valueColOptions'=>['class'=>'pull-left','style'=>'width:38%']
+                    ],                                                  
+                ],
+            ],             
 
             [
                 'group'=>true,
-                'label'=>'SECTION 2: Deskripsi',
+                'label'=>'6 : Deskripsi',
                 'rowOptions'=>['class'=>'default']
             ],   
-                    [
-                        'attribute' => 'phone_number',
-                        'type'=>DetailView::INPUT_TEXT, 
-                        //'valueColOptions'=>['style'=>'width:30%']
-                    ],                     
-                    [
-                        'attribute' => 'description',
-                        'format'=>'html',
-                        'type'=>DetailView::INPUT_TEXTAREA, 
-                        //'valueColOptions'=>['style'=>'width:30%']
-                    ],               
+            [
+                'attribute' => 'phone_number',
+                'type'=>DetailView::INPUT_TEXT, 
+                //'valueColOptions'=>['style'=>'width:30%']
+            ],                     
+            [
+                'attribute' => 'description',
+                'format'=>'html',
+                'type'=>DetailView::INPUT_TEXTAREA, 
+                //'valueColOptions'=>['style'=>'width:30%']
+            ],               
  
         ],
         'deleteOptions' => [

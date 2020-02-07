@@ -64,7 +64,7 @@ class Applicant extends BaseApplicant
             [['hobby', 'illness', 'disability', 'description'], 'string'],
             [['record_number'], 'string', 'max' => 15],
             [['identity_number', 'birth_place', 'address_street', 'address_village', 'address_sub_district', 'address_city', 'address_province', 'phone_number'], 'string', 'max' => 50],
-            [['birth_certificate_number', 'title', 'email', 'native_language', 'file_name'], 'string', 'max' => 100],
+            [['birth_certificate_number', 'title', 'nick_name', 'email', 'native_language', 'file_name'], 'string', 'max' => 100],
             [['verlock'], 'default', 'value' => '0'],
             [['verlock'], 'mootensai\components\OptimisticLockValidator']
         ];
@@ -92,6 +92,7 @@ class Applicant extends BaseApplicant
 
         //ATUR HURUF BESAR DI AWAL KATA-KATA
         $this->title                    = ucwords($this->title);
+        $this->nick_name                = ucwords($this->nick_name);
         $this->birth_place              = ucwords($this->birth_place);
         $this->address_street           = ucwords($this->address_street);
         $this->address_village          = ucwords($this->address_village);
@@ -172,6 +173,7 @@ class Applicant extends BaseApplicant
             'birth_certificate_number'  => Yii::$app->params['Attribute_BirthCertificateNumber'],
             'identity_number'           => Yii::$app->params['Attribute_IdentityNumber'],
             'title'                     => Yii::$app->params['Attribute_Title'],
+            'nick_name'                 => Yii::$app->params['Attribute_NickName'],
             'email'                     => Yii::$app->params['Attribute_Email'],
             'gender_status'             => Yii::$app->params['Attribute_GenderStatus'],
             'birth_place'               => Yii::$app->params['Attribute_BirthPlace'],

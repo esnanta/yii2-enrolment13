@@ -19,6 +19,12 @@ $updateButton   = ($editMode == true) ?
                                 '<button type="button" class="btn btn-md btn-success" disabled><i class="glyphicon glyphicon-pencil"></i> Update</button>';
 
 
+if (!empty($checkApplicantGrade)){
+    echo 'isi';
+}
+else{
+    echo 'kosong';
+};
 ?>
 <div class="applicant-grade-index">
 

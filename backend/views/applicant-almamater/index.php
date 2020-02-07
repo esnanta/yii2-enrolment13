@@ -71,7 +71,7 @@ $this->params['breadcrumbs'][] = $this->title;
                     'label' => Yii::$app->params['Attribute_Status'],
                     'value' => function($model){
                         if ($model->school_status)
-                        {return ($model->school_status!=null) ? $model->getOneModule($model->school_status):'-';}
+                        {return ($model->school_status!=null) ? $model->getOneSchoolStatus($model->school_status):'-';}
                         else
                         {return NULL;}
                     },

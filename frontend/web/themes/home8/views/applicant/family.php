@@ -9,7 +9,7 @@ use kartik\datecontrol\DateControl;
  * @var yii\web\View $this
  * @var backend\models\ApplicantFamily $model
  */
-$this->title = 'Data '.$model->getOneModule($model->family_type).' '.$model->applicant->title;
+$this->title = 'Data Orang Tua '.' '.$model->applicant->record_number;
 $this->params['breadcrumbs'][] = ['label' => 'Applicant Families', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
 ?>
@@ -20,7 +20,7 @@ $this->params['breadcrumbs'][] = $this->title;
         'hover' => true,
         'mode' => Yii::$app->request->get('edit') == 't' ? DetailView::MODE_EDIT : DetailView::MODE_VIEW,
         'panel' => [
-            'heading' => 'Data '.$model->getOneModule($model->family_type).' <span class="pull pull-right">Nomor : '.$model->applicant->record_number.'</span>',
+            'heading' => 'Data Orang Tua : '.$model->applicant->title,
             'type' => DetailView::TYPE_INFO,
         ],
         'buttons1' => '{update}',
@@ -43,7 +43,7 @@ $this->params['breadcrumbs'][] = $this->title;
             
             [
                 'group'=>true,
-                'label'=>'SECTION 1: '.$this->title,
+                'label'=>'1: Biodata '.$model->getOneModule($model->family_type),
                 'rowOptions'=>['class'=>'default']
             ],            
             [
@@ -141,12 +141,7 @@ $this->params['breadcrumbs'][] = $this->title;
             ],            
             
             [
-                'columns' => [                  
-                    [
-                        'attribute' => 'phone_number',
-                        'type'=>DetailView::INPUT_TEXT, 
-                        'valueColOptions'=>['style'=>'width:30%']
-                    ],                     
+                'columns' => [                                      
                     [
                         'attribute'=>'income_id', 
                         'value'=>(!empty($model->income_id)) ? $model->income->title:'-',
@@ -157,13 +152,13 @@ $this->params['breadcrumbs'][] = $this->title;
                             'class'=> Select2::className(),
                             'data'=>$incomeList,
                         ],
-                        'valueColOptions'=>['style'=>'width:30%']
+                        'valueColOptions'=>['class'=>'pull-left','style'=>'width:38%']
                     ],                    
                 ],
             ],          
             [
                 'group'=>true,
-                'label'=>'SECTION 2: Alamat',
+                'label'=>'2: Alamat',
                 'rowOptions'=>['class'=>'default']
             ],            
             [
@@ -199,29 +194,25 @@ $this->params['breadcrumbs'][] = $this->title;
                     [
                         'attribute' => 'address_province',
                         'type'=>DetailView::INPUT_TEXT, 
-                        'valueColOptions'=>['style'=>'width:30%']
-                    ],  
-                    [
-                        'attribute' => 'phone_number',
-                        'type'=>DetailView::INPUT_TEXT, 
-                        'valueColOptions'=>['style'=>'width:30%']
-                    ],                      
+                        'valueColOptions'=>['class'=>'pull-left','style'=>'width:38%']
+                    ],                       
                 ],
             ],            
             [
                 'group'=>true,
-                'label'=>'SECTION 3: Deskripsi',
+                'label'=>'3: Deskripsi',
                 'rowOptions'=>['class'=>'default']
             ],   
-            [
-                'columns' => [
+                    [
+                        'attribute' => 'phone_number',
+                        'type'=>DetailView::INPUT_TEXT, 
+                        //'valueColOptions'=>['style'=>'width:30%']
+                    ],                     
                     [
                         'attribute' => 'description',
                         'type'=>DetailView::INPUT_TEXTAREA, 
                         //'valueColOptions'=>['style'=>'width:30%']
-                    ],                             
-                ],
-            ],
+                    ],  
         ],
         'deleteOptions' => [
             'url' => ['delete', 'id' => $model->id],

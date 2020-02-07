@@ -15,6 +15,7 @@ use yii\behaviors\BlameableBehavior;
  * @property string $identity_number
  * @property string $birth_certificate_number
  * @property string $title
+ * @property string $nick_name
  * @property integer $gender_status
  * @property string $birth_place
  * @property integer $date_birth
@@ -96,7 +97,7 @@ class Applicant extends \yii\db\ActiveRecord
             [['hobby', 'illness', 'disability', 'description'], 'string'],
             [['record_number'], 'string', 'max' => 15],
             [['identity_number', 'birth_place', 'address_street', 'address_village', 'address_sub_district', 'address_city', 'address_province', 'phone_number'], 'string', 'max' => 50],
-            [['birth_certificate_number', 'title', 'email', 'native_language', 'file_name'], 'string', 'max' => 100],
+            [['birth_certificate_number', 'title', 'nick_name', 'email', 'native_language', 'file_name'], 'string', 'max' => 100],
             [['verlock'], 'default', 'value' => '0'],
             [['verlock'], 'mootensai\components\OptimisticLockValidator']
         ];
@@ -133,6 +134,7 @@ class Applicant extends \yii\db\ActiveRecord
             'identity_number' => 'Identity Number',
             'birth_certificate_number' => 'Birth Certificate Number',
             'title' => 'Title',
+            'nick_name' => 'Nick Name',
             'gender_status' => 'Gender Status',
             'birth_place' => 'Birth Place',
             'date_birth' => 'Date Birth',

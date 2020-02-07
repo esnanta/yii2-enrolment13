@@ -28,7 +28,6 @@ use backend\models\Course as Course;
 use backend\models\Occupation as Occupation;
 use backend\models\Citizenship as Citizenship;
 use backend\models\Document as Document;
-use backend\models\Lookup as Lookup;
 use backend\models\AcademicYear as AcademicYear;
 use backend\models\EducationalStage as EducationalStage;
 use backend\models\Residence as Residence;
@@ -333,9 +332,13 @@ class ApplicantController extends Controller
             $editMode           = ($applicant->final_status == Applicant::FINAL_STATUS_YES) ? false : true;
             
             $applicantList          = ArrayHelper::map(Applicant::find()->asArray()->where(['user_id'=>$applicant->user_id])->all(), 'id', 'title');
-            $educationalStageList   = ArrayHelper::map(EducationalStage::find()->asArray()->all(), 'id','title');
-            $schoolStatusList       = ApplicantAlmamater::getArrayModule();
-
+            $educationalStageList   = ArrayHelper::map(EducationalStage::find()->where(['id'=>4])->asArray()->all(), 'id','title');
+            $residenceList          = ArrayHelper::map(Residence::find()->asArray()->all(), 'id','title');
+            $transportationList     = ArrayHelper::map(Transportation::find()->asArray()->all(), 'id','title');
+            $schoolStatusList       = ApplicantAlmamater::getArraySchoolStatus();
+            $tuitionPayerList       = ApplicantAlmamater::getArrayTuitionPayer();            
+            
+            
             (empty($model->description)) ? $model->description='No Telpon Wali Kelas & Guru BP : ' : $model->description;
             
             if ($model->load(Yii::$app->request->post()) && $model->save()) {
@@ -345,7 +348,10 @@ class ApplicantController extends Controller
                     'model'                 => $model,
                     'applicantList'         => $applicantList,
                     'educationalStageList'  => $educationalStageList,
+                    'residenceList'         => $residenceList,
+                    'transportationList'    => $transportationList,
                     'schoolStatusList'      => $schoolStatusList,
+                    'tuitionPayerList'      => $tuitionPayerList,
                     'editMode'              => $editMode
                 ]);
             }
@@ -446,7 +452,7 @@ class ApplicantController extends Controller
             $courseList  = ArrayHelper::map(Course::find()->asArray()->all(), 'id','title');
 
             if(empty($checkApplicantGrade)){
-                $transaction = \Yii::$app->db->beginTransaction();
+                $transaction = Yii::$app->db->beginTransaction();
                 try {          
                     ////////////////////////////////////////////////////////////////
                     $courses = Course::find()->orderBy(['sequence'=>SORT_ASC])->all();
@@ -483,7 +489,8 @@ class ApplicantController extends Controller
                 'searchModel' => $searchModel,
                 'semesterList' => $semesterList,
                 'courseList' => $courseList,
-                'editMode' => $editMode
+                'editMode' => $editMode,
+                'checkApplicantGrade'=>$checkApplicantGrade
             ]);
         }
         else{

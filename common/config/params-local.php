@@ -18,7 +18,7 @@ return [
 
     'Enrolment-Enabled'         => true,
     'Feat-Applicant'            => true,
-    'Feat-Applicant-Academic'   => true,
+    'Feat-Applicant-Academic'   => false,
     'Feat-Applicant-Almamater'  => true,
     'Feat-Applicant-Family'     => true,
     'Feat-Applicant-Grade'      => true,
@@ -212,7 +212,7 @@ return [
     'Attribute_Description'             => 'Deskripsi',
     'Attribute_Document'                => 'Dokumen',
     'Attribute_Dependent'               => 'Jml Tanggungan',
-    'Attribute_Disability'              => 'Disabilitas',
+    'Attribute_Disability'              => 'Disabilitas/Difabel',
     'Attribute_Device'                  => 'Device',
     'Attribute_Distance'                => 'Jarak (Km)',
     
@@ -226,7 +226,7 @@ return [
     'Attribute_Feature'                 => 'Feature',
     'Attribute_FinalStatus'             => 'Finalisasi',
     
-    'Attribute_GenderStatus'            => 'Gender',
+    'Attribute_GenderStatus'            => 'Jenis Kelamin',
     'Attribute_Grade'                   => 'Nilai',
     
     'Attribute_Height'                  => 'Tinggi (cm)',
@@ -235,7 +235,7 @@ return [
     'Attribute_IdentityNumber'          => 'NIK',
     'Attribute_Invoice'                 => 'Invoice',
     'Attribute_Icon'                    => 'Icon',
-    'Attribute_Income'                  => 'Pendapatan',
+    'Attribute_Income'                  => 'Penghasilan',
     'Attribute_Illness'                 => 'Riwayat Sakit',
     'Attribute_Initial'                 => 'Inisial',
     
@@ -249,9 +249,11 @@ return [
     'Attribute_MonthlyFee'              => 'Iuran',
     'Attribute_Measure'                 => 'Satuan',
     
-    'Attribute_Network'                 => 'Lokasi',
-    'Attribute_NationalRegistrationNumber' => 'NISN',   
-    'Attribute_NativeLanguage'          => 'Bahasa Sehari-hari',
+    'Attribute_Network'                         => 'Lokasi',
+    'Attribute_NickName'                        => 'Nama Panggilan',
+    'Attribute_NationalRegistrationNumber'      => 'NISN',   
+    'Attribute_NationalSchoolPrincipalNumber'   => 'NPSN',  
+    'Attribute_NativeLanguage'                  => 'Bahasa Sehari-hari',
  
     'Attribute_Outlet'                  => 'Outlet',
     'Attribute_Overdue'                 => 'Telat',

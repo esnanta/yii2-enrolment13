@@ -23,7 +23,7 @@ class ApplicantSearch extends Applicant
             [['user_email'], 'safe'],    
             
             [['user_id', 'gender_status', 'date_birth', 'religion_id', 'citizenship_id', 'blood_type', 'height', 'weight', 'child_status', 'final_status', 'date_final', 'approval_status', 'date_approval', 'approved_by', 'create_time', 'update_time', 'create_by', 'update_by', 'verlock'], 'integer'],
-            [['record_number', 'identity_number', 'birth_certificate_number', 'title', 'birth_place', 'address_street', 'address_village', 'address_sub_district', 'address_city', 'address_province', 'phone_number', 'email', 'hobby', 'number_of_sibling', 'number_of_dependent', 'number_of_step_sibling', 'birth_order', 'native_language', 'illness', 'disability', 'file_name', 'description'], 'safe'],
+            [['record_number', 'identity_number', 'birth_certificate_number', 'title','nick_name', 'birth_place', 'address_street', 'address_village', 'address_sub_district', 'address_city', 'address_province', 'phone_number', 'email', 'hobby', 'number_of_sibling', 'number_of_dependent', 'number_of_step_sibling', 'birth_order', 'native_language', 'illness', 'disability', 'file_name', 'description'], 'safe'],
         ];
     }
 
@@ -72,6 +72,7 @@ class ApplicantSearch extends Applicant
             ->andFilterWhere(['like', 'tx_applicant.identity_number', $this->identity_number])
             ->andFilterWhere(['like', 'tx_applicant.birth_certificate_number', $this->birth_certificate_number])
             ->andFilterWhere(['like', 'tx_applicant.title', $this->title])
+            ->andFilterWhere(['like', 'tx_applicant.nick_name', $this->nick_name])
             ->andFilterWhere(['like', 'tx_applicant.email', $this->email])
             ->andFilterWhere(['like', 'tx_applicant.birth_place', $this->birth_place])
             ->andFilterWhere(['like', 'tx_applicant.address_street', $this->address_street])

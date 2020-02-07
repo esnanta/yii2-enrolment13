@@ -20,7 +20,7 @@ use yii\behaviors\BlameableBehavior;
  * @property integer $update_time
  * @property integer $create_by
  * @property integer $update_by
- * @property string $verlock
+ * @property integer $verlock
  *
  * @property \backend\models\Applicant $applicant
  * @property \backend\models\Course $course
