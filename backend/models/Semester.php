@@ -21,8 +21,8 @@ class Semester extends BaseSemester
     {
         return array_replace_recursive(parent::rules(),
 	    [
+            [['sequence', 'create_time', 'update_time', 'create_by', 'update_by', 'verlock'], 'integer'],
             [['description'], 'string'],
-            [['create_time', 'update_time', 'create_by', 'update_by', 'verlock'], 'integer'],
             [['title'], 'string', 'max' => 100],
             [['verlock'], 'default', 'value' => '0'],
             [['verlock'], 'mootensai\components\OptimisticLockValidator']
@@ -37,6 +37,7 @@ class Semester extends BaseSemester
         return [
             'id'                => 'ID',
             'title'             => Yii::$app->params['Attribute_Title'],
+            'sequence'          => Yii::$app->params['Attribute_Sequence'],
             'description'       => Yii::$app->params['Attribute_Description'],
             'create_time'       => Yii::$app->params['Attribute_CreateTime'],
             'update_time'       => Yii::$app->params['Attribute_UpdateTime'],

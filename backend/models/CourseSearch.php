@@ -28,7 +28,7 @@ class CourseSearch extends Course
 
     public function search($params)
     {
-        $query = Course::find();
+        $query = Course::find()->orderBy(['sequence'=>SORT_ASC]);
 
         $dataProvider = new ActiveDataProvider([
             'query' => $query,

@@ -29,12 +29,11 @@ use yii\behaviors\BlameableBehavior;
  * @property integer $update_time
  * @property integer $create_by
  * @property integer $update_by
- * @property string $verlock
+ * @property integer $verlock
  *
  * @property \backend\models\Applicant $applicant
  * @property \backend\models\Residence $residence
  * @property \backend\models\Transportation $transportation
- * @property \backend\models\Lookup $tuitionPayerStatus
  * @property \backend\models\AcademicYear $academicYear
  */
 class ApplicantAcademic extends \yii\db\ActiveRecord
@@ -52,7 +51,6 @@ class ApplicantAcademic extends \yii\db\ActiveRecord
             'applicant',
             'residence',
             'transportation',
-            'tuitionPayerStatus',
             'academicYear'
         ];
     }
@@ -63,11 +61,10 @@ class ApplicantAcademic extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['applicant_id', 'academic_year_id', 'residence_id', 'transportation_id', 'tuition_payer_status', 'create_time', 'update_time', 'create_by', 'update_by', 'verlock'], 'integer'],
+            [['applicant_id', 'academic_year_id', 'residence_id', 'distance', 'transportation_id', 'tuition_payer_status', 'create_time', 'update_time', 'create_by', 'update_by', 'verlock'], 'integer'],
             [['description'], 'string'],
             [['title', 'address_street', 'address_village', 'address_sub_district', 'address_city', 'address_province'], 'string', 'max' => 50],
             [['national_registration_number', 'school_registration_number'], 'string', 'max' => 20],
-            [['distance'], 'string', 'max' => 4],
             [['verlock'], 'default', 'value' => '0'],
             [['verlock'], 'mootensai\components\OptimisticLockValidator']
         ];
@@ -149,14 +146,6 @@ class ApplicantAcademic extends \yii\db\ActiveRecord
     /**
      * @return \yii\db\ActiveQuery
      */
-    public function getTuitionPayerStatus()
-    {
-        return $this->hasOne(\backend\models\Lookup::className(), ['id' => 'tuition_payer_status']);
-    }
-        
-    /**
-     * @return \yii\db\ActiveQuery
-     */
     public function getAcademicYear()
     {
         return $this->hasOne(\backend\models\AcademicYear::className(), ['id' => 'academic_year_id']);
@@ -173,6 +162,7 @@ class ApplicantAcademic extends \yii\db\ActiveRecord
                 'class' => TimestampBehavior::className(),
                 'createdAtAttribute' => 'create_time',
                 'updatedAtAttribute' => 'update_time',
+                'value' => new \yii\db\Expression('NOW()'),
             ],
             'blameable' => [
                 'class' => BlameableBehavior::className(),

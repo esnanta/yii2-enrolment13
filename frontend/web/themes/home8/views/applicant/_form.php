@@ -134,7 +134,7 @@ use kartik\datecontrol\DateControl;
             'attributes' => [          
                 'hobby' => ['type' => Form::INPUT_TEXTAREA, 'options' => ['placeholder' => 'Enter Hobby...','rows' => 6]],
                 'illness' => ['type' => Form::INPUT_TEXTAREA, 'options' => ['placeholder' => 'Enter Illness...','rows' => 6]],
-                'disablility' => ['type' => Form::INPUT_TEXTAREA, 'options' => ['placeholder' => 'Enter Disablility...','rows' => 6]],
+                'disability' => ['type' => Form::INPUT_TEXTAREA, 'options' => ['placeholder' => 'Enter Disability...','rows' => 6]],
             ]
         ]);
     ?>        

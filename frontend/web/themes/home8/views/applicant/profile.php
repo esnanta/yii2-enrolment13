@@ -2,12 +2,15 @@
 use kartik\detail\DetailView;
 use kartik\datecontrol\DateControl;
 use kartik\select2\Select2;
+
+use yii\helpers\Html;
+
 /**
  * @var yii\web\View $this
  * @var backend\models\Applicant $model
  */
 
-$this->title = 'Data Peserta : '.$model->title;
+$this->title = 'Peserta : '.$model->record_number.' ['.$model->title.']';
 $this->params['breadcrumbs'][] = ['label' => 'Applicants', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
 ?>
@@ -19,7 +22,7 @@ $this->params['breadcrumbs'][] = $this->title;
         'hover' => true,
         'mode' => Yii::$app->request->get('edit') == 't' ? DetailView::MODE_EDIT : DetailView::MODE_VIEW,
         'panel' => [
-            'heading' => 'Data Peserta : '.$model->title.' <span class="pull pull-right">Nomor : '.$model->record_number.'</span>',
+            'heading' => $this->title,
             'type' => DetailView::TYPE_INFO,
         ],
         'buttons1' => '{update}',
@@ -296,7 +299,7 @@ $this->params['breadcrumbs'][] = $this->title;
                 //'valueColOptions'=>['style'=>'width:30%']
             ], 
             [
-                'attribute' => 'disablility',
+                'attribute' => 'disability',
                 'type'=>DetailView::INPUT_TEXTAREA, 
                 //'valueColOptions'=>['style'=>'width:30%']
             ],             

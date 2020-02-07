@@ -83,7 +83,7 @@ $printKartuDisplay   = ($finalStatus == Applicant::FINAL_STATUS_YES) ?
                 /*16*/(!empty($applicant->height)) ? ($fieldFilled+=1) : ($fieldFilled+0);
                 /*17*/(!empty($applicant->weight)) ? ($fieldFilled+=1) : ($fieldFilled+0);
                 /*18*/(!empty($applicant->illness)) ? ($fieldFilled+=1) : ($fieldFilled+0);
-                /*19*/(!empty($applicant->disablility)) ? ($fieldFilled+=1) : ($fieldFilled+0);
+                /*19*/(!empty($applicant->disability)) ? ($fieldFilled+=1) : ($fieldFilled+0);
                 /*20*///(!empty($applicant->description)) ? ($fieldFilled+=1) : ($fieldFilled+0);
 
                 $percentEmpty = ($fieldFilled == 0) ? 0 :ceil((($fieldFilled/$totalField)*100));

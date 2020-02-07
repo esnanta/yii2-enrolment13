@@ -34,11 +34,11 @@ use yii\behaviors\BlameableBehavior;
  * @property integer $number_of_sibling
  * @property integer $number_of_dependent
  * @property integer $number_of_step_sibling
- * @property integer $child_status
  * @property integer $birth_order
+ * @property integer $child_status
  * @property string $native_language
  * @property string $illness
- * @property string $disablility
+ * @property string $disability
  * @property string $file_name
  * @property integer $final_status
  * @property integer $date_final
@@ -60,6 +60,7 @@ use yii\behaviors\BlameableBehavior;
  * @property \backend\models\ApplicantDocument[] $applicantDocuments
  * @property \backend\models\ApplicantFamily[] $applicantFamilies
  * @property \backend\models\ApplicantGrade[] $applicantGrades
+ * @property \backend\models\ApplicantStanding[] $applicantStandings
  */
 class Applicant extends \yii\db\ActiveRecord
 {
@@ -80,7 +81,8 @@ class Applicant extends \yii\db\ActiveRecord
             'applicantAlmamaters',
             'applicantDocuments',
             'applicantFamilies',
-            'applicantGrades'
+            'applicantGrades',
+            'applicantStandings'
         ];
     }
 
@@ -90,12 +92,11 @@ class Applicant extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['user_id', 'gender_status', 'date_birth', 'religion_id', 'citizenship_id', 'blood_type', 'height', 'weight', 'number_of_sibling', 'number_of_dependent', 'number_of_step_sibling', 'child_status', 'birth_order', 'final_status', 'date_final', 'approval_status', 'date_approval', 'approved_by', 'create_time', 'update_time', 'create_by', 'update_by', 'verlock'], 'integer'],
-            [['hobby', 'illness', 'disablility', 'description'], 'string'],
+            [['user_id', 'gender_status', 'date_birth', 'religion_id', 'citizenship_id', 'blood_type', 'height', 'weight', 'number_of_sibling', 'number_of_dependent', 'number_of_step_sibling', 'birth_order', 'child_status', 'final_status', 'date_final', 'approval_status', 'date_approval', 'approved_by', 'create_time', 'update_time', 'create_by', 'update_by', 'verlock'], 'integer'],
+            [['hobby', 'illness', 'disability', 'description'], 'string'],
             [['record_number'], 'string', 'max' => 15],
-            [['identity_number'], 'string', 'max' => 20],
+            [['identity_number', 'birth_place', 'address_street', 'address_village', 'address_sub_district', 'address_city', 'address_province', 'phone_number'], 'string', 'max' => 50],
             [['birth_certificate_number', 'title', 'email', 'native_language', 'file_name'], 'string', 'max' => 100],
-            [['birth_place', 'address_street', 'address_village', 'address_sub_district', 'address_city', 'address_province', 'phone_number'], 'string', 'max' => 50],
             [['verlock'], 'default', 'value' => '0'],
             [['verlock'], 'mootensai\components\OptimisticLockValidator']
         ];
@@ -151,11 +152,11 @@ class Applicant extends \yii\db\ActiveRecord
             'number_of_sibling' => 'Number Of Sibling',
             'number_of_dependent' => 'Number Of Dependent',
             'number_of_step_sibling' => 'Number Of Step Sibling',
-            'child_status' => 'Child Status',
             'birth_order' => 'Birth Order',
+            'child_status' => 'Child Status',
             'native_language' => 'Native Language',
             'illness' => 'Illness',
-            'disablility' => 'Disablility',
+            'disability' => 'Disability',
             'file_name' => 'File Name',
             'final_status' => 'Final Status',
             'date_final' => 'Date Final',
@@ -233,6 +234,14 @@ class Applicant extends \yii\db\ActiveRecord
     public function getApplicantGrades()
     {
         return $this->hasMany(\backend\models\ApplicantGrade::className(), ['applicant_id' => 'id']);
+    }
+        
+    /**
+     * @return \yii\db\ActiveQuery
+     */
+    public function getApplicantStandings()
+    {
+        return $this->hasMany(\backend\models\ApplicantStanding::className(), ['applicant_id' => 'id']);
     }
     
     /**

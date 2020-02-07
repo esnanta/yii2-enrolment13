@@ -82,6 +82,14 @@ class ApplicantFamily extends BaseApplicantFamily
 
         $this->date_birth = Helper::setDateToNoon($this->date_birth);
         
+        //ATUR HURUF BESAR DI AWAL KATA-KATA
+        $this->title                    = ucwords($this->title);        
+        $this->birth_place              = ucwords($this->birth_place);
+        $this->address_street           = ucwords($this->address_street);
+        $this->address_village          = ucwords($this->address_village);
+        $this->address_sub_district     = ucwords($this->address_sub_district);
+        $this->address_city             = ucwords($this->address_city);
+        $this->address_province         = ucwords($this->address_province);
         return true;
     }    
     

@@ -31,6 +31,15 @@ class ApplicantGrade extends BaseApplicantGrade
         ];          
     }
 	
+    public function beforeSave($insert) {
+        if (!parent::beforeSave($insert)) {
+            return false;
+        }
+        
+        //ATUR HURUF BESAR DI AWAL KATA-KATA
+        $this->title    = ucwords($this->title);        
+    }
+    
     /**
      * @inheritdoc
      */

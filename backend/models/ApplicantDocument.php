@@ -81,7 +81,7 @@ class ApplicantDocument extends BaseApplicantDocument
         else
             return;
     }        
-    
+      
     /**
      * @inheritdoc
      */
@@ -112,6 +112,9 @@ class ApplicantDocument extends BaseApplicantDocument
         if ($this->isNewRecord) {
             $this->document_status  = ApplicantDocument::DOCUMENT_TYPE_NO;
         }
+        
+        //ATUR HURUF BESAR DI AWAL KATA-KATA
+        $this->title    = ucwords($this->title);          
         
         return true;
     }    

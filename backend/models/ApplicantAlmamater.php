@@ -89,6 +89,9 @@ class ApplicantAlmamater extends BaseApplicantAlmamater
 
         $this->date_graduation = Helper::setDateToNoon($this->date_graduation);
         
+        //ATUR HURUF BESAR DI AWAL KATA-KATA
+        $this->title    = ucwords($this->title);
+        
         return true;
     }   
     

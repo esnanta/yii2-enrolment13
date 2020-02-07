@@ -15,7 +15,7 @@ class SemesterSearch extends Semester
     public function rules()
     {
         return [
-            [['id', 'create_time', 'update_time', 'create_by', 'update_by', 'verlock'], 'integer'],
+            [['id', 'sequence', 'create_time', 'update_time', 'create_by', 'update_by', 'verlock'], 'integer'],
             [['title', 'description'], 'safe'],
         ];
     }
@@ -28,7 +28,7 @@ class SemesterSearch extends Semester
 
     public function search($params)
     {
-        $query = Semester::find();
+        $query = Semester::find()->orderBy(['sequence'=>SORT_ASC]);
 
         $dataProvider = new ActiveDataProvider([
             'query' => $query,

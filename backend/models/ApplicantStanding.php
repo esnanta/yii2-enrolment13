@@ -46,7 +46,10 @@ class ApplicantStanding extends BaseApplicantStanding
             $this->final_status = self::FINAL_STATUS_NO;
             $this->approval_status = self::APPROVAL_STATUS_UNCONFIRM;
         }
-
+        
+        //ATUR HURUF BESAR DI AWAL KATA-KATA
+        $this->title                    = ucwords($this->title);
+        
         return true;
     }    
     

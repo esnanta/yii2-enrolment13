@@ -364,7 +364,7 @@ $this->params['breadcrumbs'][] = $this->title;
                 //'valueColOptions'=>['style'=>'width:30%']
             ], 
             [
-                'attribute' => 'disablility',
+                'attribute' => 'disability',
                 'type'=>DetailView::INPUT_TEXTAREA, 
                 //'valueColOptions'=>['style'=>'width:30%']
             ],             

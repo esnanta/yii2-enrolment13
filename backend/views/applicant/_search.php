@@ -59,7 +59,7 @@ use yii\widgets\ActiveForm;
 
     <?php // echo $form->field($model, 'illness') ?>
 
-    <?php // echo $form->field($model, 'disablility') ?>
+    <?php // echo $form->field($model, 'disability') ?>
 
     <?php // echo $form->field($model, 'description') ?>
 

@@ -216,6 +216,11 @@ class ApplicantController extends Controller
     {
         if(Yii::$app->user->can('update-applicant')){
             $model                  = $this->findModelByUser(Yii::$app->user->identity->id);
+            
+                $applicantAcademic = new ApplicantAcademic;
+                $applicantAcademic->applicant_id = $model->id;
+                $applicantAcademic->save();               
+            
             if(empty($model)){
                 
                 $applicant = new Applicant;

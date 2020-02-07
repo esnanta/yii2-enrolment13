@@ -33,13 +33,12 @@ class ApplicantAcademic extends BaseApplicantAcademic
             //TAMBAHAN
             [['applicant_id'], 'required'],                
             
-            [['applicant_id', 'academic_year_id', 'residence_id', 'transportation_id', 'tuition_payer_status', 'create_time', 'update_time', 'create_by', 'update_by', 'verlock'], 'integer'],
+            [['applicant_id', 'academic_year_id', 'residence_id', 'distance', 'transportation_id', 'tuition_payer_status', 'create_time', 'update_time', 'create_by', 'update_by', 'verlock'], 'integer'],
             [['description'], 'string'],
             [['title', 'address_street', 'address_village', 'address_sub_district', 'address_city', 'address_province'], 'string', 'max' => 50],
             [['national_registration_number', 'school_registration_number'], 'string', 'max' => 20],
-            [['distance'], 'string', 'max' => 4],
             [['verlock'], 'default', 'value' => '0'],
-            [['verlock'], 'mootensai\components\OptimisticLockValidator']     
+            [['verlock'], 'mootensai\components\OptimisticLockValidator']    
         ];        
     }
 	
@@ -83,6 +82,20 @@ class ApplicantAcademic extends BaseApplicantAcademic
         else
             return;
     }    
+    
+    public function beforeSave($insert) {
+//        if (!parent::beforeSave($insert)) {
+//            return false;
+//        }
+        
+        //ATUR HURUF BESAR DI AWAL KATA-KATA
+        $this->title                    = ucwords($this->title);
+        $this->address_street           = ucwords($this->address_street);
+        $this->address_village          = ucwords($this->address_village);
+        $this->address_sub_district     = ucwords($this->address_sub_district);
+        $this->address_city             = ucwords($this->address_city);
+        $this->address_province         = ucwords($this->address_province);
+    }
     
     /**
      * @inheritdoc

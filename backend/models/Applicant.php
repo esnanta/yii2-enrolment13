@@ -4,9 +4,13 @@ namespace backend\models;
 
 use Yii;
 use backend\models\base\Applicant as BaseApplicant;
+use backend\models\ApplicantAcademic;
+use backend\models\ApplicantAlmamater;
+use backend\models\ApplicantFamily;
 use backend\models\ApplicantGrade;
 use backend\models\ApplicantStanding;
 use backend\models\Counter;
+use backend\models\Course;
 use backend\models\Lookup;
 use common\helper\Helper as Helper;
 
@@ -56,12 +60,11 @@ class Applicant extends BaseApplicant
             //TAMBAHAN
             [['image'], 'file', 'extensions' => 'jpg, gif, png, jpeg', 'maxSize' => (1024 * 1024), 'tooBig' => 'Limit is 1Mb'],
 
-            [['user_id', 'gender_status', 'date_birth', 'religion_id', 'citizenship_id', 'blood_type', 'height', 'weight', 'number_of_sibling', 'number_of_dependent', 'number_of_step_sibling', 'child_status', 'birth_order', 'final_status', 'date_final', 'approval_status', 'date_approval', 'approved_by', 'create_time', 'update_time', 'create_by', 'update_by', 'verlock'], 'integer'],
-            [['hobby', 'illness', 'disablility', 'description'], 'string'],
+            [['user_id', 'gender_status', 'date_birth', 'religion_id', 'citizenship_id', 'blood_type', 'height', 'weight', 'number_of_sibling', 'number_of_dependent', 'number_of_step_sibling', 'birth_order', 'child_status', 'final_status', 'date_final', 'approval_status', 'date_approval', 'approved_by', 'create_time', 'update_time', 'create_by', 'update_by', 'verlock'], 'integer'],
+            [['hobby', 'illness', 'disability', 'description'], 'string'],
             [['record_number'], 'string', 'max' => 15],
-            [['identity_number'], 'string', 'max' => 20],
+            [['identity_number', 'birth_place', 'address_street', 'address_village', 'address_sub_district', 'address_city', 'address_province', 'phone_number'], 'string', 'max' => 50],
             [['birth_certificate_number', 'title', 'email', 'native_language', 'file_name'], 'string', 'max' => 100],
-            [['birth_place', 'address_street', 'address_village', 'address_sub_district', 'address_city', 'address_province', 'phone_number'], 'string', 'max' => 50],
             [['verlock'], 'default', 'value' => '0'],
             [['verlock'], 'mootensai\components\OptimisticLockValidator']
         ];
@@ -87,9 +90,76 @@ class Applicant extends BaseApplicant
 
         $this->date_birth = Helper::setDateToNoon($this->date_birth);
 
+        //ATUR HURUF BESAR DI AWAL KATA-KATA
+        $this->title                    = ucwords($this->title);
+        $this->birth_place              = ucwords($this->birth_place);
+        $this->address_street           = ucwords($this->address_street);
+        $this->address_village          = ucwords($this->address_village);
+        $this->address_sub_district     = ucwords($this->address_sub_district);
+        $this->address_city             = ucwords($this->address_city);
+        $this->address_province         = ucwords($this->address_province);
+        $this->hobby                    = ucwords($this->hobby);
+        $this->native_language          = ucwords($this->native_language);
+        $this->illness                  = ucwords($this->illness);
+        $this->disability               = ucwords($this->disability);
+
         return true;
     }
 
+    public function addChildData(){
+        $transaction = \Yii::$app->db->beginTransaction();
+        try {  
+            $applicantAcademic = new ApplicantAcademic();
+            $applicantAcademic->applicant_id = $this->id;
+            $applicantAcademic->save();         
+
+            $applicantAlmamater = new ApplicantAlmamater();
+            $applicantAlmamater->applicant_id = $this->id;
+            $applicantAlmamater->save();      
+
+            $applicantFamilyFather                  = new ApplicantFamily();
+            $applicantFamilyFather->applicant_id    = $this->id;
+            $applicantFamilyFather->family_type     = ApplicantFamily::FAMILY_TYPE_FATHER;
+            $applicantFamilyFather->save();            
+
+            $applicantFamilyMother                  = new ApplicantFamily();
+            $applicantFamilyMother->applicant_id    = $this->id;
+            $applicantFamilyMother->family_type     = ApplicantFamily::FAMILY_TYPE_MOTHER;
+            $applicantFamilyMother->save();  
+
+            $applicantFamilyGuardian                = new ApplicantFamily();
+            $applicantFamilyGuardian->applicant_id  = $this->id;
+            $applicantFamilyGuardian->family_type   = ApplicantFamily::FAMILY_TYPE_GUARDIAN;
+            $applicantFamilyGuardian->save();
+
+
+            $semesters  = Semester::find()->orderBy(['sequence'=>SORT_ASC])->all();
+            $courses    = Course::find()->orderBy(['sequence'=>SORT_ASC])->all();
+
+            foreach ($semesters as $semesterModel) {
+                foreach ($courses as $courseModel) {
+                    $applicantGrade                   = new ApplicantGrade();
+                    $applicantGrade->applicant_id     = $this->id;
+                    $applicantGrade->course_id        = $courseModel->id;
+                    $applicantGrade->title            = $courseModel->title;
+                    $applicantGrade->semester_id      = $semesterModel->id;
+                    $applicantGrade->grade            = 0;
+                    $applicantGrade->save();
+                }                   
+            } 
+
+            $transaction->commit();
+        } 
+        catch (\Exception $e) {
+            $transaction->rollBack();
+            throw $e;
+        } 
+        catch (\Throwable $e) {
+            $transaction->rollBack();
+            throw $e;
+        }        
+    }
+    
     /**
      * @inheritdoc
      */
@@ -127,7 +197,7 @@ class Applicant extends BaseApplicant
             'height'                    => Yii::$app->params['Attribute_Height'],
             'weight'                    => Yii::$app->params['Attribute_Weight'],
             'illness'                   => Yii::$app->params['Attribute_Illness'],
-            'disablility'               => Yii::$app->params['Attribute_Disability'],
+            'disability'                => Yii::$app->params['Attribute_Disability'],
             'file_name'                 => Yii::$app->params['Attribute_FileName'],
 
             'final_status'              => Yii::$app->params['Attribute_FinalStatus'],

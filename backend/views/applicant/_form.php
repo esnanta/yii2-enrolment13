@@ -81,7 +81,7 @@ use kartik\datecontrol\DateControl;
 
             'illness' => ['type' => Form::INPUT_TEXTAREA, 'options' => ['placeholder' => 'Enter Illness...','rows' => 6]],
 
-            'disablility' => ['type' => Form::INPUT_TEXTAREA, 'options' => ['placeholder' => 'Enter Disablility...','rows' => 6]],
+            'disability' => ['type' => Form::INPUT_TEXTAREA, 'options' => ['placeholder' => 'Enter Disability...','rows' => 6]],
 
             'description' => ['type' => Form::INPUT_TEXTAREA, 'options' => ['placeholder' => 'Enter Deskripsi...','rows' => 6]],
 

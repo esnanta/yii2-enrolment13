@@ -11,12 +11,13 @@ use yii\behaviors\BlameableBehavior;
  *
  * @property integer $id
  * @property string $title
+ * @property integer $sequence
  * @property string $description
  * @property integer $create_time
  * @property integer $update_time
  * @property integer $create_by
  * @property integer $update_by
- * @property string $verlock
+ * @property integer $verlock
  *
  * @property \backend\models\ApplicantGrade[] $applicantGrades
  */
@@ -42,8 +43,8 @@ class Semester extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
+            [['sequence', 'create_time', 'update_time', 'create_by', 'update_by', 'verlock'], 'integer'],
             [['description'], 'string'],
-            [['create_time', 'update_time', 'create_by', 'update_by', 'verlock'], 'integer'],
             [['title'], 'string', 'max' => 100],
             [['verlock'], 'default', 'value' => '0'],
             [['verlock'], 'mootensai\components\OptimisticLockValidator']
@@ -77,6 +78,7 @@ class Semester extends \yii\db\ActiveRecord
         return [
             'id' => 'ID',
             'title' => 'Title',
+            'sequence' => 'Sequence',
             'description' => 'Description',
             'create_time' => 'Create Time',
             'update_time' => 'Update Time',
@@ -105,6 +107,7 @@ class Semester extends \yii\db\ActiveRecord
                 'class' => TimestampBehavior::className(),
                 'createdAtAttribute' => 'create_time',
                 'updatedAtAttribute' => 'update_time',
+                'value' => new \yii\db\Expression('NOW()'),
             ],
             'blameable' => [
                 'class' => BlameableBehavior::className(),

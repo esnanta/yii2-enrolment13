@@ -27,7 +27,44 @@ $create = Html::a('<i class="glyphicon glyphicon-plus"></i>', ['create'], ['clas
         ],
         'attributes' => [
             'title',
+            'sequence',
             'description:ntext',
+            [
+                'group'=>true,
+                'rowOptions'=>['class'=>'default']
+            ],                        
+            [
+                'columns' => [
+                    [
+                        'attribute'=>'create_time', 
+                        'format'=>'date',
+                        'type'=>DetailView::INPUT_HIDDEN,      
+                        'valueColOptions'=>['style'=>'width:30%']
+                    ],  
+                    [
+                        'attribute'=>'update_time', 
+                        'format'=>'date',
+                        'type'=>DetailView::INPUT_HIDDEN, 
+                        'valueColOptions'=>['style'=>'width:30%']
+                    ],                                
+                ],
+            ],
+            [
+                'columns' => [
+                    [
+                        'attribute'=>'create_by',
+                        'value'=>($model->create_by!=null) ? \backend\models\User::getName($model->create_by):'',
+                        'type'=>DetailView::INPUT_HIDDEN,
+                        'valueColOptions'=>['style'=>'width:30%']
+                    ],
+                    [
+                        'attribute'=>'update_by',
+                        'value'=>($model->update_by!=null) ? \backend\models\User::getName($model->update_by):'',
+                        'type'=>DetailView::INPUT_HIDDEN,
+                        'valueColOptions'=>['style'=>'width:30%']
+                    ],                                
+                ],
+            ],
         ],
         'deleteOptions' => [
             'url' => ['delete', 'id' => $model->id],
