@@ -61,7 +61,7 @@ class ApplicantAlmamater extends BaseApplicantAlmamater
     {
         if($_module)
         {
-            $arrayModule = self::getArrayModule();
+            $arrayModule = self::getArrayTuitionPayer();
             $returnValue = 'NULL';
             
             switch ($_module) {
@@ -136,7 +136,7 @@ class ApplicantAlmamater extends BaseApplicantAlmamater
         $this->date_graduation = Helper::setDateToNoon($this->date_graduation);
         
         //ATUR HURUF BESAR DI AWAL KATA-KATA
-        $this->title                    = ucwords($this->title);
+        $this->title                    = strtoupper($this->title);
         $this->address_street           = ucwords($this->address_street);
         $this->address_village          = ucwords($this->address_village);
         $this->address_sub_district     = ucwords($this->address_sub_district);

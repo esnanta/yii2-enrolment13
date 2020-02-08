@@ -9,7 +9,7 @@ use kartik\datecontrol\DateControl;
  * @var backend\models\ApplicantFamily $model
  */
 
-$this->title = $model->familyType->title.' - '.$model->applicant->title;
+$this->title = $model->getOneModule($model->family_type).' - '.$model->applicant->title;
 $this->params['breadcrumbs'][] = ['label' => 'Applicant Families', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
 ?>

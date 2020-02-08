@@ -168,7 +168,7 @@ class ThemeDetailController extends Controller
 
                 // revert back if no valid file instance uploaded
                 if ($image === false) {
-                    $model->content = $oldAvatar;
+                    //$model->content = $oldAvatar;
                     //$model->title = $oldFileName;
                 }
 

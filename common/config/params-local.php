@@ -220,7 +220,7 @@ return [
     'Attribute_Employment'              => 'Jabatan',
     'Attribute_EducationalStage'        => 'Tingkat Pendidikan',
     'Attribute_ExaminationSerialNumber' => 'No SKHUN',
-    'Attribute_ExaminationCardNumber'   => 'No Kartu Ujian',
+    'Attribute_ExaminationCardNumber'   => 'No Peserta UN',
     
     'Attribute_FileName'                => 'File',
     'Attribute_Feature'                 => 'Feature',

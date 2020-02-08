@@ -10,7 +10,7 @@ use yii\helpers\Html;
  * @var backend\models\Applicant $model
  */
 
-$this->title = 'Biodata : '.$model->record_number.' ['.$model->title.']';
+$this->title = $model->record_number.' : Biodata '.$model->title;
 $this->params['breadcrumbs'][] = ['label' => 'Applicants', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
 ?>

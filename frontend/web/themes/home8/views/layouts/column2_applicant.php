@@ -56,7 +56,7 @@ $buttonLabel    = ($finalStatus == Applicant::FINAL_STATUS_YES) ? 'primary' :'da
             
                 <?= Html::img(str_replace('frontend', 'backend', $applicant->getImageUrl()), ['class' => 'img-responsive img-thumbnail profile-img margin-bottom-5']); ?>
                 <br>
-                <?= Html::a('<i class="fa fa-picture-o"></i> Change Picture', ['applicant/picture'], ['class' => 'btn-u btn-u-sm margin-bottom-10']);?>
+                <?= Html::a('<i class="fa fa-picture-o"></i> Upload Foto (4x3)', ['applicant/picture'], ['class' => 'btn-u btn-u-sm margin-bottom-10']);?>
                 
                 <ul class="list-group sidebar-nav-v1 margin-bottom-40" id="sidebar-nav-1">
                     <li class="list-group-item">

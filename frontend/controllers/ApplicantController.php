@@ -698,19 +698,20 @@ class ApplicantController extends Controller
         $userList               = ArrayHelper::map(User::find()->asArray()->where(['id'=>$applicant->user_id])->all(), 'id', 'email');
         $religionList           = ArrayHelper::map(Religion::find()->asArray()->all(), 'id','title');
         $citizenshipList        = ArrayHelper::map(Citizenship::find()->asArray()->all(), 'id','title');
-        $ganderList             = Applicant::getArrayGenderStatus();
-        $bloodTypeList          = Applicant::getArrayBloodType();
-        $childStatusList        = Applicant::getArrayChildStatus();
         $applicantList          = ArrayHelper::map(Applicant::find()->asArray()->where(['user_id'=>$applicant->user_id])->all(), 'id', 'title');
         $academicYearList       = ArrayHelper::map(AcademicYear::find()->asArray()->all(), 'id','title');
         $residenceList          = ArrayHelper::map(Residence::find()->asArray()->all(), 'id','title');
         $transportationList     = ArrayHelper::map(Transportation::find()->asArray()->all(), 'id','title');
-        $tuitionPayerList       = ApplicantAcademic::getArrayModule();
         $educationalStageList   = ArrayHelper::map(EducationalStage::find()->asArray()->all(), 'id','title');
-        $schoolStatusList       = ApplicantAlmamater::getArrayModule();;
-        $familyTypeList         = ApplicantFamily::getArrayModule();
         $occupationList         = ArrayHelper::map(Occupation::find()->asArray()->all(), 'id','title');
         $incomeList             = ArrayHelper::map(Income::find()->asArray()->all(), 'id','title');
+        
+        $ganderList             = Applicant::getArrayGenderStatus();
+        $bloodTypeList          = Applicant::getArrayBloodType();
+        $childStatusList        = Applicant::getArrayChildStatus();        
+        $tuitionPayerList       = ApplicantAlmamater::getArrayTuitionPayer();
+        $schoolStatusList       = ApplicantAlmamater::getArraySchoolStatus();
+        $familyTypeList         = ApplicantFamily::getArrayModule();
 
         return $this->render('print_document', [
 

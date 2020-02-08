@@ -2,13 +2,13 @@
 
 use kartik\detail\DetailView;
 use kartik\datecontrol\DateControl;
-use kartik\select2\Select2;
+use yii\helpers\Html;
 /**
  * @var yii\web\View $this
  * @var backend\models\ApplicantAlmamater $model
  */
 
-$this->title = 'Data Almamater '.$model->applicant->title;
+$this->title = $model->applicant->record_number.' : Almamater '.$model->applicant->title;
 $this->params['breadcrumbs'][] = ['label' => 'Applicant Almamaters', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
 ?>
@@ -20,7 +20,7 @@ $this->params['breadcrumbs'][] = $this->title;
         'hover' => true,
         'mode' => Yii::$app->request->get('edit') == 't' ? DetailView::MODE_EDIT : DetailView::MODE_VIEW,
         'panel' => [
-            'heading' => $this->title.' : '.$model->applicant->record_number,
+            'heading' => $this->title,
             'type' => DetailView::TYPE_INFO,
         ],
         'buttons1' => '{update}',
@@ -63,7 +63,7 @@ $this->params['breadcrumbs'][] = $this->title;
                     [
                         'attribute'=>'educational_stage_id', 
                         'format'=>'html',
-                        'value'=>(empty($model->educational_stage_id)) ? '-' : Html::a($model->educationalStage->title, $model->educationalStage->getUrl()),
+                        'value'=>(empty($model->educational_stage_id)) ? '-' : $model->educationalStage->title,
                         'type'=>DetailView::INPUT_DROPDOWN_LIST, 
                         'options' => ['id' => 'educational_stage_id', 'prompt' => '', 'disabled'=>false],
                         'items' => $educationalStageList,
@@ -221,7 +221,7 @@ $this->params['breadcrumbs'][] = $this->title;
                     [
                         'attribute'=>'residence_id', 
                         'format'=>'html',
-                        'value'=>(empty($model->residence_id)) ? '-' : Html::a($model->residence->title, $model->residence->getUrl()),
+                        'value'=>(empty($model->residence_id)) ? '-' : $model->residence->title,
                         'type'=>DetailView::INPUT_DROPDOWN_LIST, 
                         'options' => ['id' => 'residence_id', 'prompt' => '', 'disabled'=>false],
                         'items' => $residenceList,
@@ -232,7 +232,7 @@ $this->params['breadcrumbs'][] = $this->title;
                     [
                         'attribute'=>'transportation_id', 
                         'format'=>'html',
-                        'value'=>(empty($model->transportation_id)) ? '-' : Html::a($model->transportation->title, $model->transportation->getUrl()),
+                        'value'=>(empty($model->transportation_id)) ? '-' : $model->transportation->title,
                         'type'=>DetailView::INPUT_DROPDOWN_LIST, 
                         'options' => ['id' => 'transportation_id', 'prompt' => '', 'disabled'=>false],
                         'items' => $transportationList,
