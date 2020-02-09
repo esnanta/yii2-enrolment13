@@ -35,7 +35,7 @@ $this->title = 'Dashboard';
             <div class="icon">
                 <i class="ion ion-ios-chatbubble"></i>
             </div>
-            <?= Html::a('More info <i class="fa fa-arrow-circle-right"></i>', ['comment/index'],['class'=>'small-box-footer']); ?>
+            <?= Html::a('More info <i class="fa fa-arrow-circle-right"></i>', ['applicant/finalize'],['class'=>'small-box-footer']); ?>
         </div>
     </div>    
 
@@ -50,7 +50,7 @@ $this->title = 'Dashboard';
             <div class="icon">
                 <i class="ion ion-ios-folder"></i>
             </div>
-            <?= Html::a('More info <i class="fa fa-arrow-circle-right"></i>', ['archive/index'],['class'=>'small-box-footer']); ?>
+            <?= Html::a('More info <i class="fa fa-arrow-circle-right"></i>', ['applicant/approval'],['class'=>'small-box-footer']); ?>
         </div>
     </div>    
     
@@ -65,7 +65,7 @@ $this->title = 'Dashboard';
             <div class="icon">
                 <i class="ion ion-ios-person"></i>
             </div>
-            <?= Html::a('More info <i class="fa fa-arrow-circle-right"></i>', ['staff/index'],['class'=>'small-box-footer']); ?>
+            <?= Html::a('More info <i class="fa fa-arrow-circle-right"></i>', ['applicant/approval'],['class'=>'small-box-footer']); ?>
         </div>
     </div>        `    
 

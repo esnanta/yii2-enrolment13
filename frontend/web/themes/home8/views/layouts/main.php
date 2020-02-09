@@ -175,7 +175,7 @@ else{
                         if(Yii::$app->user->getIsGuest()==false){   
                     ?>
                             <li>
-                                <?= str_replace('user/', '', Html::a('PSB', ['applicant/summary', 'title'=>Yii::$app->user->identity->username], ['class' => ''])) ?>
+                                <?= str_replace('user/', '', Html::a('Pendaftaran', ['applicant/summary', 'title'=>Yii::$app->user->identity->username], ['class' => ''])) ?>
                             </li>   
                     <?php
                         }
