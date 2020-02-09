@@ -97,6 +97,64 @@ class ApplicantController extends Controller
         }          
     }    
     
+    public function actionDoFinale($id){
+        if(Yii::$app->user->can('create-applicant')){
+            
+            $transaction = \Yii::$app->db->beginTransaction();
+            try {             
+ 
+                $model                  = Applicant::find()->where(['id'=>$id])->one();
+                $finalStatus            = $model->final_status;
+                
+                if($finalStatus==Applicant::FINAL_STATUS_NO){
+                    $finalStatus=Applicant::FINAL_STATUS_YES;
+                }else{
+                    $finalStatus=Applicant::FINAL_STATUS_NO;
+                }      
+                
+                $model->final_status    = $finalStatus;
+                $model->save();
+                $transaction->commit();
+                Yii::$app->getSession()->setFlash('success', ['message' => Yii::t('app', 'Data '.'['.$model->record_number.'] '. $model->title.' disetujui!')]);
+                return $this->redirect(['finalize']);                
+            }
+            catch (\Exception $e) {
+                $transaction->rollBack();
+                throw $e;
+            }             
+        }
+        else{
+            Yii::$app->getSession()->setFlash('danger', ['message' => Yii::t('app', Helper::getAccessDenied())]);
+            throw new ForbiddenHttpException;
+        }         
+    }    
+    
+    
+    public function actionApproval()
+    {
+        if(Yii::$app->user->can('create-applicant')){
+            $searchModel = new ApplicantSearch;
+            $dataProvider = $searchModel->search(Yii::$app->request->getQueryParams());
+
+            $userList               = ArrayHelper::map(User::find()->asArray()->all(), 'id','email');
+            $finalStatusList        = Applicant::getArrayFinalStatus();
+            $approvalStatusList     = Applicant::getArrayApprovalStatus();
+
+            return $this->render('approval', [
+                'dataProvider' => $dataProvider,
+                'searchModel' => $searchModel,
+                'userList' => $userList,
+                'finalStatusList' => $finalStatusList,
+                'approvalStatusList' => $approvalStatusList
+            ]);
+
+        }
+        else{
+            Yii::$app->getSession()->setFlash('danger', ['message' => Yii::t('app', Helper::getAccessDenied())]);
+            throw new ForbiddenHttpException;
+        }          
+    }        
+    
     public function actionApprove($id){
         if(Yii::$app->user->can('create-applicant')){
             
@@ -110,7 +168,7 @@ class ApplicantController extends Controller
                 $model->save();
                 $transaction->commit();
                 Yii::$app->getSession()->setFlash('success', ['message' => Yii::t('app', 'Data '.'['.$model->record_number.'] '. $model->title.' disetujui!')]);
-                return $this->redirect(['finalize']);                
+                return $this->redirect(['approval']);                
             }
             catch (\Exception $e) {
                 $transaction->rollBack();
@@ -136,7 +194,7 @@ class ApplicantController extends Controller
                 $model->save();
                 $transaction->commit();
                 Yii::$app->getSession()->setFlash('danger', ['message' => Yii::t('app', 'Data '.' ['.$model->record_number.'] '.$model->title.' ditolak!')]);
-                return $this->redirect(['finalize']);                
+                return $this->redirect(['approval']);                
             }
             catch (\Exception $e) {
                 $transaction->rollBack();

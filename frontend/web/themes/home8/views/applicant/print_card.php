@@ -74,7 +74,7 @@ $width2 = '300px';
         
         <div class="tag-box tag-box-v3 no-margin-bottom">
             <address class="no-margin-bottom">
-                <strong>VERIFIKASI PENGAWAS DAN PETUGAS</strong>
+                <strong>VERIFIKASI PENGAWAS</strong>
                 
                 <br>
                 <br>

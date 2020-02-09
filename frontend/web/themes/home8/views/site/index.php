@@ -40,7 +40,7 @@ $unset      = '#NA';
         <div class="col-md-6 col-md-offset-3">
             <h1><span class="text-highlights text-highlights-blue">Pendaftaran Siswa Baru</span></h1>
             <h1><span class="text-highlights text-highlights-blue">SMAN Modal Bangsa Arun</span></h1>
-            <h1><span class="text-highlights text-highlights-blue">Tahun Ajaran 2019/2020</span></h1>          
+            <h1><span class="text-highlights text-highlights-blue">Tahun Ajaran 2020/2021</span></h1>          
         </div>
     </div>
 </div><!--/container-->

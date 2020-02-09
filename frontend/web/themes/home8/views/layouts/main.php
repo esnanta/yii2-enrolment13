@@ -7,6 +7,7 @@ use yii\helpers\Html;
 use yii\data\ActiveDataProvider;
 
 use frontend\assets\Home8;
+use frontend\assets\ComingSoon;
 
 use backend\models\Office as Office;
 use backend\models\Blog as Blog;
@@ -57,7 +58,17 @@ $blogLatests    = Blog::find()->limit(3)
                     ->orderBy(['create_time'=>SORT_DESC])
                     ->all();
 
-Home8::register($this);
+
+$dateToday          = time();
+$dateStart          = strtotime(Yii::$app->params['Register_Date_Start']);
+$dateStartFormatted = Yii::$app->formatter->format($dateStart, 'date');
+
+if($dateToday < $dateStart){
+    ComingSoon::register($this);
+}
+else{
+    Home8::register($this);
+}
 
 ?>
 <?php $this->beginPage() ?>
@@ -80,8 +91,17 @@ Home8::register($this);
     
 <?php $this->beginBody() ?>
 
+    <?php
+        if($dateToday < $dateStart){
+    ?>
+        <?= Alert::widget() ?>         
+        <?= $this->render('main_comingsoon', []) ?>
+    <?php
+        }
+        else{
+    ?>      
+
     <!-- Header -->
-    
     <div class="header hidden-print">
         <div class="container">
             <!-- Logo -->
@@ -281,8 +301,11 @@ Home8::register($this);
             </div> 
         </div><!--/copyright-->
     </div>     
-    <!--=== End Footer Version 1 ===-->    
+    <!--=== End Footer Version 1 ===-->  
     
+    <?php
+        }    
+    ?>
     
     
 

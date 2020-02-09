@@ -4,6 +4,8 @@ use yii\helpers\Html;
 use kartik\grid\GridView;
 use yii\widgets\Pjax;
 
+use backend\models\Applicant;
+
 /**
  * @var yii\web\View $this
  * @var yii\data\ActiveDataProvider $dataProvider
@@ -40,23 +42,6 @@ $this->params['breadcrumbs'][] = $this->title;
             'record_number',
             'identity_number',
             'title',
-            [
-                    'attribute' => 'final_status',
-                    'format'=>'html',
-                    'label' => Yii::$app->params['Attribute_FinalStatus'],
-                    'value' => function($model){
-                        if ($model->final_status)
-                        {return ($model->final_status!=null) ? $model->getOneFinalStatus($model->final_status):'';}
-                        else
-                        {return NULL;}
-                    },
-                    'filterType' => GridView::FILTER_SELECT2,
-                    'filter' => $finalStatusList,
-                    'filterWidgetOptions' => [
-                        'pluginOptions' => ['allowClear' => true],
-                    ],
-                    'filterInputOptions' => ['placeholder' => '', 'id' => 'grid-outlet-search-final_status']
-            ],                         
                         
             [
                     'attribute' => 'approval_status',
@@ -75,32 +60,41 @@ $this->params['breadcrumbs'][] = $this->title;
                     ],
                     'filterInputOptions' => ['placeholder' => '', 'id' => 'grid-outlet-search-approval_status']
             ],  
-
+                        
+                        
             [
-                'label' => '',
+                    'attribute' => 'final_status',
+                    'format'=>'html',
+                    'label' => Yii::$app->params['Attribute_FinalStatus'],
+                    'value' => function($model){
+                        if ($model->final_status)
+                        {return ($model->final_status!=null) ? $model->getOneFinalStatus($model->final_status):'';}
+                        else
+                        {return NULL;}
+                    },
+                    'filterType' => GridView::FILTER_SELECT2,
+                    'filter' => $finalStatusList,
+                    'filterWidgetOptions' => [
+                        'pluginOptions' => ['allowClear' => true],
+                    ],
+                    'filterInputOptions' => ['placeholder' => '', 'id' => 'grid-outlet-search-final_status']
+            ],                         
+                        
+           
+            [
+                'label' => 'Finalisasi',
                 'vAlign'=>'middle',
                 'format' => 'raw',
-                //'contentOptions' => ['class' => 'text-center'],
+                'contentOptions' => ['class' => 'text-center'],
                 'value'=> function ($model)   { 
-                    return Html::a('<i class="fa fa-check"></i>',
-                            Yii::$app->urlManager->createUrl(['applicant/approve', 'id' => $model->id]),
+                    $finalIcon      = ($model->final_status==Applicant::FINAL_STATUS_NO) ? '<i class="fa fa-check"></i>':'<i class="fa fa-remove"></i>';
+                    $finalText      = ($model->final_status==Applicant::FINAL_STATUS_NO) ? 'Final':'Batal';
+                    $finalButton    = ($model->final_status==Applicant::FINAL_STATUS_NO) ? 'btn btn-sm btn-success':'btn btn-sm btn-danger';
+                    return Html::a($finalIcon,
+                            Yii::$app->urlManager->createUrl(['applicant/do-finale', 'id' => $model->id]),
                             [
-                                'title' => Yii::t('yii', 'Approve'),
-                                'class'=>'btn btn-sm btn-success',
-                            ]);
-                },                
-            ], 
-            [
-                'label' => '',
-                'vAlign'=>'middle',
-                'format' => 'raw',
-                //'contentOptions' => ['class' => 'text-center'],
-                'value'=> function ($model)   { 
-                    return Html::a('<i class="fa fa-remove"></i>',
-                            Yii::$app->urlManager->createUrl(['applicant/reject', 'id' => $model->id]),
-                            [
-                                'title' => Yii::t('yii', 'Reject'),
-                                'class'=>'btn btn-sm btn-danger',
+                                'title' => Yii::t('yii', $finalText),
+                                'class'=> $finalButton,
                             ]);
                 },                
             ],                         

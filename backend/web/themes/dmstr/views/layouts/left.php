@@ -113,6 +113,7 @@
                                         ['label' => 'Nilai', 'icon' => 'angle-right', 'url' => ['/applicant-grade/index'],'visible' => Yii::$app->params['Feat-Applicant-Grade']],
                                         ['label' => 'Dokumen', 'icon' => 'angle-right', 'url' => ['/applicant-document/index'],'visible' => Yii::$app->params['Feat-Applicant-Document']],
                                         ['label' => 'Finalisasi', 'icon' => 'angle-right', 'url' => ['/applicant/finalize'],'visible' => Yii::$app->params['Feat-Applicant']],
+                                        ['label' => 'Approval', 'icon' => 'angle-right', 'url' => ['/applicant/approval'],'visible' => Yii::$app->params['Feat-Applicant']],
                                     ]
                                 ],
                                 [

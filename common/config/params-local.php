@@ -25,6 +25,7 @@ return [
     'Feat-Applicant-Document'   => false,
     'Feat-Applicant-Print'      => true,
     'Register_Date_Due'         => '2020-02-21 23:59:59',
+    'Register_Date_Start'       => '2020-01-10 08:00:00',
     
 /*
  * *****************************************************************************
@@ -236,7 +237,7 @@ return [
     'Attribute_Invoice'                 => 'Invoice',
     'Attribute_Icon'                    => 'Icon',
     'Attribute_Income'                  => 'Penghasilan',
-    'Attribute_Illness'                 => 'Riwayat Sakit',
+    'Attribute_Illness'                 => 'Riwayat Sakit/Cidera',
     'Attribute_Initial'                 => 'Inisial',
     
     'Attribute_Label'                   => 'Label',
