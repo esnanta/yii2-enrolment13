@@ -1,11 +1,9 @@
 <?php
 
 use yii\helpers\Html;
-use kartik\detail\DetailView;
-use kartik\datecontrol\DateControl;
 
 use backend\models\Applicant;
-
+use backend\models\ApplicantFamily;
 /**
  * @var yii\web\View $this
  * @var backend\models\Applicant $applicant
@@ -47,15 +45,16 @@ $printKartuDisplay   = ($finalStatus == Applicant::FINAL_STATUS_YES) ?
     <div class="panel-body">
         <h4>Progress Pengisian Data <span class="pull pull-right"><?= $finalDisplayStatus.' '.$printBerkasDisplay.' '.$printKartuDisplay; ?></span></h4>
         <br>
-        <div class="tag-box tag-box-v2">
+        <div class="tag-box tag-box-v2" style="margin-bottom:0px; padding:10px">
             <ol>
                 <li style="padding-bottom:5px">Diharapkan setiap peserta mengisi data sehingga progress indikator mencapai sempurna.</li>
                 <li style="padding-bottom:5px">Klik tombol <span class="label label-primary">Finalisasi</span> setelah menyelesaikan seluruh proses pengisian data.</li>
-                <li style="padding-bottom:5px">Pastikan data telah diisi secara benar sebelum melakukan finalisasi.</li>
                 <li style="padding-bottom:5px">Tombol <span class="label label-success">Print</span> bisa diakses setelah finalisasi data.</li>
+                <li style="padding-bottom:5px">Web Admin : <strong>Syahrul Hamdi, S.Pd (085 358 836836)</strong> - <strong>Nanta Es (081 804 292926)</strong></li>
             </ol>
 
         </div>
+                
         
         <br>
         
@@ -88,7 +87,7 @@ $printKartuDisplay   = ($finalStatus == Applicant::FINAL_STATUS_YES) ?
 
                 $percentEmpty = ($fieldFilled == 0) ? 0 :ceil((($fieldFilled/$totalField)*100));
         ?>
-                <h3 class="heading-xs">Biodata <span class="pull-right"><?=$percentEmpty;?>%</span></h3>
+                <h3 class="heading-xs"><?= Html::a('<i class="fa fa-angle-right "></i> Biodata', ['applicant/profile','title'=>$applicant->title]);?> <span class="pull-right"><?=$percentEmpty;?>%</span></h3>
                 <div class="progress progress-u progress-xxs">
                     <div style="width: <?=$percentEmpty;?>%" aria-valuemax="100" aria-valuemin="0" aria-valuenow="<?=$percentEmpty;?>" role="progressbar" class="progress-bar progress-bar-u">
                     </div>
@@ -129,23 +128,38 @@ $printKartuDisplay   = ($finalStatus == Applicant::FINAL_STATUS_YES) ?
             if(Yii::$app->params['Feat-Applicant-Almamater']){
                 
                 $fieldFilled     = 0;              
-                $totalField     = 7;
+                $totalField     = 18;
                 
                 /*01*/(!empty($applicantAlmamater->title)) ? ($fieldFilled+=1) : ($fieldFilled+0);
-                /*02*/(!empty($applicantAlmamater->national_registration_number)) ? ($fieldFilled+=1) : ($fieldFilled+0);
-                /*03*/(!empty($applicantAlmamater->school_registration_number)) ? ($fieldFilled+=1) : ($fieldFilled+0);
-                /*04*/(!empty($applicantAlmamater->educational_stage_id)) ? ($fieldFilled+=1) : ($fieldFilled+0);
-                /*05*/(!empty($applicantAlmamater->school_status)) ? ($fieldFilled+=1) : ($fieldFilled+0);
-                /*06*/(!empty($applicantAlmamater->date_graduation)) ? ($fieldFilled+=1) : ($fieldFilled+0);
-                /*07*/(!empty($applicantAlmamater->study_time_length)) ? ($fieldFilled+=1) : ($fieldFilled+0);
-                /*08*///(!empty($applicantAlmamater->certificate_serial_number)) ? ($fieldFilled+=1) : ($fieldFilled+0);
-                /*09*///(!empty($applicantAlmamater->examination_serial_number)) ? ($fieldFilled+=1) : ($fieldFilled+0);
-                /*10*///(!empty($applicantAlmamater->examination_card_number)) ? ($fieldFilled+=1) : ($fieldFilled+0);
-                /*11*///(!empty($applicantAlmamater->description)) ? ($fieldFilled+=1) : ($fieldFilled+0);
+                /*02*/(!empty($applicantAlmamater->national_school_principal_number)) ? ($fieldFilled+=1) : ($fieldFilled+0);
+                /*03*/(!empty($applicantAlmamater->educational_stage_id)) ? ($fieldFilled+=1) : ($fieldFilled+0);
+                /*04*/(!empty($applicantAlmamater->school_status)) ? ($fieldFilled+=1) : ($fieldFilled+0);                
+                /*05*/(!empty($applicantAlmamater->national_registration_number)) ? ($fieldFilled+=1) : ($fieldFilled+0);
+                /*06*/(!empty($applicantAlmamater->school_registration_number)) ? ($fieldFilled+=1) : ($fieldFilled+0);
+                /*07*/(!empty($applicantAlmamater->date_graduation)) ? ($fieldFilled+=1) : ($fieldFilled+0);
+                /*08*/(!empty($applicantAlmamater->study_time_length)) ? ($fieldFilled+=1) : ($fieldFilled+0);
+                /*09*/(!empty($applicantAlmamater->tuition_payer)) ? ($fieldFilled+=1) : ($fieldFilled+0);
+                
+                /*10*///(!empty($applicantAlmamater->certificate_serial_number)) ? ($fieldFilled+=1) : ($fieldFilled+0);
+                /*11*///(!empty($applicantAlmamater->examination_serial_number)) ? ($fieldFilled+=1) : ($fieldFilled+0);
+                /*12*///(!empty($applicantAlmamater->examination_card_number)) ? ($fieldFilled+=1) : ($fieldFilled+0);                
+                
+                /*13*/(!empty($applicantAlmamater->address_street)) ? ($fieldFilled+=1) : ($fieldFilled+0);
+                /*14*/(!empty($applicantAlmamater->address_village)) ? ($fieldFilled+=1) : ($fieldFilled+0);
+                /*15*/(!empty($applicantAlmamater->address_sub_district)) ? ($fieldFilled+=1) : ($fieldFilled+0);
+                /*16*/(!empty($applicantAlmamater->address_city)) ? ($fieldFilled+=1) : ($fieldFilled+0);
+                /*17*/(!empty($applicantAlmamater->address_province)) ? ($fieldFilled+=1) : ($fieldFilled+0);                
+                
+                /*18*/(!empty($applicantAlmamater->residence_id)) ? ($fieldFilled+=1) : ($fieldFilled+0);                
+                /*19*/(!empty($applicantAlmamater->transportation_id)) ? ($fieldFilled+=1) : ($fieldFilled+0);
+                /*20*/(!empty($applicantAlmamater->distance)) ? ($fieldFilled+=1) : ($fieldFilled+0);
+                
+                /*21*/(!empty($applicantAlmamater->phone_number)) ? ($fieldFilled+=1) : ($fieldFilled+0);
+                /*22*///(!empty($applicantAlmamater->description)) ? ($fieldFilled+=1) : ($fieldFilled+0);
 
                 $percentEmpty = ($fieldFilled == 0) ? 0 :ceil((($fieldFilled/$totalField)*100));
         ?>
-                <h3 class="heading-xs">Data Almamater <span class="pull-right"><?=$percentEmpty;?>%</span></h3>
+                <h3 class="heading-xs"><?= Html::a('<i class="fa fa-angle-right "></i> Almamater', ['applicant/almamater','title'=>$applicant->title]);?><span class="pull-right"><?=$percentEmpty;?>%</span></h3>
                 <div class="progress progress-u progress-xxs">
                     <div style="width: <?=$percentEmpty;?>%" aria-valuemax="100" aria-valuemin="0" aria-valuenow="<?=$percentEmpty;?>" role="progressbar" class="progress-bar progress-bar-u">
                     </div>
@@ -176,7 +190,7 @@ $printKartuDisplay   = ($finalStatus == Applicant::FINAL_STATUS_YES) ?
                 /*16*///(!empty($applicantFather->description)) ? ($fieldFilled+=1) : ($fieldFilled+0);
                 $percentEmpty = ($fieldFilled == 0) ? 0 :ceil((($fieldFilled/$totalField)*100));
         ?>
-                <h3 class="heading-xs">Data Ayah <span class="pull-right"><?=$percentEmpty;?>%</span></h3>
+                <h3 class="heading-xs"><?= Html::a('<i class="fa fa-angle-right "></i> Ayah', ['applicant/family','type'=>ApplicantFamily::FAMILY_TYPE_FATHER,'title'=>$applicant->title]);?> <span class="pull-right"><?=$percentEmpty;?>%</span></h3>
                 <div class="progress progress-u progress-xxs">
                     <div style="width: <?=$percentEmpty;?>%" aria-valuemax="100" aria-valuemin="0" aria-valuenow="<?=$percentEmpty;?>" role="progressbar" class="progress-bar progress-bar-u">
                     </div>
@@ -207,7 +221,7 @@ $printKartuDisplay   = ($finalStatus == Applicant::FINAL_STATUS_YES) ?
                 /*16*///(!empty($applicantMother->description)) ? ($fieldFilled+=1) : ($fieldFilled+0);
                 $percentEmpty = ($fieldFilled == 0) ? 0 :ceil((($fieldFilled/$totalField)*100));
         ?>
-                <h3 class="heading-xs">Data Ibu <span class="pull-right"><?=$percentEmpty;?>%</span></h3>
+                <h3 class="heading-xs"><?= Html::a('<i class="fa fa-angle-right "></i> Ibu', ['applicant/family','type'=>ApplicantFamily::FAMILY_TYPE_MOTHER,'title'=>$applicant->title]);?><span class="pull-right"><?=$percentEmpty;?>%</span></h3>
                 <div class="progress progress-u progress-xxs">
                     <div style="width: <?=$percentEmpty;?>%" aria-valuemax="100" aria-valuemin="0" aria-valuenow="<?=$percentEmpty;?>" role="progressbar" class="progress-bar progress-bar-u">
                     </div>
@@ -238,7 +252,7 @@ $printKartuDisplay   = ($finalStatus == Applicant::FINAL_STATUS_YES) ?
                 /*16*///(!empty($applicantGuardian->description)) ? ($fieldFilled+=1) : ($fieldFilled+0);
                 $percentEmpty = ($fieldFilled == 0) ? 0 :ceil((($fieldFilled/$totalField)*100));
         ?>
-                <h3 class="heading-xs">Data Wali <span class="pull-right"><?=$percentEmpty;?>%</span></h3>
+                <h3 class="heading-xs"><?= Html::a('<i class="fa fa-angle-right "></i> Wali', ['applicant/family','type'=>ApplicantFamily::FAMILY_TYPE_GUARDIAN,'title'=>$applicant->title]);?><span class="pull-right"><?=$percentEmpty;?>%</span></h3>
                 <div class="progress progress-u progress-xxs">
                     <div style="width: <?=$percentEmpty;?>%" aria-valuemax="100" aria-valuemin="0" aria-valuenow="<?=$percentEmpty;?>" role="progressbar" class="progress-bar progress-bar-u">
                     </div>
@@ -270,7 +284,7 @@ $printKartuDisplay   = ($finalStatus == Applicant::FINAL_STATUS_YES) ?
 
                 $percentEmpty = ($fieldFilled == 0) ? 0 :ceil((($fieldFilled/$totalField)*100));
         ?>
-                <h3 class="heading-xs">Data Raport <span class="pull-right"><?=$percentEmpty;?>%</span></h3>
+                <h3 class="heading-xs"><?= Html::a('<i class="fa fa-angle-right "></i> Raport ', ['applicant/recapitulation','title'=>$semesterModel->title]);?><span class="pull-right"><?=$percentEmpty;?>%</span></h3>
                 <div class="progress progress-u progress-xxs">
                     <div style="width: <?=$percentEmpty;?>%" aria-valuemax="100" aria-valuemin="0" aria-valuenow="<?=$percentEmpty;?>" role="progressbar" class="progress-bar progress-bar-u">
                     </div>
@@ -304,7 +318,7 @@ $printKartuDisplay   = ($finalStatus == Applicant::FINAL_STATUS_YES) ?
                     </div>
                 </div>
         <?php } ?>  
-
+  
     </div>
 </div>
 <!-- End Info Panel -->
