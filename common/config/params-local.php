@@ -167,7 +167,7 @@ return [
     'Attribute_AddressStreet'           => 'Jalan',
     'Attribute_AddressVillage'          => 'Dusun',
     'Attribute_AddressSubDistrict'      => 'Kecamatan',
-    'Attribute_AddressCity'             => 'Kota',
+    'Attribute_AddressCity'             => 'Kab/Kota',
     'Attribute_AddressProvince'         => 'Provinsi',
     'Attribute_Applicant'               => 'Pendaftar',
     'Attribute_Album'                   => 'Album',

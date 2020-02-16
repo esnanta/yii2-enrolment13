@@ -66,6 +66,54 @@ $this->params['breadcrumbs'][] = $this->title;
 
         ]);
 
+        
+        echo '<hr>';
+        echo '<p class="help-block">Optional</p>';
+        echo Form::widget([
+    
+            'model' => $model,
+            'form' => $form,
+            'columns' => 1,
+            'attributes' => [
+    
+                'final_status' => [
+                    'type' => Form::INPUT_WIDGET, 
+                    'widgetClass'=> Select2::className(),
+                    'options' => [
+                        'data' => $finalStatusList,
+                        'options' => ['placeholder' => 'Finalisasi', 'disabled'=>false],
+                    ],                            
+                    'pluginOptions' => [
+                        'allowClear' => true
+                    ],                            
+                ],              
+                'approval_status' => [
+                    'type' => Form::INPUT_WIDGET, 
+                    'widgetClass'=> Select2::className(),
+                    'options' => [
+                        'data' => $approvalStatusList,
+                        'options' => ['placeholder' => 'Approval', 'disabled'=>false],
+                    ],                            
+                    'pluginOptions' => [
+                        'allowClear' => true
+                    ],                            
+                ],    
+                'gender_status' => [
+                    'type' => Form::INPUT_WIDGET, 
+                    'widgetClass'=> Select2::className(),
+                    'options' => [
+                        'data' => $genderStatusList,
+                        'options' => ['placeholder' => 'Jenis Kelamin', 'disabled'=>false],
+                    ],                            
+                    'pluginOptions' => [
+                        'allowClear' => true
+                    ],                            
+                ],                  
+            ]
+    
+        ]);    
+        
+        
         echo Html::submitButton(Yii::t('app', 'Export'),
             ['class' => 'btn btn-success' ]
         );

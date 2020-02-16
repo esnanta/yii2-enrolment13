@@ -338,6 +338,7 @@ class ApplicantController extends Controller
             $schoolStatusList       = ApplicantAlmamater::getArraySchoolStatus();
             $tuitionPayerList       = ApplicantAlmamater::getArrayTuitionPayer();            
             
+            $model->date_graduation = strtotime('2020-05-15 12:00:00');
             
             (empty($model->description)) ? $model->description='No Telpon Wali Kelas & Guru BP : ' : $model->description;
             

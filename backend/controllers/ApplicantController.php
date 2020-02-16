@@ -115,7 +115,7 @@ class ApplicantController extends Controller
                 $model->final_status    = $finalStatus;
                 $model->save();
                 $transaction->commit();
-                Yii::$app->getSession()->setFlash('success', ['message' => Yii::t('app', 'Data '.'['.$model->record_number.'] '. $model->title.' disetujui!')]);
+                Yii::$app->getSession()->setFlash('success', ['message' => Yii::t('app', 'Data '.'['.$model->record_number.'] '. $model->title.' '.strip_tags($model->getOneFinalStatus($model->final_status)).' Finalisasi')]);
                 return $this->redirect(['finalize']);                
             }
             catch (\Exception $e) {
@@ -167,7 +167,7 @@ class ApplicantController extends Controller
                 $model->approved_by     = Yii::$app->user->id;
                 $model->save();
                 $transaction->commit();
-                Yii::$app->getSession()->setFlash('success', ['message' => Yii::t('app', 'Data '.'['.$model->record_number.'] '. $model->title.' disetujui!')]);
+                Yii::$app->getSession()->setFlash('success', ['message' => Yii::t('app', 'Data '.'['.$model->record_number.'] Status : '. strip_tags($model->getOneFinalStatus($model->approval_status)))]);
                 return $this->redirect(['approval']);                
             }
             catch (\Exception $e) {
@@ -193,7 +193,7 @@ class ApplicantController extends Controller
                 $model->date_final      = time();
                 $model->save();
                 $transaction->commit();
-                Yii::$app->getSession()->setFlash('danger', ['message' => Yii::t('app', 'Data '.' ['.$model->record_number.'] '.$model->title.' ditolak!')]);
+                Yii::$app->getSession()->setFlash('danger', ['message' => Yii::t('app', 'Data '.'['.$model->record_number.'] Status : '. strip_tags($model->getOneFinalStatus($model->approval_status)))]);
                 return $this->redirect(['approval']);                
             }
             catch (\Exception $e) {

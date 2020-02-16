@@ -3,8 +3,8 @@ return [
     'components' => [
         'db' => [
             'class' => 'yii\db\Connection',
-            'dsn' => 'mysql:host=localhost;dbname=yii2-enrolment13',
-//            'dsn' => 'mysql:host=localhost;dbname=zttrhcuc_psb',
+//            'dsn' => 'mysql:host=localhost;dbname=yii2-enrolment13',
+            'dsn' => 'mysql:host=localhost;dbname=zttrhcuc_psb',
             'username' => 'root',
             'password' => '',
             'charset' => 'utf8',

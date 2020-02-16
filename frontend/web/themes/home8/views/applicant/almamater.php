@@ -109,23 +109,6 @@ $this->params['breadcrumbs'][] = $this->title;
             [
                 'columns' => [
                     [
-                        'attribute'=>'date_graduation', 
-                        'format'=>'date',
-                        'type'=>DetailView::INPUT_WIDGET,             
-                        'widgetOptions'=>[
-                            'class'=>DateControl::classname(),
-                            'type'=>DateControl::FORMAT_DATE,  
-                        ],            
-                    ], 
-                    [
-                        'attribute'=>'study_time_length', 
-                        'valueColOptions'=>['style'=>'width:30%']
-                    ],                                 
-                ],
-            ],              
-            [
-                'columns' => [  
-                    [
                         'attribute'=>'tuition_payer', 
                         'format'=>'html',
                         'value'=> (empty($model->tuition_payer)) ? '-' : $model->getOneTuitionPayer($model->tuition_payer),
@@ -135,10 +118,25 @@ $this->params['breadcrumbs'][] = $this->title;
                         'widgetOptions'=>[
                             'data'=>$tuitionPayerList,
                         ],
-                        'valueColOptions'=>['class'=>'pull-left','style'=>'width:38%']
-                    ],                                                  
+                        'valueColOptions'=>['style'=>'width:30%']      
+                    ], 
+                    [
+                        'attribute'=>'study_time_length', 
+                        'valueColOptions'=>['style'=>'width:30%']
+                    ],                                 
                 ],
-            ],
+            ], 
+            
+                [
+                    'attribute'=>'date_graduation', 
+                    'format'=>'date',
+                    'type'=>DetailView::INPUT_HIDDEN,             
+                    'widgetOptions'=>[
+                        'class'=>DateControl::classname(),
+                        'type'=>DateControl::FORMAT_DATE,  
+                    ],   
+                    'valueColOptions'=>['class'=>'pull-left','style'=>'width:38%'] 
+                ],
             
             [
                 'group'=>true,
@@ -149,11 +147,13 @@ $this->params['breadcrumbs'][] = $this->title;
             [
                 'columns' => [
                     [
-                        'attribute'=>'certificate_serial_number', 
+                        'attribute'=>'certificate_serial_number',
+                        'options' => ['disabled'=>true],
                         'valueColOptions'=>['style'=>'width:30%']
                     ],  
                     [
                         'attribute'=>'examination_serial_number', 
+                        'options' => ['disabled'=>true],
                         'valueColOptions'=>['style'=>'width:30%']
                     ],                                 
                 ],
@@ -163,6 +163,7 @@ $this->params['breadcrumbs'][] = $this->title;
                 'columns' => [
                     [
                         'attribute'=>'examination_card_number', 
+                        'options' => ['disabled'=>true],
                         'valueColOptions'=>['class'=>'pull-left','style'=>'width:38%']
                     ],                                 
                 ],
