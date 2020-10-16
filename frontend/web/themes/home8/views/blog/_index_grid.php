@@ -4,9 +4,9 @@ $unset = '#NA';
 ?>
 
 <?php 
-    $src = str_replace('frontend', 'backend', $model->getCover($model->content));
+    $blogCover = str_replace('frontend', 'backend', $model->getCover($model->content));
     $vid = '';
-    if (strpos($src, 'iframe') !== false) {
+    if (strpos($blogCover, 'iframe') !== false) {
         echo $vid=$scr;
     }  
 ?>
@@ -21,7 +21,7 @@ $unset = '#NA';
                 </div>
                 <?php
             } else {
-                echo Html::img($src, ['class' => 'img-responsive img-thumbnail', 'style' => 'width:336px;height:212px']);
+                echo Html::img($blogCover, ['class' => 'img-responsive img-thumbnail', 'style' => 'width:336px;height:212px']);
             }
         ?>        
         

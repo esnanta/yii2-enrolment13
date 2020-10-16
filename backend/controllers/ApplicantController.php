@@ -52,6 +52,7 @@ class ApplicantController extends Controller
 
             $genderStatusList   = Applicant::getArrayGenderStatus();
             $finalStatusList    = Applicant::getArrayFinalStatus();
+            $approvalStatusList = Applicant::getArrayApprovalStatus();
             $userList           = ArrayHelper::map(User::find()->asArray()->all(), 'id','email');
 
             return $this->render('index', [
@@ -59,6 +60,7 @@ class ApplicantController extends Controller
                 'searchModel' => $searchModel,
                 'userList' => $userList,
                 'finalStatusList'=>$finalStatusList,
+                'approvalStatusList'=>$approvalStatusList,
                 'genderStatusList' => $genderStatusList
             ]);  
         }

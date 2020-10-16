@@ -40,6 +40,7 @@ $this->params['breadcrumbs'][] = $this->title;
             'record_number',
             'title',
             'phone_number',
+            'address_city',
 //            [
 //                    'attribute' => 'gender_status',
 //                    'format'=>'html',
@@ -74,7 +75,23 @@ $this->params['breadcrumbs'][] = $this->title;
                     ],
                     'filterInputOptions' => ['placeholder' => '', 'id' => 'grid-outlet-search-final_status']
             ],                             
-
+            [
+                    'attribute' => 'approval_status',
+                    'format'=>'html',
+                    'label' => Yii::$app->params['Attribute_ApprovalStatus'],
+                    'value' => function($model){
+                        if ($model->approval_status)
+                        {return ($model->approval_status!=null) ? $model->getOneApprovalStatus($model->approval_status):'';}
+                        else
+                        {return NULL;}
+                    },
+                    'filterType' => GridView::FILTER_SELECT2,
+                    'filter' => $approvalStatusList,
+                    'filterWidgetOptions' => [
+                        'pluginOptions' => ['allowClear' => true],
+                    ],
+                    'filterInputOptions' => ['placeholder' => '', 'id' => 'grid-outlet-search-approval_status']
+            ], 
             [
                 'class' => 'common\widgets\ActionColumn',
                 'contentOptions' => ['style' => 'white-space:nowrap;'],

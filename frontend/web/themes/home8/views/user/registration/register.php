@@ -58,7 +58,7 @@ $dateDueFormatted   = Yii::$app->formatter->format($dateDue, 'date');
                                 <div class="tag-box tag-box-v2">
                                     <p>Isilah dengan email aktif untuk membuat akun.</p>
                                     <p>Link aktivasi akan dikirim ke alamat email yang didaftarkan.</p>
-                                    <p>Segera periksa email anda setelah sign-up.</p>
+                                    <p>Periksa email anda, dan klik link yang telah dikirm untuk mengaktifkan akun.</p>
                                 </div>                        
 
                                 <?php $form = ActiveForm::begin([
@@ -89,7 +89,7 @@ $dateDueFormatted   = Yii::$app->formatter->format($dateDue, 'date');
 
                 <footer class="text-center">
                     <p class="g-color-gray-dark-v5 g-font-size-13 mb-0">
-                        <?= "Already have an account? ".Html::a(Yii::t('user', 'Login'), ['/user/security/login']) ?>
+                        <?= "Sudah punya akun? ".Html::a(Yii::t('user', 'Login'), ['/user/security/login']) ?>
                     </p>                    
                 </footer>
             </div>
