@@ -18,7 +18,7 @@ class Comment extends BaseComment
         return array_replace_recursive(parent::rules(),
 	    [
             [['blog_id', 'category_status'], 'required'],
-            [['blog_id', 'category_status', 'publish_status', 'create_time', 'update_time', 'create_by', 'update_by', 'verlock'], 'integer'],
+            [['blog_id', 'category_status', 'publish_status', 'created_at', 'updated_at', 'created_by', 'updated_by', 'verlock'], 'integer'],
             [['content'], 'string'],
             [['title', 'email', 'url'], 'string', 'max' => 100],
             [['verlock'], 'default', 'value' => '0'],
@@ -37,10 +37,10 @@ class Comment extends BaseComment
             'content' => 'Content',
             'category_status' => 'Category Status',
             'publish_status' => 'Publish Status',
-            'create_time' => 'Create Time',
-            'update_time' => 'Update Time',
-            'create_by' => 'Create By',
-            'update_by' => 'Update By',
+            'created_at' => 'Create Time',
+            'updated_at' => 'Update Time',
+            'created_by' => 'Create By',
+            'updated_by' => 'Update By',
             'verlock' => 'Verlock',
         ];
     }    
@@ -66,7 +66,7 @@ class Comment extends BaseComment
             'tx_comment.publish_status' => Lookup::getId(Yii::$app->params['LookupToken_Publish']),
             'tx_blog.publish_status' => Lookup::getId(Yii::$app->params['LookupToken_Publish']),
         ])->orderBy([
-            'create_time' => SORT_DESC
+            'created_at' => SORT_DESC
         ])->limit($limit)->all();
     }    
     
@@ -79,8 +79,8 @@ class Comment extends BaseComment
             'timestamp' => [
                 'class' => 'yii\behaviors\TimestampBehavior',
                 'attributes' => [
-                    ActiveRecord::EVENT_BEFORE_INSERT => ['create_time', 'update_time'],
-                    ActiveRecord::EVENT_BEFORE_UPDATE => ['update_time'],
+                    ActiveRecord::EVENT_BEFORE_INSERT => ['created_at', 'updated_at'],
+                    ActiveRecord::EVENT_BEFORE_UPDATE => ['updated_at'],
                 ],
             ],
         ];

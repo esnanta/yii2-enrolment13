@@ -23,7 +23,7 @@ class ApplicantAcademicSearch extends ApplicantAcademic
             //TAMBAHAN
             [['applicant_record_number', 'applicant_title'], 'safe'],                        
             
-            [['id', 'applicant_id', 'academic_year_id', 'residence_id', 'transportation_id', 'tuition_payer_status', 'create_time', 'update_time', 'create_by', 'update_by', 'verlock'], 'integer'],
+            [['id', 'applicant_id', 'academic_year_id', 'residence_id', 'transportation_id', 'tuition_payer_status', 'created_at', 'updated_at', 'created_by', 'updated_by', 'verlock'], 'integer'],
             [['title', 'national_registration_number', 'school_registration_number', 'address_street', 'address_village', 'address_sub_district', 'address_city', 'address_province', 'distance', 'description'], 'safe'],
         ];
     }
@@ -36,7 +36,7 @@ class ApplicantAcademicSearch extends ApplicantAcademic
 
     public function search($params)
     {
-        $query = ApplicantAcademic::find()->orderBy(['create_time'=>SORT_DESC]);
+        $query = ApplicantAcademic::find()->orderBy(['created_at'=>SORT_DESC]);
 
         $dataProvider = new ActiveDataProvider([
             'query' => $query,
@@ -63,10 +63,10 @@ class ApplicantAcademicSearch extends ApplicantAcademic
             'tx_applicant_academic.residence_id' => $this->residence_id,
             'tx_applicant_academic.transportation_id' => $this->transportation_id,
             'tx_applicant_academic.tuition_payer_status' => $this->tuition_payer_status,
-            'tx_applicant_academic.create_time' => $this->create_time,
-            'tx_applicant_academic.update_time' => $this->update_time,
-            'tx_applicant_academic.create_by' => $this->create_by,
-            'tx_applicant_academic.update_by' => $this->update_by,
+            'tx_applicant_academic.created_at' => $this->created_at,
+            'tx_applicant_academic.updated_at' => $this->updated_at,
+            'tx_applicant_academic.created_by' => $this->created_by,
+            'tx_applicant_academic.updated_by' => $this->updated_by,
             'tx_applicant_academic.verlock' => $this->verlock,
         ]);
 

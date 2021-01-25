@@ -32,23 +32,25 @@ $create = Html::a('<i class="glyphicon glyphicon-plus"></i>', ['create'], ['clas
                 'type'=>DetailView::INPUT_TEXTAREA,                    
             ],  
             [
-                'attribute'=>'create_time', 
+                'attribute'=>'created_at', 
                 'format'=>'date',
                 'type'=>DetailView::INPUT_HIDDEN,                    
             ],  
             [
-                'attribute'=>'update_time', 
+                'attribute'=>'updated_at', 
                 'format'=>'date',
                 'type'=>DetailView::INPUT_HIDDEN,                    
             ],              
             [
-                'attribute'=>'create_by',
+                'attribute'=>'created_by',
+                'value'=>($model->created_by!=null) ? \backend\models\User::getName($model->created_by):'',
                 'type'=>DetailView::INPUT_HIDDEN,
             ],
             [
-                'attribute'=>'update_by',
+                'attribute'=>'updated_by',
+                'value'=>($model->updated_by!=null) ? \backend\models\User::getName($model->updated_by):'',
                 'type'=>DetailView::INPUT_HIDDEN,
-            ],           
+            ],          
         ],
         'deleteOptions' => [
             'url' => ['delete', 'id' => $model->id],

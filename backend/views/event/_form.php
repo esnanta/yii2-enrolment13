@@ -4,7 +4,7 @@ use yii\helpers\Html;
 use kartik\widgets\ActiveForm;
 use kartik\builder\Form;
 use kartik\datecontrol\DateControl;
-
+use bajadev\ckeditor\CKEditor;
 /**
  * @var yii\web\View $this
  * @var backend\models\Event $model
@@ -37,11 +37,29 @@ use kartik\datecontrol\DateControl;
             ],             
             
             'location' => ['type' => Form::INPUT_TEXT, 'options' => ['placeholder' => 'Enter Location...','rows' => 6]],
-            'description' => ['type' => Form::INPUT_TEXTAREA, 'options' => ['placeholder' => 'Enter Description...','rows' => 6]],
 
         ]
 
     ]);   
+    
+    echo $form->field($model, 'content')->widget(CKEditor::className(), [
+        'editorOptions' => [
+            'preset' => 'full', // basic, standard, full
+            'inline' => false,
+            'filebrowserBrowseUrl' => 'browse-images',
+            'filebrowserUploadUrl' => 'upload-images',
+            'extraPlugins' => 'imageuploader,youtube',
+        ],
+    ]);     
+    
+    echo Form::widget([
+        'model' => $model,
+        'form' => $form,
+        'columns' => 1,
+        'attributes' => [
+            'description' => ['type' => Form::INPUT_TEXTAREA, 'options' => ['placeholder' => 'Enter Description...','rows' => 6]],
+        ]
+    ]);      
     
     echo Html::submitButton($model->isNewRecord ? Yii::t('app', 'Create') : Yii::t('app', 'Update'),
         ['class' => $model->isNewRecord ? 'btn btn-success' : 'btn btn-primary']

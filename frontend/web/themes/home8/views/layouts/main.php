@@ -55,7 +55,7 @@ $blogLatests    = Blog::find()->limit(3)
                     ->where([
                         'publish_status' => $cacheCloud->getLookupToken(Yii::$app->params['LookupToken_Publish']) 
                     ])
-                    ->orderBy(['create_time'=>SORT_DESC])
+                    ->orderBy(['created_at'=>SORT_DESC])
                     ->all();
 
 
@@ -238,7 +238,7 @@ else{
  
                                         <small>
                                             <?php
-                                                echo Yii::$app->formatter->format($footerBlogItemData->create_time, 'date');
+                                                echo Yii::$app->formatter->format($footerBlogItemData->created_at, 'date');
                                             ?>
                                         </small>
                                     </li>

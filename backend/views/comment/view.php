@@ -58,21 +58,21 @@ $this->params['breadcrumbs'][] = $this->title;
             ], 
             
             [
-                'attribute'=>'create_time', 
+                'attribute'=>'created_at', 
                 'format'=>'date',
                 'type'=>DetailView::INPUT_HIDDEN,                    
             ],  
             [
-                'attribute'=>'update_time', 
+                'attribute'=>'updated_at', 
                 'format'=>'date',
                 'type'=>DetailView::INPUT_HIDDEN,                    
             ],              
             [
-                'attribute'=>'create_by',
+                'attribute'=>'created_by',
                 'type'=>DetailView::INPUT_HIDDEN,
             ],
             [
-                'attribute'=>'update_by',
+                'attribute'=>'updated_by',
                 'type'=>DetailView::INPUT_HIDDEN,
             ], 
         ],

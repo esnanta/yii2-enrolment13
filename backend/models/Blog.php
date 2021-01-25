@@ -5,11 +5,12 @@ namespace backend\models;
 use Yii;
 use yii\behaviors\BlameableBehavior;
 use yii\behaviors\TimestampBehavior;
+
 use yii\db\ActiveRecord;
 use yii\helpers\Html;
 use yii\helpers\FileHelper;
-use backend\models\Lookup as Lookup;
-use \backend\models\base\Blog as BaseBlog;
+
+use backend\models\base\Blog as BaseBlog;
 use backend\models\Author;
 
 use common\helper\Helper;
@@ -22,7 +23,11 @@ class Blog extends BaseBlog
     public static $path='/images';
     private $_oldTags;
     
+    const PUBLISH_STATUS_NO     = 1;
+    const PUBLISH_STATUS_YES    = 2;
     
+    const PINNED_STATUS_NO      = 1;
+    const PINNED_STATUS_YES     = 2;
     /**
      * @inheritdoc
      */
@@ -30,8 +35,9 @@ class Blog extends BaseBlog
     {
         
         return [
+            
             [['category_id', 'title', 'content'], 'required'],
-            [['category_id', 'author_id', 'publish_status', 'pinned_status', 'view_counter', 'date_issued', 'create_time', 'update_time', 'create_by', 'update_by'], 'integer'],
+            [['category_id', 'author_id', 'publish_status', 'pinned_status', 'view_counter', 'date_issued', 'created_at', 'updated_at', 'created_by', 'updated_by', 'is_deleted', 'deleted_by', 'deleted_at', 'verlock'], 'integer'],
             [['content', 'description'], 'string'],
             [['tags'], 'safe'],
             [['rating'], 'number'],
@@ -40,10 +46,8 @@ class Blog extends BaseBlog
             [['month_period'], 'string', 'max' => 6],
             [['author_id'], 'exist', 'skipOnError' => true, 'targetClass' => Author::className(), 'targetAttribute' => ['author_id' => 'id']],
             [['category_id'], 'exist', 'skipOnError' => true, 'targetClass' => Category::className(), 'targetAttribute' => ['category_id' => 'id']],
-            [['pinned_status'], 'exist', 'skipOnError' => true, 'targetClass' => Lookup::className(), 'targetAttribute' => ['pinned_status' => 'id']],
-            [['publish_status'], 'exist', 'skipOnError' => true, 'targetClass' => Lookup::className(), 'targetAttribute' => ['publish_status' => 'id']],
-            [['verlock'], 'default', 'value' => '0'],
-            [['verlock'], 'mootensai\components\OptimisticLockValidator']         
+            [['verlock', 'is_deleted'], 'default', 'value' => '0'],
+            [['verlock'], 'mootensai\components\OptimisticLockValidator']     
         ];        
         
         
@@ -59,10 +63,6 @@ class Blog extends BaseBlog
         return [
             'author',
             'category',
-            'pinnedStatus',
-            'publishStatus',
-            'comments',
-            
             'user' // TAMBAHAN
         ];
     }    
@@ -85,23 +85,97 @@ class Blog extends BaseBlog
             'month_period'      => Yii::$app->params['Attribute_MonthPeriod'],
             'publish_status'    => Yii::$app->params['Attribute_PublishStatus'],
             'pinned_status'     => Yii::$app->params['Attribute_PinnedStatus'],
-            'view_counter'      => 'View Counter',
+            'view_counter'      => 'View',
             'rating'            => 'Rating',
             'date_issued'       => Yii::$app->params['Attribute_DateIssued'],
-            'create_time'       => Yii::$app->params['Attribute_CreateTime'],
-            'update_time'       => Yii::$app->params['Attribute_UpdateTime'],
-            'create_by'         => Yii::$app->params['Attribute_CreateBy'],
-            'update_by'         => Yii::$app->params['Attribute_UpdateBy'],
+            'created_at'        => Yii::$app->params['Attribute_CreatedAt'],
+            'updated_at'        => Yii::$app->params['Attribute_UpdatedAt'],
+            'created_by'        => Yii::$app->params['Attribute_CreatedBy'],
+            'updated_by'        => Yii::$app->params['Attribute_UpdatedBy'],
+            
+            'is_deleted'        => 'Deleted',
+            'deleted_at'        => Yii::$app->params['Attribute_DeletedAt'],
+            'deleted_by'        => Yii::$app->params['Attribute_DeletedBy'],
+            
             'verlock'           => 'Verlock',
         ];
     }
+    
+    public static function getArrayPublishStatus()
+    {
+        return [
+            //MASTER
+            self::PUBLISH_STATUS_NO      => 'Draft',
+            self::PUBLISH_STATUS_YES     => 'Released',
+        ];
+    }
+
+    public static function getOnePublishStatus($_module = null)
+    {
+        if($_module)
+        {
+            $arrayModule = self::getArrayPublishStatus();
+            $returnValue = 'NULL';
+
+            switch ($_module) {
+                case ($_module == self::PUBLISH_STATUS_NO):
+                    $returnValue = '<span class="label label-default">'.$arrayModule[$_module].'</span>';
+                    break;
+                case ($_module == self::PUBLISH_STATUS_YES):
+                    $returnValue = '<span class="label label-primary">'.$arrayModule[$_module].'</span>';
+                    break;
+                default:
+                    $returnValue = '<span class="label label-default">'.$arrayModule[$_module].'</span>';
+            }
+
+            return $returnValue;
+
+        }
+        else
+            return;
+    }    
+    
+    public static function getArrayPinnedStatus()
+    {
+        return [
+            //MASTER
+            self::PINNED_STATUS_NO      => 'Unpinned',
+            self::PINNED_STATUS_YES     => 'Pinned',
+        ];
+    }
+
+    public static function getOnePinnedStatus($_module = null)
+    {
+        if($_module)
+        {
+            $arrayModule = self::getArrayPinnedStatus();
+            $returnValue = 'NULL';
+
+            switch ($_module) {
+                case ($_module == self::PINNED_STATUS_NO):
+                    $returnValue = '<span class="label label-default">'.$arrayModule[$_module].'</span>';
+                    break;
+                case ($_module == self::PINNED_STATUS_YES):
+                    $returnValue = '<span class="label label-success">'.$arrayModule[$_module].'</span>';
+                    break;
+                default:
+                    $returnValue = '<span class="label label-default">'.$arrayModule[$_module].'</span>';
+            }
+
+            return $returnValue;
+
+        }
+        else
+            return;
+    }        
+    
     
     /**
      * @return \yii\db\ActiveQuery
      */
     public function getUser()
     {
-        return $this->hasOne(\backend\models\User::className(), ['id' => 'create_by']);
+        return $this->hasOne(\backend\models\User::className(), ['id' => 'created_by']);
     }    
     
     public function beforeSave($insert) {
@@ -111,23 +185,18 @@ class Blog extends BaseBlog
 
         if ($this->isNewRecord) {
             $this->view_counter         = 0;
-            $this->publish_status       = Lookup::getId(Yii::$app->params['LookupToken_Draft']);  
-            $this->pinned_status        = Lookup::getId(Yii::$app->params['LookupToken_NO']);            
-        }        
-
+            $this->publish_status       = self::PUBLISH_STATUS_NO;  
+            $this->pinned_status        = self::PINNED_STATUS_NO;            
+        }            
+        
         if(empty($this->date_issued)){
-            $this->date_issued          = $this->create_time;
+            $this->date_issued          = $this->created_at;
         }        
         
         $this->date_issued              = Helper::setDateToNoon($this->date_issued);
         $this->month_period             = Helper::getMonthPeriod($this->date_issued);
         
         return true;
-    }
-
-    public function getCommentsCount()
-    {
-        return $this->hasMany(Comment::className(), ['blog_id' => 'id'])->count('id');
     }
 
     /**
@@ -175,7 +244,7 @@ class Blog extends BaseBlog
      */
     public function setPublishUrl()
     {
-        $value = ($this->publish_status == Lookup::getId(Yii::$app->params['LookupToken_Draft'])) ? 
+        $value = ($this->publish_status == self::PUBLISH_STATUS_NO) ? 
                 '<span class="btn btn-primary">Set As Publish</span>' : 
                 '<span class="btn btn-default">Set As Draft</span>';        
         return Html::a($value, Yii::$app->getUrlManager()->createUrl(['blog/publish','id'=>$this->id]));
@@ -183,7 +252,7 @@ class Blog extends BaseBlog
     
     public function setPinUrl()
     {
-        $value = ($this->pinned_status == Lookup::getId(Yii::$app->params['LookupToken_NO'])) ? 
+        $value = ($this->pinned_status == self::PINNED_STATUS_NO) ? 
                 '<span class="btn btn-success">Set As Pinned</span>' : 
                 '<span class="btn btn-danger">Set As Unpinned</span>';        
         return Html::a($value, Yii::$app->getUrlManager()->createUrl(['blog/pinned','id'=>$this->id]));
@@ -204,31 +273,15 @@ class Blog extends BaseBlog
     /**
      *
      */
-    public function getTagLinksWithBadge()
+    public function getTagLinksWithBadge($class)
     {
         $links = [];
         foreach(Tag::string2array($this->tags) as $tag){
-            $links[] = Html::a('<span class="badge badge-primary">'.$tag.'</span>', Yii::$app->getUrlManager()->createUrl(['blog/index', 'tag'=>$tag]));
+            $links[] = Html::a('<span class="'.$class.'">'.$tag.'</span>', Yii::$app->getUrlManager()->createUrl(['blog/index', 'tag'=>$tag]));
         }
         return $links;
     }    
-    /**
-     * comment need approval
-     */
-    public function addComment($comment)
-    {
-        if(Yii::$app->user->isGuest==false){
-            $author = Author::find()->where(['user_id'=>Yii::$app->user->id])->one();
-            $comment->title = $author->title;
-            $comment->email = $author->email;
-            $comment->url = $author->file_name;
-        }
-        $comment->category_status = Lookup::getId(Yii::$app->params['LookupToken_Blog']);
-        $comment->publish_status = Lookup::getId(Yii::$app->params['LookupToken_Draft']);
-        $comment->blog_id = $this->id;
-        return $comment->save();
-    }        
-    
+
     /**
      * fetch stored image file name with complete path 
      * @return string
@@ -243,7 +296,7 @@ class Blog extends BaseBlog
     }     
     
     public function getLabel(){
-        $checkDatediff = time() - $this->create_time;
+        $checkDatediff = time() - $this->created_at;
         $diffValue = floor($checkDatediff/(60*60*24));             
         
         $value = '';
@@ -275,8 +328,8 @@ class Blog extends BaseBlog
     public function getDefaultAuthorImage() 
     {
         // return a default image placeholder if your source avatar is not found
-        $file_name = 'if_skype2512x512_197582.png';
-        return Yii::$app->urlManager->baseUrl .self::$path.'/'. $file_name;
+        $file_name = self::$path.'/if_skype2512x512_197582.png';
+        return Yii::$app->urlManager->baseUrl . $file_name;
     }      
     
     /*     * *******************************************************************
@@ -305,36 +358,6 @@ class Blog extends BaseBlog
         return $newContent;
     }
 
-    public function getLabelPublish(){
-        $label = '<span class="label label-success">'.$this->publishStatus->title.'</span>';
-        if($this->publish_status== Lookup::getId(Yii::$app->params['LookupToken_Draft'])){
-            $label = '<span class="label label-danger">'.$this->publishStatus->title.'</span>';
-        }
-        return $label;
-    }
-    
-    public function getLabelPinned(){
-        $label = '<span class="label label-success">'.$this->pinnedStatus->title.'</span>';
-        if($this->pinned_status== Lookup::getId(Yii::$app->params['LookupToken_NO'])){
-            $label = '<span class="label label-danger">'.$this->pinnedStatus->title.'</span>';
-        }
-        return $label;
-    }    
-    
-    /**
-     * fetch stored image file name with complete path 
-     * @return string
-     */
-    public function getImageDirectory() 
-    {
-        $directory = Yii::getAlias('@webroot') . self::$path;
-        if (!is_dir($directory)) {
-            FileHelper::createDirectory($directory, $mode = 0777);      
-        }
-        
-        return isset($directory) ? $directory.'/' : null;
-    }       
-    
     public function getCover($html){
         $doc = new DOMDocument();
         libxml_use_internal_errors(true);
@@ -394,7 +417,7 @@ class Blog extends BaseBlog
         $xpath = new DOMXPath($dom);
 
         foreach ($xpath->query("//img") as $node) {
-            $node->setAttribute("class", "img-responsive");
+            $node->setAttribute("class", "img-responsive img-fluid");
         }
         
         return str_replace('%09', '', $dom->saveHtml());        
@@ -439,17 +462,17 @@ class Blog extends BaseBlog
     }    
 
     public function behaviors() {
-        return [
+        return [             
             [
                 'class' => BlameableBehavior::className(),
-                'createdByAttribute' => 'create_by',
-                'updatedByAttribute' => 'update_by',
+                'createdByAttribute' => 'created_by',
+                'updatedByAttribute' => 'updated_by',
             ],
             'timestamp' => [
                 'class' => TimestampBehavior::className(),
                 'attributes' => [
-                    ActiveRecord::EVENT_BEFORE_INSERT => ['create_time', 'update_time'],
-                    ActiveRecord::EVENT_BEFORE_UPDATE => ['update_time'],
+                    ActiveRecord::EVENT_BEFORE_INSERT => ['created_at', 'updated_at'],
+                    ActiveRecord::EVENT_BEFORE_UPDATE => ['updated_at'],
                 ],
             ],
         ];

@@ -33,7 +33,7 @@ class BlogSearch extends Blog
     public function rules()
     {
         return [
-            [['id', 'category_id', 'author_id', 'publish_status', 'pinned_status', 'view_counter', 'create_time', 'update_time', 'create_by', 'update_by'], 'integer'],
+            [['id', 'category_id', 'author_id', 'publish_status', 'pinned_status', 'view_counter', 'created_at', 'updated_at', 'created_by', 'updated_by'], 'integer'],
             [['title', 'cover', 'url', 'content', 'description', 'tags'], 'safe'],
             [['rating'], 'number'],
             
@@ -50,7 +50,7 @@ class BlogSearch extends Blog
 
     public function search($params)
     {
-        $query = Blog::find()->orderBy(['create_time'=>SORT_DESC]);
+        $query = Blog::find()->orderBy(['created_at'=>SORT_DESC]);
         $query->joinWith('category');
         
         $dataProvider = new ActiveDataProvider([
@@ -69,10 +69,13 @@ class BlogSearch extends Blog
             'pinned_status' => $this->pinned_status,
             'view_counter' => $this->view_counter,
             'rating' => $this->rating,
-            'create_time' => $this->create_time,
-            'update_time' => $this->update_time,
-            'create_by' => $this->create_by,
-            'update_by' => $this->update_by,
+            'created_at' => $this->created_at,
+            'updated_at' => $this->updated_at,
+            'created_by' => $this->created_by,
+            'updated_by' => $this->updated_by,
+            'is_deleted' => $this->is_deleted,
+            'deleted_at' => $this->deleted_at,
+            'deleted_by' => $this->deleted_by,            
         ]);
 
         $query->andFilterWhere(['like', 'tx_blog.title', $this->title])

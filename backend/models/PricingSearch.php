@@ -18,7 +18,7 @@ use backend\models\Pricing;
     public function rules()
     {
         return [
-            [['id', 'product_id', 'measure_id', 'create_time', 'update_time', 'create_by', 'update_by', 'verlock'], 'integer'],
+            [['id', 'product_id', 'measure_id', 'created_at', 'updated_at', 'created_by', 'updated_by', 'verlock'], 'integer'],
             [['title', 'description'], 'safe'],
             [['price', 'quantity', 'total'], 'number'],
         ];
@@ -63,10 +63,10 @@ use backend\models\Pricing;
             'quantity' => $this->quantity,
             'measure_id' => $this->measure_id,
             'total' => $this->total,
-            'create_time' => $this->create_time,
-            'update_time' => $this->update_time,
-            'create_by' => $this->create_by,
-            'update_by' => $this->update_by,
+            'created_at' => $this->created_at,
+            'updated_at' => $this->updated_at,
+            'created_by' => $this->created_by,
+            'updated_by' => $this->updated_by,
             'verlock' => $this->verlock,
         ]);
 

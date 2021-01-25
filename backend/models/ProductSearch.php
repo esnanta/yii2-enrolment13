@@ -18,7 +18,7 @@ use backend\models\Product;
     public function rules()
     {
         return [
-            [['id', 'product_type_id', 'create_time', 'update_time', 'create_by', 'update_by', 'verlock'], 'integer'],
+            [['id', 'product_type_id', 'created_at', 'updated_at', 'created_by', 'updated_by', 'verlock'], 'integer'],
             [['title', 'content', 'description', 'cover'], 'safe'],
         ];
     }
@@ -58,10 +58,10 @@ use backend\models\Product;
         $query->andFilterWhere([
             'id' => $this->id,
             'product_type_id' => $this->product_type_id,
-            'create_time' => $this->create_time,
-            'update_time' => $this->update_time,
-            'create_by' => $this->create_by,
-            'update_by' => $this->update_by,
+            'created_at' => $this->created_at,
+            'updated_at' => $this->updated_at,
+            'created_by' => $this->created_by,
+            'updated_by' => $this->updated_by,
             'verlock' => $this->verlock,
         ]);
 

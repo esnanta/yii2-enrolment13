@@ -15,11 +15,14 @@ use yii\behaviors\BlameableBehavior;
  * @property integer $sequence
  * @property string $description
  * @property integer $time_line
- * @property integer $create_time
- * @property integer $update_time
- * @property integer $create_by
- * @property integer $update_by
- * @property string $verlock
+ * @property integer $created_at
+ * @property integer $updated_at
+ * @property integer $created_by
+ * @property integer $updated_by
+ * @property integer $is_deleted
+ * @property integer $deleted_at
+ * @property integer $deleted_by
+ * @property integer $verlock
  *
  * @property \backend\models\Blog[] $blogs
  * @property \backend\models\Lookup $timeLine
@@ -28,6 +31,20 @@ class Category extends \yii\db\ActiveRecord
 {
     use \mootensai\relation\RelationTrait;
 
+    private $_rt_softdelete;
+    private $_rt_softrestore;
+
+    public function __construct(){
+        parent::__construct();
+        $this->_rt_softdelete = [
+            'deleted_by' => \Yii::$app->user->id,
+            'deleted_at' => date('Y-m-d H:i:s'),
+        ];
+        $this->_rt_softrestore = [
+            'deleted_by' => 0,
+            'deleted_at' => date('Y-m-d H:i:s'),
+        ];
+    }
 
     /**
     * This function helps \mootensai\relation\RelationTrait runs faster
@@ -47,7 +64,7 @@ class Category extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['sequence', 'time_line', 'create_time', 'update_time', 'create_by', 'update_by', 'verlock'], 'integer'],
+            [['sequence', 'time_line', 'created_at', 'updated_at', 'created_by', 'updated_by', 'is_deleted', 'deleted_at', 'deleted_by', 'verlock'], 'integer'],
             [['description'], 'string'],
             [['title'], 'string', 'max' => 100],
             [['label'], 'string', 'max' => 20],
@@ -88,10 +105,7 @@ class Category extends \yii\db\ActiveRecord
             'sequence' => 'Sequence',
             'description' => 'Description',
             'time_line' => 'Time Line',
-            'create_time' => 'Create Time',
-            'update_time' => 'Update Time',
-            'create_by' => 'Create By',
-            'update_by' => 'Update By',
+            'is_deleted' => 'Is Deleted',
             'verlock' => 'Verlock',
         ];
     }
@@ -121,13 +135,14 @@ class Category extends \yii\db\ActiveRecord
         return [
             'timestamp' => [
                 'class' => TimestampBehavior::className(),
-                'createdAtAttribute' => 'create_time',
-                'updatedAtAttribute' => 'update_time',
+                'createdAtAttribute' => 'created_at',
+                'updatedAtAttribute' => 'updated_at',
+                'value' => new \yii\db\Expression('NOW()'),
             ],
             'blameable' => [
                 'class' => BlameableBehavior::className(),
-                'createdByAttribute' => 'create_by',
-                'updatedByAttribute' => 'update_by',
+                'createdByAttribute' => 'created_by',
+                'updatedByAttribute' => 'updated_by',
             ],
         ];
     }

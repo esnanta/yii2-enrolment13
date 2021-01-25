@@ -14,7 +14,7 @@
             <img class="media-object" src="assets/img/testimonials/img4.jpg" alt="" />
         </a>
         <div class="media-body">
-            <h4 class="media-heading"><?= $model->title ?> <span><?= Yii::$app->formatter->format($model->create_time, 'date'); ?></span></h4>
+            <h4 class="media-heading"><?= $model->title ?> <span><?= Yii::$app->formatter->format($model->created_at, 'date'); ?></span></h4>
             <p><?= nl2br($model->content); ?></p>
         </div>
     </div>

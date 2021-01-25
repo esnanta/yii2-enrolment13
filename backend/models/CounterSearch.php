@@ -16,7 +16,7 @@ class CounterSearch extends Counter
     {
         return [
             [['id'], 'safe'],
-            [['counter', 'verlock', 'create_time', 'update_time', 'create_by', 'update_by'], 'integer'],
+            [['counter', 'verlock', 'created_at', 'updated_at', 'created_by', 'updated_by'], 'integer'],
         ];
     }
 
@@ -41,10 +41,10 @@ class CounterSearch extends Counter
         $query->andFilterWhere([
             'counter' => $this->counter,
             'verlock' => $this->verlock,
-            'create_time' => $this->create_time,
-            'update_time' => $this->update_time,
-            'create_by' => $this->create_by,
-            'update_by' => $this->update_by,
+            'created_at' => $this->created_at,
+            'updated_at' => $this->updated_at,
+            'created_by' => $this->created_by,
+            'updated_by' => $this->updated_by,
         ]);
 
         $query->andFilterWhere(['like', 'id', $this->id]);

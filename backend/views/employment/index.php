@@ -28,6 +28,7 @@ $this->params['breadcrumbs'][] = $this->title;
             ['class' => 'yii\grid\SerialColumn'],
 
             'title',
+            'sequence',
             'description:ntext',
             [
                 'class' => 'common\widgets\ActionColumn',

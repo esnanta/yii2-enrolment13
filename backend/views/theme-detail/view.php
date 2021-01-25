@@ -32,35 +32,42 @@ $stripTags = Html::a('Remove Tags', ['strip-tags','id'=>$model->id], ['class' =>
                 'attribute'=>'theme_id',
                 'value'=>$model->theme->title,
                 'type'=>DetailView::INPUT_DROPDOWN_LIST,
-                'options' => ['id' => 'theme_id', 'prompt' => ''],
+                'options' => ['id' => 'theme_id', 'prompt' => '','disabled'=>true],
                 'items' => $dataList,
                 'widgetOptions'=>[
                     'data'=>$dataList,
                 ]
             ],
-            'title',
-            'token',
             [
-                'attribute'=>'content',
+                'attribute'=>'description',
                 'format'=>'html',
                 'type'=>DetailView::INPUT_TEXTAREA,
-            ],
-            // [
-            //     'attribute'=>'content',
-            //     'format'=>'html',
-            //     'value'=>htmlspecialchars($model->content).$stripTags,
-            //     'type'=>DetailView::INPUT_WIDGET,
-            //     'widgetOptions'=>[
-            //         'class'=> CKEditor::className(),
-            //         'editorOptions' => [
-            //             'preset' => 'full', // basic, standard, full
-            //             'inline' => false,
-            //             'filebrowserBrowseUrl' => 'browse-images',
-            //             'filebrowserUploadUrl' => 'upload-images',
-            //             'extraPlugins' => 'imageuploader',
-            //         ],
-            //     ],
-            // ],
+                'displayOnly'=>(Yii::$app->user->identity->isAdmin) ? false:true,
+            ],            
+            'title',
+            'token',
+//            [
+//                'attribute'=>'content',
+//                'format'=>'html',
+//                'type'=>DetailView::INPUT_TEXTAREA,
+//            ],
+             [
+                 'attribute'=>'content',
+                 'format'=>'html',
+                 //'value'=>htmlspecialchars($model->content).$stripTags,
+                 'value'=>$model->content.$stripTags,
+                 'type'=>DetailView::INPUT_WIDGET,
+                 'widgetOptions'=>[
+                     'class'=> CKEditor::className(),
+                     'editorOptions' => [
+                         'preset' => 'full', // basic, standard, full
+                         'inline' => false,
+                         'filebrowserBrowseUrl' => 'browse-images',
+                         'filebrowserUploadUrl' => 'upload-images',
+                         'extraPlugins' => 'imageuploader',
+                     ],
+                 ],
+             ],
             [
                 'attribute' => 'image',
                 'value' => ($model->getImageUrl()),
@@ -75,12 +82,6 @@ $stripTags = Html::a('Remove Tags', ['strip-tags','id'=>$model->id], ['class' =>
                 'label' => '',
                 'value' => (file_exists($model->getImageFile())) ? Html::a('Remove Image', ['delete-image','id'=>$model->id],['class'=>'btn-more hover-effect']):'',
                 'format' => 'html'
-            ],
-            [
-                'attribute'=>'description',
-                'format'=>'html',
-                'type'=>DetailView::INPUT_TEXTAREA,
-                'displayOnly'=>(Yii::$app->user->identity->isAdmin) ? false:true,
             ],
 
         ],

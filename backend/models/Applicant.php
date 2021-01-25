@@ -60,7 +60,7 @@ class Applicant extends BaseApplicant
             //TAMBAHAN
             [['image'], 'file', 'extensions' => 'jpg, gif, png, jpeg', 'maxSize' => (1024 * 1024), 'tooBig' => 'Limit is 1Mb'],
 
-            [['user_id', 'gender_status', 'date_birth', 'religion_id', 'citizenship_id', 'blood_type', 'height', 'weight', 'number_of_sibling', 'number_of_dependent', 'number_of_step_sibling', 'birth_order', 'child_status', 'final_status', 'date_final', 'approval_status', 'date_approval', 'approved_by', 'create_time', 'update_time', 'create_by', 'update_by', 'verlock'], 'integer'],
+            [['user_id', 'gender_status', 'date_birth', 'religion_id', 'citizenship_id', 'blood_type', 'height', 'weight', 'number_of_sibling', 'number_of_dependent', 'number_of_step_sibling', 'birth_order', 'child_status', 'final_status', 'date_final', 'approval_status', 'date_approval', 'approved_by', 'created_at', 'updated_at', 'created_by', 'updated_by', 'verlock'], 'integer'],
             [['hobby', 'illness', 'disability', 'description'], 'string'],
             [['record_number'], 'string', 'max' => 15],
             [['identity_number', 'birth_place', 'address_street', 'address_village', 'address_sub_district', 'address_city', 'address_province', 'phone_number'], 'string', 'max' => 50],
@@ -209,10 +209,10 @@ class Applicant extends BaseApplicant
             'approved_by'               => Yii::$app->params['Attribute_ApprovedBy'],
 
             'description'               => Yii::$app->params['Attribute_Description'],
-            'create_time'               => Yii::$app->params['Attribute_CreateTime'],
-            'update_time'               => Yii::$app->params['Attribute_UpdateTime'],
-            'create_by'                 => Yii::$app->params['Attribute_CreateBy'],
-            'update_by'                 => Yii::$app->params['Attribute_UpdateBy'],
+            'created_at'               => Yii::$app->params['Attribute_CreatedAt'],
+            'updated_at'               => Yii::$app->params['Attribute_UpdatedAt'],
+            'created_by'                 => Yii::$app->params['Attribute_CreateBy'],
+            'updated_by'                 => Yii::$app->params['Attribute_UpdateBy'],
             'verlock'                   => 'Verlock',
         ];
     }
@@ -345,14 +345,14 @@ class Applicant extends BaseApplicant
         return [
             [
                 'class' => BlameableBehavior::className(),
-                'createdByAttribute' => 'create_by',
-                'updatedByAttribute' => 'update_by',
+                'createdByAttribute' => 'created_by',
+                'updatedByAttribute' => 'updated_by',
             ],
             'timestamp' => [
                 'class' => TimestampBehavior::className(),
                 'attributes' => [
-                    ActiveRecord::EVENT_BEFORE_INSERT => ['create_time', 'update_time'],
-                    ActiveRecord::EVENT_BEFORE_UPDATE => ['update_time'],
+                    ActiveRecord::EVENT_BEFORE_INSERT => ['created_at', 'updated_at'],
+                    ActiveRecord::EVENT_BEFORE_UPDATE => ['updated_at'],
                 ],
             ],
         ];
@@ -539,7 +539,7 @@ class Applicant extends BaseApplicant
         $dateLast       = strtotime($yearMonth.'-'.$day.' 23:59:59');
 
         $query = Applicant::find()
-            ->where(['between', 'create_time',  $dateFirst, $dateLast]);
+            ->where(['between', 'created_at',  $dateFirst, $dateLast]);
 
         $queryCount = $query->asArray()->count();
         return (!empty($queryCount)) ? $queryCount: 0 ;

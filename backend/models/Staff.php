@@ -14,6 +14,12 @@ use \backend\models\base\Staff as BaseStaff;
 class Staff extends BaseStaff
 {
     
+    const GENDER_MALE           = 1;
+    const GENDER_FEMALE         = 2;       
+    
+    const ACTIVE_STATUS_YES     = 1;
+    const ACTIVE_STATUS_NO      = 2;
+    
     public $image;
     public static $path='/uploads/staff';    
       
@@ -24,18 +30,98 @@ class Staff extends BaseStaff
     {
         return [
             //TAMBAHAN
-//            [['image'], 'file', 'extensions'=>'jpg, gif, png','maxSize' => (500 * 1024), 'tooBig' => 'Limit is 500KB'],                        
+            [['image'], 'file', 'extensions'=>'jpg, gif, png','maxSize' => (500 * 1024), 'tooBig' => 'Limit is 500KB'],                        
             
-            [['employment_id', 'gender_status', 'create_time', 'update_time', 'create_by', 'update_by', 'verlock'], 'integer'],
+            [['employment_id', 'gender_status', 'active_status', 'created_at', 'updated_at', 'created_by', 'updated_by', 'is_deleted', 'deleted_at', 'deleted_by', 'verlock'], 'integer'],
             [['address', 'description'], 'string'],
             [['title', 'identity_number', 'email', 'google_plus', 'instagram', 'facebook', 'twitter'], 'string', 'max' => 100],
             [['initial'], 'string', 'max' => 10],
             [['phone_number'], 'string', 'max' => 50],
             [['file_name'], 'string', 'max' => 200],
-            [['verlock'], 'default', 'value' => '0'],
+            [['verlock', 'is_deleted'], 'default', 'value' => '0'],
             [['verlock'], 'mootensai\components\OptimisticLockValidator']         
         ];        
     }    
+    
+    public function beforeSave($insert) {
+        if (!parent::beforeSave($insert)) {
+            return false;
+        }
+
+        if ($this->isNewRecord) {
+            $cacheCloud             = new CacheCloud();
+            $lookupYes              = $cacheCloud->getLookupToken(Yii::$app->params['LookupToken_YES']);            
+            $this->active_status    = $lookupYes;
+        }
+
+        return true;
+    }        
+    
+    public static function getArrayGenderStatus()
+    {
+        return [
+            //MASTER
+            self::GENDER_MALE       => 'Laki-laki',
+            self::GENDER_FEMALE     => 'Perempuan', 
+        ];
+    }    
+    
+    public static function getOneGenderStatus($_module = null)
+    {
+        if($_module)
+        {
+            $arrayModule = self::getArrayGenderStatus();
+            $returnValue = 'Unset';
+            
+            switch ($_module) {
+                case ($_module == self::GENDER_MALE):
+                    $returnValue = '<span class="label label-primary">'.$arrayModule[$_module].'</span>';
+                    break;
+                case ($_module == self::GENDER_FEMALE):
+                    $returnValue = '<span class="label label-info">'.$arrayModule[$_module].'</span>';
+                    break;
+                default:
+                    $returnValue = '<span class="label label-default">'.$returnValue.'</span>';
+            }                 
+            
+            return $returnValue;
+        }
+        else
+            return;
+    }      
+    
+    public static function getArrayActiveStatus()
+    {
+        return [
+            //MASTER
+            self::ACTIVE_STATUS_YES  => 'Yes',
+            self::ACTIVE_STATUS_NO   => 'No', 
+        ];
+    }    
+    
+    public static function getOneActiveStatus($_module = null)
+    {
+        if($_module)
+        {
+            $arrayModule = self::getArrayActiveStatus();
+            $returnValue = 'Unset';
+
+            switch ($_module) {
+                case ($_module == self::ACTIVE_STATUS_YES):
+                    $returnValue = '<span class="label label-primary">'.$arrayModule[$_module].'</span>';
+                    break;
+                case ($_module == self::ACTIVE_STATUS_NO):
+                    $returnValue = '<span class="label label-danger">'.$arrayModule[$_module].'</span>';
+                    break;
+                default:
+                    $returnValue = '<span class="label label-default">'.$returnValue.'</span>';
+            }            
+
+            return $returnValue;
+        }
+        else
+            return;
+    }       
     
     /**
      * @inheritdoc
@@ -57,11 +143,18 @@ class Staff extends BaseStaff
             'instagram'         => 'Instagram',
             'facebook'          => 'Facebook',
             'twitter'           => 'Twitter',
-            'description'       => Yii::$app->params['Attribute_Description'],
-            'create_time'       => Yii::$app->params['Attribute_CreateTime'],
-            'update_time'       => Yii::$app->params['Attribute_UpdateTime'],
-            'create_by'         => Yii::$app->params['Attribute_CreateBy'],
-            'update_by'         => Yii::$app->params['Attribute_UpdateBy'],
+            
+            'active_status'     => 'Active',         
+            
+            'created_at'        => Yii::$app->params['Attribute_CreatedAt'],
+            'updated_at'        => Yii::$app->params['Attribute_UpdatedAt'],
+            'created_by'        => Yii::$app->params['Attribute_CreatedBy'],
+            'updated_by'        => Yii::$app->params['Attribute_UpdatedBy'],
+            
+            'is_deleted'        => 'Deleted',
+            'deleted_at'        => Yii::$app->params['Attribute_DeletedAt'],
+            'deleted_by'        => Yii::$app->params['Attribute_DeletedBy'],
+            
             'verlock'           => 'Verlock',
         ];
     }    
@@ -86,8 +179,8 @@ class Staff extends BaseStaff
     public function getImageUrl() 
     {
         // return a default image placeholder if your source avatar is not found
-        $file_name = isset($this->file_name) ? $this->file_name : 'default_user.jpg';
-        return Yii::$app->urlManager->baseUrl .self::$path.'/'. $file_name;
+        $file_name = isset($this->file_name) ? self::$path.'/'.$this->file_name : '/images/'.'if_skype2512x512_197582.png';
+        return Yii::$app->urlManager->baseUrl . $file_name;        
     }    
     
     /**
@@ -156,16 +249,21 @@ class Staff extends BaseStaff
         return [
             [
                 'class' => BlameableBehavior::className(),
-                'createdByAttribute' => 'create_by',
-                'updatedByAttribute' => 'update_by',
+                'createdByAttribute' => 'created_by',
+                'updatedByAttribute' => 'updated_by',
             ],
             'timestamp' => [
                 'class' => TimestampBehavior::className(),
                 'attributes' => [
-                    ActiveRecord::EVENT_BEFORE_INSERT => ['create_time', 'update_time'],
-                    ActiveRecord::EVENT_BEFORE_UPDATE => ['update_time'],
+                    ActiveRecord::EVENT_BEFORE_INSERT => ['created_at', 'updated_at'],
+                    ActiveRecord::EVENT_BEFORE_UPDATE => ['updated_at'],
                 ],
             ],
         ];
     } 
+    
+    public static function getName($id){
+        $model = Staff::find()->where(['id'=>$id])->one();
+        return $model->title;
+    }      
 }

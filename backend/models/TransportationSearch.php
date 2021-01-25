@@ -15,7 +15,7 @@ class TransportationSearch extends Transportation
     public function rules()
     {
         return [
-            [['id', 'create_time', 'update_time', 'create_by', 'update_by', 'verlock'], 'integer'],
+            [['id', 'created_at', 'updated_at', 'created_by', 'updated_by', 'verlock'], 'integer'],
             [['title', 'description'], 'safe'],
         ];
     }
@@ -40,10 +40,10 @@ class TransportationSearch extends Transportation
 
         $query->andFilterWhere([
             'id' => $this->id,
-            'create_time' => $this->create_time,
-            'update_time' => $this->update_time,
-            'create_by' => $this->create_by,
-            'update_by' => $this->update_by,
+            'created_at' => $this->created_at,
+            'updated_at' => $this->updated_at,
+            'created_by' => $this->created_by,
+            'updated_by' => $this->updated_by,
             'verlock' => $this->verlock,
         ]);
 

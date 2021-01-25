@@ -150,13 +150,13 @@ $update = Html::a('<i class="glyphicon glyphicon-pencil"></i>', ['update', 'id' 
                         [
                             'columns' => [
                                 [
-                                    'attribute'=>'create_time', 
+                                    'attribute'=>'created_at', 
                                     'format'=>'date',
                                     'type'=>DetailView::INPUT_HIDDEN,      
                                     'valueColOptions'=>['style'=>'width:30%']
                                 ],  
                                 [
-                                    'attribute'=>'update_time', 
+                                    'attribute'=>'updated_at', 
                                     'format'=>'date',
                                     'type'=>DetailView::INPUT_HIDDEN, 
                                     'valueColOptions'=>['style'=>'width:30%']
@@ -166,14 +166,14 @@ $update = Html::a('<i class="glyphicon glyphicon-pencil"></i>', ['update', 'id' 
                         [
                             'columns' => [
                                 [
-                                    'attribute'=>'create_by',
-                                    'value'=>($model->create_by!=null) ? \backend\models\User::getName($model->create_by):'',
+                                    'attribute'=>'created_by',
+                                    'value'=>($model->created_by!=null) ? \backend\models\User::getName($model->created_by):'',
                                     'type'=>DetailView::INPUT_HIDDEN,
                                     'valueColOptions'=>['style'=>'width:30%']
                                 ],
                                 [
-                                    'attribute'=>'update_by',
-                                    'value'=>($model->update_by!=null) ? \backend\models\User::getName($model->update_by):'',
+                                    'attribute'=>'updated_by',
+                                    'value'=>($model->updated_by!=null) ? \backend\models\User::getName($model->updated_by):'',
                                     'type'=>DetailView::INPUT_HIDDEN,
                                     'valueColOptions'=>['style'=>'width:30%']
                                 ],                                

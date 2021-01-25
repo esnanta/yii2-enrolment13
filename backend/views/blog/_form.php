@@ -86,9 +86,7 @@ use bajadev\ckeditor\CKEditor;
         'columns' => 1,
         'attributes' => [
             'description' => ['type' => Form::INPUT_TEXTAREA, 'options' => ['placeholder' => 'Enter Description...','rows' => 6]],
-
         ]
-
     ]);    
     
     

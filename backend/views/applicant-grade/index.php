@@ -86,10 +86,10 @@ $this->params['breadcrumbs'][] = $this->title;
 
             'grade', 
 //            'description:ntext', 
-//            'create_time:datetime', 
-//            'update_time:datetime', 
-//            'create_by', 
-//            'update_by', 
+//            'created_at:datetime', 
+//            'updated_at:datetime', 
+//            'created_by', 
+//            'updated_by', 
 //            'verlock', 
             [
                 'class' => 'common\widgets\ActionColumn',

@@ -18,7 +18,7 @@ use backend\models\ImportData;
     public function rules()
     {
         return [
-            [['id', 'modul_type', 'row_start', 'row_end', 'create_time', 'update_time', 'create_by', 'update_by', 'verlock'], 'integer'],
+            [['id', 'modul_type', 'row_start', 'row_end', 'created_at', 'updated_at', 'created_by', 'updated_by', 'verlock'], 'integer'],
             [['title', 'file_name', 'description'], 'safe'],
         ];
     }
@@ -60,10 +60,10 @@ use backend\models\ImportData;
             'modul_type' => $this->modul_type,
             'row_start' => $this->row_start,
             'row_end' => $this->row_end,
-            'create_time' => $this->create_time,
-            'update_time' => $this->update_time,
-            'create_by' => $this->create_by,
-            'update_by' => $this->update_by,
+            'created_at' => $this->created_at,
+            'updated_at' => $this->updated_at,
+            'created_by' => $this->created_by,
+            'updated_by' => $this->updated_by,
             'verlock' => $this->verlock,
         ]);
 

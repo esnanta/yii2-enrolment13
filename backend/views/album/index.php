@@ -40,7 +40,7 @@ $this->params['breadcrumbs'][] = $this->title;
                 'vAlign'=>'middle',
                 'width'=>'180px',
                 'value'=>function ($model, $key, $index, $widget) { 
-                    return ($model->album_type!=null) ? $model->albumType->getLabel():'';
+                    return ($model->album_type!=null) ? $model->getOneAlbumType($model->album_type):'';
                 },
                 'filterType'=>GridView::FILTER_SELECT2,
                 'filter'=>$dataList, 

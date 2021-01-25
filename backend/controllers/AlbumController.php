@@ -67,7 +67,7 @@ class AlbumController extends Controller
     {
         if(Yii::$app->user->can('view-album')){
             $model = $this->findModel($id);
-            $photos = Photo::find()->where(['album_id'=>$model->id])->orderBy(['create_time'=>SORT_DESC])->all();
+            $photos = Photo::find()->where(['album_id'=>$model->id])->orderBy(['created_at'=>SORT_DESC])->all();
             
             $dataList=ArrayHelper::map(Lookup::find()->where(['category' => Yii::$app->params['LookupCategory_PrivatePublic']])->asArray()->all(), 'id','title');
 

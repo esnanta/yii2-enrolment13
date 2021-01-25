@@ -23,7 +23,7 @@ class ApplicantStandingSearch extends ApplicantStanding
             //TAMBAHAN
             [['applicant_record_number', 'applicant_title'], 'safe'],              
             
-            [['id', 'applicant_id', 'final_status', 'date_final', 'approval_status', 'date_approval', 'create_time', 'update_time', 'create_by', 'update_by', 'verlock'], 'integer'],
+            [['id', 'applicant_id', 'final_status', 'date_final', 'approval_status', 'date_approval', 'created_at', 'updated_at', 'created_by', 'updated_by', 'verlock'], 'integer'],
             [['title'], 'safe'],
         ];
     }
@@ -36,7 +36,7 @@ class ApplicantStandingSearch extends ApplicantStanding
 
     public function search($params)
     {
-        $query = ApplicantStanding::find()->orderBy(['create_time'=>SORT_DESC]);
+        $query = ApplicantStanding::find()->orderBy(['created_at'=>SORT_DESC]);
 
         $dataProvider = new ActiveDataProvider([
             'query' => $query,
@@ -63,10 +63,10 @@ class ApplicantStandingSearch extends ApplicantStanding
             'tx_applicant_standing.date_final' => $this->date_final,
             'tx_applicant_standing.approval_status' => $this->approval_status,
             'tx_applicant_standing.date_approval' => $this->date_approval,
-            'tx_applicant_standing.create_time' => $this->create_time,
-            'tx_applicant_standing.update_time' => $this->update_time,
-            'tx_applicant_standing.create_by' => $this->create_by,
-            'tx_applicant_standing.update_by' => $this->update_by,
+            'tx_applicant_standing.created_at' => $this->created_at,
+            'tx_applicant_standing.updated_at' => $this->updated_at,
+            'tx_applicant_standing.created_by' => $this->created_by,
+            'tx_applicant_standing.updated_by' => $this->updated_by,
             'tx_applicant_standing.verlock' => $this->verlock,
         ]);
 

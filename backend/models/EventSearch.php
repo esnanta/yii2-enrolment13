@@ -43,8 +43,8 @@ class EventSearch extends Event
     public function rules()
     {
         return [
-            [['id', 'date_start', 'date_end', 'create_time', 'update_time', 'create_by', 'update_by'], 'integer'],
-            [['title', 'location', 'description'], 'safe'],
+            [['date_start', 'date_end', 'view_counter', 'created_at', 'updated_at', 'created_by', 'updated_by', 'is_deleted', 'deleted_at', 'deleted_by', 'verlock'], 'integer'],
+            [['title', 'location', 'content','description'], 'safe'],
             [['date_start_range', 'date_end_range'], 'match', 'pattern' => '/^.+\s\-\s.+$/'],
         ];
     }
@@ -57,7 +57,7 @@ class EventSearch extends Event
 
     public function search($params)
     {
-        $query = Event::find()->orderBy(['create_time'=>SORT_DESC]);   
+        $query = Event::find()->orderBy(['created_at'=>SORT_DESC]);   
         
         $dataProvider = new ActiveDataProvider([
             'query' => $query,
@@ -70,14 +70,15 @@ class EventSearch extends Event
 	        
         $query->andFilterWhere([
             'id' => $this->id,
-            'create_time' => $this->create_time,
-            'update_time' => $this->update_time,
-            'create_by' => $this->create_by,
-            'update_by' => $this->update_by,
+            'created_at' => $this->created_at,
+            'updated_at' => $this->updated_at,
+            'created_by' => $this->created_by,
+            'updated_by' => $this->updated_by,
         ]);
 
         $query->andFilterWhere(['like', 'title', $this->title])
             ->andFilterWhere(['like', 'location', $this->location])
+            ->andFilterWhere(['like', 'content', $this->location])
             ->andFilterWhere(['like', 'description', $this->description]);
 
         $query->andFilterWhere(['>=', 'date_start', $this->date_start_first])

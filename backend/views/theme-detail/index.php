@@ -49,7 +49,7 @@ $this->params['breadcrumbs'][] = $this->title;
                 'vAlign'=>'middle',
                 'width'=>'80px',
                 'value'=>function ($model, $key, $index, $widget) { 
-                    return $model->getImageUrl();
+                    return (!empty($model->file_name)) ? $model->getImageUrl():'';
                 },
             ],   
 

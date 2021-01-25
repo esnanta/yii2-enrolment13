@@ -91,7 +91,7 @@ $model->content = $model->configureContentImage();
                     [
                         'attribute'=>'publish_status', 
                         'format'=>'html',
-                        'value'=>($model->publish_status!=null) ? $model->publishStatus->getLabel():'',
+                        'value'=>($model->publish_status!=null) ? $model->getOnePublishStatus($model->publish_status):'',
                         'type'=>DetailView::INPUT_SELECT2, 
                         'options' => ['id' => 'publish_status', 'prompt' => '', 'disabled'=>false],
                         'items' => $publishList,
@@ -119,7 +119,7 @@ $model->content = $model->configureContentImage();
                     [
                         'attribute'=>'pinned_status', 
                         'format'=>'html',
-                        'value'=>($model->pinned_status!=null) ? $model->pinnedStatus->getLabel():'',
+                        'value'=>($model->pinned_status!=null) ? $model->getOnePinnedStatus($model->pinned_status):'',
                         'type'=>DetailView::INPUT_SELECT2, 
                         'options' => ['id' => 'pinned_status', 'prompt' => '', 'disabled'=>false],
                         'items' => $pinnedList,
@@ -197,13 +197,13 @@ $model->content = $model->configureContentImage();
             [
                 'columns' => [
                     [
-                        'attribute'=>'create_time', 
+                        'attribute'=>'created_at', 
                         'format'=>'date',
                         'type'=>DetailView::INPUT_HIDDEN,      
                         'valueColOptions'=>['style'=>'width:30%']
                     ],  
                     [
-                        'attribute'=>'update_time', 
+                        'attribute'=>'updated_at', 
                         'format'=>'date',
                         'type'=>DetailView::INPUT_HIDDEN, 
                         'valueColOptions'=>['style'=>'width:30%']
@@ -213,14 +213,14 @@ $model->content = $model->configureContentImage();
             [
                 'columns' => [
                     [
-                        'attribute'=>'create_by',
-                        'value'=>($model->create_by!=null) ? \backend\models\User::getName($model->create_by):'',
+                        'attribute'=>'created_by',
+                        'value'=>($model->created_by!=null) ? \backend\models\User::getName($model->created_by):'',
                         'type'=>DetailView::INPUT_HIDDEN,
                         'valueColOptions'=>['style'=>'width:30%']
                     ],
                     [
-                        'attribute'=>'update_by',
-                        'value'=>($model->update_by!=null) ? \backend\models\User::getName($model->update_by):'',
+                        'attribute'=>'updated_by',
+                        'value'=>($model->updated_by!=null) ? \backend\models\User::getName($model->updated_by):'',
                         'type'=>DetailView::INPUT_HIDDEN,
                         'valueColOptions'=>['style'=>'width:30%']
                     ],                                

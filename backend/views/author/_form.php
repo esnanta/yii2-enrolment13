@@ -58,17 +58,7 @@ use bajadev\ckeditor\CKEditor;
             'inline' => false,
         ],
     ]); 
-    
-    // your fileinput widget for single file upload
-    echo $form->field($model, 'image')->widget(FileInput::classname(), [
-        'options'=>['accept'=>'image/*'],
-        'pluginOptions'=>['allowedFileExtensions'=>['jpg','gif','png']
-    ]]);        
-    
-    // render a delete image button 
-    if (!$model->isNewRecord) { 
-        echo Html::a('Delete', ['/photo/delete', 'id'=>$model->photo_id], ['class'=>'btn btn-danger']);
-    }    
+        
         
     
     echo Html::submitButton($model->isNewRecord ? Yii::t('app', 'Create') : Yii::t('app', 'Update'),

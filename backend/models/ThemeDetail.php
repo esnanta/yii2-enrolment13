@@ -23,15 +23,16 @@ class ThemeDetail extends BaseThemeDetail
         return [
             //TAMBAHAN
             [['theme_id'], 'required'],
-            [['image'], 'file', 'extensions'=>'jpg, gif, png','maxSize' => (500 * 1024), 'tooBig' => 'Limit is 500KB'],                        
+            [['image'], 'file', 'extensions'=>'jpg, gif, png','maxSize' => (500 * 1024 * 1024), 'tooBig' => 'Limit is 1MB'],                        
             
-            [['id','theme_id'], 'integer'],
+            [['theme_id', 'created_at', 'updated_at', 'created_by', 'updated_by', 'is_deleted', 'deleted_at', 'deleted_by', 'verlock'], 'integer'],
             [['content', 'description'], 'string'],
             [['title'], 'string', 'max' => 100],
+            [['file_name'], 'string', 'max' => 200],
             [['token'], 'string', 'max' => 5],
             [['token'], 'unique'],
             [['id'], 'exist', 'skipOnError' => true, 'targetClass' => Theme::className(), 'targetAttribute' => ['theme_id' => 'id']],
-            [['verlock'], 'default', 'value' => '0'],
+            [['verlock', 'is_deleted'], 'default', 'value' => '0'],
             [['verlock'], 'mootensai\components\OptimisticLockValidator']            
         ];        
         
@@ -48,7 +49,7 @@ class ThemeDetail extends BaseThemeDetail
             FileHelper::createDirectory($directory, $mode = 0777);      
         }
 
-        return (!empty($this->content)) ? $directory.'/'. $this->content : null;
+        return (!empty($this->file_name)) ? $directory.'/'. $this->file_name : null;
     }   
     
     /**
@@ -57,9 +58,12 @@ class ThemeDetail extends BaseThemeDetail
      */
     public function getImageUrl() 
     {
+        $test = isset($this->file_name);
         // return a default image placeholder if your source avatar is not found
-        $file_name = isset($this->content) ? $this->content : 'default_user.jpg';
-        return Yii::$app->urlManager->baseUrl .self::$path.'/'. $file_name;
+        $file_name = isset($this->file_name) ? 
+            Yii::$app->urlManager->baseUrl .self::$path.'/'.$this->file_name : 
+            Yii::$app->urlManager->baseUrl .'/images/1920x1050.jpg';
+        return $file_name;
     }    
     
     /**
@@ -82,7 +86,7 @@ class ThemeDetail extends BaseThemeDetail
         //$ext = end((explode(".", $image->name)));
         $tmp = explode('.', $image->name);
         $ext = end($tmp);  
-        $this->content = Yii::$app->security->generateRandomString().".{$ext}";
+        $this->file_name = Yii::$app->security->generateRandomString().".{$ext}";
 
         // the uploaded image instance
         return $image;
@@ -107,7 +111,7 @@ class ThemeDetail extends BaseThemeDetail
         }
 
         // if deletion successful, reset your file attributes
-        $this->content = null;
+        $this->file_name = null;
         //$this->title = null;
 
         return true;
@@ -123,14 +127,14 @@ class ThemeDetail extends BaseThemeDetail
         return [
             [
                 'class' => BlameableBehavior::className(),
-                'createdByAttribute' => 'create_by',
-                'updatedByAttribute' => 'update_by',
+                'createdByAttribute' => 'created_by',
+                'updatedByAttribute' => 'updated_by',
             ],
             'timestamp' => [
                 'class' => TimestampBehavior::className(),
                 'attributes' => [
-                    ActiveRecord::EVENT_BEFORE_INSERT => ['create_time', 'update_time'],
-                    ActiveRecord::EVENT_BEFORE_UPDATE => ['update_time'],
+                    ActiveRecord::EVENT_BEFORE_INSERT => ['created_at', 'updated_at'],
+                    ActiveRecord::EVENT_BEFORE_UPDATE => ['updated_at'],
                 ],
             ],
         ];

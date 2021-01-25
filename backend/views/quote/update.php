@@ -26,7 +26,7 @@ $this->params['breadcrumbs'][] = 'Update';
 
         <div class="quote-update">
 
-            <?= $this->render('_form', [
+            <?= $this->render('_form_avatar', [
                 'model' => $model,
             ]) ?>
 

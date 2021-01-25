@@ -44,7 +44,7 @@ use yii\helpers\Html;
             <li><?php echo $model->category->title;?></li>
             <li>
                 <?php
-                    echo Yii::$app->formatter->format($model->create_time, 'date');  
+                    echo Yii::$app->formatter->format($model->created_at, 'date');  
                 ?>                              
             </li>
         </ul>

@@ -25,13 +25,12 @@ class Photo extends BasePhoto
             //TAMBAHAN
             [['image'], 'file', 'extensions'=>'jpg, gif, png','maxSize' => (500 * 1024), 'tooBig' => 'Limit is 500KB'],            
             
-            [['album_id'], 'required'],
-            [['album_id', 'size', 'create_time', 'update_time', 'create_by', 'update_by', 'verlock'], 'integer'],
+            [['album_id', 'size', 'created_at', 'updated_at', 'created_by', 'updated_by', 'is_deleted', 'deleted_at', 'deleted_by', 'verlock'], 'integer'],
             [['description'], 'string'],
             [['title', 'file_name'], 'string', 'max' => 200],
             [['url', 'thumb'], 'string', 'max' => 500],
             [['mime_type'], 'string', 'max' => 20],
-            [['verlock'], 'default', 'value' => '0'],
+            [['verlock', 'is_deleted'], 'default', 'value' => '0'],
             [['verlock'], 'mootensai\components\OptimisticLockValidator']            
         ];
     }      
@@ -129,14 +128,14 @@ class Photo extends BasePhoto
         return [
             [
                 'class' => BlameableBehavior::className(),
-                'createdByAttribute' => 'create_by',
-                'updatedByAttribute' => 'update_by',
+                'createdByAttribute' => 'created_by',
+                'updatedByAttribute' => 'updated_by',
             ],
             'timestamp' => [
                 'class' => TimestampBehavior::className(),
                 'attributes' => [
-                    ActiveRecord::EVENT_BEFORE_INSERT => ['create_time', 'update_time'],
-                    ActiveRecord::EVENT_BEFORE_UPDATE => ['update_time'],
+                    ActiveRecord::EVENT_BEFORE_INSERT => ['created_at', 'updated_at'],
+                    ActiveRecord::EVENT_BEFORE_UPDATE => ['updated_at'],
                 ],
             ],
         ];

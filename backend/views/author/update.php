@@ -25,7 +25,7 @@ $this->params['breadcrumbs'][] = 'Update';
 
         <div class="author-update">
 
-            <?= $this->render('_form', [
+            <?= $this->render('_form_avatar', [
                 'model' => $model,
             ]) ?>
 

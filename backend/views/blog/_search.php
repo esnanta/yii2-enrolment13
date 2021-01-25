@@ -43,13 +43,6 @@ use yii\widgets\ActiveForm;
 
     <?php // echo $form->field($model, 'rating') ?>
 
-    <?php // echo $form->field($model, 'create_time') ?>
-
-    <?php // echo $form->field($model, 'update_time') ?>
-
-    <?php // echo $form->field($model, 'create_by') ?>
-
-    <?php // echo $form->field($model, 'update_by') ?>
 
     <div class="form-group">
         <?= Html::submitButton('Search', ['class' => 'btn btn-primary']) ?>

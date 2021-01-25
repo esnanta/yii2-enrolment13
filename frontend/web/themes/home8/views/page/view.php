@@ -33,7 +33,7 @@ $this->params['breadcrumbs'][] = $this->title;
         <ul class="blog-grid-info pull-left">
             <li><i class="fa fa-address-book"></i> <?php echo 'Page'; ?></li>
             <li><?php echo $model->pageType->title; ?></li>
-            <li><?php echo Yii::$app->formatter->format($model->update_time, 'date'); ?></li>
+            <li><?php echo Yii::$app->formatter->format($model->updated_at, 'date'); ?></li>
         </ul>
         <div class="pull-right">
             <!-- Go to www.addthis.com/dashboard to customize your tools -->

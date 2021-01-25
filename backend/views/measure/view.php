@@ -38,13 +38,13 @@ $this->params['breadcrumbs'][] = $this->title;
             [
                 'columns' => [
                     [
-                        'attribute'=>'create_time', 
+                        'attribute'=>'created_at', 
                         'format'=>'date',
                         'type'=>DetailView::INPUT_HIDDEN,      
                         'valueColOptions'=>['style'=>'width:30%']
                     ],  
                     [
-                        'attribute'=>'update_time', 
+                        'attribute'=>'updated_at', 
                         'format'=>'date',
                         'type'=>DetailView::INPUT_HIDDEN, 
                         'valueColOptions'=>['style'=>'width:30%']
@@ -54,12 +54,12 @@ $this->params['breadcrumbs'][] = $this->title;
             [
                 'columns' => [
                     [
-                        'attribute'=>'create_by',
+                        'attribute'=>'created_by',
                         'type'=>DetailView::INPUT_HIDDEN,
                         'valueColOptions'=>['style'=>'width:30%']
                     ],
                     [
-                        'attribute'=>'update_by',
+                        'attribute'=>'updated_by',
                         'type'=>DetailView::INPUT_HIDDEN,
                         'valueColOptions'=>['style'=>'width:30%']
                     ],                                

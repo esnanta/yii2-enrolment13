@@ -50,7 +50,7 @@ $unset = '#NA';
     <h2 class="headline" style="margin:10px 0 10px 0;"><?= $model->title; ?></h2>
     <small>
         <ul class="list-inline">
-            <li><i class="fa fa-calendar"></i> <?= Yii::$app->formatter->format($model->create_time, 'date'); ?></li>
+            <li><i class="fa fa-calendar"></i> <?= Yii::$app->formatter->format($model->created_at, 'date'); ?></li>
             <li><i class="fa fa-user"></i> <?= (empty($model->author_id)) ? $unset: Html::a($model->author->title, $model->author->getUrl(), ['class' => '']);?></li>
             <li><i class="fa fa-eye"></i> <?= $model->view_counter;?></li>    
             <li>

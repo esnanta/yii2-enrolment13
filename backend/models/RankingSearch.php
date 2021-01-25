@@ -15,7 +15,7 @@ class RankingSearch extends Ranking
     public function rules()
     {
         return [
-            [['id', 'sequence', 'minimum', 'create_time', 'update_time', 'create_by', 'update_by'], 'integer'],
+            [['id', 'sequence', 'minimum', 'created_at', 'updated_at', 'created_by', 'updated_by'], 'integer'],
             [['title', 'description'], 'safe'],
         ];
     }
@@ -42,10 +42,10 @@ class RankingSearch extends Ranking
             'id' => $this->id,
             'sequence' => $this->sequence,
             'minimum' => $this->minimum,
-            'create_time' => $this->create_time,
-            'update_time' => $this->update_time,
-            'create_by' => $this->create_by,
-            'update_by' => $this->update_by,
+            'created_at' => $this->created_at,
+            'updated_at' => $this->updated_at,
+            'created_by' => $this->created_by,
+            'updated_by' => $this->updated_by,
         ]);
 
         $query->andFilterWhere(['like', 'title', $this->title])

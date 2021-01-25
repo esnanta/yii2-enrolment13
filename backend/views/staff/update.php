@@ -25,10 +25,8 @@ $this->params['breadcrumbs'][] = 'Update';
 
         <div class="staff-update">
 
-            <?= $this->render('_form', [
+            <?= $this->render('_form_avatar', [
                 'model' => $model,
-                'employmentList'=>$employmentList,
-                'genderList'=>$genderList
             ]) ?>
 
         </div>

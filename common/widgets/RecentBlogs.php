@@ -23,7 +23,7 @@ class RecentBlogs extends Widget
 
     public function run()
     {
-        $blogs = Blog::find()->where(['publish_status' =>Lookup::getId(Yii::$app->params['LookupToken_Publish'])])->orderBy(['create_time' => SORT_DESC])->limit($this->maxData)->all();
+        $blogs = Blog::find()->where(['publish_status' =>Lookup::getId(Yii::$app->params['LookupToken_Publish'])])->orderBy(['created_at' => SORT_DESC])->limit($this->maxData)->all();
         $countComments=Comment::find()->count();
         return $this->render('_recent_blog', [
             'title' => $this->title,

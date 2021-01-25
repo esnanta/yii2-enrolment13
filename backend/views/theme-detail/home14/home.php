@@ -69,7 +69,7 @@ $productProvider = new ActiveDataProvider([
     'pagination' => false,
     'sort' => [
         'defaultOrder' => [
-            'create_time' => SORT_DESC,
+            'created_at' => SORT_DESC,
         ]
     ],
 ]);
@@ -89,7 +89,7 @@ $blogProvider = new ActiveDataProvider([
     'pagination' => false,
     'sort' => [
         'defaultOrder' => [
-            'create_time' => SORT_DESC,
+            'created_at' => SORT_DESC,
         ]
     ],
 ]);

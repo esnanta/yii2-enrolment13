@@ -9,7 +9,7 @@ use yii\helpers\Html;
         <li>
             <h3><?= Html::a(Html::encode($blogModel->title), $blogModel->getUrl()); ?></h3>
             <small>
-                <?= Yii::$app->formatter->format($blogModel->create_time, 'date'); ?> 
+                <?= Yii::$app->formatter->format($blogModel->created_at, 'date'); ?> 
                 / 
                 <?= $blogModel->category->title.' '.$blogModel->getLabel(); ?>
             </small>

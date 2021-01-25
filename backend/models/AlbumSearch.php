@@ -15,7 +15,7 @@ class AlbumSearch extends Album
     public function rules()
     {
         return [
-            [['id', 'album_type', 'create_time', 'update_time', 'create_by', 'update_by'], 'integer'],
+            [['album_type', 'created_at', 'updated_at', 'created_by', 'updated_by', 'is_deleted', 'deleted_at', 'deleted_by', 'verlock'], 'integer'],
             [['cover', 'title', 'description'], 'safe'],
         ];
     }
@@ -41,10 +41,10 @@ class AlbumSearch extends Album
         $query->andFilterWhere([
             'id' => $this->id,
             'album_type' => $this->album_type,
-            'create_time' => $this->create_time,
-            'update_time' => $this->update_time,
-            'create_by' => $this->create_by,
-            'update_by' => $this->update_by,
+            'created_at' => $this->created_at,
+            'updated_at' => $this->updated_at,
+            'created_by' => $this->created_by,
+            'updated_by' => $this->updated_by,
         ]);
 
         $query->andFilterWhere(['like', 'cover', $this->cover])

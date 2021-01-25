@@ -21,10 +21,10 @@ class Page extends BasePage
     public function rules()
     {
         return [
-            [['page_type_id', 'sequence', 'view_counter', 'create_time', 'update_time', 'create_by', 'update_by', 'verlock'], 'integer'],
+            [['page_type_id', 'sequence', 'view_counter', 'created_at', 'updated_at', 'created_by', 'updated_by', 'verlock', 'is_deleted', 'deleted_at', 'deleted_by'], 'integer'],
             [['description', 'content'], 'string'],
             [['title'], 'string', 'max' => 100],
-            [['verlock'], 'default', 'value' => '0'],
+            [['verlock', 'is_deleted'], 'default', 'value' => '0'],
             [['verlock'], 'mootensai\components\OptimisticLockValidator']      
         ];         
         
@@ -90,14 +90,14 @@ class Page extends BasePage
         return [
             [
                 'class' => BlameableBehavior::className(),
-                'createdByAttribute' => 'create_by',
-                'updatedByAttribute' => 'update_by',
+                'createdByAttribute' => 'created_by',
+                'updatedByAttribute' => 'updated_by',
             ],
             'timestamp' => [
                 'class' => TimestampBehavior::className(),
                 'attributes' => [
-                    ActiveRecord::EVENT_BEFORE_INSERT => ['create_time', 'update_time'],
-                    ActiveRecord::EVENT_BEFORE_UPDATE => ['update_time'],
+                    ActiveRecord::EVENT_BEFORE_INSERT => ['created_at', 'updated_at'],
+                    ActiveRecord::EVENT_BEFORE_UPDATE => ['updated_at'],
                 ],
             ],
         ];

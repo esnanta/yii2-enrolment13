@@ -23,7 +23,7 @@ class ApplicantFamilySearch extends ApplicantFamily
             //TAMBAHAN
             [['applicant_record_number', 'applicant_title'], 'safe'],            
                         
-            [['id', 'applicant_id', 'family_type', 'date_birth', 'religion_id', 'educational_stage_id', 'occupation_id', 'income_id', 'citizenship_id', 'create_time', 'update_time', 'create_by', 'update_by', 'verlock'], 'integer'],
+            [['id', 'applicant_id', 'family_type', 'date_birth', 'religion_id', 'educational_stage_id', 'occupation_id', 'income_id', 'citizenship_id', 'created_at', 'updated_at', 'created_by', 'updated_by', 'verlock'], 'integer'],
             [['title', 'identity_number', 'birth_place', 'phone_number', 'address_street', 'address_village', 'address_sub_district', 'address_city', 'address_province', 'description'], 'safe'],
         ];
     }
@@ -36,7 +36,7 @@ class ApplicantFamilySearch extends ApplicantFamily
 
     public function search($params)
     {
-        $query = ApplicantFamily::find()->orderBy(['create_time'=>SORT_DESC]);
+        $query = ApplicantFamily::find()->orderBy(['created_at'=>SORT_DESC]);
 
         $dataProvider = new ActiveDataProvider([
             'query' => $query,
@@ -66,10 +66,10 @@ class ApplicantFamilySearch extends ApplicantFamily
             'tx_applicant_family.occupation_id' => $this->occupation_id,
             'tx_applicant_family.income_id' => $this->income_id,
             'tx_applicant_family.citizenship_id' => $this->citizenship_id,
-            'tx_applicant_family.create_time' => $this->create_time,
-            'tx_applicant_family.update_time' => $this->update_time,
-            'tx_applicant_family.create_by' => $this->create_by,
-            'tx_applicant_family.update_by' => $this->update_by,
+            'tx_applicant_family.created_at' => $this->created_at,
+            'tx_applicant_family.updated_at' => $this->updated_at,
+            'tx_applicant_family.created_by' => $this->created_by,
+            'tx_applicant_family.updated_by' => $this->updated_by,
             'tx_applicant_family.verlock' => $this->verlock,
         ]);
 

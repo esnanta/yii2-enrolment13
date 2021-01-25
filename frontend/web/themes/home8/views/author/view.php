@@ -30,7 +30,7 @@ $blogProvider = new ActiveDataProvider([
     'query' => $blogQuery,
     'sort' => [
         'defaultOrder' => [
-            'create_time' => SORT_DESC,
+            'created_at' => SORT_DESC,
         ]
     ],
 ]);          

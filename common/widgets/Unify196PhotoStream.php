@@ -27,7 +27,7 @@ class Unify196PhotoStream extends Widget
             ->joinWith('album')
             ->where([
                 'tx_album.album_type' => Lookup::getId(Yii::$app->params['LookupToken_Public'])])
-            ->orderBy(['create_time'=>SORT_DESC])
+            ->orderBy(['created_at'=>SORT_DESC])
             ->all();  
     
         return $this->render('_unify196_photo_stream', [

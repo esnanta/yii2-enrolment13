@@ -1,0 +1,258 @@
+<?php
+
+/* @var $this \yii\web\View */
+/* @var $content string */
+
+use yii\helpers\Html;
+use yii\widgets\Breadcrumbs;
+
+use common\widgets\Alert;
+use backend\models\Office;
+use backend\models\Blog;
+use backend\models\ThemeDetail;
+use frontend\assets\LawyerAsset;
+
+$footerLinks    = ThemeDetail::getByToken(Yii::$app->params['ContentToken_Links']);
+$description    = ThemeDetail::getByToken(Yii::$app->params['ContentToken_Description']);
+$keyword        = ThemeDetail::getByToken(Yii::$app->params['ContentToken_Keyword']);
+
+$logo1          = ThemeDetail::getByToken(Yii::$app->params['ContentToken_Logo1']);
+$logo1Url       = str_replace('frontend', 'backend', $logo1->getImageUrl());
+$logo1Image     = Html::img($logo1Url, ['style'=>'width:105px;height:40px'],['alt' => 'alt image']);
+
+$office         = Office::findOne(1);
+$blogLatests    = Blog::find()->limit(3)
+                    ->where([
+                        'publish_status' => Blog::PUBLISH_STATUS_YES
+                    ])
+                    ->orderBy(['created_at'=>SORT_DESC])
+                    ->all();
+
+
+LawyerAsset::register($this);
+
+?>
+
+<?php $this->beginPage() ?>
+
+<!DOCTYPE html>
+<html lang="<?= Yii::$app->language ?>">
+
+<head>
+    <meta charset="<?= Yii::$app->charset ?>">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+
+    <meta name="description" content="<?=$description->content?>">
+    <meta name="keywords" content="<?=$keyword->content?>">
+    <meta name="author" content="nanta es | www.escyber.com" />
+
+    <?= Html::csrfMetaTags() ?>
+    <title><?= Html::encode($this->title) ?></title>
+    <?php $this->head() ?>
+</head>
+
+<body>
+    <?php $this->beginBody() ?>
+    <main class="g-pt-65 g-pt-90--md">
+        <!-- Header -->
+        <header id="js-header" class="u-header u-header--sticky-top u-header--change-appearance g-z-index-9999"
+                data-header-fix-moment="100">
+            <div class="u-header__section g-bg-white g-transition-0_3 g-py-6 g-py-18--md"
+                 data-header-fix-moment-exclude="g-py-18--md"
+                 data-header-fix-moment-classes="u-shadow-v18 g-py-13--md">
+                <nav class="navbar navbar-expand-lg g-py-0">
+                    <div class="container g-pos-rel">
+                        <!-- Logo -->
+                        <a href="#" class="js-go-to navbar-brand u-header__logo"
+                           data-type="static">
+                            <?= str_replace('user/', '', Html::a($logo1Image, ['site/index'], 
+                                    ['class' => 'u-header__logo-img u-header__logo-img--main g-width-110', 'alt'=>'Logo'],
+                                    ['style' => 'height:100px;width:200px'])); ?>
+                            
+                        </a>
+                        <!-- End Logo -->
+
+                        <!-- Navigation -->
+                        <div class="collapse navbar-collapse align-items-center flex-sm-row" id="navBar" data-mobile-scroll-hide="true">
+                            <ul id="js-scroll-nav" class="navbar-nav text-uppercase g-font-weight-700 g-font-size-11 g-pt-20 g-pt-5--lg ml-auto">
+                                <li class="nav-item g-mr-15--lg g-mb-7 g-mb-0--lg">
+                                    <?php
+                                        $siteIndex = Html::a('Beranda', ['site/index'], ['class' => 'nav-link p-0']);
+                                        echo str_replace('user/', '', $siteIndex);
+                                    ?>
+                                </li>
+                                <li class="nav-item g-mr-15--lg g-mb-7 g-mb-0--lg">
+                                    <?php
+                                        $blog = Html::a('Informasi', ['site/index'], ['class' => 'nav-link p-0']);
+                                        echo str_replace('user/', '', $blog);
+                                    ?>
+                                </li>                                
+<!--                                <li class="nav-item g-mx-15--lg g-mb-7 g-mb-0--lg">
+                                    <a href="#team" class="nav-link p-0">Team</a>
+                                </li>
+                                <li class="nav-item g-ml-15--lg">
+                                    <a href="#about" class="nav-link p-0">About</a>
+                                </li>-->
+
+                                <?php                 
+                                    if(Yii::$app->user->getIsGuest()){
+                                        echo '<li class="nav-item g-ml-15--lg">';
+                                            $register = Html::a('Sign Up', ['user/registration/register'], ['class' => 'nav-link p-0']);
+                                            echo str_replace('user/user/', 'user/', $register);
+                                        echo '</li>';
+                                        
+                                        echo '<li class="nav-item g-ml-15--lg">';
+                                            $login = Html::a('Login', ['user/security/login'], ['class' => 'nav-link p-0']);
+                                            echo str_replace('user/user/', 'user/', $login);
+                                        echo '</li>';
+                                    }
+                                    else{
+                                        if(Yii::$app->user->identity->isAdmin==true){
+                                            echo '<li class="nav-item g-ml-15--lg">';
+                                                echo Html::a('Dashboard', ['/backend/web/site/index'], ['class' => 'nav-link p-0']);
+                                            echo '</li>';
+                                        }
+                                        else{
+                                            echo '<li class="nav-item g-ml-15--lg">';
+                                                echo str_replace('user/', '', Html::a('Pendaftaran', ['applicant/summary', 'title'=>Yii::$app->user->identity->username], ['class' => ''])) ;
+                                            echo '</li>';
+                                        }
+                                        echo '<li class="nav-item g-ml-15--lg">';
+                                            echo Html::a(
+                                                '<i class="fa fa-sign-out"></i> ('.Yii::$app->user->identity->username.') Sign Out',
+                                                ['/site/logout'],
+                                                ['class' => 'nav-link p-0','data-confirm' => "Logout?", 'data-method' => 'POST','title'=>'Sign Out']
+                                            );                                
+                                        echo '</li>';
+                                    }
+                                ?>
+                            </ul>
+                        </div>
+                        <!-- End Navigation -->
+
+                        <!-- Responsive Toggle Button -->
+                        <button class="navbar-toggler btn g-line-height-1 g-brd-none g-pa-0 g-pos-abs g-top-20 g-right-0" type="button"
+                                aria-label="Toggle navigation"
+                                aria-expanded="false"
+                                aria-controls="navBar"
+                                data-toggle="collapse"
+                                data-target="#navBar">
+                            <span class="hamburger hamburger--slider">
+                                <span class="hamburger-box">
+                                    <span class="hamburger-inner"></span>
+                                </span>
+                            </span>
+                        </button>
+                        <!-- End Responsive Toggle Button -->
+                    </div>
+                </nav>
+            </div>
+        </header>
+        <!-- End Header -->        
+    </main>
+    
+
+
+    <div class="">
+        <?= Breadcrumbs::widget([
+            'links' => isset($this->params['breadcrumbs']) ? $this->params['breadcrumbs'] : [],
+        ]) ?>
+        <?= Alert::widget() ?>
+        <?= $content ?>
+    </div>
+
+
+
+    <!-- Copyright Footer -->
+    <footer class="g-bg-gray-dark-v1 g-color-white-opacity-0_8 g-py-20">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-8 text-center text-md-left g-mb-10 g-mb-0--md">
+                    <div class="d-lg-flex">
+                        <small class="d-block g-font-size-default g-mr-10 g-mb-10 g-mb-0--md"><?= date('Y') ?> ©
+                            <?php echo Yii::$app->params['Copyright']; ?>.</small>
+                        <ul class="u-list-inline">
+                            <li class="list-inline-item">
+                                <a class="g-color-white-opacity-0_8 g-color-white--hover" href="#">Privacy Policy</a>
+                            </li>
+                            <li class="list-inline-item">
+                                <span>|</span>
+                            </li>
+                            <li class="list-inline-item">
+                                <?= Html::a('Terms of Use', ['site/terms'], ['class' => 'g-color-white-opacity-0_8 g-color-white--hover']) ?>
+                            </li>
+                            <li class="list-inline-item">
+                                <span>|</span>
+                            </li>
+                            <li class="list-inline-item">
+                                <a class="g-color-white-opacity-0_8 g-color-white--hover" href="#">License</a>
+                            </li>
+                            <li class="list-inline-item">
+                                <span>|</span>
+                            </li>
+                            <li class="list-inline-item">
+                                <a class="g-color-white-opacity-0_8 g-color-white--hover" href="#">Support</a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="col-md-4 align-self-center">
+                    <ul class="list-inline text-center text-md-right mb-0">
+                        <li class="list-inline-item g-mx-10" data-toggle="tooltip" data-placement="top"
+                            title="Facebook">
+                            <a href="#" class="g-color-white-opacity-0_5 g-color-white--hover">
+                                <i class="fa fa-facebook"></i>
+                            </a>
+                        </li>
+                        <li class="list-inline-item g-mx-10" data-toggle="tooltip" data-placement="top" title="Skype">
+                            <a href="#" class="g-color-white-opacity-0_5 g-color-white--hover">
+                                <i class="fa fa-skype"></i>
+                            </a>
+                        </li>
+                        <li class="list-inline-item g-mx-10" data-toggle="tooltip" data-placement="top"
+                            title="Linkedin">
+                            <a href="#" class="g-color-white-opacity-0_5 g-color-white--hover">
+                                <i class="fa fa-linkedin"></i>
+                            </a>
+                        </li>
+                        <li class="list-inline-item g-mx-10" data-toggle="tooltip" data-placement="top"
+                            title="Pinterest">
+                            <a href="#" class="g-color-white-opacity-0_5 g-color-white--hover">
+                                <i class="fa fa-pinterest"></i>
+                            </a>
+                        </li>
+                        <li class="list-inline-item g-mx-10" data-toggle="tooltip" data-placement="top" title="Twitter">
+                            <a href="#" class="g-color-white-opacity-0_5 g-color-white--hover">
+                                <i class="fa fa-twitter"></i>
+                            </a>
+                        </li>
+                        <li class="list-inline-item g-mx-10" data-toggle="tooltip" data-placement="top"
+                            title="Dribbble">
+                            <a href="#" class="g-color-white-opacity-0_5 g-color-white--hover">
+                                <i class="fa fa-dribbble"></i>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <!-- End Copyright Footer -->
+
+    <a class="js-go-to u-go-to-v1" href="#" data-type="fixed" data-position='{
+       "bottom": 15,
+       "right": 15
+       }' data-offset-top="400" data-compensation="#js-header" data-show-effect="zoomIn">
+        <i class="hs-icon hs-icon-arrow-top"></i>
+    </a>
+
+    <div class="u-outer-spaces-helper"></div>
+
+    <?php $this->endBody() ?>
+</body>
+
+</html>
+<?php $this->endPage() ?>
+

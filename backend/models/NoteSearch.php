@@ -43,7 +43,7 @@ class NoteSearch extends Note
     public function rules()
     {
         return [
-            [['id', 'note_type_id', 'staff_id','date_issued', 'date_due', 'create_time', 'update_time', 'create_by', 'update_by', 'verlock'], 'integer'],
+            [['id', 'note_type_id', 'staff_id','date_issued', 'date_due', 'created_at', 'updated_at', 'created_by', 'updated_by', 'verlock'], 'integer'],
             [['title', 'description'], 'safe'],
             [['date_issued_range', 'date_due_range'], 'match', 'pattern' => '/^.+\s\-\s.+$/'],
         ];
@@ -57,7 +57,7 @@ class NoteSearch extends Note
 
     public function search($params)
     {
-        $query = Note::find()->orderBy(['create_time'=>SORT_DESC]);
+        $query = Note::find()->orderBy(['created_at'=>SORT_DESC]);
 
         $dataProvider = new ActiveDataProvider([
             'query' => $query,
@@ -71,10 +71,10 @@ class NoteSearch extends Note
             'id' => $this->id,
             'staff_id' => $this->staff_id,
             'note_type_id' => $this->note_type_id,
-            'create_time' => $this->create_time,
-            'update_time' => $this->update_time,
-            'create_by' => $this->create_by,
-            'update_by' => $this->update_by,
+            'created_at' => $this->created_at,
+            'updated_at' => $this->updated_at,
+            'created_by' => $this->created_by,
+            'updated_by' => $this->updated_by,
             'verlock' => $this->verlock,
         ]);
 

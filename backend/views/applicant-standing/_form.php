@@ -31,13 +31,13 @@ use kartik\datecontrol\DateControl;
 
             'date_approval' => ['type' => Form::INPUT_TEXT, 'options' => ['placeholder' => 'Enter Date Approval...']],
 
-            'create_time' => ['type' => Form::INPUT_TEXT, 'options' => ['placeholder' => 'Enter Create Time...']],
+            'created_at' => ['type' => Form::INPUT_TEXT, 'options' => ['placeholder' => 'Enter Create Time...']],
 
-            'update_time' => ['type' => Form::INPUT_TEXT, 'options' => ['placeholder' => 'Enter Update Time...']],
+            'updated_at' => ['type' => Form::INPUT_TEXT, 'options' => ['placeholder' => 'Enter Update Time...']],
 
-            'create_by' => ['type' => Form::INPUT_TEXT, 'options' => ['placeholder' => 'Enter Create By...']],
+            'created_by' => ['type' => Form::INPUT_TEXT, 'options' => ['placeholder' => 'Enter Create By...']],
 
-            'update_by' => ['type' => Form::INPUT_TEXT, 'options' => ['placeholder' => 'Enter Update By...']],
+            'updated_by' => ['type' => Form::INPUT_TEXT, 'options' => ['placeholder' => 'Enter Update By...']],
 
             'verlock' => ['type' => Form::INPUT_TEXT, 'options' => ['placeholder' => 'Enter Verlock...', 'maxlength' => 20]],
 

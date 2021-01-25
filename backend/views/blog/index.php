@@ -83,7 +83,7 @@ $this->params['breadcrumbs'][] = $this->title;
                 'vAlign'=>'middle',
                 'width'=>'180px',
                 'value'=>function ($model, $key, $index, $widget) { 
-                    return ($model->publish_status!=null) ? $model->publishStatus->getLabel():'';
+                    return ($model->publish_status!=null) ? $model->getOnePublishStatus($model->publish_status):'';
                 },
                 'filterType'=>GridView::FILTER_SELECT2,
                 'filter'=>$publishList, 
@@ -100,7 +100,7 @@ $this->params['breadcrumbs'][] = $this->title;
                 'vAlign'=>'middle',
                 'width'=>'180px',
                 'value'=>function ($model, $key, $index, $widget) { 
-                    return ($model->pinned_status!=null) ? $model->pinnedStatus->getLabel():'';
+                    return ($model->pinned_status!=null) ? $model->getOnePinnedStatus($model->pinned_status):'';
                 },
                 'filterType'=>GridView::FILTER_SELECT2,
                 'filter'=>$pinnedList, 

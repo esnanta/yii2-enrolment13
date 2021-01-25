@@ -52,7 +52,7 @@ return [
             'targets' => [
                 [
                     'class' => 'yii\log\FileTarget',
-                    'levels' => ['error', 'warning'],
+                    'levels' => ['error'],
                 ],
             ],
         ],
@@ -68,19 +68,26 @@ return [
 EDIT JUGA THEME PARAM-LOCAL COMMON
  *///////////////////////////////////////////////////////////////////////////////
 
-                'pathMap' => [
-                                    '@app/views' => '@app/web/themes/home8/views',
-                                    '@dektrium/user/views' => '@app/web/themes/home8/views/user'
-                                ],
-                                'basePath' => '@app/web/themes/home8',
-                                'baseUrl' => '@web/web/themes/home8',
+//                'pathMap' => [
+//                                    '@app/views' => '@app/web/themes/home8/views',
+//                                    '@dektrium/user/views' => '@app/web/themes/home8/views/user'
+//                                ],
+//                                'basePath' => '@app/web/themes/home8',
+//                                'baseUrl' => '@web/web/themes/home8',
                 
 //                'pathMap' =>    [
 //                                    '@app/views' => '@app/web/themes/comingsoon/views',
 //                                    '@dektrium/user/views' => '@app/web/themes/comingsoon/views/user'
 //                                ],
 //                                'basePath' => '@app/web/themes/comingsoon',
-//                                'baseUrl' => '@web/web/themes/comingsoon',                
+//                                'baseUrl' => '@web/web/themes/comingsoon',      
+                
+                'pathMap' => [
+                    '@app/views' => '@app/web/themes/lawyer/views',
+                    '@dektrium/user/views' => '@app/web/themes/lawyer/views/user'
+                ],
+                'basePath' => '@app/web/themes/lawyer',
+                'baseUrl' => '@web/web/themes/lawyer',   
             ],
         ],
 

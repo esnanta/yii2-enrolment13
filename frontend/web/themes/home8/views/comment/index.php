@@ -34,10 +34,10 @@ $this->params['breadcrumbs'][] = $this->title;
 //            'url:url', 
 //            'content:ntext', 
 //            'publish_status', 
-//            'create_time:datetime', 
-//            'update_time:datetime', 
-//            'create_by', 
-//            'update_by', 
+//            'created_at:datetime', 
+//            'updated_at:datetime', 
+//            'created_by', 
+//            'updated_by', 
 
             [
                 'class' => 'yii\grid\ActionColumn',

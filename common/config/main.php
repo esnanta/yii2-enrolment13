@@ -69,7 +69,7 @@ return [
         'user' => [
             'class' => 'dektrium\user\Module',
             'enableUnconfirmedLogin' => false,
-            'enablePasswordRecovery' => false,
+            'enablePasswordRecovery' => true,
             'enableRegistration' => true,
             'confirmWithin' => 21600,
             'cost' => 12,

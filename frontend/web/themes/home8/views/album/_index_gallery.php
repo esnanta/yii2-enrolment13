@@ -13,7 +13,7 @@ use yii\helpers\Html;
     <h3><?= Html::a($model->title, $model->getUrl()); ?></h3>
     <p><?= $model->description; ?></p>
     <ul class="list-inline news-v1-info">
-        <li><i class="fa fa-clock-o"></i> <?= Yii::$app->formatter->format($model->create_time, 'date'); ?></li>
+        <li><i class="fa fa-clock-o"></i> <?= Yii::$app->formatter->format($model->created_at, 'date'); ?></li>
         <li class="pull-right"><i class="fa fa-picture-o"></i> <?= $model->getPhotosCount();?></li>
     </ul>
 </div>

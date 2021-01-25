@@ -27,7 +27,8 @@ $this->params['breadcrumbs'][] = $this->title;
 
             <?= $this->render('_form', [
                 'model' => $model,
-                'dataList'=>$dataList
+                'dataList'=>$dataList,
+                'labelList'=>$labelList
             ]) 
             ?>
 

@@ -4,7 +4,7 @@ use yii\helpers\Html;
 use kartik\widgets\ActiveForm;
 use kartik\builder\Form;
 use kartik\select2\Select2;
-
+use kartik\detail\DetailView;
 /**
  * @var yii\web\View $this
  * @var backend\models\Category $model
@@ -23,18 +23,31 @@ use kartik\select2\Select2;
 
             'title' => ['type' => Form::INPUT_TEXT, 'options' => ['placeholder' => 'Enter Title...', 'maxlength' => 100]],
             'sequence' => ['type' => Form::INPUT_TEXT, 'options' => ['placeholder' => 'Enter Sequence...']],
-            'description' => ['type' => Form::INPUT_TEXTAREA, 'options' => ['placeholder' => 'Enter Description...','rows' => 6]],
+            
+            'label' => [
+                'type' => Form::INPUT_WIDGET, 
+                'widgetClass'=> Select2::className(),
+                'options' => [
+                    'data' => $labelList,
+                    'options' => ['id' => 'label', 'placeholder' => 'Choose Label', 'disabled'=>false],
+                ],                            
+                'pluginOptions' => [
+                    'allowClear' => true
+                ],                            
+            ],                
+                     
             'time_line' => [
                 'type' => Form::INPUT_WIDGET, 
                 'widgetClass'=> Select2::className(),
                 'options' => [
                     'data' => $dataList,
-                    'options' => ['placeholder' => '', 'disabled'=>false],
+                    'options' => ['placeholder' => 'Choose Time Line', 'disabled'=>false],
                 ],                            
                 'pluginOptions' => [
                     'allowClear' => true
                 ],                            
-            ], 
+            ],             
+            'description' => ['type' => Form::INPUT_TEXTAREA, 'options' => ['placeholder' => 'Enter Description...','rows' => 6]],
         ]
 
     ]);

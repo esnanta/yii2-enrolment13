@@ -2,7 +2,7 @@
 use yii\helpers\Html;
 use kartik\detail\DetailView;
 use kartik\datecontrol\DateControl;
-
+use bajadev\ckeditor\CKEditor;
 /**
  * @var yii\web\View $this
  * @var backend\models\Event $model
@@ -49,30 +49,66 @@ $create = Html::a('<i class="glyphicon glyphicon-plus"></i>', ['create'], ['clas
             ],            
             
             'location:ntext',
+            
+            [
+                'attribute'=>'content', 
+                'format'=>'html',
+                'value'=>$model->content,
+                'type'=>DetailView::INPUT_WIDGET, 
+                'widgetOptions'=>[
+                    'class'=> CKEditor::className(),
+                    'editorOptions' => [
+                        'preset' => 'full', // basic, standard, full
+                        'inline' => false,
+                        'filebrowserBrowseUrl' => 'browse-images',
+                        'filebrowserUploadUrl' => 'upload-images',
+                        'extraPlugins' => 'imageuploader,youtube',
+                    ],                      
+                ],              
+            ],             
+
             [
                 'attribute'=>'description', 
                 'format'=>'html',
                 'type'=>DetailView::INPUT_TEXTAREA,                    
             ], 
-                          
+            
             [
-                'attribute'=>'create_time', 
-                'format'=>'date',
-                'type'=>DetailView::INPUT_HIDDEN,                    
-            ],  
+                'group'=>true,
+                'rowOptions'=>['class'=>'default']
+            ],                            
             [
-                'attribute'=>'update_time', 
-                'format'=>'date',
-                'type'=>DetailView::INPUT_HIDDEN,                    
-            ],              
-            [
-                'attribute'=>'create_by',
-                'type'=>DetailView::INPUT_HIDDEN,
+                'columns' => [
+                    [
+                        'attribute'=>'created_at', 
+                        'format'=>'date',
+                        'type'=>DetailView::INPUT_HIDDEN,      
+                        'valueColOptions'=>['style'=>'width:30%']
+                    ],  
+                    [
+                        'attribute'=>'updated_at', 
+                        'format'=>'date',
+                        'type'=>DetailView::INPUT_HIDDEN, 
+                        'valueColOptions'=>['style'=>'width:30%']
+                    ],                                
+                ],
             ],
             [
-                'attribute'=>'update_by',
-                'type'=>DetailView::INPUT_HIDDEN,
-            ], 
+                'columns' => [
+                    [
+                        'attribute'=>'created_by',
+                        'value'=>($model->created_by!=null) ? \backend\models\User::getName($model->created_by):'',
+                        'type'=>DetailView::INPUT_HIDDEN,
+                        'valueColOptions'=>['style'=>'width:30%']
+                    ],
+                    [
+                        'attribute'=>'updated_by',
+                        'value'=>($model->updated_by!=null) ? \backend\models\User::getName($model->updated_by):'',
+                        'type'=>DetailView::INPUT_HIDDEN,
+                        'valueColOptions'=>['style'=>'width:30%']
+                    ],                                
+                ],
+            ],
         ],
         'deleteOptions' => [
             'url' => ['delete', 'id' => $model->id],

@@ -15,7 +15,7 @@ class PhotoSearch extends Photo
     public function rules()
     {
         return [
-            [['id', 'album_id', 'size', 'create_time', 'update_time', 'create_by', 'update_by'], 'integer'],
+            [['album_id', 'size', 'created_at', 'updated_at', 'created_by', 'updated_by', 'is_deleted', 'deleted_at', 'deleted_by', 'verlock'], 'integer'],
             [['title', 'file_name', 'description', 'url', 'thumb', 'mime_type'], 'safe'],
         ];
     }
@@ -28,7 +28,7 @@ class PhotoSearch extends Photo
 
     public function search($params)
     {
-        $query = Photo::find()->orderBy(['create_time'=>SORT_DESC]);
+        $query = Photo::find()->orderBy(['created_at'=>SORT_DESC]);
 
         $dataProvider = new ActiveDataProvider([
             'query' => $query,
@@ -42,10 +42,10 @@ class PhotoSearch extends Photo
             'id' => $this->id,
             'album_id' => $this->album_id,
             'size' => $this->size,
-            'create_time' => $this->create_time,
-            'update_time' => $this->update_time,
-            'create_by' => $this->create_by,
-            'update_by' => $this->update_by,
+            'created_at' => $this->created_at,
+            'updated_at' => $this->updated_at,
+            'created_by' => $this->created_by,
+            'updated_by' => $this->updated_by,
         ]);
 
         $query->andFilterWhere(['like', 'title', $this->title])

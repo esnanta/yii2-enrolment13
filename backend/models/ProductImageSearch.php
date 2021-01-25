@@ -15,7 +15,7 @@ class ProductImageSearch extends ProductImage
     public function rules()
     {
         return [
-            [['id', 'product_id', 'create_time', 'update_time', 'create_by', 'update_by', 'verlock'], 'integer'],
+            [['id', 'product_id', 'created_at', 'updated_at', 'created_by', 'updated_by', 'verlock'], 'integer'],
             [['title', 'file_name', 'description'], 'safe'],
         ];
     }
@@ -41,10 +41,10 @@ class ProductImageSearch extends ProductImage
         $query->andFilterWhere([
             'id' => $this->id,
             'product_id' => $this->product_id,
-            'create_time' => $this->create_time,
-            'update_time' => $this->update_time,
-            'create_by' => $this->create_by,
-            'update_by' => $this->update_by,
+            'created_at' => $this->created_at,
+            'updated_at' => $this->updated_at,
+            'created_by' => $this->created_by,
+            'updated_by' => $this->updated_by,
             'verlock' => $this->verlock,
         ]);
 

@@ -30,9 +30,7 @@ $this->params['breadcrumbs'][] = 'Update';
                 'tagsFlip'      =>$tagsFlip,
                 'tagList'       =>$tagList,
                 'authorList'    =>$authorList,
-                'categoryList'  =>$categoryList,
-                'publishList'   =>$publishList,
-                'pinnedList'    =>$pinnedList,       
+                'categoryList'  =>$categoryList,      
             ]) ?>
 
         </div>

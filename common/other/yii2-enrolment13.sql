@@ -1,6 +1,6 @@
 /*
 SQLyog Ultimate v13.1.1 (64 bit)
-MySQL - 10.3.15-MariaDB : Database - zttrhcuc_psb
+MySQL - 10.4.14-MariaDB : Database - zttrhcuc_psb
 *********************************************************************
 */
 
@@ -12,7 +12,7 @@ MySQL - 10.3.15-MariaDB : Database - zttrhcuc_psb
 /*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
 /*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
 /*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
-CREATE DATABASE /*!32312 IF NOT EXISTS*/`zttrhcuc_psb` /*!40100 DEFAULT CHARACTER SET latin1 */;
+CREATE DATABASE /*!32312 IF NOT EXISTS*/`zttrhcuc_psb` /*!40100 DEFAULT CHARACTER SET utf8mb4 */;
 
 USE `zttrhcuc_psb`;
 
@@ -25,17 +25,17 @@ CREATE TABLE `tx_academic_year` (
   `title` varchar(10) DEFAULT NULL,
   `sequence` int(11) DEFAULT NULL,
   `description` tinytext DEFAULT NULL,
-  `create_time` int(11) DEFAULT NULL,
-  `update_time` int(11) DEFAULT NULL,
-  `create_by` int(11) DEFAULT NULL,
-  `update_by` int(11) DEFAULT NULL,
+  `created_at` int(11) DEFAULT NULL,
+  `updated_at` int(11) DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
+  `updated_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=latin1;
 
 /*Data for the table `tx_academic_year` */
 
-insert  into `tx_academic_year`(`id`,`title`,`sequence`,`description`,`create_time`,`update_time`,`create_by`,`update_by`,`verlock`) values 
+insert  into `tx_academic_year`(`id`,`title`,`sequence`,`description`,`created_at`,`updated_at`,`created_by`,`updated_by`,`verlock`) values 
 (1,'2019-2020',1,'Tahun Ajaran 2019 / 2020',1551288227,1551288227,1,1,0);
 
 /*Table structure for table `tx_album` */
@@ -48,10 +48,10 @@ CREATE TABLE `tx_album` (
   `cover` varchar(500) DEFAULT NULL,
   `title` varchar(200) DEFAULT NULL,
   `description` text DEFAULT NULL,
-  `create_time` int(11) DEFAULT NULL,
-  `update_time` int(11) DEFAULT NULL,
-  `create_by` int(11) DEFAULT NULL,
-  `update_by` int(11) DEFAULT NULL,
+  `created_at` int(11) DEFAULT NULL,
+  `updated_at` int(11) DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
+  `updated_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `album_name_UNIQUE` (`title`),
@@ -104,10 +104,10 @@ CREATE TABLE `tx_applicant` (
   `date_approval` int(11) DEFAULT NULL,
   `approved_by` int(11) DEFAULT NULL,
   `description` tinytext DEFAULT NULL,
-  `create_time` int(11) DEFAULT NULL,
-  `update_time` int(11) DEFAULT NULL,
-  `create_by` int(11) DEFAULT NULL,
-  `update_by` int(11) DEFAULT NULL,
+  `created_at` int(11) DEFAULT NULL,
+  `updated_at` int(11) DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
+  `updated_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `FK_tx_applicant_user` (`user_id`),
@@ -144,10 +144,10 @@ CREATE TABLE `tx_applicant_academic` (
   `transportation_id` int(11) DEFAULT NULL,
   `tuition_payer_status` int(11) DEFAULT NULL,
   `description` tinytext DEFAULT NULL,
-  `create_time` int(11) DEFAULT NULL,
-  `update_time` int(11) DEFAULT NULL,
-  `create_by` int(11) DEFAULT NULL,
-  `update_by` int(11) DEFAULT NULL,
+  `created_at` int(11) DEFAULT NULL,
+  `updated_at` int(11) DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
+  `updated_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `FK_tx_applicant_academic` (`applicant_id`),
@@ -192,10 +192,10 @@ CREATE TABLE `tx_applicant_almamater` (
   `distance` int(11) DEFAULT NULL,
   `transportation_id` int(11) DEFAULT NULL,
   `description` tinytext DEFAULT NULL,
-  `create_time` int(11) DEFAULT NULL,
-  `update_time` int(11) DEFAULT NULL,
-  `create_by` int(11) DEFAULT NULL,
-  `update_by` int(11) DEFAULT NULL,
+  `created_at` int(11) DEFAULT NULL,
+  `updated_at` int(11) DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
+  `updated_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `FK_tx_applicant_almamater` (`applicant_id`),
@@ -224,10 +224,10 @@ CREATE TABLE `tx_applicant_document` (
   `file_name` varchar(200) DEFAULT NULL,
   `document_status` int(11) DEFAULT NULL,
   `description` tinytext DEFAULT NULL,
-  `create_time` int(11) DEFAULT NULL,
-  `update_time` int(11) DEFAULT NULL,
-  `create_by` int(11) DEFAULT NULL,
-  `update_by` int(11) DEFAULT NULL,
+  `created_at` int(11) DEFAULT NULL,
+  `updated_at` int(11) DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
+  `updated_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `FK_tx_applicant_document_applicant` (`applicant_id`),
@@ -263,10 +263,10 @@ CREATE TABLE `tx_applicant_family` (
   `address_city` varchar(50) DEFAULT NULL,
   `address_province` varchar(50) DEFAULT NULL,
   `description` tinytext DEFAULT NULL,
-  `create_time` int(11) DEFAULT NULL,
-  `update_time` int(11) DEFAULT NULL,
-  `create_by` int(11) DEFAULT NULL,
-  `update_by` int(11) DEFAULT NULL,
+  `created_at` int(11) DEFAULT NULL,
+  `updated_at` int(11) DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
+  `updated_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `FK_tx_applicant_family` (`applicant_id`),
@@ -298,10 +298,10 @@ CREATE TABLE `tx_applicant_grade` (
   `semester_id` int(11) DEFAULT NULL,
   `grade` decimal(18,2) DEFAULT NULL,
   `description` tinytext DEFAULT NULL,
-  `create_time` int(11) DEFAULT NULL,
-  `update_time` int(11) DEFAULT NULL,
-  `create_by` int(11) DEFAULT NULL,
-  `update_by` int(11) DEFAULT NULL,
+  `created_at` int(11) DEFAULT NULL,
+  `updated_at` int(11) DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
+  `updated_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `FK_tx_applicant_grade_semester` (`semester_id`),
@@ -327,10 +327,10 @@ CREATE TABLE `tx_applicant_standing` (
   `approval_status` int(11) DEFAULT NULL,
   `date_approval` int(11) DEFAULT NULL,
   `description` text DEFAULT NULL,
-  `create_time` int(11) DEFAULT NULL,
-  `update_time` int(11) DEFAULT NULL,
-  `create_by` int(11) DEFAULT NULL,
-  `update_by` int(11) DEFAULT NULL,
+  `created_at` int(11) DEFAULT NULL,
+  `updated_at` int(11) DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
+  `updated_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `FK_tx_applicant_standing_applicant` (`applicant_id`),
@@ -354,10 +354,10 @@ CREATE TABLE `tx_archive` (
   `mime_type` varchar(100) DEFAULT NULL,
   `download_counter` int(11) DEFAULT NULL,
   `description` text DEFAULT NULL,
-  `create_time` int(11) DEFAULT NULL,
-  `update_time` int(11) DEFAULT NULL,
-  `create_by` int(11) DEFAULT NULL,
-  `update_by` int(11) DEFAULT NULL,
+  `created_at` int(11) DEFAULT NULL,
+  `updated_at` int(11) DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
+  `updated_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8;
@@ -372,10 +372,10 @@ CREATE TABLE `tx_area` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `title` varchar(100) DEFAULT NULL,
   `description` tinytext DEFAULT NULL,
-  `create_time` int(11) DEFAULT NULL,
-  `update_time` int(11) DEFAULT NULL,
-  `create_by` int(11) DEFAULT NULL,
-  `update_by` int(11) DEFAULT NULL,
+  `created_at` int(11) DEFAULT NULL,
+  `updated_at` int(11) DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
+  `updated_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
@@ -993,10 +993,10 @@ CREATE TABLE `tx_author` (
   `file_name` varchar(100) DEFAULT NULL,
   `address` tinytext DEFAULT NULL,
   `description` text DEFAULT NULL,
-  `create_time` int(11) DEFAULT NULL,
-  `update_time` int(11) DEFAULT NULL,
-  `create_by` int(11) DEFAULT NULL,
-  `update_by` int(11) DEFAULT NULL,
+  `created_at` int(11) DEFAULT NULL,
+  `updated_at` int(11) DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
+  `updated_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `FK_tx_author_user` (`user_id`),
@@ -1025,10 +1025,10 @@ CREATE TABLE `tx_blog` (
   `view_counter` int(11) DEFAULT NULL,
   `rating` float DEFAULT NULL,
   `date_issued` int(11) DEFAULT NULL,
-  `create_time` int(11) DEFAULT NULL,
-  `update_time` int(11) DEFAULT NULL,
-  `create_by` int(11) DEFAULT NULL,
-  `update_by` int(11) DEFAULT NULL,
+  `created_at` int(11) DEFAULT NULL,
+  `updated_at` int(11) DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
+  `updated_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `FK_tx_blog_author` (`author_id`),
@@ -1054,10 +1054,10 @@ CREATE TABLE `tx_category` (
   `sequence` int(11) DEFAULT NULL,
   `description` text DEFAULT NULL,
   `time_line` int(11) DEFAULT NULL,
-  `create_time` int(11) DEFAULT NULL,
-  `update_time` int(11) DEFAULT NULL,
-  `create_by` int(11) DEFAULT NULL,
-  `update_by` int(11) DEFAULT NULL,
+  `created_at` int(11) DEFAULT NULL,
+  `updated_at` int(11) DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
+  `updated_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `category_name_UNIQUE` (`title`),
@@ -1067,7 +1067,7 @@ CREATE TABLE `tx_category` (
 
 /*Data for the table `tx_category` */
 
-insert  into `tx_category`(`id`,`title`,`label`,`sequence`,`description`,`time_line`,`create_time`,`update_time`,`create_by`,`update_by`,`verlock`) values 
+insert  into `tx_category`(`id`,`title`,`label`,`sequence`,`description`,`time_line`,`created_at`,`updated_at`,`created_by`,`updated_by`,`verlock`) values 
 (1,'Informasi',NULL,1,'-',2,1527784489,1551601193,1,1,5);
 
 /*Table structure for table `tx_citizenship` */
@@ -1078,17 +1078,17 @@ CREATE TABLE `tx_citizenship` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `title` varchar(100) DEFAULT NULL,
   `description` tinytext DEFAULT NULL,
-  `create_time` int(11) DEFAULT NULL,
-  `update_time` int(11) DEFAULT NULL,
-  `create_by` int(11) DEFAULT NULL,
-  `update_by` int(11) DEFAULT NULL,
+  `created_at` int(11) DEFAULT NULL,
+  `updated_at` int(11) DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
+  `updated_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=latin1;
 
 /*Data for the table `tx_citizenship` */
 
-insert  into `tx_citizenship`(`id`,`title`,`description`,`create_time`,`update_time`,`create_by`,`update_by`,`verlock`) values 
+insert  into `tx_citizenship`(`id`,`title`,`description`,`created_at`,`updated_at`,`created_by`,`updated_by`,`verlock`) values 
 (1,'WNI','Warga Negara Indonesia',1551288250,1551288250,1,1,0),
 (2,'WNA','Warga Negara Asing',1551288263,1551288263,1,1,0);
 
@@ -1105,10 +1105,10 @@ CREATE TABLE `tx_comment` (
   `content` text DEFAULT NULL,
   `category_status` int(11) NOT NULL,
   `publish_status` int(11) DEFAULT NULL,
-  `create_time` int(11) DEFAULT NULL,
-  `update_time` int(11) DEFAULT NULL,
-  `create_by` int(11) DEFAULT NULL,
-  `update_by` int(11) DEFAULT NULL,
+  `created_at` int(11) DEFAULT NULL,
+  `updated_at` int(11) DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
+  `updated_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `FK_tx_comment_content` (`blog_id`),
@@ -1128,10 +1128,10 @@ DROP TABLE IF EXISTS `tx_counter`;
 CREATE TABLE `tx_counter` (
   `id` varchar(8) NOT NULL,
   `counter` int(11) DEFAULT NULL,
-  `create_time` int(11) DEFAULT NULL,
-  `update_time` int(11) DEFAULT NULL,
-  `create_by` int(11) DEFAULT NULL,
-  `update_by` int(11) DEFAULT NULL,
+  `created_at` int(11) DEFAULT NULL,
+  `updated_at` int(11) DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
+  `updated_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8;
@@ -1147,17 +1147,17 @@ CREATE TABLE `tx_course` (
   `title` varchar(100) DEFAULT NULL,
   `sequence` int(11) DEFAULT NULL,
   `description` tinytext DEFAULT NULL,
-  `create_time` int(11) DEFAULT NULL,
-  `update_time` int(11) DEFAULT NULL,
-  `create_by` int(11) DEFAULT NULL,
-  `update_by` int(11) DEFAULT NULL,
+  `created_at` int(11) DEFAULT NULL,
+  `updated_at` int(11) DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
+  `updated_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=latin1;
 
 /*Data for the table `tx_course` */
 
-insert  into `tx_course`(`id`,`title`,`sequence`,`description`,`create_time`,`update_time`,`create_by`,`update_by`,`verlock`) values 
+insert  into `tx_course`(`id`,`title`,`sequence`,`description`,`created_at`,`updated_at`,`created_by`,`updated_by`,`verlock`) values 
 (1,'Pendidikan Agama',1,'',1546140159,1546140159,1,1,0),
 (2,'Bahasa Indonesia',2,'',1546140247,1546140247,1,1,0),
 (3,'Bahasa Inggris',3,'',1546140260,1546140260,1,1,0),
@@ -1180,10 +1180,10 @@ CREATE TABLE `tx_customer` (
   `phone` varchar(50) DEFAULT NULL,
   `date_issued` int(11) DEFAULT NULL,
   `description` tinytext DEFAULT NULL,
-  `create_time` int(11) DEFAULT NULL,
-  `update_time` int(11) DEFAULT NULL,
-  `create_by` int(11) DEFAULT NULL,
-  `update_by` int(11) DEFAULT NULL,
+  `created_at` int(11) DEFAULT NULL,
+  `updated_at` int(11) DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
+  `updated_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `customer_number_UNIQUE` (`customer_number`),
@@ -1222,17 +1222,17 @@ CREATE TABLE `tx_document` (
   `quantity` int(11) DEFAULT NULL,
   `sequence` int(11) DEFAULT NULL,
   `description` tinytext DEFAULT NULL,
-  `create_time` int(11) DEFAULT NULL,
-  `update_time` int(11) DEFAULT NULL,
-  `create_by` int(11) DEFAULT NULL,
-  `update_by` int(11) DEFAULT NULL,
+  `created_at` int(11) DEFAULT NULL,
+  `updated_at` int(11) DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
+  `updated_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=latin1;
 
 /*Data for the table `tx_document` */
 
-insert  into `tx_document`(`id`,`title`,`quantity`,`sequence`,`description`,`create_time`,`update_time`,`create_by`,`update_by`,`verlock`) values 
+insert  into `tx_document`(`id`,`title`,`quantity`,`sequence`,`description`,`created_at`,`updated_at`,`created_by`,`updated_by`,`verlock`) values 
 (1,'Fotocopy Kartu Keluarga',3,NULL,'lembar',1550162526,1550163487,1,1,1),
 (2,'Fotocopy Ijazah',3,NULL,'',1550163607,1550163607,1,1,0);
 
@@ -1245,17 +1245,17 @@ CREATE TABLE `tx_educational_stage` (
   `title` varchar(100) DEFAULT NULL,
   `sequence` int(11) DEFAULT NULL,
   `description` tinytext DEFAULT NULL,
-  `create_time` int(11) DEFAULT NULL,
-  `update_time` int(11) DEFAULT NULL,
-  `create_by` int(11) DEFAULT NULL,
-  `update_by` int(11) DEFAULT NULL,
+  `created_at` int(11) DEFAULT NULL,
+  `updated_at` int(11) DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
+  `updated_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=13 DEFAULT CHARSET=latin1;
 
 /*Data for the table `tx_educational_stage` */
 
-insert  into `tx_educational_stage`(`id`,`title`,`sequence`,`description`,`create_time`,`update_time`,`create_by`,`update_by`,`verlock`) values 
+insert  into `tx_educational_stage`(`id`,`title`,`sequence`,`description`,`created_at`,`updated_at`,`created_by`,`updated_by`,`verlock`) values 
 (1,'Tidak Sekolah',1,'',1551288428,1551288428,1,1,0),
 (2,'Putus SD',2,'',1551288440,1551288440,1,1,0),
 (3,'SD Sederajat',3,'',1551288452,1551288452,1,1,0),
@@ -1278,10 +1278,10 @@ CREATE TABLE `tx_employment` (
   `title` varchar(100) DEFAULT NULL,
   `description` text DEFAULT NULL,
   `sequence` tinyint(4) DEFAULT NULL,
-  `create_time` int(11) DEFAULT NULL,
-  `update_time` int(11) DEFAULT NULL,
-  `create_by` int(11) DEFAULT NULL,
-  `update_by` int(11) DEFAULT NULL,
+  `created_at` int(11) DEFAULT NULL,
+  `updated_at` int(11) DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
+  `updated_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `job_title_name_UNIQUE` (`title`)
@@ -1289,7 +1289,7 @@ CREATE TABLE `tx_employment` (
 
 /*Data for the table `tx_employment` */
 
-insert  into `tx_employment`(`id`,`title`,`description`,`sequence`,`create_time`,`update_time`,`create_by`,`update_by`,`verlock`) values 
+insert  into `tx_employment`(`id`,`title`,`description`,`sequence`,`created_at`,`updated_at`,`created_by`,`updated_by`,`verlock`) values 
 (2,'Administrasi','-',NULL,1441114705,1441114705,1,NULL,0),
 (3,'Guru','-',NULL,1441114738,1441114738,1,NULL,0),
 (4,'Siswa','-',NULL,1441638718,1441638718,1,NULL,0);
@@ -1305,10 +1305,10 @@ CREATE TABLE `tx_event` (
   `date_end` int(11) DEFAULT NULL,
   `location` tinytext DEFAULT NULL,
   `description` text DEFAULT NULL,
-  `create_time` int(11) DEFAULT NULL,
-  `update_time` int(11) DEFAULT NULL,
-  `create_by` int(11) DEFAULT NULL,
-  `update_by` int(11) DEFAULT NULL,
+  `created_at` int(11) DEFAULT NULL,
+  `updated_at` int(11) DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
+  `updated_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8;
@@ -1326,10 +1326,10 @@ CREATE TABLE `tx_feature` (
   `label` varchar(100) DEFAULT NULL,
   `content` text DEFAULT NULL,
   `description` tinytext DEFAULT NULL,
-  `create_time` int(11) DEFAULT NULL,
-  `update_time` int(11) DEFAULT NULL,
-  `create_by` int(11) DEFAULT NULL,
-  `update_by` int(11) DEFAULT NULL,
+  `created_at` int(11) DEFAULT NULL,
+  `updated_at` int(11) DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
+  `updated_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `FK_tx_product_feature_index` (`id`)
@@ -1337,7 +1337,7 @@ CREATE TABLE `tx_feature` (
 
 /*Data for the table `tx_feature` */
 
-insert  into `tx_feature`(`id`,`title`,`icon`,`label`,`content`,`description`,`create_time`,`update_time`,`create_by`,`update_by`,`verlock`) values 
+insert  into `tx_feature`(`id`,`title`,`icon`,`label`,`content`,`description`,`created_at`,`updated_at`,`created_by`,`updated_by`,`verlock`) values 
 (1,'Free customisation','<i class=\"fa fa-gift\"></i>','','','At vero eos et accusamus et iusto odio dignissimos ducimus qui blanditiis praesentium',1542433717,1544972074,1,1,3),
 (2,'24 hour support','<i class=\"fa fa-inbox\"></i>','','','Umum',1542897527,1544972115,1,1,1),
 (3,'10 GB Disckspace','<i class=\"fa fa-globe\"></i>',NULL,NULL,'Umum',1544972511,1544972511,1,1,0),
@@ -1355,10 +1355,10 @@ CREATE TABLE `tx_import_attribute` (
   `column_index` int(11) DEFAULT NULL,
   `conversion` int(11) DEFAULT NULL,
   `description` tinytext DEFAULT NULL,
-  `create_time` int(11) DEFAULT NULL,
-  `update_time` int(11) DEFAULT NULL,
-  `create_by` int(11) DEFAULT NULL,
-  `update_by` int(11) DEFAULT NULL,
+  `created_at` int(11) DEFAULT NULL,
+  `updated_at` int(11) DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
+  `updated_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `FK_tx_import_attribute_import` (`import_data_id`),
@@ -1367,7 +1367,7 @@ CREATE TABLE `tx_import_attribute` (
 
 /*Data for the table `tx_import_attribute` */
 
-insert  into `tx_import_attribute`(`id`,`import_data_id`,`title`,`column_index`,`conversion`,`description`,`create_time`,`update_time`,`create_by`,`update_by`,`verlock`) values 
+insert  into `tx_import_attribute`(`id`,`import_data_id`,`title`,`column_index`,`conversion`,`description`,`created_at`,`updated_at`,`created_by`,`updated_by`,`verlock`) values 
 (1,1,'id',0,1,'',1523769614,1528653903,1,1,7),
 (2,1,'category_id',2,1,'',1523769614,1528653903,1,1,7),
 (3,1,'author_id',1,1,'',1523769614,1528653903,1,1,7),
@@ -1382,10 +1382,10 @@ insert  into `tx_import_attribute`(`id`,`import_data_id`,`title`,`column_index`,
 (12,1,'view_counter',12,1,'',1523769614,1528653903,1,1,7),
 (13,1,'rating',13,1,'',1523769614,1528653903,1,1,7),
 (14,1,'date_issued',14,1,'',1523769614,1528653903,1,1,7),
-(15,1,'create_time',14,1,'',1523769614,1528653903,1,1,7),
-(16,1,'update_time',15,1,'',1523769614,1528653903,1,1,7),
-(17,1,'create_by',16,1,'',1523769614,1528653903,1,1,7),
-(18,1,'update_by',17,1,'',1523769614,1528653903,1,1,7);
+(15,1,'created_at',14,1,'',1523769614,1528653903,1,1,7),
+(16,1,'updated_at',15,1,'',1523769614,1528653903,1,1,7),
+(17,1,'created_by',16,1,'',1523769614,1528653903,1,1,7),
+(18,1,'updated_by',17,1,'',1523769614,1528653903,1,1,7);
 
 /*Table structure for table `tx_import_data` */
 
@@ -1399,17 +1399,17 @@ CREATE TABLE `tx_import_data` (
   `row_end` int(11) DEFAULT NULL,
   `file_name` varchar(100) DEFAULT NULL,
   `description` tinytext DEFAULT NULL,
-  `create_time` int(11) DEFAULT NULL,
-  `update_time` int(11) DEFAULT NULL,
-  `create_by` int(11) DEFAULT NULL,
-  `update_by` int(11) DEFAULT NULL,
+  `created_at` int(11) DEFAULT NULL,
+  `updated_at` int(11) DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
+  `updated_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=latin1;
 
 /*Data for the table `tx_import_data` */
 
-insert  into `tx_import_data`(`id`,`modul_type`,`title`,`row_start`,`row_end`,`file_name`,`description`,`create_time`,`update_time`,`create_by`,`update_by`,`verlock`) values 
+insert  into `tx_import_data`(`id`,`modul_type`,`title`,`row_start`,`row_end`,`file_name`,`description`,`created_at`,`updated_at`,`created_by`,`updated_by`,`verlock`) values 
 (1,17,'blog.xlsx',1,100,'SCcCrBw2APTWedwO6VJNZO4Hv8HXXTUf.xlsx','-',1523769614,1528654029,1,1,21);
 
 /*Table structure for table `tx_income` */
@@ -1421,17 +1421,17 @@ CREATE TABLE `tx_income` (
   `title` varchar(100) DEFAULT NULL,
   `sequence` int(11) DEFAULT NULL,
   `description` tinytext DEFAULT NULL,
-  `create_time` int(11) DEFAULT NULL,
-  `update_time` int(11) DEFAULT NULL,
-  `create_by` int(11) DEFAULT NULL,
-  `update_by` int(11) DEFAULT NULL,
+  `created_at` int(11) DEFAULT NULL,
+  `updated_at` int(11) DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
+  `updated_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=latin1;
 
 /*Data for the table `tx_income` */
 
-insert  into `tx_income`(`id`,`title`,`sequence`,`description`,`create_time`,`update_time`,`create_by`,`update_by`,`verlock`) values 
+insert  into `tx_income`(`id`,`title`,`sequence`,`description`,`created_at`,`updated_at`,`created_by`,`updated_by`,`verlock`) values 
 (1,'Kurang dari Rp. 500,000',1,'',1551288972,1551288972,1,1,0),
 (2,'Rp. 500,000 - Rp. 999.999',2,'',1551289023,1551289023,1,1,0),
 (3,'Rp. 1.000.000 - Rp. 1.999.999',3,'',1551289058,1551289058,1,1,0),
@@ -1451,10 +1451,10 @@ CREATE TABLE `tx_lookup` (
   `sequence` int(11) DEFAULT NULL,
   `editable` tinyint(4) DEFAULT NULL,
   `description` text COLLATE utf8_unicode_ci DEFAULT NULL,
-  `create_time` int(11) DEFAULT NULL,
-  `update_time` int(11) DEFAULT NULL,
-  `create_by` int(11) DEFAULT NULL,
-  `update_by` int(11) DEFAULT NULL,
+  `created_at` int(11) DEFAULT NULL,
+  `updated_at` int(11) DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
+  `updated_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `token_UNIQUE` (`token`)
@@ -1462,7 +1462,7 @@ CREATE TABLE `tx_lookup` (
 
 /*Data for the table `tx_lookup` */
 
-insert  into `tx_lookup`(`id`,`title`,`token`,`category`,`sequence`,`editable`,`description`,`create_time`,`update_time`,`create_by`,`update_by`,`verlock`) values 
+insert  into `tx_lookup`(`id`,`title`,`token`,`category`,`sequence`,`editable`,`description`,`created_at`,`updated_at`,`created_by`,`updated_by`,`verlock`) values 
 (1,'NA','XNA','NA',0,0,'Not Available',NULL,NULL,NULL,NULL,0),
 (2,'No','XNO','YesNo',0,0,'-',NULL,NULL,NULL,NULL,0),
 (3,'Yes','YES','YesNo',1,0,'',NULL,NULL,NULL,NULL,0),
@@ -1502,17 +1502,17 @@ CREATE TABLE `tx_measure` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `title` varchar(100) DEFAULT NULL,
   `description` tinytext DEFAULT NULL,
-  `create_time` int(11) DEFAULT NULL,
-  `update_time` int(11) DEFAULT NULL,
-  `create_by` int(11) DEFAULT NULL,
-  `update_by` int(11) DEFAULT NULL,
+  `created_at` int(11) DEFAULT NULL,
+  `updated_at` int(11) DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
+  `updated_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=latin1;
 
 /*Data for the table `tx_measure` */
 
-insert  into `tx_measure`(`id`,`title`,`description`,`create_time`,`update_time`,`create_by`,`update_by`,`verlock`) values 
+insert  into `tx_measure`(`id`,`title`,`description`,`created_at`,`updated_at`,`created_by`,`updated_by`,`verlock`) values 
 (1,'Per Tahun','-',1541603176,1544973329,1,1,1);
 
 /*Table structure for table `tx_migration` */
@@ -1549,10 +1549,10 @@ CREATE TABLE `tx_note` (
   `date_issued` int(11) DEFAULT NULL,
   `date_due` int(11) DEFAULT NULL,
   `description` text DEFAULT NULL,
-  `create_time` int(11) DEFAULT NULL,
-  `update_time` int(11) DEFAULT NULL,
-  `create_by` int(11) DEFAULT NULL,
-  `update_by` int(11) DEFAULT NULL,
+  `created_at` int(11) DEFAULT NULL,
+  `updated_at` int(11) DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
+  `updated_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `FK_tx_note_note_type` (`note_type_id`),
@@ -1570,10 +1570,10 @@ CREATE TABLE `tx_note_type` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `title` varchar(100) DEFAULT NULL,
   `description` tinytext DEFAULT NULL,
-  `create_time` int(11) DEFAULT NULL,
-  `update_time` int(11) DEFAULT NULL,
-  `create_by` int(11) DEFAULT NULL,
-  `update_by` int(11) DEFAULT NULL,
+  `created_at` int(11) DEFAULT NULL,
+  `updated_at` int(11) DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
+  `updated_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
@@ -1595,8 +1595,8 @@ CREATE TABLE `tx_notification` (
   `description` text DEFAULT NULL,
   `approval_status` int(11) DEFAULT NULL,
   `read_status` tinyint(4) DEFAULT NULL,
-  `create_time` int(11) DEFAULT NULL,
-  `update_time` int(11) DEFAULT NULL,
+  `created_at` int(11) DEFAULT NULL,
+  `updated_at` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `FK_tx_notification_given_by` (`notify_from`),
@@ -1616,17 +1616,17 @@ CREATE TABLE `tx_occupation` (
   `title` varchar(100) DEFAULT NULL,
   `sequence` int(11) DEFAULT NULL,
   `description` tinytext DEFAULT NULL,
-  `create_time` int(11) DEFAULT NULL,
-  `update_time` int(11) DEFAULT NULL,
-  `create_by` int(11) DEFAULT NULL,
-  `update_by` int(11) DEFAULT NULL,
+  `created_at` int(11) DEFAULT NULL,
+  `updated_at` int(11) DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
+  `updated_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=15 DEFAULT CHARSET=latin1;
 
 /*Data for the table `tx_occupation` */
 
-insert  into `tx_occupation`(`id`,`title`,`sequence`,`description`,`create_time`,`update_time`,`create_by`,`update_by`,`verlock`) values 
+insert  into `tx_occupation`(`id`,`title`,`sequence`,`description`,`created_at`,`updated_at`,`created_by`,`updated_by`,`verlock`) values 
 (1,'Tidak Bekerja',1,'',1551288660,1551288660,1,1,0),
 (2,'Nelayan',2,'',1551288665,1551288665,1,1,0),
 (3,'Petani',3,'',1551288694,1551288694,1,1,0),
@@ -1658,17 +1658,17 @@ CREATE TABLE `tx_office` (
   `latitude` varchar(100) DEFAULT NULL,
   `longitude` varchar(100) DEFAULT NULL,
   `description` tinytext DEFAULT NULL,
-  `create_time` int(11) DEFAULT NULL,
-  `update_time` int(11) DEFAULT NULL,
-  `create_by` int(11) DEFAULT NULL,
-  `update_by` int(11) DEFAULT NULL,
+  `created_at` int(11) DEFAULT NULL,
+  `updated_at` int(11) DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
+  `updated_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8;
 
 /*Data for the table `tx_office` */
 
-insert  into `tx_office`(`id`,`token`,`title`,`phone_number`,`fax_number`,`email`,`web`,`address`,`latitude`,`longitude`,`description`,`create_time`,`update_time`,`create_by`,`update_by`,`verlock`) values 
+insert  into `tx_office`(`id`,`token`,`title`,`phone_number`,`fax_number`,`email`,`web`,`address`,`latitude`,`longitude`,`description`,`created_at`,`updated_at`,`created_by`,`updated_by`,`verlock`) values 
 (1,'007','SMAN Modal Bangsa Arun','0645 65 3247,3248,3249','0645 65 3342 ','tatausaha@modalbangsaarun.sch.id','www.modalbangsaarun.sch.id','Jl Bontang Komplek Perumahan PT. Perta Arun Gas','5.210698','97.056603','Suspendisse mollis neque augue, vitae malesuada mi dictum quis. Ut mollis purus vel orci aliquam sagittis. Aliquam erat volutpat. ',1430536627,1523106090,1,1,1);
 
 /*Table structure for table `tx_page` */
@@ -1683,10 +1683,10 @@ CREATE TABLE `tx_page` (
   `description` tinytext DEFAULT NULL,
   `content` text DEFAULT NULL,
   `view_counter` int(11) DEFAULT NULL,
-  `create_time` int(11) DEFAULT NULL,
-  `update_time` int(11) DEFAULT NULL,
-  `create_by` int(11) DEFAULT NULL,
-  `update_by` int(11) DEFAULT NULL,
+  `created_at` int(11) DEFAULT NULL,
+  `updated_at` int(11) DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
+  `updated_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `FK_tx_page_page_type` (`page_type_id`),
@@ -1695,7 +1695,7 @@ CREATE TABLE `tx_page` (
 
 /*Data for the table `tx_page` */
 
-insert  into `tx_page`(`id`,`page_type_id`,`title`,`sequence`,`description`,`content`,`view_counter`,`create_time`,`update_time`,`create_by`,`update_by`,`verlock`) values 
+insert  into `tx_page`(`id`,`page_type_id`,`title`,`sequence`,`description`,`content`,`view_counter`,`created_at`,`updated_at`,`created_by`,`updated_by`,`verlock`) values 
 (1,1,'Pramuka',0,'-','<p><strong>Materi Pramuka</strong>&nbsp;kali ini sangat sederhana sekali, karena sahabat-sahabat pramuka di seluruh Nusantara pasti secara umum telah mengetahuinya, sehingga postingan kali ini hanya berfungsi sebagai feedback (umpan balik) dari ilmu-ilmu pramuka yang telah diketahui, khusus para pembina mungkin saja dapat memberikan masukkan sebagai penambahan relevansi yang lebih baik.</p>\r\n\r\n<p>Berikut Beberapa Kegiatan Pramuka yang ada berdasarkan golongan keanggotaan.</p>\r\n\r\n<p><img alt=\"\" src=\"/application/yii2-escyber13/backend/web/uploads/page/sBtOJi5RBka4Q40J.jpg\" style=\"height:265px; width:420px\" /></p>\r\n',40,1515915714,1572536205,1,NULL,41);
 
 /*Table structure for table `tx_page_type` */
@@ -1707,17 +1707,17 @@ CREATE TABLE `tx_page_type` (
   `title` varchar(100) DEFAULT NULL,
   `sequence` int(11) DEFAULT NULL,
   `description` tinytext DEFAULT NULL,
-  `create_time` int(11) DEFAULT NULL,
-  `update_time` int(11) DEFAULT NULL,
-  `create_by` int(11) DEFAULT NULL,
-  `update_by` int(11) DEFAULT NULL,
+  `created_at` int(11) DEFAULT NULL,
+  `updated_at` int(11) DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
+  `updated_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=latin1;
 
 /*Data for the table `tx_page_type` */
 
-insert  into `tx_page_type`(`id`,`title`,`sequence`,`description`,`create_time`,`update_time`,`create_by`,`update_by`,`verlock`) values 
+insert  into `tx_page_type`(`id`,`title`,`sequence`,`description`,`created_at`,`updated_at`,`created_by`,`updated_by`,`verlock`) values 
 (1,'Umum',0,'-',1515915159,1515915159,1,1,0);
 
 /*Table structure for table `tx_photo` */
@@ -1734,10 +1734,10 @@ CREATE TABLE `tx_photo` (
   `thumb` varchar(500) DEFAULT NULL,
   `size` int(11) DEFAULT NULL,
   `mime_type` varchar(20) DEFAULT NULL,
-  `create_time` int(11) DEFAULT NULL,
-  `update_time` int(11) DEFAULT NULL,
-  `create_by` int(11) DEFAULT NULL,
-  `update_by` int(11) DEFAULT NULL,
+  `created_at` int(11) DEFAULT NULL,
+  `updated_at` int(11) DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
+  `updated_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `FK_tx_photo_album` (`album_id`),
@@ -1760,10 +1760,10 @@ CREATE TABLE `tx_pricing` (
   `sequence` int(11) DEFAULT NULL,
   `total` decimal(18,2) DEFAULT NULL,
   `description` text DEFAULT NULL,
-  `create_time` int(11) DEFAULT NULL,
-  `update_time` int(11) DEFAULT NULL,
-  `create_by` int(11) DEFAULT NULL,
-  `update_by` int(11) DEFAULT NULL,
+  `created_at` int(11) DEFAULT NULL,
+  `updated_at` int(11) DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
+  `updated_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `FK_tx_pricing_product` (`product_id`),
@@ -1786,10 +1786,10 @@ CREATE TABLE `tx_pricing_detail` (
   `sequence` int(11) DEFAULT NULL,
   `available_status` int(11) DEFAULT NULL,
   `description` tinytext DEFAULT NULL,
-  `create_time` int(11) DEFAULT NULL,
-  `update_time` int(11) DEFAULT NULL,
-  `create_by` int(11) DEFAULT NULL,
-  `update_by` int(11) DEFAULT NULL,
+  `created_at` int(11) DEFAULT NULL,
+  `updated_at` int(11) DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
+  `updated_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `FK_tx_pricing_detail_pricing` (`pricing_id`),
@@ -1813,10 +1813,10 @@ CREATE TABLE `tx_product` (
   `content` text DEFAULT NULL,
   `description` tinytext DEFAULT NULL,
   `cover` varchar(300) DEFAULT NULL,
-  `create_time` int(11) DEFAULT NULL,
-  `update_time` int(11) DEFAULT NULL,
-  `create_by` int(11) DEFAULT NULL,
-  `update_by` int(11) DEFAULT NULL,
+  `created_at` int(11) DEFAULT NULL,
+  `updated_at` int(11) DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
+  `updated_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `FK_tx_product_type` (`product_type_id`),
@@ -1836,10 +1836,10 @@ CREATE TABLE `tx_product_feature` (
   `title` varchar(100) DEFAULT NULL,
   `sequence` int(11) DEFAULT NULL,
   `description` tinytext DEFAULT NULL,
-  `create_time` int(11) DEFAULT NULL,
-  `update_time` int(11) DEFAULT NULL,
-  `create_by` int(11) DEFAULT NULL,
-  `update_by` int(11) DEFAULT NULL,
+  `created_at` int(11) DEFAULT NULL,
+  `updated_at` int(11) DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
+  `updated_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `FK_tx_product_feature_feature` (`feature_id`),
@@ -1850,7 +1850,7 @@ CREATE TABLE `tx_product_feature` (
 
 /*Data for the table `tx_product_feature` */
 
-insert  into `tx_product_feature`(`id`,`product_id`,`feature_id`,`title`,`sequence`,`description`,`create_time`,`update_time`,`create_by`,`update_by`,`verlock`) values 
+insert  into `tx_product_feature`(`id`,`product_id`,`feature_id`,`title`,`sequence`,`description`,`created_at`,`updated_at`,`created_by`,`updated_by`,`verlock`) values 
 (1,NULL,1,'Free customisation',1,'At vero eos et accusamus et iusto odio dignissimos ducimus qui blanditiis praesentium',1545841156,1545841156,1,1,0),
 (2,NULL,2,'24 hour support',2,'Umum',1545841156,1545841156,1,1,0),
 (3,NULL,3,'10 GB Disckspace',3,'Umum',1545841156,1545841156,1,1,0),
@@ -1872,10 +1872,10 @@ CREATE TABLE `tx_product_image` (
   `title` varchar(100) DEFAULT NULL,
   `file_name` varchar(100) DEFAULT NULL,
   `description` text DEFAULT NULL,
-  `create_time` int(11) DEFAULT NULL,
-  `update_time` int(11) DEFAULT NULL,
-  `create_by` int(11) DEFAULT NULL,
-  `update_by` int(11) DEFAULT NULL,
+  `created_at` int(11) DEFAULT NULL,
+  `updated_at` int(11) DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
+  `updated_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `FK_tx_product_image_product` (`product_id`),
@@ -1892,17 +1892,17 @@ CREATE TABLE `tx_product_type` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `title` varchar(100) DEFAULT NULL,
   `description` tinytext DEFAULT NULL,
-  `create_time` int(11) DEFAULT NULL,
-  `update_time` int(11) DEFAULT NULL,
-  `create_by` int(11) DEFAULT NULL,
-  `update_by` int(11) DEFAULT NULL,
+  `created_at` int(11) DEFAULT NULL,
+  `updated_at` int(11) DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
+  `updated_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=latin1;
 
 /*Data for the table `tx_product_type` */
 
-insert  into `tx_product_type`(`id`,`title`,`description`,`create_time`,`update_time`,`create_by`,`update_by`,`verlock`) values 
+insert  into `tx_product_type`(`id`,`title`,`description`,`created_at`,`updated_at`,`created_by`,`updated_by`,`verlock`) values 
 (3,'Profile','-',1541603308,1542895956,1,1,1),
 (4,'Landing Page','',1542895974,1542895974,1,1,0);
 
@@ -1939,10 +1939,10 @@ CREATE TABLE `tx_quote` (
   `title` varchar(100) DEFAULT NULL,
   `content` text DEFAULT NULL,
   `source` varchar(100) DEFAULT NULL,
-  `create_time` int(11) DEFAULT NULL,
-  `update_time` int(11) DEFAULT NULL,
-  `create_by` int(11) DEFAULT NULL,
-  `update_by` int(11) DEFAULT NULL,
+  `created_at` int(11) DEFAULT NULL,
+  `updated_at` int(11) DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
+  `updated_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8;
@@ -1961,17 +1961,17 @@ CREATE TABLE `tx_ranking` (
   `label` varchar(100) DEFAULT NULL,
   `description` tinytext DEFAULT NULL,
   `file_name` varchar(100) DEFAULT NULL,
-  `create_time` int(11) DEFAULT NULL,
-  `update_time` int(11) DEFAULT NULL,
-  `create_by` int(11) DEFAULT NULL,
-  `update_by` int(11) DEFAULT NULL,
+  `created_at` int(11) DEFAULT NULL,
+  `updated_at` int(11) DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
+  `updated_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=latin1;
 
 /*Data for the table `tx_ranking` */
 
-insert  into `tx_ranking`(`id`,`title`,`sequence`,`minimum`,`label`,`description`,`file_name`,`create_time`,`update_time`,`create_by`,`update_by`,`verlock`) values 
+insert  into `tx_ranking`(`id`,`title`,`sequence`,`minimum`,`label`,`description`,`file_name`,`created_at`,`updated_at`,`created_by`,`updated_by`,`verlock`) values 
 (1,'VIP',1,1,NULL,'Reserved',NULL,1532260395,1532260395,1,1,0);
 
 /*Table structure for table `tx_religion` */
@@ -1982,17 +1982,17 @@ CREATE TABLE `tx_religion` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `title` varchar(100) DEFAULT NULL,
   `description` tinytext DEFAULT NULL,
-  `create_time` int(11) DEFAULT NULL,
-  `update_time` int(11) DEFAULT NULL,
-  `create_by` int(11) DEFAULT NULL,
-  `update_by` int(11) DEFAULT NULL,
+  `created_at` int(11) DEFAULT NULL,
+  `updated_at` int(11) DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
+  `updated_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=latin1;
 
 /*Data for the table `tx_religion` */
 
-insert  into `tx_religion`(`id`,`title`,`description`,`create_time`,`update_time`,`create_by`,`update_by`,`verlock`) values 
+insert  into `tx_religion`(`id`,`title`,`description`,`created_at`,`updated_at`,`created_by`,`updated_by`,`verlock`) values 
 (1,'Islam','-',1551289232,1551289232,1,1,0),
 (2,'Kristen Protestan','-',1551289249,1551289249,1,1,0),
 (3,'Kristen Katolik','-',1551289256,1551289256,1,1,0),
@@ -2009,17 +2009,17 @@ CREATE TABLE `tx_residence` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `title` varchar(100) DEFAULT NULL,
   `description` tinytext DEFAULT NULL,
-  `create_time` int(11) DEFAULT NULL,
-  `update_time` int(11) DEFAULT NULL,
-  `create_by` int(11) DEFAULT NULL,
-  `update_by` int(11) DEFAULT NULL,
+  `created_at` int(11) DEFAULT NULL,
+  `updated_at` int(11) DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
+  `updated_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=latin1;
 
 /*Data for the table `tx_residence` */
 
-insert  into `tx_residence`(`id`,`title`,`description`,`create_time`,`update_time`,`create_by`,`update_by`,`verlock`) values 
+insert  into `tx_residence`(`id`,`title`,`description`,`created_at`,`updated_at`,`created_by`,`updated_by`,`verlock`) values 
 (1,'Bersama Orang Tua','-',1551289378,1551289378,1,1,0),
 (2,'Bersama Wali','-',1551289383,1551289383,1,1,0),
 (3,'Kos','-',1551289389,1551289389,1,1,0),
@@ -2036,17 +2036,17 @@ CREATE TABLE `tx_semester` (
   `title` varchar(100) DEFAULT NULL,
   `sequence` int(11) DEFAULT NULL,
   `description` tinytext DEFAULT NULL,
-  `create_time` int(11) DEFAULT NULL,
-  `update_time` int(11) DEFAULT NULL,
-  `create_by` int(11) DEFAULT NULL,
-  `update_by` int(11) DEFAULT NULL,
+  `created_at` int(11) DEFAULT NULL,
+  `updated_at` int(11) DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
+  `updated_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=latin1;
 
 /*Data for the table `tx_semester` */
 
-insert  into `tx_semester`(`id`,`title`,`sequence`,`description`,`create_time`,`update_time`,`create_by`,`update_by`,`verlock`) values 
+insert  into `tx_semester`(`id`,`title`,`sequence`,`description`,`created_at`,`updated_at`,`created_by`,`updated_by`,`verlock`) values 
 (1,'Semester III',1,'',1548081285,1581006816,1,1,1),
 (2,'Semester IV',2,'',1548081380,1581006820,1,1,1),
 (3,'Semester V',3,'',1548081392,1581006823,1,1,1);
@@ -2107,10 +2107,10 @@ CREATE TABLE `tx_staff` (
   `facebook` varchar(100) DEFAULT NULL,
   `twitter` varchar(100) DEFAULT NULL,
   `description` tinytext DEFAULT NULL,
-  `create_time` int(11) DEFAULT NULL,
-  `update_time` int(11) DEFAULT NULL,
-  `create_by` int(11) DEFAULT NULL,
-  `update_by` int(11) DEFAULT NULL,
+  `created_at` int(11) DEFAULT NULL,
+  `updated_at` int(11) DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
+  `updated_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `FK_tx_staff_gender` (`gender_status`),
@@ -2121,7 +2121,7 @@ CREATE TABLE `tx_staff` (
 
 /*Data for the table `tx_staff` */
 
-insert  into `tx_staff`(`id`,`employment_id`,`title`,`initial`,`identity_number`,`phone_number`,`gender_status`,`address`,`file_name`,`email`,`google_plus`,`instagram`,`facebook`,`twitter`,`description`,`create_time`,`update_time`,`create_by`,`update_by`,`verlock`) values 
+insert  into `tx_staff`(`id`,`employment_id`,`title`,`initial`,`identity_number`,`phone_number`,`gender_status`,`address`,`file_name`,`email`,`google_plus`,`instagram`,`facebook`,`twitter`,`description`,`created_at`,`updated_at`,`created_by`,`updated_by`,`verlock`) values 
 (1,3,'Mikel Andrews',NULL,'1234567890','081 888 990077',11,'Donec non dignissim eros. Mauris faucibus turpis volutpat sagittis rhoncus. Pellentesque et rhoncus sapien, sed ullamcorper justo.','N7YtH-CW-N6jM_KfA7MkD0xjdkc-ih75.jpg','mike@andrew.com','http://localhost/application/yii2-escyber13/web','http://localhost/application/yii2-escyber13/web','','','Kepala Sekolah',1511799015,1528212677,1,1,4),
 (2,3,'Natasha Kolnikova',NULL,'0987654321','081 888 123456',12,'Donec non dignissim eros. Mauris faucibus turpis volutpat sagittis rhoncus. Pellentesque et rhoncus sapien, sed ullamcorper justo.','Q1_Irm4HnrUfUpTOqBy3fFTVs53PheWC.jpg','natasha@kolnikova','','http://localhost/application/yii2-escyber13/web','http://localhost/application/yii2-escyber13/web','','Guru Bahasa Indonesia',1511799269,1528212684,1,1,1),
 (3,2,'Sasha Elli',NULL,'1234509876','081 222 44 5673',12,'Donec non dignissim eros. Mauris faucibus turpis volutpat sagittis rhoncus. Pellentesque et rhoncus sapien, sed ullamcorper justo.\r\n\r\n','scAZiivNNRAX10qPJ2SKlp-j0Mj2cxjm.jpg','sasha@eli','','','http://localhost/application/yii2-escyber13/web','http://localhost/application/yii2-escyber13/web','Staff Tata Usaha\r\n',1511799388,1528212692,1,1,1),
@@ -2142,10 +2142,10 @@ CREATE TABLE `tx_subscriber` (
   `title` varchar(30) DEFAULT NULL,
   `description` tinytext DEFAULT NULL,
   `active_status` int(11) DEFAULT NULL,
-  `create_time` int(11) DEFAULT NULL,
-  `update_time` int(11) DEFAULT NULL,
-  `create_by` int(11) DEFAULT NULL,
-  `update_by` int(11) DEFAULT NULL,
+  `created_at` int(11) DEFAULT NULL,
+  `updated_at` int(11) DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
+  `updated_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `FK_tx_subscriber_lookup` (`active_status`),
@@ -2175,10 +2175,10 @@ CREATE TABLE `tx_theme` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `title` varchar(100) DEFAULT NULL,
   `description` tinytext DEFAULT NULL,
-  `create_time` int(11) DEFAULT NULL,
-  `update_time` int(11) DEFAULT NULL,
-  `create_by` int(11) DEFAULT NULL,
-  `update_by` int(11) DEFAULT NULL,
+  `created_at` int(11) DEFAULT NULL,
+  `updated_at` int(11) DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
+  `updated_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `title_UNIQUE` (`title`)
@@ -2186,7 +2186,7 @@ CREATE TABLE `tx_theme` (
 
 /*Data for the table `tx_theme` */
 
-insert  into `tx_theme`(`id`,`title`,`description`,`create_time`,`update_time`,`create_by`,`update_by`,`verlock`) values 
+insert  into `tx_theme`(`id`,`title`,`description`,`created_at`,`updated_at`,`created_by`,`updated_by`,`verlock`) values 
 (1,'Global','Dipakai di semua halaman',1512226913,1512226962,1,1,0),
 (3,'Blog19','Unify V 1.9.6\r\nStart Code 200',1512226913,1512226962,1,1,1),
 (7,'Home8','Unify249 Start Code 601',2147483647,2147483647,1,1,0);
@@ -2202,10 +2202,10 @@ CREATE TABLE `tx_theme_detail` (
   `token` varchar(5) DEFAULT NULL,
   `content` text DEFAULT NULL,
   `description` tinytext DEFAULT NULL,
-  `create_time` int(11) DEFAULT NULL,
-  `update_time` int(11) DEFAULT NULL,
-  `create_by` int(11) DEFAULT NULL,
-  `update_by` int(11) DEFAULT NULL,
+  `created_at` int(11) DEFAULT NULL,
+  `updated_at` int(11) DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
+  `updated_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `layout_code_UNIQUE` (`token`),
@@ -2215,7 +2215,7 @@ CREATE TABLE `tx_theme_detail` (
 
 /*Data for the table `tx_theme_detail` */
 
-insert  into `tx_theme_detail`(`id`,`theme_id`,`title`,`token`,`content`,`description`,`create_time`,`update_time`,`create_by`,`update_by`,`verlock`) values 
+insert  into `tx_theme_detail`(`id`,`theme_id`,`title`,`token`,`content`,`description`,`created_at`,`updated_at`,`created_by`,`updated_by`,`verlock`) values 
 (1,1,'Logo 1','001','xc-RNk_jET8rJlkgzs01Srfx8DUpGvuG.png','Logo 1 - Bagian Atas Kiri',1515422835,1580583373,1,1,2),
 (2,1,'Logo 2','002','TxMAJVfFlFmM-TkM-qcs3FfrNBAWOzvP.jpg','Logo 2 - Bagian Bawah Kiri',1515422835,1579886539,1,1,1),
 (3,1,'Profile','005','/uploads/web/img5985a8c7b0133.jpg','0',1515422835,1515422835,1,1,0),
@@ -2269,17 +2269,17 @@ CREATE TABLE `tx_transportation` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `title` varchar(100) DEFAULT NULL,
   `description` tinytext DEFAULT NULL,
-  `create_time` int(11) DEFAULT NULL,
-  `update_time` int(11) DEFAULT NULL,
-  `create_by` int(11) DEFAULT NULL,
-  `update_by` int(11) DEFAULT NULL,
+  `created_at` int(11) DEFAULT NULL,
+  `updated_at` int(11) DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
+  `updated_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=latin1;
 
 /*Data for the table `tx_transportation` */
 
-insert  into `tx_transportation`(`id`,`title`,`description`,`create_time`,`update_time`,`create_by`,`update_by`,`verlock`) values 
+insert  into `tx_transportation`(`id`,`title`,`description`,`created_at`,`updated_at`,`created_by`,`updated_by`,`verlock`) values 
 (1,'Jalan Kaki','',1551289447,1551289447,1,1,0),
 (2,'Kendaraan Pribadi','',1551289453,1551289453,1,1,0),
 (3,'Kendaraan Umum','',1551289458,1551289458,1,1,0),
@@ -2329,10 +2329,10 @@ CREATE TABLE `tx_village` (
   `area_id` int(11) DEFAULT NULL,
   `title` varchar(100) DEFAULT NULL,
   `description` tinytext DEFAULT NULL,
-  `create_time` int(11) DEFAULT NULL,
-  `update_time` int(11) DEFAULT NULL,
-  `create_by` int(11) DEFAULT NULL,
-  `update_by` int(11) DEFAULT NULL,
+  `created_at` int(11) DEFAULT NULL,
+  `updated_at` int(11) DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
+  `updated_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `FK_tx_village_area` (`area_id`),

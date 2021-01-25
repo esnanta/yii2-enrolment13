@@ -23,7 +23,7 @@ class ApplicantAlmamaterSearch extends ApplicantAlmamater
             //TAMBAHAN
             [['applicant_record_number', 'applicant_title'], 'safe'],            
                         
-	    [['id', 'applicant_id', 'educational_stage_id', 'school_status', 'date_graduation', 'study_time_length', 'tuition_payer', 'residence_id', 'distance', 'transportation_id', 'create_time', 'update_time', 'create_by', 'update_by', 'verlock'], 'integer'],
+	    [['id', 'applicant_id', 'educational_stage_id', 'school_status', 'date_graduation', 'study_time_length', 'tuition_payer', 'residence_id', 'distance', 'transportation_id', 'created_at', 'updated_at', 'created_by', 'updated_by', 'verlock'], 'integer'],
             [['title', 'national_school_principal_number', 'national_registration_number', 'school_registration_number', 'phone_number', 'certificate_serial_number', 'examination_serial_number', 'examination_card_number', 'address_street', 'address_village', 'address_sub_district', 'address_city', 'address_province', 'description'], 'safe'],
         ];
     }
@@ -36,7 +36,7 @@ class ApplicantAlmamaterSearch extends ApplicantAlmamater
 
     public function search($params)
     {
-        $query = ApplicantAlmamater::find()->orderBy(['create_time'=>SORT_DESC]);
+        $query = ApplicantAlmamater::find()->orderBy(['created_at'=>SORT_DESC]);
 
         $dataProvider = new ActiveDataProvider([
             'query' => $query,
@@ -67,10 +67,10 @@ class ApplicantAlmamaterSearch extends ApplicantAlmamater
            'tx_applicant_almamater.residence_id' => $this->residence_id,
            'tx_applicant_almamater.distance' => $this->distance,
            'tx_applicant_almamater.transportation_id' => $this->transportation_id,
-           'tx_applicant_almamater.create_time' => $this->create_time,
-           'tx_applicant_almamater.update_time' => $this->update_time,
-           'tx_applicant_almamater.create_by' => $this->create_by,
-           'tx_applicant_almamater.update_by' => $this->update_by,
+           'tx_applicant_almamater.created_at' => $this->created_at,
+           'tx_applicant_almamater.updated_at' => $this->updated_at,
+           'tx_applicant_almamater.created_by' => $this->created_by,
+           'tx_applicant_almamater.updated_by' => $this->updated_by,
            'tx_applicant_almamater.verlock' => $this->verlock,  
         ]);
 

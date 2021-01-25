@@ -22,7 +22,7 @@ class ApplicantSearch extends Applicant
             //TAMBAHAN
             [['user_email'], 'safe'],    
             
-            [['user_id', 'gender_status', 'date_birth', 'religion_id', 'citizenship_id', 'blood_type', 'height', 'weight', 'child_status', 'final_status', 'date_final', 'approval_status', 'date_approval', 'approved_by', 'create_time', 'update_time', 'create_by', 'update_by', 'verlock'], 'integer'],
+            [['user_id', 'gender_status', 'date_birth', 'religion_id', 'citizenship_id', 'blood_type', 'height', 'weight', 'child_status', 'final_status', 'date_final', 'approval_status', 'date_approval', 'approved_by', 'created_at', 'updated_at', 'created_by', 'updated_by', 'verlock'], 'integer'],
             [['record_number', 'identity_number', 'birth_certificate_number', 'title','nick_name', 'birth_place', 'address_street', 'address_village', 'address_sub_district', 'address_city', 'address_province', 'phone_number', 'email', 'hobby', 'number_of_sibling', 'number_of_dependent', 'number_of_step_sibling', 'birth_order', 'native_language', 'illness', 'disability', 'file_name', 'description'], 'safe'],
         ];
     }
@@ -35,7 +35,7 @@ class ApplicantSearch extends Applicant
 
     public function search($params)
     {
-        $query = Applicant::find()->orderBy(['create_time'=>SORT_DESC]);
+        $query = Applicant::find()->orderBy(['created_at'=>SORT_DESC]);
         $query->joinWith(['user']);
         
         $dataProvider = new ActiveDataProvider([
@@ -61,10 +61,10 @@ class ApplicantSearch extends Applicant
             'tx_applicant.approval_status' => $this->approval_status,
             'tx_applicant.date_approval' => $this->date_approval,
             'tx_applicant.approved_by' => $this->approved_by,
-            'tx_applicant.create_time' => $this->create_time,
-            'tx_applicant.update_time' => $this->update_time,
-            'tx_applicant.create_by' => $this->create_by,
-            'tx_applicant.update_by' => $this->update_by,
+            'tx_applicant.created_at' => $this->created_at,
+            'tx_applicant.updated_at' => $this->updated_at,
+            'tx_applicant.created_by' => $this->created_by,
+            'tx_applicant.updated_by' => $this->updated_by,
             'tx_applicant.verlock' => $this->verlock,
         ]);                
         

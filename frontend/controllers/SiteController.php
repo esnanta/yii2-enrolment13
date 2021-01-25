@@ -58,6 +58,11 @@ class SiteController extends Controller
             ],
         ];
     }
+    
+    public function beforeAction($action) {
+        $this->enableCsrfValidation = false;
+        return parent::beforeAction($action);
+    }
 
     /**
      * @inheritdoc
@@ -109,7 +114,7 @@ class SiteController extends Controller
                 ],
                 'sort' => [
                     'defaultOrder' => [
-                        'create_time' => SORT_DESC,
+                        'created_at' => SORT_DESC,
                     ]
                 ],
             ]);

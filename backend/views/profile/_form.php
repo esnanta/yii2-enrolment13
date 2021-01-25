@@ -1,9 +1,9 @@
 <?php
 
 use yii\helpers\Html;
+use yii\helpers\Url;
 use kartik\widgets\ActiveForm;
-use kartik\builder\Form;
-use kartik\datecontrol\DateControl;
+use developit\jcrop\Jcrop;
 
 /**
  * @var yii\web\View $this
@@ -14,40 +14,22 @@ use kartik\datecontrol\DateControl;
 
 <div class="profile-form">
 
-    <?php $form = ActiveForm::begin(['type' => ActiveForm::TYPE_HORIZONTAL]); echo Form::widget([
+    <?php $form = ActiveForm::begin(['type' => ActiveForm::TYPE_HORIZONTAL]); 
 
-        'model' => $model,
-        'form' => $form,
-        'columns' => 1,
-        'attributes' => [
-
-            'bio' => ['type' => Form::INPUT_TEXTAREA, 'options' => ['placeholder' => 'Enter Bio...','rows' => 6]],
-
-            'name' => ['type' => Form::INPUT_TEXT, 'options' => ['placeholder' => 'Enter Name...', 'maxlength' => 255]],
-
-            'public_email' => ['type' => Form::INPUT_TEXT, 'options' => ['placeholder' => 'Enter Public Email...', 'maxlength' => 255]],
-
-            'gravatar_email' => ['type' => Form::INPUT_TEXT, 'options' => ['placeholder' => 'Enter Gravatar Email...', 'maxlength' => 255]],
-
-            'location' => ['type' => Form::INPUT_TEXT, 'options' => ['placeholder' => 'Enter Location...', 'maxlength' => 255]],
-
-            'website' => ['type' => Form::INPUT_TEXT, 'options' => ['placeholder' => 'Enter Website...', 'maxlength' => 255]],
-
-            'gravatar_id' => ['type' => Form::INPUT_TEXT, 'options' => ['placeholder' => 'Enter Gravatar ID...', 'maxlength' => 32]],
-
-            'timezone' => ['type' => Form::INPUT_TEXT, 'options' => ['placeholder' => 'Enter Timezone...', 'maxlength' => 40]],
-
-            'file_name' => ['type' => Form::INPUT_TEXT, 'options' => ['placeholder' => 'Enter File Name...', 'maxlength' => 200]],
-
-            'user_id' => ['type' => Form::INPUT_TEXT, 'options' => ['placeholder' => 'Enter User ID...']],
-
-        ]
-
-    ]);
+    echo $form->field($model, 'file_name')->widget(Jcrop::className(), [
+        'cropAreaWidth'=> '100%',
+        'cropAreaHeight'=> '600px',        
+        'width'=> '300',
+        'height'=> '300' ,    
+        'maxSize'=> 4097152,   
+        'uploadUrl' => Url::toRoute('/profile/avatar'),
+    ])->label(false);
 
     echo Html::submitButton($model->isNewRecord ? Yii::t('app', 'Create') : Yii::t('app', 'Update'),
         ['class' => $model->isNewRecord ? 'btn btn-success' : 'btn btn-primary']
     );
+        
+
     ActiveForm::end(); ?>
 
 </div>

@@ -15,7 +15,7 @@ class PageSearch extends Page
     public function rules()
     {
         return [
-            [['id', 'page_type_id', 'sequence', 'view_counter', 'create_time', 'update_time', 'create_by', 'update_by', 'verlock'], 'integer'],
+            [['page_type_id', 'sequence', 'view_counter', 'created_at', 'updated_at', 'created_by', 'updated_by', 'verlock', 'is_deleted', 'deleted_at', 'deleted_by'], 'integer'],
             [['title', 'description', 'content'], 'safe'],
         ];
     }
@@ -43,10 +43,13 @@ class PageSearch extends Page
             'page_type_id' => $this->page_type_id,
             'sequence' => $this->sequence,
             'view_counter' => $this->view_counter,
-            'create_time' => $this->create_time,
-            'update_time' => $this->update_time,
-            'create_by' => $this->create_by,
-            'update_by' => $this->update_by,
+            'created_at' => $this->created_at,
+            'updated_at' => $this->updated_at,
+            'created_by' => $this->created_by,
+            'updated_by' => $this->updated_by,
+            'is_deleted' => $this->is_deleted,
+            'deleted_at' => $this->deleted_at,
+            'deleted_by' => $this->deleted_by,
             'verlock' => $this->verlock,
         ]);
 

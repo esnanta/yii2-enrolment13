@@ -25,7 +25,7 @@ class CategoryController extends Controller
         $dataProvider->pagination->pageSize = 10;
         $dataProvider->setSort([
             'defaultOrder' => [
-                'create_time' => SORT_DESC,
+                'created_at' => SORT_DESC,
             ]
         ]);
 

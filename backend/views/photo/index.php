@@ -65,10 +65,10 @@ $this->params['breadcrumbs'][] = $this->title;
 //            'thumb', 
 //            'size', 
 //            'mime_type', 
-//            'create_time:datetime', 
-//            'update_time:datetime', 
-//            'create_by', 
-//            'update_by', 
+//            'created_at:datetime', 
+//            'updated_at:datetime', 
+//            'created_by', 
+//            'updated_by', 
 
             [
                 'class' => 'common\widgets\ActionColumn',

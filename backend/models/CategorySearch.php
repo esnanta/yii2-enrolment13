@@ -15,7 +15,7 @@ class CategorySearch extends Category
     public function rules()
     {
         return [
-            [['id', 'sequence', 'time_line', 'create_time', 'update_time', 'create_by', 'update_by'], 'integer'],
+            [['sequence', 'time_line', 'created_at', 'updated_at', 'created_by', 'updated_by', 'is_deleted', 'deleted_at', 'deleted_by', 'verlock'], 'integer'],
             [['title', 'label', 'description'], 'safe'],
         ];
     }
@@ -42,10 +42,13 @@ class CategorySearch extends Category
             'id' => $this->id,
             'sequence' => $this->sequence,
             'time_line' => $this->time_line,
-            'create_time' => $this->create_time,
-            'update_time' => $this->update_time,
-            'create_by' => $this->create_by,
-            'update_by' => $this->update_by,
+            'created_at' => $this->created_at,
+            'updated_at' => $this->updated_at,
+            'created_by' => $this->created_by,
+            'updated_by' => $this->updated_by,
+            'is_deleted' => $this->is_deleted,
+            'deleted_at' => $this->deleted_at,
+            'deleted_by' => $this->deleted_by,
         ]);
 
         $query->andFilterWhere(['like', 'title', $this->title])

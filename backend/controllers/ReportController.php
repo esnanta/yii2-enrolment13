@@ -103,7 +103,7 @@ class ReportController extends Controller
                 $cellValues = [
                     ($i+1), 
                     $recordModel->record_number,
-                    Yii::$app->formatter->format($recordModel->create_time, 'date'),
+                    Yii::$app->formatter->format($recordModel->created_at, 'date'),
                     $recordModel->title,
                     $recordModel->nick_name,
                     $recordModel->identity_number,

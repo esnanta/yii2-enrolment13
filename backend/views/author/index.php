@@ -28,11 +28,14 @@ $this->params['breadcrumbs'][] = $this->title;
             ['class' => 'yii\grid\SerialColumn'],
             'title',
             'email',
-            'description:ntext',
-//            'create_time:datetime',
-//            'update_time:datetime', 
-//            'create_by', 
-//            'update_by', 
+            [
+                'attribute'=>'description', 
+                'format'=>'html',
+            ],            
+//            'created_at:datetime',
+//            'updated_at:datetime', 
+//            'created_by', 
+//            'updated_by', 
 
             [
                 'class' => 'common\widgets\ActionColumn',

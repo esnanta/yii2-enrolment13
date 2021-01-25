@@ -47,10 +47,10 @@ use yii\behaviors\BlameableBehavior;
  * @property integer $date_approval
  * @property integer $approved_by
  * @property string $description
- * @property integer $create_time
- * @property integer $update_time
- * @property integer $create_by
- * @property integer $update_by
+ * @property integer $created_at
+ * @property integer $updated_at
+ * @property integer $created_by
+ * @property integer $updated_by
  * @property integer $verlock
  *
  * @property \backend\models\Citizenship $citizenship
@@ -93,7 +93,7 @@ class Applicant extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['user_id', 'gender_status', 'date_birth', 'religion_id', 'citizenship_id', 'blood_type', 'height', 'weight', 'number_of_sibling', 'number_of_dependent', 'number_of_step_sibling', 'birth_order', 'child_status', 'final_status', 'date_final', 'approval_status', 'date_approval', 'approved_by', 'create_time', 'update_time', 'create_by', 'update_by', 'verlock'], 'integer'],
+            [['user_id', 'gender_status', 'date_birth', 'religion_id', 'citizenship_id', 'blood_type', 'height', 'weight', 'number_of_sibling', 'number_of_dependent', 'number_of_step_sibling', 'birth_order', 'child_status', 'final_status', 'date_final', 'approval_status', 'date_approval', 'approved_by', 'created_at', 'updated_at', 'created_by', 'updated_by', 'verlock'], 'integer'],
             [['hobby', 'illness', 'disability', 'description'], 'string'],
             [['record_number'], 'string', 'max' => 15],
             [['identity_number', 'birth_place', 'address_street', 'address_village', 'address_sub_district', 'address_city', 'address_province', 'phone_number'], 'string', 'max' => 50],
@@ -166,10 +166,10 @@ class Applicant extends \yii\db\ActiveRecord
             'date_approval' => 'Date Approval',
             'approved_by' => 'Approved By',
             'description' => 'Description',
-            'create_time' => 'Create Time',
-            'update_time' => 'Update Time',
-            'create_by' => 'Create By',
-            'update_by' => 'Update By',
+            'created_at' => 'Create Time',
+            'updated_at' => 'Update Time',
+            'created_by' => 'Create By',
+            'updated_by' => 'Update By',
             'verlock' => 'Verlock',
         ];
     }
@@ -255,14 +255,14 @@ class Applicant extends \yii\db\ActiveRecord
         return [
             'timestamp' => [
                 'class' => TimestampBehavior::className(),
-                'createdAtAttribute' => 'create_time',
-                'updatedAtAttribute' => 'update_time',
+                'createdAtAttribute' => 'created_at',
+                'updatedAtAttribute' => 'updated_at',
                 'value' => new \yii\db\Expression('NOW()'),
             ],
             'blameable' => [
                 'class' => BlameableBehavior::className(),
-                'createdByAttribute' => 'create_by',
-                'updatedByAttribute' => 'update_by',
+                'createdByAttribute' => 'created_by',
+                'updatedByAttribute' => 'updated_by',
             ],
         ];
     }

@@ -24,6 +24,7 @@ $this->title = Yii::t('user', 'Sign in');
 //$this->params['breadcrumbs'][] = $this->title;
 
 $forgotPassword = Html::a('Forgot password?', ['/user/recovery/request']);
+$frontend = Yii::$app->urlManager->createUrl('./../../frontend/web/site/index');
 ?>
 
 <?= $this->render('/_alert', ['module' => Yii::$app->getModule('user')]) ?>
@@ -37,7 +38,7 @@ $forgotPassword = Html::a('Forgot password?', ['/user/recovery/request']);
                 $tmpHome    = Html::a('<i class="fa fa-home"></i> Home ', ['site/index'], ['class' => 'logo']);
                 $home    = str_replace('user/', '', $tmpHome);
             ?>
-            <b><?= str_replace('admin/', '', $home) ?></b>            
+            <b><?= str_replace('admin/', '', $home) ?></b>      
         </div>
         
         <!-- /.login-logo -->

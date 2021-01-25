@@ -15,7 +15,7 @@ class CommentSearch extends Comment
     public function rules()
     {
         return [
-            [['id', 'blog_id', 'publish_status', 'create_time', 'update_time', 'create_by', 'update_by'], 'integer'],
+            [['id', 'blog_id', 'publish_status', 'created_at', 'updated_at', 'created_by', 'updated_by'], 'integer'],
             [['title', 'email', 'url', 'content'], 'safe'],
         ];
     }
@@ -28,7 +28,7 @@ class CommentSearch extends Comment
 
     public function search($params)
     {
-        $query = Comment::find()->orderBy(['create_time'=>SORT_DESC]);
+        $query = Comment::find()->orderBy(['created_at'=>SORT_DESC]);
 
         $dataProvider = new ActiveDataProvider([
             'query' => $query,
@@ -42,10 +42,10 @@ class CommentSearch extends Comment
             'id' => $this->id,
             'blog_id' => $this->blog_id,
             'publish_status' => $this->publish_status,
-            'create_time' => $this->create_time,
-            'update_time' => $this->update_time,
-            'create_by' => $this->create_by,
-            'update_by' => $this->update_by,
+            'created_at' => $this->created_at,
+            'updated_at' => $this->updated_at,
+            'created_by' => $this->created_by,
+            'updated_by' => $this->updated_by,
         ]);
 
         $query->andFilterWhere(['like', 'title', $this->title])

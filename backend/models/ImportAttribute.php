@@ -36,7 +36,7 @@ class ImportAttribute extends BaseImportAttribute
     {
         return array_replace_recursive(parent::rules(),
 	    [
-            [['import_data_id', 'column_index', 'conversion', 'create_time', 'update_time', 'create_by', 'update_by', 'verlock'], 'integer'],
+            [['import_data_id', 'column_index', 'conversion', 'created_at', 'updated_at', 'created_by', 'updated_by', 'verlock'], 'integer'],
             [['description'], 'string'],
             [['title'], 'string', 'max' => 100],
             [['verlock'], 'default', 'value' => '0'],
@@ -84,14 +84,14 @@ class ImportAttribute extends BaseImportAttribute
         return [
             [
                 'class' => BlameableBehavior::className(),
-                'createdByAttribute' => 'create_by',
-                'updatedByAttribute' => 'update_by',
+                'createdByAttribute' => 'created_by',
+                'updatedByAttribute' => 'updated_by',
             ],
             'timestamp' => [
                 'class' => TimestampBehavior::className(),
                 'attributes' => [
-                    ActiveRecord::EVENT_BEFORE_INSERT => ['create_time', 'update_time'],
-                    ActiveRecord::EVENT_BEFORE_UPDATE => ['update_time'],
+                    ActiveRecord::EVENT_BEFORE_INSERT => ['created_at', 'updated_at'],
+                    ActiveRecord::EVENT_BEFORE_UPDATE => ['updated_at'],
                 ],
             ],
         ];

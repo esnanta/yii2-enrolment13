@@ -16,7 +16,7 @@ class ThemeDetailSearch extends ThemeDetail
     public function rules()
     {
         return [
-            [['theme_id', 'id'], 'integer'],
+            [['theme_id', 'created_at', 'updated_at', 'created_by', 'updated_by', 'is_deleted', 'deleted_at', 'deleted_by', 'verlock'], 'integer'],
             [['token', 'title', 'content', 'description'], 'safe'],
         ];
     }
@@ -30,8 +30,6 @@ class ThemeDetailSearch extends ThemeDetail
     public function search($params)
     {
         $query = ThemeDetail::find()
-                ->where(['theme_id'=>Theme::getIdByTitle(Yii::$app->params['Theme_Active'])])
-                ->orWhere(['theme_id'=>Theme::getIdByTitle(Yii::$app->params['Theme_Global'])])
                 ->orderBy(['token' => SORT_ASC]);
 
         $dataProvider = new ActiveDataProvider([

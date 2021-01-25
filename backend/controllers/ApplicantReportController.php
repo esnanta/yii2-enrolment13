@@ -133,7 +133,7 @@ class ApplicantReportController extends Controller
                 
                 $row_data[0] = ($i+1);
                 $row_data[1] = $recordModel->record_number;
-                $row_data[2] = Yii::$app->formatter->format($recordModel->create_time, 'date');
+                $row_data[2] = Yii::$app->formatter->format($recordModel->created_at, 'date');
                 $row_data[3] = $recordModel->title;
                 $row_data[4] = "'".$recordModel->identity_number;
                 $row_data[5] = (!empty($recordModel->gender_status)) ? 

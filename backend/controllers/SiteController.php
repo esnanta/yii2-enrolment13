@@ -107,8 +107,8 @@ class SiteController extends Controller
                     'pagesize' => 8,
             ],  
             'sort' => [
-                'attributes' => ['create_time'],
-                'defaultOrder' => ['create_time' => 'DESC']
+                'attributes' => ['created_at'],
+                'defaultOrder' => ['created_at' => 'DESC']
             ],               
         ]);        
         

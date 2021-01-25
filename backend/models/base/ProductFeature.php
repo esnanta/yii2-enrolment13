@@ -15,10 +15,10 @@ use yii\behaviors\BlameableBehavior;
  * @property string $title
  * @property integer $sequence
  * @property string $description
- * @property integer $create_time
- * @property integer $update_time
- * @property integer $create_by
- * @property integer $update_by
+ * @property integer $created_at
+ * @property integer $updated_at
+ * @property integer $created_by
+ * @property integer $updated_by
  * @property string $verlock
  *
  * @property \backend\models\Feature $feature
@@ -47,7 +47,7 @@ class ProductFeature extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['product_id', 'feature_id', 'sequence', 'create_time', 'update_time', 'create_by', 'update_by', 'verlock'], 'integer'],
+            [['product_id', 'feature_id', 'sequence', 'created_at', 'updated_at', 'created_by', 'updated_by', 'verlock'], 'integer'],
             [['description'], 'string'],
             [['title'], 'string', 'max' => 100],
             [['verlock'], 'default', 'value' => '0'],
@@ -86,10 +86,10 @@ class ProductFeature extends \yii\db\ActiveRecord
             'title' => 'Title',
             'sequence' => 'Sequence',
             'description' => 'Description',
-            'create_time' => 'Create Time',
-            'update_time' => 'Update Time',
-            'create_by' => 'Create By',
-            'update_by' => 'Update By',
+            'created_at' => 'Create Time',
+            'updated_at' => 'Update Time',
+            'created_by' => 'Create By',
+            'updated_by' => 'Update By',
             'verlock' => 'Verlock',
         ];
     }
@@ -119,13 +119,13 @@ class ProductFeature extends \yii\db\ActiveRecord
         return [
             'timestamp' => [
                 'class' => TimestampBehavior::className(),
-                'createdAtAttribute' => 'create_time',
-                'updatedAtAttribute' => 'update_time',
+                'createdAtAttribute' => 'created_at',
+                'updatedAtAttribute' => 'updated_at',
             ],
             'blameable' => [
                 'class' => BlameableBehavior::className(),
-                'createdByAttribute' => 'create_by',
-                'updatedByAttribute' => 'update_by',
+                'createdByAttribute' => 'created_by',
+                'updatedByAttribute' => 'updated_by',
             ],
         ];
     }

@@ -23,13 +23,14 @@ class Author extends BaseAuthor
     {
         return [
             //TAMBAHAN
-            [['image'], 'file', 'extensions'=>'jpg, gif, png','maxSize' => (100 * 1024), 'tooBig' => 'Limit is 100KB'],                        
+            [['image'], 'file', 'extensions'=>'jpg, gif, png','maxSize' => (500 * 1024), 'tooBig' => 'Limit is 500KB'],                        
             
-            [['user_id', 'create_time', 'update_time', 'create_by', 'update_by', 'verlock'], 'integer'],
+            [['user_id', 'created_at', 'updated_at', 'created_by', 'updated_by', 'is_deleted', 'deleted_at', 'deleted_by', 'verlock'], 'integer'],
             [['address', 'description'], 'string'],
-            [['title', 'email', 'google_plus', 'instagram', 'facebook', 'twitter', 'file_name'], 'string', 'max' => 100],
+            [['title', 'email', 'google_plus', 'instagram', 'facebook', 'twitter'], 'string', 'max' => 200],
+            [['file_name'], 'string', 'max' => 200],
             [['phone_number'], 'string', 'max' => 50],
-            [['verlock'], 'default', 'value' => '0'],
+            [['verlock', 'is_deleted'], 'default', 'value' => '0'],
             [['verlock'], 'mootensai\components\OptimisticLockValidator']
         ];
     }    
@@ -125,14 +126,14 @@ class Author extends BaseAuthor
         return [
             [
                 'class' => BlameableBehavior::className(),
-                'createdByAttribute' => 'create_by',
-                'updatedByAttribute' => 'update_by',
+                'createdByAttribute' => 'created_by',
+                'updatedByAttribute' => 'updated_by',
             ],
             'timestamp' => [
                 'class' => TimestampBehavior::className(),
                 'attributes' => [
-                    ActiveRecord::EVENT_BEFORE_INSERT => ['create_time', 'update_time'],
-                    ActiveRecord::EVENT_BEFORE_UPDATE => ['update_time'],
+                    ActiveRecord::EVENT_BEFORE_INSERT => ['created_at', 'updated_at'],
+                    ActiveRecord::EVENT_BEFORE_UPDATE => ['updated_at'],
                 ],
             ],
         ];

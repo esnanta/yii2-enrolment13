@@ -23,7 +23,7 @@ class ApplicantGradeSearch extends ApplicantGrade
             //TAMBAHAN
             [['applicant_record_number', 'applicant_title'], 'safe'],            
                         
-            [['id', 'applicant_id', 'course_id', 'semester_id', 'create_time', 'update_time', 'create_by', 'update_by', 'verlock'], 'integer'],
+            [['id', 'applicant_id', 'course_id', 'semester_id', 'created_at', 'updated_at', 'created_by', 'updated_by', 'verlock'], 'integer'],
             [['title', 'description'], 'safe'],
             [['grade'], 'number'],
         ];
@@ -37,7 +37,7 @@ class ApplicantGradeSearch extends ApplicantGrade
 
     public function search($params)
     {
-        $query = ApplicantGrade::find()->orderBy(['create_time'=>SORT_DESC]);
+        $query = ApplicantGrade::find()->orderBy(['created_at'=>SORT_DESC]);
 
         $dataProvider = new ActiveDataProvider([
             'query' => $query,
@@ -63,10 +63,10 @@ class ApplicantGradeSearch extends ApplicantGrade
             'tx_applicant_grade.course_id' => $this->course_id,
             'tx_applicant_grade.semester_id' => $this->semester_id,
             'tx_applicant_grade.grade' => $this->grade,
-            'tx_applicant_grade.create_time' => $this->create_time,
-            'tx_applicant_grade.update_time' => $this->update_time,
-            'tx_applicant_grade.create_by' => $this->create_by,
-            'tx_applicant_grade.update_by' => $this->update_by,
+            'tx_applicant_grade.created_at' => $this->created_at,
+            'tx_applicant_grade.updated_at' => $this->updated_at,
+            'tx_applicant_grade.created_by' => $this->created_by,
+            'tx_applicant_grade.updated_by' => $this->updated_by,
             'tx_applicant_grade.verlock' => $this->verlock,
         ]);
 

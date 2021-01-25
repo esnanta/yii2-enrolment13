@@ -20,7 +20,7 @@ class Ranking extends BaseRanking
     public function rules()
     {
         return [
-            [['sequence', 'minimum', 'create_time', 'update_time', 'create_by', 'update_by'], 'integer'],
+            [['sequence', 'minimum', 'created_at', 'updated_at', 'created_by', 'updated_by'], 'integer'],
             [['description'], 'string'],
             [['title'], 'string', 'max' => 100],
             [['verlock'], 'default', 'value' => '0'],
@@ -33,14 +33,14 @@ class Ranking extends BaseRanking
         return [
             [
                 'class' => BlameableBehavior::className(),
-                'createdByAttribute' => 'create_by',
-                'updatedByAttribute' => 'update_by',
+                'createdByAttribute' => 'created_by',
+                'updatedByAttribute' => 'updated_by',
             ],
             'timestamp' => [
                 'class' => TimestampBehavior::className(),
                 'attributes' => [
-                    ActiveRecord::EVENT_BEFORE_INSERT => ['create_time', 'update_time'],
-                    ActiveRecord::EVENT_BEFORE_UPDATE => ['update_time'],
+                    ActiveRecord::EVENT_BEFORE_INSERT => ['created_at', 'updated_at'],
+                    ActiveRecord::EVENT_BEFORE_UPDATE => ['updated_at'],
                 ],
             ],
         ];

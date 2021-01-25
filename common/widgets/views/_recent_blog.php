@@ -20,7 +20,7 @@ use yii\helpers\Html;
         <div class="blog-thumb-desc">
             <h3><?= Html::a(Html::encode($blogModel->title), $blogModel->getUrl()); ?></h3>
             <ul class="blog-thumb-info">
-                <li><?= Yii::$app->formatter->format($blogModel->create_time, 'date'); ?></li>
+                <li><?= Yii::$app->formatter->format($blogModel->created_at, 'date'); ?></li>
                 <li><?= $blogModel->category->title; ?></li>
             </ul>
         </div>

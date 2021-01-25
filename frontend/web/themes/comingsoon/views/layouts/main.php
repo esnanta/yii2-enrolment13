@@ -54,7 +54,7 @@ $blogLatests    = Blog::find()->limit(3)
                     ->where([
                         'publish_status' => $cacheCloud->getLookupToken(Yii::$app->params['LookupToken_Publish']) 
                     ])
-                    ->orderBy(['create_time'=>SORT_DESC])
+                    ->orderBy(['created_at'=>SORT_DESC])
                     ->all();
 
 ComingSoon::register($this);

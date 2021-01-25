@@ -24,22 +24,36 @@ use yii\behaviors\BlameableBehavior;
  * @property integer $view_counter
  * @property double $rating
  * @property integer $date_issued
- * @property integer $create_time
- * @property integer $update_time
- * @property integer $create_by
- * @property integer $update_by
- * @property string $verlock
+ * @property integer $created_at
+ * @property integer $updated_at
+ * @property integer $created_by
+ * @property integer $updated_by
+ * @property integer $is_deleted
+ * @property integer $deleted_by
+ * @property integer $deleted_at
+ * @property integer $verlock
  *
  * @property \backend\models\Author $author
  * @property \backend\models\Category $category
- * @property \backend\models\Lookup $pinnedStatus
- * @property \backend\models\Lookup $publishStatus
- * @property \backend\models\Comment[] $comments
  */
 class Blog extends \yii\db\ActiveRecord
 {
     use \mootensai\relation\RelationTrait;
 
+    private $_rt_softdelete;
+    private $_rt_softrestore;
+
+    public function __construct(){
+        parent::__construct();
+        $this->_rt_softdelete = [
+            'deleted_by' => \Yii::$app->user->id,
+            'deleted_at' => date('Y-m-d H:i:s'),
+        ];
+        $this->_rt_softrestore = [
+            'deleted_by' => 0,
+            'deleted_at' => date('Y-m-d H:i:s'),
+        ];
+    }
 
     /**
     * This function helps \mootensai\relation\RelationTrait runs faster
@@ -49,10 +63,7 @@ class Blog extends \yii\db\ActiveRecord
     {
         return [
             'author',
-            'category',
-            'pinnedStatus',
-            'publishStatus',
-            'comments'
+            'category'
         ];
     }
 
@@ -63,7 +74,7 @@ class Blog extends \yii\db\ActiveRecord
     {
         return [
             [['category_id', 'title', 'content', 'publish_status'], 'required'],
-            [['category_id', 'author_id', 'publish_status', 'pinned_status', 'view_counter', 'date_issued', 'create_time', 'update_time', 'create_by', 'update_by', 'verlock'], 'integer'],
+            [['category_id', 'author_id', 'publish_status', 'pinned_status', 'view_counter', 'date_issued', 'created_at', 'updated_at', 'created_by', 'updated_by', 'is_deleted', 'deleted_by', 'deleted_at', 'verlock'], 'integer'],
             [['content', 'description', 'tags'], 'string'],
             [['rating'], 'number'],
             [['title'], 'string', 'max' => 150],
@@ -114,10 +125,7 @@ class Blog extends \yii\db\ActiveRecord
             'view_counter' => 'View Counter',
             'rating' => 'Rating',
             'date_issued' => 'Date Issued',
-            'create_time' => 'Create Time',
-            'update_time' => 'Update Time',
-            'create_by' => 'Create By',
-            'update_by' => 'Update By',
+            'is_deleted' => 'Is Deleted',
             'verlock' => 'Verlock',
         ];
     }
@@ -137,30 +145,6 @@ class Blog extends \yii\db\ActiveRecord
     {
         return $this->hasOne(\backend\models\Category::className(), ['id' => 'category_id']);
     }
-        
-    /**
-     * @return \yii\db\ActiveQuery
-     */
-    public function getPinnedStatus()
-    {
-        return $this->hasOne(\backend\models\Lookup::className(), ['id' => 'pinned_status']);
-    }
-        
-    /**
-     * @return \yii\db\ActiveQuery
-     */
-    public function getPublishStatus()
-    {
-        return $this->hasOne(\backend\models\Lookup::className(), ['id' => 'publish_status']);
-    }
-        
-    /**
-     * @return \yii\db\ActiveQuery
-     */
-    public function getComments()
-    {
-        return $this->hasMany(\backend\models\Comment::className(), ['blog_id' => 'id']);
-    }
     
     /**
      * @inheritdoc
@@ -171,13 +155,14 @@ class Blog extends \yii\db\ActiveRecord
         return [
             'timestamp' => [
                 'class' => TimestampBehavior::className(),
-                'createdAtAttribute' => 'create_time',
-                'updatedAtAttribute' => 'update_time',
+                'createdAtAttribute' => 'created_at',
+                'updatedAtAttribute' => 'updated_at',
+                'value' => new \yii\db\Expression('NOW()'),
             ],
             'blameable' => [
                 'class' => BlameableBehavior::className(),
-                'createdByAttribute' => 'create_by',
-                'updatedByAttribute' => 'update_by',
+                'createdByAttribute' => 'created_by',
+                'updatedByAttribute' => 'updated_by',
             ],
         ];
     }

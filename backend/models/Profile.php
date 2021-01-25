@@ -80,7 +80,7 @@ class Profile extends \backend\models\base\Profile
         // get the uploaded file instance. for multiple file uploads
         // the following data will return an array (you may need to use
         // getInstances method)
-        $image = UploadedFile::getInstance($this, 'image');
+        $image = UploadedFile::getInstance($this, 'file_name');
 
         // if no image was uploaded abort the upload
         if (empty($image)) {
@@ -124,9 +124,6 @@ class Profile extends \backend\models\base\Profile
         // if deletion successful, reset your file attributes
         $this->file_name = null;
         
-        // $this->title aslinya
-        $this->name = null;
-
         return true;
     }       
 }

@@ -77,8 +77,8 @@ class ProductController extends Controller
                         'pagesize' => 24,
                 ],  
                 'sort' => [
-                    'attributes' => ['create_time'],
-                    'defaultOrder' => ['create_time' => SORT_DESC]
+                    'attributes' => ['created_at'],
+                    'defaultOrder' => ['created_at' => SORT_DESC]
                 ],               
             ]);         
 
@@ -88,8 +88,8 @@ class ProductController extends Controller
                         'pagesize' => 24,
                 ],  
                 'sort' => [
-                    'attributes' => ['create_time'],
-                    'defaultOrder' => ['create_time' => SORT_DESC]
+                    'attributes' => ['created_at'],
+                    'defaultOrder' => ['created_at' => SORT_DESC]
                 ],               
             ]);         
 

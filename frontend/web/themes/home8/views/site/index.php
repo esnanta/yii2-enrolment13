@@ -18,14 +18,14 @@ $contentCallAction  = ThemeDetail::getByToken('601');
 $blogLatests = Blog::find()->limit(3)
     ->where([
         'publish_status' => Lookup::getId(Yii::$app->params['LookupToken_Publish'])])
-    ->orderBy(['create_time'=>SORT_DESC])
+    ->orderBy(['created_at'=>SORT_DESC])
     ->all();                        
                    
 $blogPinned = Blog::find()
     ->where([
         'publish_status' => Lookup::getId(Yii::$app->params['LookupToken_Publish']),
         'pinned_status' => Lookup::getId(Yii::$app->params['LookupToken_YES'])])
-    ->orderBy(['create_time'=>SORT_DESC])
+    ->orderBy(['created_at'=>SORT_DESC])
     ->one();
 
 $unset      = '#NA';
@@ -237,7 +237,7 @@ $unset      = '#NA';
                                 <h4><?=Html::a($blogInfoModel->title, $blogInfoModel->getUrl());?></h4>
                                 <p><?= strip_tags($blogInfoModel->readMore()).' '.$blogInfoModel->getLabel();?></p>
                                 <p>
-                                    <span style="float:left"><small><i class="fa fa-calendar"></i> <?= Yii::$app->formatter->format($blogInfoModel->create_time, 'date');?></small></span>
+                                    <span style="float:left"><small><i class="fa fa-calendar"></i> <?= Yii::$app->formatter->format($blogInfoModel->created_at, 'date');?></small></span>
                                     <span style="float:right"><?= Html::a('<i class="fa fa-angle-double-right"></i> read more', $blogInfoModel->getUrl());?></span>
                                 </p>
                             </div>

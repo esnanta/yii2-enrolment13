@@ -23,7 +23,7 @@ class ApplicantDocumentSearch extends ApplicantDocument
             //TAMBAHAN
             [['applicant_record_number', 'applicant_title'], 'safe'],            
             
-            [['id', 'applicant_id', 'quantity', 'document_id', 'document_status', 'create_time', 'update_time', 'create_by', 'update_by', 'verlock'], 'integer'],
+            [['id', 'applicant_id', 'quantity', 'document_id', 'document_status', 'created_at', 'updated_at', 'created_by', 'updated_by', 'verlock'], 'integer'],
             [['title', 'file_name', 'description'], 'safe'],
         ];
     }
@@ -36,7 +36,7 @@ class ApplicantDocumentSearch extends ApplicantDocument
 
     public function search($params)
     {
-        $query = ApplicantDocument::find()->orderBy(['create_time'=>SORT_DESC]);
+        $query = ApplicantDocument::find()->orderBy(['created_at'=>SORT_DESC]);
 
         $dataProvider = new ActiveDataProvider([
             'query' => $query,
@@ -62,10 +62,10 @@ class ApplicantDocumentSearch extends ApplicantDocument
             'tx_applicant_document.quantity' => $this->quantity,
             'tx_applicant_document.document_id' => $this->document_id,
             'tx_applicant_document.document_status' => $this->document_status,
-            'tx_applicant_document.create_time' => $this->create_time,
-            'tx_applicant_document.update_time' => $this->update_time,
-            'tx_applicant_document.create_by' => $this->create_by,
-            'tx_applicant_document.update_by' => $this->update_by,
+            'tx_applicant_document.created_at' => $this->created_at,
+            'tx_applicant_document.updated_at' => $this->updated_at,
+            'tx_applicant_document.created_by' => $this->created_by,
+            'tx_applicant_document.updated_by' => $this->updated_by,
             'tx_applicant_document.verlock' => $this->verlock,
         ]);
 

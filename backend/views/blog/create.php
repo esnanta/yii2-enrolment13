@@ -29,9 +29,7 @@ $this->params['breadcrumbs'][] = $this->title;
                 'model' => $model,
                 'tagList'=>$tagList,
                 'authorList'=>$authorList,
-                'categoryList'=>$categoryList,
-                'publishList'=>$publishList,
-                'pinnedList'=>$pinnedList,                 
+                'categoryList'=>$categoryList,              
             ]) 
             ?>
 

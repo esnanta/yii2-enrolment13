@@ -31,7 +31,7 @@ $unset = '#NA';
             <ul class="list-inline posted-info">
                 <li><?= (empty($model->author_id)) ? $unset: Html::a($model->author->title, $model->author->getUrl(), ['class' => '']);?></li>
                 <li><?=$model->category->title;?></li>
-                <li>Posted <?= Yii::$app->formatter->format($model->create_time, 'date');?></li>
+                <li>Posted <?= Yii::$app->formatter->format($model->created_at, 'date');?></li>
             </ul>
             <h2><?= Html::a($model->title, $model->getUrl()); ?></h2>
             <p><?= strip_tags($model->readMore(250));?></p>

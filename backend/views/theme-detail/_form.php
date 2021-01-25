@@ -65,7 +65,7 @@ use kartik\select2\Select2;
             'form' => $form,
             'columns' => 1,
             'attributes' => [                
-                'content' => ['type' => Form::INPUT_TEXT, 'options' => ['placeholder' => 'Enter Content...', 'maxlength' => 500]],
+                'content' => ['type' => Form::INPUT_TEXTAREA, 'options' => ['placeholder' => 'Enter Content...', 'maxlength' => 500]],
             ]
     
         ]);
