@@ -84,7 +84,7 @@ LawyerAsset::register($this);
                                 </li>
                                 <li class="nav-item g-mr-15--lg g-mb-7 g-mb-0--lg">
                                     <?php
-                                        $blog = Html::a('Informasi', ['site/index'], ['class' => 'nav-link p-0']);
+                                        $blog = Html::a('Informasi', ['blog/index'], ['class' => 'nav-link p-0']);
                                         echo str_replace('user/', '', $blog);
                                     ?>
                                 </li>                                

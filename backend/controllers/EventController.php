@@ -27,7 +27,31 @@ class EventController extends Controller
             ],
         ];
     }
+    
+    public function actions() {
 
+        return [
+            'browse-images' => [
+                'class' => 'backend\editor\BrowseAction',
+                'quality' => 100,
+                'maxWidth' => 900,
+                'maxHeight' => 900,
+                'useHash' => true,
+                'url' => '@web/uploads/event/',
+                'path' => '@backend/web/uploads/event/',
+            ],
+            'upload-images' => [
+                'class' => 'backend\editor\UploadAction',
+                'quality' => 100,
+                'maxWidth' => 900,
+                'maxHeight' => 900,
+                'useHash' => true,
+                'url' => '@web/uploads/event/',
+                'path' => '@backend/web/uploads/event/',
+            ],
+        ];
+    }
+    
     /**
      * Lists all Event models.
      * @return mixed

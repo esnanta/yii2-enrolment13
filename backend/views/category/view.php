@@ -49,7 +49,7 @@ $create = Html::a('<i class="glyphicon glyphicon-plus"></i>', ['create'], ['clas
             [
                 'attribute'=>'time_line', 
                 'format'=>'html',
-                'value'=>(!empty($model->time_line)) ? $model->timeLine->getLabel():'',
+                'value'=>(!empty($model->time_line)) ? $model->getOneTimeLine($model->time_line):'',
                 'type'=>DetailView::INPUT_SELECT2, 
                 'options' => ['id' => 'time_line', 'prompt' => '', 'disabled'=>false],
                 'items' => $dataList,

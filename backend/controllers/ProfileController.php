@@ -5,7 +5,6 @@ namespace backend\controllers;
 use Yii;
 use backend\models\User;
 use backend\models\Profile;
-use backend\models\ProfileSearch;
 use backend\models\AuthAssignment;
 use common\helper\Helper;
 use yii\web\Controller;
@@ -13,12 +12,15 @@ use yii\web\NotFoundHttpException;
 use yii\web\ForbiddenHttpException;
 use yii\filters\VerbFilter;
 use yii\helpers\ArrayHelper; // load classes
-
+use yii\helpers\FileHelper;
 /**
  * ProfileController implements the CRUD actions for Profile model.
  */
 class ProfileController extends Controller
 {
+    
+    public static $pathTmpCrop='/uploads/tmp';
+    
     public function behaviors()
     {
         return [
@@ -30,7 +32,27 @@ class ProfileController extends Controller
             ],
         ];
     }
-
+    
+    public function actions()
+    {
+        $directory = str_replace('frontend', 'backend', Yii::getAlias('@webroot')) . self::$pathTmpCrop;
+        if (!is_dir($directory)) {
+            FileHelper::createDirectory($directory, $mode = 0777);      
+        }
+        
+        return [
+            'avatar' => [
+                'class' => 'developit\jcrop\actions\Upload',
+                'url' => Yii::$app->urlManager->baseUrl.self::$pathTmpCrop,
+                'path' => Yii::getAlias('@webroot').self::$pathTmpCrop,
+                'name' => Yii::$app->security->generateRandomString(),   
+                'width'=> '400',
+                'height'=> '400' ,    
+                'maxSize'=> 4097152,          
+            ]
+        ];
+    }
+    
     /**
      * Lists all Profile models.
      * @return mixed
@@ -149,37 +171,29 @@ class ProfileController extends Controller
     {
         if(Yii::$app->user->can('update-profile')){
             $model = $this->findModel($id);
-            $dataList=ArrayHelper::map(User::find()->asArray()->all(), 'id','username');
 
             $oldFile = $model->getImageFile();
-            $oldAvatar = $model->file_name;
-            $oldFileName = $model->name;
 
             if ($model->load(Yii::$app->request->post())) {
-                // process uploaded image file instance
-                $image = $model->uploadImage();
 
-                // revert back if no valid file instance uploaded
-                if ($image === false) {
-                    $model->file_name = $oldAvatar;
-                    $model->name = $oldFileName;
-                }
-
+                $urlTmpCrop = Yii::$app->urlManager->baseUrl.self::$pathTmpCrop;
+                $model->file_name = str_replace($urlTmpCrop, '', $model->file_name);
+                $model->file_name = substr($model->file_name, 0, strpos($model->file_name, "?"));    
+                
                 if ($model->save()) {
-                    // upload only if valid uploaded file instance found
-                    if ($image !== false) { // delete old and overwrite
-                        file_exists($oldFile) ? unlink($oldFile) : '' ;
-                        $path = $model->getImageFile();
-                        $image->saveAs($path);
-                    }
+                    //DELETE FILE LAMA
+                    file_exists($oldFile) ? unlink($oldFile) : '' ;
+                    //PINDAHIN DATA DARI TMP KE DIREKTORI MODEL
+                    rename(Yii::getAlias('@webroot').self::$pathTmpCrop.$model->file_name, $model->getImageFile());
                     return $this->redirect(['view', 'id'=>$model->user_id]);
-                } else {
+                }
+                
+                else {
                     // error in saving model
                 }
             }
             return $this->render('update', [
                 'model'=>$model,
-                'dataList'=>$dataList
             ]);            
         }
         else{

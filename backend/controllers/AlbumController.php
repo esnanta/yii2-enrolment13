@@ -7,11 +7,9 @@ use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\web\ForbiddenHttpException;
 use yii\filters\VerbFilter;
-use yii\helpers\ArrayHelper; // load classes
 
 use backend\models\Album;
 use backend\models\AlbumSearch;
-use backend\models\Lookup;
 use backend\models\Photo;
 
 use common\helper\Helper;
@@ -44,7 +42,7 @@ class AlbumController extends Controller
         if(Yii::$app->user->can('index-album')){
             $searchModel = new AlbumSearch;
             $dataProvider = $searchModel->search(Yii::$app->request->getQueryParams());
-            $dataList=ArrayHelper::map(Lookup::find()->where(['category' =>  Yii::$app->params['LookupCategory_PrivatePublic']])->asArray()->all(), 'id','title');
+            $dataList=Album::getArrayAlbumType();
 
             return $this->render('index', [
                 'dataProvider' => $dataProvider,
@@ -69,7 +67,7 @@ class AlbumController extends Controller
             $model = $this->findModel($id);
             $photos = Photo::find()->where(['album_id'=>$model->id])->orderBy(['created_at'=>SORT_DESC])->all();
             
-            $dataList=ArrayHelper::map(Lookup::find()->where(['category' => Yii::$app->params['LookupCategory_PrivatePublic']])->asArray()->all(), 'id','title');
+            $dataList=Album::getArrayAlbumType();
 
             if ($model->load(Yii::$app->request->post()) && $model->save()) {
                 return $this->redirect(['view', 'id' => $model->id]);
@@ -95,7 +93,7 @@ class AlbumController extends Controller
     {
         if(Yii::$app->user->can('create-album')){
             $model = new Album;
-            $dataList=ArrayHelper::map(Lookup::find()->where(['category' => Yii::$app->params['LookupCategory_PrivatePublic']])->asArray()->all(), 'id','title');
+            $dataList=Album::getArrayAlbumType();
 
             try {
 
@@ -129,7 +127,7 @@ class AlbumController extends Controller
     {
         if(Yii::$app->user->can('update-album')){
             $model = $this->findModel($id);
-            $dataList=ArrayHelper::map(Lookup::find()->where(['category' => Yii::$app->params['LookupCategory_PrivatePublic']])->asArray()->all(), 'id','title');
+            $dataList=Album::getArrayAlbumType();
 
             try {
                 if ($model->load(Yii::$app->request->post()) && $model->save()) {

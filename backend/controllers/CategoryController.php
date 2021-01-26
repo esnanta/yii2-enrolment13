@@ -7,11 +7,9 @@ use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\web\ForbiddenHttpException;
 use yii\filters\VerbFilter;
-use yii\helpers\ArrayHelper; 
 
 use backend\models\Category;
 use backend\models\CategorySearch;
-use backend\models\Lookup;
 
 use common\helper\Helper;
 /**
@@ -19,6 +17,16 @@ use common\helper\Helper;
  */
 class CategoryController extends Controller
 {
+    
+    private $labelList=[
+            'primary'   =>'primary',    'lightred'      =>'lightred',   'darkred'   =>'darkred',
+            'blue'      =>'blue',       'indigo'        =>'indigo',     'purple'    =>'purple',
+            'darkpurple'=>'darkpurple', 'pink'          =>'pink',
+            'orange'    =>'orange',     'deeporange'    =>'deeporange',
+            'aqua'      =>'aqua',       'yellow'        =>'yellow',     'cyan'      =>'cyan',
+            'teal'      =>'teal',       'brown'         =>'brown',      'bluegray'  =>'bluegray',
+            'black'     =>'black'];    
+
     public function behaviors()
     {
         return [
@@ -40,7 +48,7 @@ class CategoryController extends Controller
         if(Yii::$app->user->can('index-category')){
             $searchModel = new CategorySearch;
             $dataProvider = $searchModel->search(Yii::$app->request->getQueryParams());
-            $dataList=ArrayHelper::map(Lookup::find()->where(['category' =>  Yii::$app->params['LookupCategory_YesNo']])->asArray()->all(), 'id','title');
+            $dataList = Category::getArrayTimeLine();
             
             return $this->render('index', [
                 'dataProvider' => $dataProvider,
@@ -63,14 +71,15 @@ class CategoryController extends Controller
     {
         if(Yii::$app->user->can('view-category')){
             $model = $this->findModel($id);
-            $dataList=ArrayHelper::map(Lookup::find()->where(['category' =>  Yii::$app->params['LookupCategory_YesNo']])->asArray()->all(), 'id','title');
+            $dataList=Category::getArrayTimeLine();
             
             if ($model->load(Yii::$app->request->post()) && $model->save()) {
                 return $this->redirect(['view', 'id' => $model->id]);
             } else {
                 return $this->render('view', [
                     'model' => $model,
-                    'dataList'=>$dataList
+                    'dataList'=>$dataList,
+                    'labelList'=>$this->labelList
                 ]);
             }         
         }
@@ -90,14 +99,15 @@ class CategoryController extends Controller
     {
         if(Yii::$app->user->can('create-category')){
             $model = new Category;
-            $dataList=ArrayHelper::map(Lookup::find()->where(['category' =>  Yii::$app->params['LookupCategory_YesNo']])->asArray()->all(), 'id','title');
+            $dataList=Category::getArrayTimeLine();
             
             if ($model->load(Yii::$app->request->post()) && $model->save()) {
                 return $this->redirect(['view', 'id' => $model->id]);
             } else {
                 return $this->render('create', [
                     'model' => $model,
-                    'dataList'=>$dataList
+                    'dataList'=>$dataList,
+                    'labelList'=>$this->labelList
                 ]);
             }           
         }
@@ -118,7 +128,7 @@ class CategoryController extends Controller
     {
         if(Yii::$app->user->can('update-category')){
             $model = $this->findModel($id);
-            $dataList=ArrayHelper::map(Lookup::find()->where(['category' =>  Yii::$app->params['LookupCategory_YesNo']])->asArray()->all(), 'id','title');
+            $dataList=Category::getArrayTimeLine();
             
             if ($model->load(Yii::$app->request->post()) && $model->save()) {
                 return $this->redirect(['view', 'id' => $model->id]);

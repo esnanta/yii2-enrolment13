@@ -52,11 +52,13 @@ CREATE TABLE `tx_album` (
   `updated_at` int(11) DEFAULT NULL,
   `created_by` int(11) DEFAULT NULL,
   `updated_by` int(11) DEFAULT NULL,
+  `is_deleted` int(11) DEFAULT NULL,
+  `deleted_at` int(11) DEFAULT NULL,
+  `deleted_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `album_name_UNIQUE` (`title`),
-  KEY `FK_tx_album_type` (`album_type`),
-  CONSTRAINT `FK_tx_album_type` FOREIGN KEY (`album_type`) REFERENCES `tx_lookup` (`id`)
+  KEY `FK_tx_album_type` (`album_type`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
 /*Data for the table `tx_album` */
@@ -358,6 +360,9 @@ CREATE TABLE `tx_archive` (
   `updated_at` int(11) DEFAULT NULL,
   `created_by` int(11) DEFAULT NULL,
   `updated_by` int(11) DEFAULT NULL,
+  `is_deleted` int(11) DEFAULT NULL,
+  `deleted_at` int(11) DEFAULT NULL,
+  `deleted_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8;
@@ -376,6 +381,9 @@ CREATE TABLE `tx_area` (
   `updated_at` int(11) DEFAULT NULL,
   `created_by` int(11) DEFAULT NULL,
   `updated_by` int(11) DEFAULT NULL,
+  `is_deleted` int(11) DEFAULT NULL,
+  `deleted_at` int(11) DEFAULT NULL,
+  `deleted_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
@@ -997,6 +1005,9 @@ CREATE TABLE `tx_author` (
   `updated_at` int(11) DEFAULT NULL,
   `created_by` int(11) DEFAULT NULL,
   `updated_by` int(11) DEFAULT NULL,
+  `is_deleted` int(11) DEFAULT NULL,
+  `deleted_at` int(11) DEFAULT NULL,
+  `deleted_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `FK_tx_author_user` (`user_id`),
@@ -1029,6 +1040,9 @@ CREATE TABLE `tx_blog` (
   `updated_at` int(11) DEFAULT NULL,
   `created_by` int(11) DEFAULT NULL,
   `updated_by` int(11) DEFAULT NULL,
+  `is_deleted` int(11) DEFAULT NULL,
+  `deleted_at` int(11) DEFAULT NULL,
+  `deleted_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `FK_tx_blog_author` (`author_id`),
@@ -1036,9 +1050,7 @@ CREATE TABLE `tx_blog` (
   KEY `FK_tx_blog_publish` (`publish_status`),
   KEY `FK_tx_blog_pinned` (`pinned_status`),
   CONSTRAINT `FK_tx_blog_author` FOREIGN KEY (`author_id`) REFERENCES `tx_author` (`id`),
-  CONSTRAINT `FK_tx_blog_category` FOREIGN KEY (`category_id`) REFERENCES `tx_category` (`id`),
-  CONSTRAINT `FK_tx_blog_pinned` FOREIGN KEY (`pinned_status`) REFERENCES `tx_lookup` (`id`),
-  CONSTRAINT `FK_tx_blog_publish` FOREIGN KEY (`publish_status`) REFERENCES `tx_lookup` (`id`)
+  CONSTRAINT `FK_tx_blog_category` FOREIGN KEY (`category_id`) REFERENCES `tx_category` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
 /*Data for the table `tx_blog` */
@@ -1058,17 +1070,19 @@ CREATE TABLE `tx_category` (
   `updated_at` int(11) DEFAULT NULL,
   `created_by` int(11) DEFAULT NULL,
   `updated_by` int(11) DEFAULT NULL,
+  `is_deleted` int(11) DEFAULT NULL,
+  `deleted_at` int(11) DEFAULT NULL,
+  `deleted_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `category_name_UNIQUE` (`title`),
-  KEY `FK_tx_category_time_line` (`time_line`),
-  CONSTRAINT `FK_tx_category_time_line` FOREIGN KEY (`time_line`) REFERENCES `tx_lookup` (`id`)
+  KEY `FK_tx_category_time_line` (`time_line`)
 ) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8;
 
 /*Data for the table `tx_category` */
 
-insert  into `tx_category`(`id`,`title`,`label`,`sequence`,`description`,`time_line`,`created_at`,`updated_at`,`created_by`,`updated_by`,`verlock`) values 
-(1,'Informasi',NULL,1,'-',2,1527784489,1551601193,1,1,5);
+insert  into `tx_category`(`id`,`title`,`label`,`sequence`,`description`,`time_line`,`created_at`,`updated_at`,`created_by`,`updated_by`,`is_deleted`,`deleted_at`,`deleted_by`,`verlock`) values 
+(1,'Informasi',NULL,1,'-',2,1527784489,1551601193,1,1,NULL,NULL,NULL,5);
 
 /*Table structure for table `tx_citizenship` */
 
@@ -1132,6 +1146,9 @@ CREATE TABLE `tx_counter` (
   `updated_at` int(11) DEFAULT NULL,
   `created_by` int(11) DEFAULT NULL,
   `updated_by` int(11) DEFAULT NULL,
+  `is_deleted` int(11) DEFAULT NULL,
+  `deleted_at` int(11) DEFAULT NULL,
+  `deleted_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8;
@@ -1177,13 +1194,16 @@ CREATE TABLE `tx_customer` (
   `title` varchar(50) DEFAULT NULL,
   `gender_status` int(11) DEFAULT NULL,
   `address` tinytext DEFAULT NULL,
-  `phone` varchar(50) DEFAULT NULL,
+  `phone_number` varchar(50) DEFAULT NULL,
   `date_issued` int(11) DEFAULT NULL,
   `description` tinytext DEFAULT NULL,
   `created_at` int(11) DEFAULT NULL,
   `updated_at` int(11) DEFAULT NULL,
   `created_by` int(11) DEFAULT NULL,
   `updated_by` int(11) DEFAULT NULL,
+  `is_deleted` int(11) DEFAULT NULL,
+  `deleted_at` int(11) DEFAULT NULL,
+  `deleted_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `customer_number_UNIQUE` (`customer_number`),
@@ -1191,7 +1211,6 @@ CREATE TABLE `tx_customer` (
   KEY `FK_tx_customer_village` (`village_id`),
   KEY `FK_tx_customer_gender_lookup` (`gender_status`),
   CONSTRAINT `FK_tx_customer_area` FOREIGN KEY (`area_id`) REFERENCES `tx_area` (`id`),
-  CONSTRAINT `FK_tx_customer_gender` FOREIGN KEY (`gender_status`) REFERENCES `tx_lookup` (`id`),
   CONSTRAINT `FK_tx_customer_village` FOREIGN KEY (`village_id`) REFERENCES `tx_village` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 
@@ -1282,6 +1301,9 @@ CREATE TABLE `tx_employment` (
   `updated_at` int(11) DEFAULT NULL,
   `created_by` int(11) DEFAULT NULL,
   `updated_by` int(11) DEFAULT NULL,
+  `is_deleted` int(11) DEFAULT NULL,
+  `deleted_at` int(11) DEFAULT NULL,
+  `deleted_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `job_title_name_UNIQUE` (`title`)
@@ -1289,10 +1311,10 @@ CREATE TABLE `tx_employment` (
 
 /*Data for the table `tx_employment` */
 
-insert  into `tx_employment`(`id`,`title`,`description`,`sequence`,`created_at`,`updated_at`,`created_by`,`updated_by`,`verlock`) values 
-(2,'Administrasi','-',NULL,1441114705,1441114705,1,NULL,0),
-(3,'Guru','-',NULL,1441114738,1441114738,1,NULL,0),
-(4,'Siswa','-',NULL,1441638718,1441638718,1,NULL,0);
+insert  into `tx_employment`(`id`,`title`,`description`,`sequence`,`created_at`,`updated_at`,`created_by`,`updated_by`,`is_deleted`,`deleted_at`,`deleted_by`,`verlock`) values 
+(2,'Administrasi','-',NULL,1441114705,1441114705,1,NULL,NULL,NULL,NULL,0),
+(3,'Guru','-',NULL,1441114738,1441114738,1,NULL,NULL,NULL,NULL,0),
+(4,'Siswa','-',NULL,1441638718,1441638718,1,NULL,NULL,NULL,NULL,0);
 
 /*Table structure for table `tx_event` */
 
@@ -1304,11 +1326,16 @@ CREATE TABLE `tx_event` (
   `date_start` int(11) DEFAULT NULL,
   `date_end` int(11) DEFAULT NULL,
   `location` tinytext DEFAULT NULL,
+  `content` text DEFAULT NULL,
+  `view_counter` int(11) DEFAULT NULL,
   `description` text DEFAULT NULL,
   `created_at` int(11) DEFAULT NULL,
   `updated_at` int(11) DEFAULT NULL,
   `created_by` int(11) DEFAULT NULL,
   `updated_by` int(11) DEFAULT NULL,
+  `is_deleted` int(11) DEFAULT NULL,
+  `deleted_at` int(11) DEFAULT NULL,
+  `deleted_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8;
@@ -1330,6 +1357,9 @@ CREATE TABLE `tx_feature` (
   `updated_at` int(11) DEFAULT NULL,
   `created_by` int(11) DEFAULT NULL,
   `updated_by` int(11) DEFAULT NULL,
+  `is_deleted` int(11) DEFAULT NULL,
+  `deleted_at` int(11) DEFAULT NULL,
+  `deleted_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `FK_tx_product_feature_index` (`id`)
@@ -1337,12 +1367,12 @@ CREATE TABLE `tx_feature` (
 
 /*Data for the table `tx_feature` */
 
-insert  into `tx_feature`(`id`,`title`,`icon`,`label`,`content`,`description`,`created_at`,`updated_at`,`created_by`,`updated_by`,`verlock`) values 
-(1,'Free customisation','<i class=\"fa fa-gift\"></i>','','','At vero eos et accusamus et iusto odio dignissimos ducimus qui blanditiis praesentium',1542433717,1544972074,1,1,3),
-(2,'24 hour support','<i class=\"fa fa-inbox\"></i>','','','Umum',1542897527,1544972115,1,1,1),
-(3,'10 GB Disckspace','<i class=\"fa fa-globe\"></i>',NULL,NULL,'Umum',1544972511,1544972511,1,1,0),
-(4,'Cloud Storage','<i class=\"fa fa-cloud-upload\"></i>',NULL,NULL,'-',1544972537,1544972537,1,1,0),
-(5,'Online Protection','<i class=\"fa fa-umbrella\"></i>',NULL,NULL,'-',1544972560,1544972560,1,1,0);
+insert  into `tx_feature`(`id`,`title`,`icon`,`label`,`content`,`description`,`created_at`,`updated_at`,`created_by`,`updated_by`,`is_deleted`,`deleted_at`,`deleted_by`,`verlock`) values 
+(1,'Free customisation','<i class=\"fa fa-gift\"></i>','','','At vero eos et accusamus et iusto odio dignissimos ducimus qui blanditiis praesentium',1542433717,1544972074,1,1,NULL,NULL,NULL,3),
+(2,'24 hour support','<i class=\"fa fa-inbox\"></i>','','','Umum',1542897527,1544972115,1,1,NULL,NULL,NULL,1),
+(3,'10 GB Disckspace','<i class=\"fa fa-globe\"></i>',NULL,NULL,'Umum',1544972511,1544972511,1,1,NULL,NULL,NULL,0),
+(4,'Cloud Storage','<i class=\"fa fa-cloud-upload\"></i>',NULL,NULL,'-',1544972537,1544972537,1,1,NULL,NULL,NULL,0),
+(5,'Online Protection','<i class=\"fa fa-umbrella\"></i>',NULL,NULL,'-',1544972560,1544972560,1,1,NULL,NULL,NULL,0);
 
 /*Table structure for table `tx_import_attribute` */
 
@@ -1359,6 +1389,9 @@ CREATE TABLE `tx_import_attribute` (
   `updated_at` int(11) DEFAULT NULL,
   `created_by` int(11) DEFAULT NULL,
   `updated_by` int(11) DEFAULT NULL,
+  `is_deleted` int(11) DEFAULT NULL,
+  `deleted_at` int(11) DEFAULT NULL,
+  `deleted_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `FK_tx_import_attribute_import` (`import_data_id`),
@@ -1367,25 +1400,25 @@ CREATE TABLE `tx_import_attribute` (
 
 /*Data for the table `tx_import_attribute` */
 
-insert  into `tx_import_attribute`(`id`,`import_data_id`,`title`,`column_index`,`conversion`,`description`,`created_at`,`updated_at`,`created_by`,`updated_by`,`verlock`) values 
-(1,1,'id',0,1,'',1523769614,1528653903,1,1,7),
-(2,1,'category_id',2,1,'',1523769614,1528653903,1,1,7),
-(3,1,'author_id',1,1,'',1523769614,1528653903,1,1,7),
-(4,1,'title',3,1,'',1523769614,1528653903,1,1,7),
-(5,1,'cover',4,1,'',1523769614,1528653903,1,1,7),
-(6,1,'url',5,1,'',1523769614,1528653903,1,1,7),
-(7,1,'content',6,14,'',1523769614,1528653903,1,1,7),
-(8,1,'description',7,14,'',1523769614,1528653903,1,1,7),
-(9,1,'tags',8,1,'',1523769614,1528653903,1,1,7),
-(10,1,'publish_status',9,4,'',1523769614,1528653903,1,1,7),
-(11,1,'pinned_status',11,4,'',1523769614,1528653903,1,1,7),
-(12,1,'view_counter',12,1,'',1523769614,1528653903,1,1,7),
-(13,1,'rating',13,1,'',1523769614,1528653903,1,1,7),
-(14,1,'date_issued',14,1,'',1523769614,1528653903,1,1,7),
-(15,1,'created_at',14,1,'',1523769614,1528653903,1,1,7),
-(16,1,'updated_at',15,1,'',1523769614,1528653903,1,1,7),
-(17,1,'created_by',16,1,'',1523769614,1528653903,1,1,7),
-(18,1,'updated_by',17,1,'',1523769614,1528653903,1,1,7);
+insert  into `tx_import_attribute`(`id`,`import_data_id`,`title`,`column_index`,`conversion`,`description`,`created_at`,`updated_at`,`created_by`,`updated_by`,`is_deleted`,`deleted_at`,`deleted_by`,`verlock`) values 
+(1,1,'id',0,1,'',1523769614,1528653903,1,1,NULL,NULL,NULL,7),
+(2,1,'category_id',2,1,'',1523769614,1528653903,1,1,NULL,NULL,NULL,7),
+(3,1,'author_id',1,1,'',1523769614,1528653903,1,1,NULL,NULL,NULL,7),
+(4,1,'title',3,1,'',1523769614,1528653903,1,1,NULL,NULL,NULL,7),
+(5,1,'cover',4,1,'',1523769614,1528653903,1,1,NULL,NULL,NULL,7),
+(6,1,'url',5,1,'',1523769614,1528653903,1,1,NULL,NULL,NULL,7),
+(7,1,'content',6,14,'',1523769614,1528653903,1,1,NULL,NULL,NULL,7),
+(8,1,'description',7,14,'',1523769614,1528653903,1,1,NULL,NULL,NULL,7),
+(9,1,'tags',8,1,'',1523769614,1528653903,1,1,NULL,NULL,NULL,7),
+(10,1,'publish_status',9,4,'',1523769614,1528653903,1,1,NULL,NULL,NULL,7),
+(11,1,'pinned_status',11,4,'',1523769614,1528653903,1,1,NULL,NULL,NULL,7),
+(12,1,'view_counter',12,1,'',1523769614,1528653903,1,1,NULL,NULL,NULL,7),
+(13,1,'rating',13,1,'',1523769614,1528653903,1,1,NULL,NULL,NULL,7),
+(14,1,'date_issued',14,1,'',1523769614,1528653903,1,1,NULL,NULL,NULL,7),
+(15,1,'created_at',14,1,'',1523769614,1528653903,1,1,NULL,NULL,NULL,7),
+(16,1,'updated_at',15,1,'',1523769614,1528653903,1,1,NULL,NULL,NULL,7),
+(17,1,'created_by',16,1,'',1523769614,1528653903,1,1,NULL,NULL,NULL,7),
+(18,1,'updated_by',17,1,'',1523769614,1528653903,1,1,NULL,NULL,NULL,7);
 
 /*Table structure for table `tx_import_data` */
 
@@ -1403,14 +1436,17 @@ CREATE TABLE `tx_import_data` (
   `updated_at` int(11) DEFAULT NULL,
   `created_by` int(11) DEFAULT NULL,
   `updated_by` int(11) DEFAULT NULL,
+  `is_deleted` int(11) DEFAULT NULL,
+  `deleted_at` int(11) DEFAULT NULL,
+  `deleted_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=latin1;
 
 /*Data for the table `tx_import_data` */
 
-insert  into `tx_import_data`(`id`,`modul_type`,`title`,`row_start`,`row_end`,`file_name`,`description`,`created_at`,`updated_at`,`created_by`,`updated_by`,`verlock`) values 
-(1,17,'blog.xlsx',1,100,'SCcCrBw2APTWedwO6VJNZO4Hv8HXXTUf.xlsx','-',1523769614,1528654029,1,1,21);
+insert  into `tx_import_data`(`id`,`modul_type`,`title`,`row_start`,`row_end`,`file_name`,`description`,`created_at`,`updated_at`,`created_by`,`updated_by`,`is_deleted`,`deleted_at`,`deleted_by`,`verlock`) values 
+(1,17,'blog.xlsx',1,100,'SCcCrBw2APTWedwO6VJNZO4Hv8HXXTUf.xlsx','-',1523769614,1528654029,1,1,NULL,NULL,NULL,21);
 
 /*Table structure for table `tx_income` */
 
@@ -1455,6 +1491,9 @@ CREATE TABLE `tx_lookup` (
   `updated_at` int(11) DEFAULT NULL,
   `created_by` int(11) DEFAULT NULL,
   `updated_by` int(11) DEFAULT NULL,
+  `is_deleted` int(11) DEFAULT NULL,
+  `deleted_at` int(11) DEFAULT NULL,
+  `deleted_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `token_UNIQUE` (`token`)
@@ -1462,37 +1501,37 @@ CREATE TABLE `tx_lookup` (
 
 /*Data for the table `tx_lookup` */
 
-insert  into `tx_lookup`(`id`,`title`,`token`,`category`,`sequence`,`editable`,`description`,`created_at`,`updated_at`,`created_by`,`updated_by`,`verlock`) values 
-(1,'NA','XNA','NA',0,0,'Not Available',NULL,NULL,NULL,NULL,0),
-(2,'No','XNO','YesNo',0,0,'-',NULL,NULL,NULL,NULL,0),
-(3,'Yes','YES','YesNo',1,0,'',NULL,NULL,NULL,NULL,0),
-(4,'Private','PRI','PrivatePublic',0,0,'-',NULL,NULL,NULL,NULL,0),
-(5,'Public','PBC','PrivatePublic',1,0,'-',NULL,NULL,NULL,NULL,0),
-(6,'Draft','DRF','DraftPublish',0,0,'-',NULL,NULL,NULL,NULL,0),
-(7,'Publish','PBH','DraftPublish',1,0,'-',NULL,NULL,NULL,NULL,0),
-(8,'Approved','APR','Approval',0,0,'-',NULL,NULL,NULL,NULL,0),
-(9,'Rejected','REJ','Approval',1,0,'-',NULL,NULL,NULL,NULL,0),
-(10,'Pending','PEN','Approval',2,0,'-',NULL,NULL,NULL,NULL,0),
-(11,'Male','MLE','Gender',0,0,'-',NULL,NULL,NULL,NULL,0),
-(12,'Female','FML','Gender',1,0,'-',NULL,NULL,NULL,NULL,0),
-(13,'Blog','BLG','CommentCategory',0,0,'-',1513358918,1513358918,1,1,0),
-(14,'Picture','PCT','CommentCategory',1,0,'-',1513359156,1513359156,1,1,0),
-(15,'Kandung','CBL','ChildStatus',0,0,'Biological Children',1546698954,1546698954,1,1,0),
-(16,'Anak Tiri','STE','ChildStatus',1,0,'-',1546699109,1546699109,1,1,0),
-(17,'Anak Angkat','ADP','ChildStatus',2,0,'-',1546699143,1546699143,1,1,0),
-(18,'Darah A','BTA','BloodType',0,0,'',1546699178,1546700958,1,1,1),
-(19,'Darah B','BTB','BloodType',1,0,'',1546699201,1546699201,1,1,0),
-(20,'Darah AB','BTX','BloodType',3,0,'-',1546700989,1546700989,1,1,0),
-(21,'Darah O','BTO','BloodType',3,0,'',1546701060,1546701060,1,1,0),
-(22,'Ayah','TPF','TuitionPayer',0,0,'',1546704275,1546704275,1,1,0),
-(23,'Ibu','TPM','TuitionPayer',1,0,'',1546704291,1546704291,1,1,0),
-(24,'Wali','TPW','TuitionPayer',2,0,'',1546704307,1546704307,1,1,0),
-(25,'Mandiri','TPD','TuitionPayer',3,0,'',1546704325,1546704325,1,1,0),
-(26,'Negeri','SNT','SchoolStatus',0,0,'',1546705966,1546705966,1,1,0),
-(27,'Swasta','SST','SchoolStatus',1,0,'',1546705976,1546705976,1,1,0),
-(28,'Ayah','FFA','FamilyType',0,0,'',1547820999,1547820999,1,1,0),
-(29,'Ibu','FMO','FamilyType',1,0,'',1547821018,1547821018,1,1,0),
-(30,'Wali','FGU','FamilyType',2,0,'',1547821089,1547821089,1,1,0);
+insert  into `tx_lookup`(`id`,`title`,`token`,`category`,`sequence`,`editable`,`description`,`created_at`,`updated_at`,`created_by`,`updated_by`,`is_deleted`,`deleted_at`,`deleted_by`,`verlock`) values 
+(1,'NA','XNA','NA',0,0,'Not Available',NULL,NULL,NULL,NULL,NULL,NULL,NULL,0),
+(2,'No','XNO','YesNo',0,0,'-',NULL,NULL,NULL,NULL,NULL,NULL,NULL,0),
+(3,'Yes','YES','YesNo',1,0,'',NULL,NULL,NULL,NULL,NULL,NULL,NULL,0),
+(4,'Private','PRI','PrivatePublic',0,0,'-',NULL,NULL,NULL,NULL,NULL,NULL,NULL,0),
+(5,'Public','PBC','PrivatePublic',1,0,'-',NULL,NULL,NULL,NULL,NULL,NULL,NULL,0),
+(6,'Draft','DRF','DraftPublish',0,0,'-',NULL,NULL,NULL,NULL,NULL,NULL,NULL,0),
+(7,'Publish','PBH','DraftPublish',1,0,'-',NULL,NULL,NULL,NULL,NULL,NULL,NULL,0),
+(8,'Approved','APR','Approval',0,0,'-',NULL,NULL,NULL,NULL,NULL,NULL,NULL,0),
+(9,'Rejected','REJ','Approval',1,0,'-',NULL,NULL,NULL,NULL,NULL,NULL,NULL,0),
+(10,'Pending','PEN','Approval',2,0,'-',NULL,NULL,NULL,NULL,NULL,NULL,NULL,0),
+(11,'Male','MLE','Gender',0,0,'-',NULL,NULL,NULL,NULL,NULL,NULL,NULL,0),
+(12,'Female','FML','Gender',1,0,'-',NULL,NULL,NULL,NULL,NULL,NULL,NULL,0),
+(13,'Blog','BLG','CommentCategory',0,0,'-',1513358918,1513358918,1,1,NULL,NULL,NULL,0),
+(14,'Picture','PCT','CommentCategory',1,0,'-',1513359156,1513359156,1,1,NULL,NULL,NULL,0),
+(15,'Kandung','CBL','ChildStatus',0,0,'Biological Children',1546698954,1546698954,1,1,NULL,NULL,NULL,0),
+(16,'Anak Tiri','STE','ChildStatus',1,0,'-',1546699109,1546699109,1,1,NULL,NULL,NULL,0),
+(17,'Anak Angkat','ADP','ChildStatus',2,0,'-',1546699143,1546699143,1,1,NULL,NULL,NULL,0),
+(18,'Darah A','BTA','BloodType',0,0,'',1546699178,1546700958,1,1,NULL,NULL,NULL,1),
+(19,'Darah B','BTB','BloodType',1,0,'',1546699201,1546699201,1,1,NULL,NULL,NULL,0),
+(20,'Darah AB','BTX','BloodType',3,0,'-',1546700989,1546700989,1,1,NULL,NULL,NULL,0),
+(21,'Darah O','BTO','BloodType',3,0,'',1546701060,1546701060,1,1,NULL,NULL,NULL,0),
+(22,'Ayah','TPF','TuitionPayer',0,0,'',1546704275,1546704275,1,1,NULL,NULL,NULL,0),
+(23,'Ibu','TPM','TuitionPayer',1,0,'',1546704291,1546704291,1,1,NULL,NULL,NULL,0),
+(24,'Wali','TPW','TuitionPayer',2,0,'',1546704307,1546704307,1,1,NULL,NULL,NULL,0),
+(25,'Mandiri','TPD','TuitionPayer',3,0,'',1546704325,1546704325,1,1,NULL,NULL,NULL,0),
+(26,'Negeri','SNT','SchoolStatus',0,0,'',1546705966,1546705966,1,1,NULL,NULL,NULL,0),
+(27,'Swasta','SST','SchoolStatus',1,0,'',1546705976,1546705976,1,1,NULL,NULL,NULL,0),
+(28,'Ayah','FFA','FamilyType',0,0,'',1547820999,1547820999,1,1,NULL,NULL,NULL,0),
+(29,'Ibu','FMO','FamilyType',1,0,'',1547821018,1547821018,1,1,NULL,NULL,NULL,0),
+(30,'Wali','FGU','FamilyType',2,0,'',1547821089,1547821089,1,1,NULL,NULL,NULL,0);
 
 /*Table structure for table `tx_measure` */
 
@@ -1553,6 +1592,9 @@ CREATE TABLE `tx_note` (
   `updated_at` int(11) DEFAULT NULL,
   `created_by` int(11) DEFAULT NULL,
   `updated_by` int(11) DEFAULT NULL,
+  `is_deleted` int(11) DEFAULT NULL,
+  `deleted_at` int(11) DEFAULT NULL,
+  `deleted_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `FK_tx_note_note_type` (`note_type_id`),
@@ -1574,6 +1616,9 @@ CREATE TABLE `tx_note_type` (
   `updated_at` int(11) DEFAULT NULL,
   `created_by` int(11) DEFAULT NULL,
   `updated_by` int(11) DEFAULT NULL,
+  `is_deleted` int(11) DEFAULT NULL,
+  `deleted_at` int(11) DEFAULT NULL,
+  `deleted_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
@@ -1595,8 +1640,8 @@ CREATE TABLE `tx_notification` (
   `description` text DEFAULT NULL,
   `approval_status` int(11) DEFAULT NULL,
   `read_status` tinyint(4) DEFAULT NULL,
-  `created_at` int(11) DEFAULT NULL,
-  `updated_at` int(11) DEFAULT NULL,
+  `create_time` int(11) DEFAULT NULL,
+  `update_time` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `FK_tx_notification_given_by` (`notify_from`),
@@ -1662,14 +1707,17 @@ CREATE TABLE `tx_office` (
   `updated_at` int(11) DEFAULT NULL,
   `created_by` int(11) DEFAULT NULL,
   `updated_by` int(11) DEFAULT NULL,
+  `is_deleted` int(11) DEFAULT NULL,
+  `deleted_at` int(11) DEFAULT NULL,
+  `deleted_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8;
 
 /*Data for the table `tx_office` */
 
-insert  into `tx_office`(`id`,`token`,`title`,`phone_number`,`fax_number`,`email`,`web`,`address`,`latitude`,`longitude`,`description`,`created_at`,`updated_at`,`created_by`,`updated_by`,`verlock`) values 
-(1,'007','SMAN Modal Bangsa Arun','0645 65 3247,3248,3249','0645 65 3342 ','tatausaha@modalbangsaarun.sch.id','www.modalbangsaarun.sch.id','Jl Bontang Komplek Perumahan PT. Perta Arun Gas','5.210698','97.056603','Suspendisse mollis neque augue, vitae malesuada mi dictum quis. Ut mollis purus vel orci aliquam sagittis. Aliquam erat volutpat. ',1430536627,1523106090,1,1,1);
+insert  into `tx_office`(`id`,`token`,`title`,`phone_number`,`fax_number`,`email`,`web`,`address`,`latitude`,`longitude`,`description`,`created_at`,`updated_at`,`created_by`,`updated_by`,`is_deleted`,`deleted_at`,`deleted_by`,`verlock`) values 
+(1,'007','SMAN Modal Bangsa Arun','0645 65 3247,3248,3249','0645 65 3342 ','tatausaha@modalbangsaarun.sch.id','www.modalbangsaarun.sch.id','Jl Bontang Komplek Perumahan PT. Perta Arun Gas','5.210698','97.056603','Suspendisse mollis neque augue, vitae malesuada mi dictum quis. Ut mollis purus vel orci aliquam sagittis. Aliquam erat volutpat. ',1430536627,1523106090,1,1,NULL,NULL,NULL,1);
 
 /*Table structure for table `tx_page` */
 
@@ -1687,6 +1735,9 @@ CREATE TABLE `tx_page` (
   `updated_at` int(11) DEFAULT NULL,
   `created_by` int(11) DEFAULT NULL,
   `updated_by` int(11) DEFAULT NULL,
+  `is_deleted` int(11) DEFAULT NULL,
+  `deleted_at` int(11) DEFAULT NULL,
+  `deleted_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `FK_tx_page_page_type` (`page_type_id`),
@@ -1695,8 +1746,8 @@ CREATE TABLE `tx_page` (
 
 /*Data for the table `tx_page` */
 
-insert  into `tx_page`(`id`,`page_type_id`,`title`,`sequence`,`description`,`content`,`view_counter`,`created_at`,`updated_at`,`created_by`,`updated_by`,`verlock`) values 
-(1,1,'Pramuka',0,'-','<p><strong>Materi Pramuka</strong>&nbsp;kali ini sangat sederhana sekali, karena sahabat-sahabat pramuka di seluruh Nusantara pasti secara umum telah mengetahuinya, sehingga postingan kali ini hanya berfungsi sebagai feedback (umpan balik) dari ilmu-ilmu pramuka yang telah diketahui, khusus para pembina mungkin saja dapat memberikan masukkan sebagai penambahan relevansi yang lebih baik.</p>\r\n\r\n<p>Berikut Beberapa Kegiatan Pramuka yang ada berdasarkan golongan keanggotaan.</p>\r\n\r\n<p><img alt=\"\" src=\"/application/yii2-escyber13/backend/web/uploads/page/sBtOJi5RBka4Q40J.jpg\" style=\"height:265px; width:420px\" /></p>\r\n',40,1515915714,1572536205,1,NULL,41);
+insert  into `tx_page`(`id`,`page_type_id`,`title`,`sequence`,`description`,`content`,`view_counter`,`created_at`,`updated_at`,`created_by`,`updated_by`,`is_deleted`,`deleted_at`,`deleted_by`,`verlock`) values 
+(1,1,'Pramuka',0,'-','<p><strong>Materi Pramuka</strong>&nbsp;kali ini sangat sederhana sekali, karena sahabat-sahabat pramuka di seluruh Nusantara pasti secara umum telah mengetahuinya, sehingga postingan kali ini hanya berfungsi sebagai feedback (umpan balik) dari ilmu-ilmu pramuka yang telah diketahui, khusus para pembina mungkin saja dapat memberikan masukkan sebagai penambahan relevansi yang lebih baik.</p>\r\n\r\n<p>Berikut Beberapa Kegiatan Pramuka yang ada berdasarkan golongan keanggotaan.</p>\r\n\r\n<p><img alt=\"\" src=\"/application/yii2-escyber13/backend/web/uploads/page/sBtOJi5RBka4Q40J.jpg\" style=\"height:265px; width:420px\" /></p>\r\n',40,1515915714,1572536205,1,NULL,NULL,NULL,NULL,41);
 
 /*Table structure for table `tx_page_type` */
 
@@ -1711,14 +1762,17 @@ CREATE TABLE `tx_page_type` (
   `updated_at` int(11) DEFAULT NULL,
   `created_by` int(11) DEFAULT NULL,
   `updated_by` int(11) DEFAULT NULL,
+  `is_deleted` int(11) DEFAULT NULL,
+  `deleted_at` int(11) DEFAULT NULL,
+  `deleted_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=latin1;
 
 /*Data for the table `tx_page_type` */
 
-insert  into `tx_page_type`(`id`,`title`,`sequence`,`description`,`created_at`,`updated_at`,`created_by`,`updated_by`,`verlock`) values 
-(1,'Umum',0,'-',1515915159,1515915159,1,1,0);
+insert  into `tx_page_type`(`id`,`title`,`sequence`,`description`,`created_at`,`updated_at`,`created_by`,`updated_by`,`is_deleted`,`deleted_at`,`deleted_by`,`verlock`) values 
+(1,'Umum',0,'-',1515915159,1515915159,1,1,NULL,NULL,NULL,0);
 
 /*Table structure for table `tx_photo` */
 
@@ -1738,6 +1792,9 @@ CREATE TABLE `tx_photo` (
   `updated_at` int(11) DEFAULT NULL,
   `created_by` int(11) DEFAULT NULL,
   `updated_by` int(11) DEFAULT NULL,
+  `is_deleted` int(11) DEFAULT NULL,
+  `deleted_at` int(11) DEFAULT NULL,
+  `deleted_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `FK_tx_photo_album` (`album_id`),
@@ -1817,6 +1874,9 @@ CREATE TABLE `tx_product` (
   `updated_at` int(11) DEFAULT NULL,
   `created_by` int(11) DEFAULT NULL,
   `updated_by` int(11) DEFAULT NULL,
+  `is_deleted` int(11) DEFAULT NULL,
+  `deleted_at` int(11) DEFAULT NULL,
+  `deleted_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `FK_tx_product_type` (`product_type_id`),
@@ -1840,6 +1900,9 @@ CREATE TABLE `tx_product_feature` (
   `updated_at` int(11) DEFAULT NULL,
   `created_by` int(11) DEFAULT NULL,
   `updated_by` int(11) DEFAULT NULL,
+  `is_deleted` int(11) DEFAULT NULL,
+  `deleted_at` int(11) DEFAULT NULL,
+  `deleted_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `FK_tx_product_feature_feature` (`feature_id`),
@@ -1850,17 +1913,17 @@ CREATE TABLE `tx_product_feature` (
 
 /*Data for the table `tx_product_feature` */
 
-insert  into `tx_product_feature`(`id`,`product_id`,`feature_id`,`title`,`sequence`,`description`,`created_at`,`updated_at`,`created_by`,`updated_by`,`verlock`) values 
-(1,NULL,1,'Free customisation',1,'At vero eos et accusamus et iusto odio dignissimos ducimus qui blanditiis praesentium',1545841156,1545841156,1,1,0),
-(2,NULL,2,'24 hour support',2,'Umum',1545841156,1545841156,1,1,0),
-(3,NULL,3,'10 GB Disckspace',3,'Umum',1545841156,1545841156,1,1,0),
-(4,NULL,4,'Cloud Storage',4,'-',1545841156,1545841156,1,1,0),
-(5,NULL,5,'Online Protection',5,'-',1545841156,1545841156,1,1,0),
-(6,NULL,1,'Free customisation',1,'At vero eos et accusamus et iusto odio dignissimos ducimus qui blanditiis praesentium',1545841390,1545841390,1,1,0),
-(7,NULL,2,'24 hour support',2,'Umum',1545841390,1545841390,1,1,0),
-(8,NULL,3,'10 GB Disckspace',3,'Umum',1545841390,1545841390,1,1,0),
-(9,NULL,4,'Cloud Storage',4,'-',1545841390,1545841390,1,1,0),
-(10,NULL,5,'Online Protection',5,'-',1545841390,1545841390,1,1,0);
+insert  into `tx_product_feature`(`id`,`product_id`,`feature_id`,`title`,`sequence`,`description`,`created_at`,`updated_at`,`created_by`,`updated_by`,`is_deleted`,`deleted_at`,`deleted_by`,`verlock`) values 
+(1,NULL,1,'Free customisation',1,'At vero eos et accusamus et iusto odio dignissimos ducimus qui blanditiis praesentium',1545841156,1545841156,1,1,NULL,NULL,NULL,0),
+(2,NULL,2,'24 hour support',2,'Umum',1545841156,1545841156,1,1,NULL,NULL,NULL,0),
+(3,NULL,3,'10 GB Disckspace',3,'Umum',1545841156,1545841156,1,1,NULL,NULL,NULL,0),
+(4,NULL,4,'Cloud Storage',4,'-',1545841156,1545841156,1,1,NULL,NULL,NULL,0),
+(5,NULL,5,'Online Protection',5,'-',1545841156,1545841156,1,1,NULL,NULL,NULL,0),
+(6,NULL,1,'Free customisation',1,'At vero eos et accusamus et iusto odio dignissimos ducimus qui blanditiis praesentium',1545841390,1545841390,1,1,NULL,NULL,NULL,0),
+(7,NULL,2,'24 hour support',2,'Umum',1545841390,1545841390,1,1,NULL,NULL,NULL,0),
+(8,NULL,3,'10 GB Disckspace',3,'Umum',1545841390,1545841390,1,1,NULL,NULL,NULL,0),
+(9,NULL,4,'Cloud Storage',4,'-',1545841390,1545841390,1,1,NULL,NULL,NULL,0),
+(10,NULL,5,'Online Protection',5,'-',1545841390,1545841390,1,1,NULL,NULL,NULL,0);
 
 /*Table structure for table `tx_product_image` */
 
@@ -1896,15 +1959,18 @@ CREATE TABLE `tx_product_type` (
   `updated_at` int(11) DEFAULT NULL,
   `created_by` int(11) DEFAULT NULL,
   `updated_by` int(11) DEFAULT NULL,
+  `is_deleted` int(11) DEFAULT NULL,
+  `deleted_at` int(11) DEFAULT NULL,
+  `deleted_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=latin1;
 
 /*Data for the table `tx_product_type` */
 
-insert  into `tx_product_type`(`id`,`title`,`description`,`created_at`,`updated_at`,`created_by`,`updated_by`,`verlock`) values 
-(3,'Profile','-',1541603308,1542895956,1,1,1),
-(4,'Landing Page','',1542895974,1542895974,1,1,0);
+insert  into `tx_product_type`(`id`,`title`,`description`,`created_at`,`updated_at`,`created_by`,`updated_by`,`is_deleted`,`deleted_at`,`deleted_by`,`verlock`) values 
+(3,'Profile','-',1541603308,1542895956,1,1,NULL,NULL,NULL,1),
+(4,'Landing Page','',1542895974,1542895974,1,1,NULL,NULL,NULL,0);
 
 /*Table structure for table `tx_profile` */
 
@@ -1939,10 +2005,15 @@ CREATE TABLE `tx_quote` (
   `title` varchar(100) DEFAULT NULL,
   `content` text DEFAULT NULL,
   `source` varchar(100) DEFAULT NULL,
+  `file_name` varchar(200) DEFAULT NULL,
+  `description` text DEFAULT NULL,
   `created_at` int(11) DEFAULT NULL,
   `updated_at` int(11) DEFAULT NULL,
   `created_by` int(11) DEFAULT NULL,
   `updated_by` int(11) DEFAULT NULL,
+  `is_deleted` int(11) DEFAULT NULL,
+  `deleted_at` int(11) DEFAULT NULL,
+  `deleted_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8;
@@ -2106,32 +2177,36 @@ CREATE TABLE `tx_staff` (
   `instagram` varchar(100) DEFAULT NULL,
   `facebook` varchar(100) DEFAULT NULL,
   `twitter` varchar(100) DEFAULT NULL,
+  `active_status` int(11) DEFAULT NULL,
   `description` tinytext DEFAULT NULL,
   `created_at` int(11) DEFAULT NULL,
   `updated_at` int(11) DEFAULT NULL,
   `created_by` int(11) DEFAULT NULL,
   `updated_by` int(11) DEFAULT NULL,
+  `is_deleted` int(11) DEFAULT NULL,
+  `deleted_at` int(11) DEFAULT NULL,
+  `deleted_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `FK_tx_staff_gender` (`gender_status`),
   KEY `FK_tx_staff_role` (`employment_id`),
-  CONSTRAINT `FK_tx_staff_employment` FOREIGN KEY (`employment_id`) REFERENCES `tx_employment` (`id`),
-  CONSTRAINT `FK_tx_staff_gender` FOREIGN KEY (`gender_status`) REFERENCES `tx_lookup` (`id`)
+  KEY `FK_tx_staff_active_status` (`active_status`),
+  CONSTRAINT `FK_tx_staff_employment` FOREIGN KEY (`employment_id`) REFERENCES `tx_employment` (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8;
 
 /*Data for the table `tx_staff` */
 
-insert  into `tx_staff`(`id`,`employment_id`,`title`,`initial`,`identity_number`,`phone_number`,`gender_status`,`address`,`file_name`,`email`,`google_plus`,`instagram`,`facebook`,`twitter`,`description`,`created_at`,`updated_at`,`created_by`,`updated_by`,`verlock`) values 
-(1,3,'Mikel Andrews',NULL,'1234567890','081 888 990077',11,'Donec non dignissim eros. Mauris faucibus turpis volutpat sagittis rhoncus. Pellentesque et rhoncus sapien, sed ullamcorper justo.','N7YtH-CW-N6jM_KfA7MkD0xjdkc-ih75.jpg','mike@andrew.com','http://localhost/application/yii2-escyber13/web','http://localhost/application/yii2-escyber13/web','','','Kepala Sekolah',1511799015,1528212677,1,1,4),
-(2,3,'Natasha Kolnikova',NULL,'0987654321','081 888 123456',12,'Donec non dignissim eros. Mauris faucibus turpis volutpat sagittis rhoncus. Pellentesque et rhoncus sapien, sed ullamcorper justo.','Q1_Irm4HnrUfUpTOqBy3fFTVs53PheWC.jpg','natasha@kolnikova','','http://localhost/application/yii2-escyber13/web','http://localhost/application/yii2-escyber13/web','','Guru Bahasa Indonesia',1511799269,1528212684,1,1,1),
-(3,2,'Sasha Elli',NULL,'1234509876','081 222 44 5673',12,'Donec non dignissim eros. Mauris faucibus turpis volutpat sagittis rhoncus. Pellentesque et rhoncus sapien, sed ullamcorper justo.\r\n\r\n','scAZiivNNRAX10qPJ2SKlp-j0Mj2cxjm.jpg','sasha@eli','','','http://localhost/application/yii2-escyber13/web','http://localhost/application/yii2-escyber13/web','Staff Tata Usaha\r\n',1511799388,1528212692,1,1,1),
-(4,3,'Mariah Syifa Salsabila',NULL,'','',12,'','S4E9kdOToKDBpOEu48WuVy30FAHtEAFu.jpg','','','','','','MBA 16',1528136205,1528212705,1,1,2),
-(5,4,'Nadia Alvya Djaelani',NULL,'','',12,'','W_kwgD0egzTWi9p3eUBmQJ1FzjoC5p3p.jpg','','','','','','MBA 16',1528136224,1528212711,1,1,2),
-(6,3,'Mariah Syifa Salsabila',NULL,'','',12,'','WJ7oJTzE73ZUPq84gKeY1uVAvXWdrX5-.jpg','','','','','','',1528284554,1528284554,1,1,0),
-(7,4,'Nadia Alvya Djaelani',NULL,'','',12,'','J_fLwzZqUx55Bu0pQwI7kC2c4zb9sWej.jpg','','','','','','',1528284575,1528284575,1,1,0),
-(8,2,'Nadia Alvya Djaelani',NULL,'','',12,'','gDzMxRbgqp1tIM_k7vMaqq4vS4C32A7k.jpg','','','','','','',1528284593,1528284593,1,1,0),
-(9,3,'Nadia Alvya Djaelani',NULL,'','',12,'','0R8GiqO77fW8M9uvVLY-aZQgDQyuFWPb.jpg','','','','','','',1528284611,1528284611,1,1,0),
-(10,4,'Nadia Alvya Djaelani',NULL,'','',12,'','A_hdpW-_RlRynqaaVyXBaN_1rQF3T2eP.jpg','','','','','','',1528284633,1528284633,1,1,0);
+insert  into `tx_staff`(`id`,`employment_id`,`title`,`initial`,`identity_number`,`phone_number`,`gender_status`,`address`,`file_name`,`email`,`google_plus`,`instagram`,`facebook`,`twitter`,`active_status`,`description`,`created_at`,`updated_at`,`created_by`,`updated_by`,`is_deleted`,`deleted_at`,`deleted_by`,`verlock`) values 
+(1,3,'Mikel Andrews',NULL,'1234567890','081 888 990077',11,'Donec non dignissim eros. Mauris faucibus turpis volutpat sagittis rhoncus. Pellentesque et rhoncus sapien, sed ullamcorper justo.','N7YtH-CW-N6jM_KfA7MkD0xjdkc-ih75.jpg','mike@andrew.com','http://localhost/application/yii2-escyber13/web','http://localhost/application/yii2-escyber13/web','','',NULL,'Kepala Sekolah',1511799015,1528212677,1,1,NULL,NULL,NULL,4),
+(2,3,'Natasha Kolnikova',NULL,'0987654321','081 888 123456',12,'Donec non dignissim eros. Mauris faucibus turpis volutpat sagittis rhoncus. Pellentesque et rhoncus sapien, sed ullamcorper justo.','Q1_Irm4HnrUfUpTOqBy3fFTVs53PheWC.jpg','natasha@kolnikova','','http://localhost/application/yii2-escyber13/web','http://localhost/application/yii2-escyber13/web','',NULL,'Guru Bahasa Indonesia',1511799269,1528212684,1,1,NULL,NULL,NULL,1),
+(3,2,'Sasha Elli',NULL,'1234509876','081 222 44 5673',12,'Donec non dignissim eros. Mauris faucibus turpis volutpat sagittis rhoncus. Pellentesque et rhoncus sapien, sed ullamcorper justo.\r\n\r\n','scAZiivNNRAX10qPJ2SKlp-j0Mj2cxjm.jpg','sasha@eli','','','http://localhost/application/yii2-escyber13/web','http://localhost/application/yii2-escyber13/web',NULL,'Staff Tata Usaha\r\n',1511799388,1528212692,1,1,NULL,NULL,NULL,1),
+(4,3,'Mariah Syifa Salsabila',NULL,'','',12,'','S4E9kdOToKDBpOEu48WuVy30FAHtEAFu.jpg','','','','','',NULL,'MBA 16',1528136205,1528212705,1,1,NULL,NULL,NULL,2),
+(5,4,'Nadia Alvya Djaelani',NULL,'','',12,'','W_kwgD0egzTWi9p3eUBmQJ1FzjoC5p3p.jpg','','','','','',NULL,'MBA 16',1528136224,1528212711,1,1,NULL,NULL,NULL,2),
+(6,3,'Mariah Syifa Salsabila',NULL,'','',12,'','WJ7oJTzE73ZUPq84gKeY1uVAvXWdrX5-.jpg','','','','','',NULL,'',1528284554,1528284554,1,1,NULL,NULL,NULL,0),
+(7,4,'Nadia Alvya Djaelani',NULL,'','',12,'','J_fLwzZqUx55Bu0pQwI7kC2c4zb9sWej.jpg','','','','','',NULL,'',1528284575,1528284575,1,1,NULL,NULL,NULL,0),
+(8,2,'Nadia Alvya Djaelani',NULL,'','',12,'','gDzMxRbgqp1tIM_k7vMaqq4vS4C32A7k.jpg','','','','','',NULL,'',1528284593,1528284593,1,1,NULL,NULL,NULL,0),
+(9,3,'Nadia Alvya Djaelani',NULL,'','',12,'','0R8GiqO77fW8M9uvVLY-aZQgDQyuFWPb.jpg','','','','','',NULL,'',1528284611,1528284611,1,1,NULL,NULL,NULL,0),
+(10,4,'Nadia Alvya Djaelani',NULL,'','',12,'','A_hdpW-_RlRynqaaVyXBaN_1rQF3T2eP.jpg','','','','','',NULL,'',1528284633,1528284633,1,1,NULL,NULL,NULL,0);
 
 /*Table structure for table `tx_subscriber` */
 
@@ -2179,17 +2254,19 @@ CREATE TABLE `tx_theme` (
   `updated_at` int(11) DEFAULT NULL,
   `created_by` int(11) DEFAULT NULL,
   `updated_by` int(11) DEFAULT NULL,
+  `is_deleted` int(11) DEFAULT NULL,
+  `deleted_at` int(11) DEFAULT NULL,
+  `deleted_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `title_UNIQUE` (`title`)
-) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=latin1;
 
 /*Data for the table `tx_theme` */
 
-insert  into `tx_theme`(`id`,`title`,`description`,`created_at`,`updated_at`,`created_by`,`updated_by`,`verlock`) values 
-(1,'Global','Dipakai di semua halaman',1512226913,1512226962,1,1,0),
-(3,'Blog19','Unify V 1.9.6\r\nStart Code 200',1512226913,1512226962,1,1,1),
-(7,'Home8','Unify249 Start Code 601',2147483647,2147483647,1,1,0);
+insert  into `tx_theme`(`id`,`title`,`description`,`created_at`,`updated_at`,`created_by`,`updated_by`,`is_deleted`,`deleted_at`,`deleted_by`,`verlock`) values 
+(1,'Global','Dipakai di semua halaman',2147483647,2147483647,1,1,NULL,NULL,NULL,0),
+(2,'Lawyer','Unify263 Lawyer One Page',2147483647,2147483647,1,0,NULL,NULL,NULL,1);
 
 /*Table structure for table `tx_theme_detail` */
 
@@ -2201,47 +2278,54 @@ CREATE TABLE `tx_theme_detail` (
   `title` varchar(100) DEFAULT NULL,
   `token` varchar(5) DEFAULT NULL,
   `content` text DEFAULT NULL,
+  `file_name` varchar(200) DEFAULT NULL,
   `description` tinytext DEFAULT NULL,
   `created_at` int(11) DEFAULT NULL,
   `updated_at` int(11) DEFAULT NULL,
   `created_by` int(11) DEFAULT NULL,
   `updated_by` int(11) DEFAULT NULL,
+  `is_deleted` int(11) DEFAULT NULL,
+  `deleted_at` int(11) DEFAULT NULL,
+  `deleted_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `layout_code_UNIQUE` (`token`),
   KEY `FK_tx_content_theme` (`theme_id`),
   CONSTRAINT `FK_tx_theme_detail_theme` FOREIGN KEY (`theme_id`) REFERENCES `tx_theme` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=27 DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB AUTO_INCREMENT=30 DEFAULT CHARSET=latin1;
 
 /*Data for the table `tx_theme_detail` */
 
-insert  into `tx_theme_detail`(`id`,`theme_id`,`title`,`token`,`content`,`description`,`created_at`,`updated_at`,`created_by`,`updated_by`,`verlock`) values 
-(1,1,'Logo 1','001','xc-RNk_jET8rJlkgzs01Srfx8DUpGvuG.png','Logo 1 - Bagian Atas Kiri',1515422835,1580583373,1,1,2),
-(2,1,'Logo 2','002','TxMAJVfFlFmM-TkM-qcs3FfrNBAWOzvP.jpg','Logo 2 - Bagian Bawah Kiri',1515422835,1579886539,1,1,1),
-(3,1,'Profile','005','/uploads/web/img5985a8c7b0133.jpg','0',1515422835,1515422835,1,1,0),
-(4,1,'Deskripsi Bawah','006','','-',1515422835,1515422835,1,1,0),
-(5,1,'Footer Links','007','<ul>\r\n	<li><a href=\"http://www.escyber.com\">www.escyber.com</a></li>\r\n</ul>\r\n',NULL,1515422835,1515422835,1,1,0),
-(6,1,'TERMS','008','CONTENT OF TERM','DESCRIPTION OF TERM.',1512228835,1512229165,1,1,0),
-(7,1,'ABOUT','009','CONTENT OF ABOUT','DESCRIPTION OF ABOUT.',1512228835,1512229165,1,1,0),
-(8,1,'SEO Description','011',NULL,'SEO Description',1515422835,1515422835,1,1,0),
-(9,1,'SEO Keyword','012',NULL,'SEO Keyword',1515422835,1515422835,1,1,0),
-(10,1,'Logo Report 1','016','KLYk5s7zEOsUSAQzQpy3sp9HK8IQnoNp.png','Logo 1 - Bagian Atas Kiri',1515422835,1581104219,1,1,1),
-(11,1,'Logo Report 2','017','oddBU8wP0i-n8R2TA6J71X6sS0oEH4UB.png','NA',1515422835,1581104212,1,1,1),
-(12,1,'Deskripsi Report','018','<p><strong>test afasdf&nbsp;</strong></p>\r\n','DESKRIPSI',1515422835,1581106626,1,1,5),
-(13,1,'Facebook','021','<i class=\"fa fa-facebook\"></i>',NULL,1515422835,1515422835,1,1,0),
-(14,1,'Skype','022','<i class=\"fa fa-skype\"></i>',NULL,1515422835,1515422835,1,1,0),
-(15,1,'Google Plus','023','<i class=\"fa fa-google-plus\"></i>',NULL,1515422835,1515422835,1,1,0),
-(16,1,'Linkedin','024','<i class=\"fa fa-linkedin\"></i>',NULL,1515422835,1515422835,1,1,0),
-(17,1,'Pinterest','025','<i class=\"fa fa-pinterest\"></i>',NULL,1515422835,1515422835,1,1,0),
-(18,1,'Twitter','026','<i class=\"fa fa-twitter\"></i>',NULL,1515422835,1515422835,1,1,0),
-(19,1,'Dribbble','027','<i class=\"fa fa-dribbble\"></i>',NULL,1515422835,1515422835,1,1,0),
-(20,3,'Tentang JHI','200','VD6pJHgk7ikBhHW6gmW59mfrWLQhjpFx.png','Donec id elit y DESCRIPTION.',1512228835,1512229165,1,1,0),
-(21,7,'Call Action','601','<p>Penerimaan Siswa Baru SMAN Modal Bangsa Arun&nbsp;dimulai tanggal 10 s.d. 21&nbsp;Februari 2020. Calon peserta diharapkan melengkapi data online dan mengumpulkan berkas sesuai syarat dan ketentuan.</p>\r\n','call-action',2147483647,1581180243,1,1,2),
-(22,7,'Syarat & Ketentuan','602','<ol style=\"list-style-type:upper-alpha\">\r\n	<li><span style=\"font-size:14px\"><strong><span style=\"font-family:&quot;Futura Md BT&quot;,sans-serif\">SYARAT-SYARAT PENDAFTARAN</span></strong></span></li>\r\n</ol>\r\n\r\n<p style=\"margin-left:66px; text-align:start\"><span style=\"font-size:14px\"><span style=\"color:#555555\"><span style=\"font-family:&quot;Helvetica Neue&quot;,Helvetica,Arial,sans-serif\"><span style=\"background-color:#ffffff\"><span style=\"font-family:&quot;Futura Md BT&quot;,sans-serif\">1. Beragama Islam</span></span></span></span></span></p>\r\n\r\n<p style=\"margin-left:66px; text-align:start\"><span style=\"font-size:14px\"><span style=\"color:#555555\"><span style=\"font-family:&quot;Helvetica Neue&quot;,Helvetica,Arial,sans-serif\"><span style=\"background-color:#ffffff\"><span style=\"font-family:&quot;Futura Md BT&quot;,sans-serif\">2. Nilai Raport SMP/MTs (Pelajaran Agama, Bahasa Indonesia, Bahasa Inggris, Matematika dan IPA) dari semester 3, 4 dan 5 rata-rata minimal 72,00</span></span></span></span></span></p>\r\n\r\n<p style=\"margin-left:66px; text-align:start\"><span style=\"font-size:14px\"><span style=\"color:#555555\"><span style=\"font-family:&quot;Helvetica Neue&quot;,Helvetica,Arial,sans-serif\"><span style=\"background-color:#ffffff\"><span style=\"font-family:&quot;Futura Md BT&quot;,sans-serif\">3. Foto copy Buku Raport SMP/MTs semester 3, 4 dan 5.</span></span></span></span></span></p>\r\n\r\n<p style=\"margin-left:66px; text-align:start\"><span style=\"font-size:14px\"><span style=\"color:#555555\"><span style=\"font-family:&quot;Helvetica Neue&quot;,Helvetica,Arial,sans-serif\"><span style=\"background-color:#ffffff\"><span style=\"font-family:&quot;Futura Md BT&quot;,sans-serif\">4. Bagi siswa yang juara I , II dan III Olimpiade sains, tingkat Kab/Kota, Provinsi atau Nasional dibebaskan Tes Tulis dengan memperlihatkan sertifikat juaranya (asli dan foto Copy)</span></span></span></span></span></p>\r\n\r\n<p style=\"margin-left:66px; text-align:start\"><span style=\"font-size:14px\"><span style=\"font-family:&quot;Futura Md BT&quot;,sans-serif\">5. Bagi siswa yang juara I Olimpiade sains tingkat Provinsi akan mendapatkan diskon dana Komite 100%, dan siswa yang juara I tingkat Kab/Kota akan mendapatkan diskon dana Komite 50%.</span></span></p>\r\n\r\n<p style=\"margin-left:66px; text-align:start\"><span style=\"font-size:14px\"><span style=\"color:#555555\"><span style=\"font-family:&quot;Helvetica Neue&quot;,Helvetica,Arial,sans-serif\"><span style=\"background-color:#ffffff\"><span style=\"font-family:&quot;Futura Md BT&quot;,sans-serif\">6. Siswa yang Ranking I kelas, Juara MTQ kab/kota/Provinsi, Tahfiz 10 juz diberikan BEBAS Tes Tulis (sertakan sertifikat)</span></span></span></span></span></p>\r\n\r\n<p style=\"margin-left:66px; text-align:start\"><span style=\"font-size:14px\"><span style=\"color:#555555\"><span style=\"font-family:&quot;Helvetica Neue&quot;,Helvetica,Arial,sans-serif\"><span style=\"background-color:#ffffff\"><span style=\"font-family:&quot;Futura Md BT&quot;,sans-serif\">7. Mengisi formulir pendaftaran secara online</span></span></span></span></span></p>\r\n\r\n<p style=\"margin-left:66px; text-align:start\"><span style=\"font-size:14px\"><span style=\"color:#555555\"><span style=\"font-family:&quot;Helvetica Neue&quot;,Helvetica,Arial,sans-serif\"><span style=\"background-color:#ffffff\"><span style=\"font-family:&quot;Futura Md BT&quot;,sans-serif\">8. Mampu membaca Al- Quran dengan baik dan benar</span></span></span></span></span></p>\r\n\r\n<p style=\"margin-left:66px; text-align:start\"><span style=\"font-size:14px\"><span style=\"color:#555555\"><span style=\"font-family:&quot;Helvetica Neue&quot;,Helvetica,Arial,sans-serif\"><span style=\"background-color:#ffffff\"><span style=\"font-family:&quot;Futura Md BT&quot;,sans-serif\">9. Memiliki kemampuan dasar berbahasa Inggris</span></span></span></span></span></p>\r\n\r\n<p style=\"margin-left:66px; text-align:start\"><span style=\"font-size:14px\"><span style=\"color:#555555\"><span style=\"font-family:&quot;Helvetica Neue&quot;,Helvetica,Arial,sans-serif\"><span style=\"background-color:#ffffff\"><span style=\"font-family:&quot;Futura Md BT&quot;,sans-serif\">10. Berbadan sehat, tidak cacat fisik yang dapat mengganggu proses belajar</span></span></span></span></span></p>\r\n\r\n<p style=\"margin-left:66px; text-align:start\"><span style=\"font-size:14px\"><span style=\"color:#555555\"><span style=\"font-family:&quot;Helvetica Neue&quot;,Helvetica,Arial,sans-serif\"><span style=\"background-color:#ffffff\">&nbsp;</span></span></span></span></p>\r\n\r\n<ol start=\"2\" style=\"list-style-type:upper-alpha\">\r\n	<li><span style=\"font-size:14px\"><strong><span style=\"font-family:&quot;Futura Md BT&quot;,sans-serif\">WAKTU DAN TEMPAT PENDAFTARAN</span></strong></span></li>\r\n</ol>\r\n\r\n<p style=\"margin-left:66px; text-align:start\"><span style=\"font-size:14px\"><span style=\"color:#555555\"><span style=\"font-family:&quot;Helvetica Neue&quot;,Helvetica,Arial,sans-serif\"><span style=\"background-color:#ffffff\"><span style=\"font-family:&quot;Futura Md BT&quot;,sans-serif\">1. Pendaftaran mulai tanggal 1 s.d 9 Maret 2019 dengan mengisi fomulir pendaftaran secara online melalui website<a class=\"vglnk\" href=\"https://psb.smanmba.sch.id/\" rel=\"nofollow\" style=\"box-sizing:border-box; border-radius:0px; color:#72c02c; text-decoration:none; outline:0px !important\">https://psb.smanmba.sch.id</a>&nbsp;dan dapat juga pendaftaran di Kampus SMA Negeri Modal Bangsa Arun. Jln.Bontang Komplek Perumahan PT. PAG, Batuphat, Lhokseumawe ( pukul 08.30 s.d 16.00 WIB ).</span></span></span></span></span></p>\r\n\r\n<p style=\"margin-left:66px; text-align:start\"><span style=\"font-size:14px\"><span style=\"font-family:&quot;Futura Md BT&quot;,sans-serif\">2. Tes Tahap I ( Ujian Tulis /Akademik ) dilaksanakan pada hari Minggu tanggal 10 Maret 2019, peserta tes wajib menggunakan seragam sekolah asal.</span></span></p>\r\n\r\n<p style=\"margin-left:66px; text-align:start\"><span style=\"font-size:14px\"><span style=\"color:#555555\"><span style=\"font-family:&quot;Helvetica Neue&quot;,Helvetica,Arial,sans-serif\"><span style=\"background-color:#ffffff\"><span style=\"font-family:&quot;Futura Md BT&quot;,sans-serif\">3. Pengumuman Tes Tahap I akan diinformasikan saat Tes Tahap I.</span></span></span></span></span></p>\r\n\r\n<p style=\"margin-left:66px; text-align:start\"><span style=\"font-size:14px\"><span style=\"color:#555555\"><span style=\"font-family:&quot;Helvetica Neue&quot;,Helvetica,Arial,sans-serif\"><span style=\"background-color:#ffffff\"><span style=\"font-family:&quot;Futura Md BT&quot;,sans-serif\">4. Tes Tahap II ( Wawancara dan Kesehatan ) akan diinformasikan saat Tes Tahap I</span></span></span></span></span></p>\r\n\r\n<p style=\"margin-left:66px; text-align:start\"><span style=\"font-size:14px\"><span style=\"color:#555555\"><span style=\"font-family:&quot;Helvetica Neue&quot;,Helvetica,Arial,sans-serif\"><span style=\"background-color:#ffffff\"><span style=\"font-family:&quot;Futura Md BT&quot;,sans-serif\">5. Pengumuman Tes Tahap-II akan diinformasikan saat Tes Tahap II</span></span></span></span></span></p>\r\n\r\n<p style=\"margin-left:66px; text-align:start\"><span style=\"font-size:14px\"><span style=\"color:#555555\"><span style=\"font-family:&quot;Helvetica Neue&quot;,Helvetica,Arial,sans-serif\"><span style=\"background-color:#ffffff\"><span style=\"font-family:&quot;Futura Md BT&quot;,sans-serif\">6. Pendaftaran ulang dan Tes Psikotes akan diinformasikan pada saat Pengumuman hasil Tes Tahap II (Pengumuman Kelulusan).</span></span></span></span></span></p>\r\n\r\n<p style=\"margin-left:66px; text-align:start\"><span style=\"font-size:14px\"><span style=\"color:#555555\"><span style=\"font-family:&quot;Helvetica Neue&quot;,Helvetica,Arial,sans-serif\"><span style=\"background-color:#ffffff\">&nbsp;</span></span></span></span></p>\r\n\r\n<ol start=\"3\" style=\"list-style-type:upper-alpha\">\r\n	<li><span style=\"font-size:14px\"><strong><span style=\"font-family:&quot;Futura Md BT&quot;,sans-serif\">ADM PENGAMBILAN KARTU PESERTA PPDB</span></strong></span></li>\r\n</ol>\r\n\r\n<p style=\"margin-left:66px; text-align:start\"><span style=\"font-size:14px\"><span style=\"color:#555555\"><span style=\"font-family:&quot;Helvetica Neue&quot;,Helvetica,Arial,sans-serif\"><span style=\"background-color:#ffffff\"><span style=\"font-family:&quot;Futura Md BT&quot;,sans-serif\">1. Mengisi Formulir Pendaftaran secara online (<a class=\"vglnk\" href=\"https://psb.smanmba.sch.id/\" rel=\"nofollow\" style=\"box-sizing:border-box; border-radius:0px; color:#72c02c; text-decoration:none; outline:0px !important\">https://psb.smanmba.sch.id</a>)</span></span></span></span></span></p>\r\n\r\n<p style=\"margin-left:66px; text-align:start\"><span style=\"font-size:14px\"><span style=\"color:#555555\"><span style=\"font-family:&quot;Helvetica Neue&quot;,Helvetica,Arial,sans-serif\"><span style=\"background-color:#ffffff\"><span style=\"font-family:&quot;Futura Md BT&quot;,sans-serif\">2. Memperlihatkan rapor asli SMP/MTs atau yang sederajat.</span></span></span></span></span></p>\r\n\r\n<p style=\"margin-left:66px; text-align:start\"><span style=\"font-size:14px\"><span style=\"color:#555555\"><span style=\"font-family:&quot;Helvetica Neue&quot;,Helvetica,Arial,sans-serif\"><span style=\"background-color:#ffffff\"><span style=\"font-family:&quot;Futura Md BT&quot;,sans-serif\">3. Surat keterangan dari Kepala Sekolah yang menyatakan pendaftar sebagai calon peserta UN 2019 dilengkapi dengan Nomor Peserta UN dan NISN.</span></span></span></span></span></p>\r\n\r\n<p style=\"margin-left:66px; text-align:start\"><span style=\"font-size:14px\"><span style=\"color:#555555\"><span style=\"font-family:&quot;Helvetica Neue&quot;,Helvetica,Arial,sans-serif\"><span style=\"background-color:#ffffff\"><span style=\"font-family:&quot;Futura Md BT&quot;,sans-serif\">4. Foto copy Sertifikat Juara I,II &amp; III Olimpiade tingkat kota, provinsi atau nasional.</span></span></span></span></span></p>\r\n\r\n<p style=\"margin-left:66px; text-align:start\"><span style=\"font-size:14px\"><span style=\"color:#555555\"><span style=\"font-family:&quot;Helvetica Neue&quot;,Helvetica,Arial,sans-serif\"><span style=\"background-color:#ffffff\"><span style=\"font-family:&quot;Futura Md BT&quot;,sans-serif\">5. Pasfoto Warna ukuran 3 x 4 cm, 2 lembar (latar merah)</span></span></span></span></span></p>\r\n\r\n<p style=\"margin-left:66px; text-align:start\"><span style=\"font-size:14px\"><span style=\"color:#555555\"><span style=\"font-family:&quot;Helvetica Neue&quot;,Helvetica,Arial,sans-serif\"><span style=\"background-color:#ffffff\"><span style=\"font-family:&quot;Futura Md BT&quot;,sans-serif\">6. Bahan yang tersebut pada poin c, d, e dimasukkan dalam Map Merah (laki-laki) dan Map Kuning (perempuan).</span></span></span></span></span></p>\r\n\r\n<p style=\"margin-left:66px; text-align:start\"><span style=\"font-size:14px\"><span style=\"color:#555555\"><span style=\"font-family:&quot;Helvetica Neue&quot;,Helvetica,Arial,sans-serif\"><span style=\"background-color:#ffffff\"><span style=\"font-family:&quot;Futura Md BT&quot;,sans-serif\">7. Berkas yang sudah diserahkan ke panitia menjadi milik Panitia Penerima Peserta Didik Baru SMA Negeri Modal Bangsa Arun dan tidak dapat dikembalikan.</span></span></span></span></span></p>\r\n\r\n<p style=\"margin-left:66px; text-align:start\"><span style=\"font-size:14px\"><span style=\"color:#555555\"><span style=\"font-family:&quot;Helvetica Neue&quot;,Helvetica,Arial,sans-serif\"><span style=\"background-color:#ffffff\"><span style=\"font-family:&quot;Futura Md BT&quot;,sans-serif\">8. Ketentuan lainnya dapat ditanyakan pada waktu pendaftaran.</span></span></span></span></span></p>\r\n\r\n<p style=\"margin-left:66px; text-align:start\">&nbsp;</p>\r\n\r\n<blockquote>\r\n<p style=\"margin-left:66px; text-align:start\"><span style=\"font-size:14px\"><strong>Narahubung Informasi:</strong></span></p>\r\n\r\n<p style=\"margin-left:66px; text-align:start\"><span style=\"font-size:14px\"><strong>1. Helmi Dedi Wartana, S. Pd (081360520101)</strong></span></p>\r\n\r\n<p style=\"margin-left:66px; text-align:start\"><span style=\"font-size:14px\"><strong>2. Azhar, S. Pd (08126579362)</strong></span></p>\r\n\r\n<p style=\"margin-left:66px; text-align:start\"><span style=\"font-size:14px\"><strong>3. Drs. Mustafa Umar (08126431694)</strong></span></p>\r\n\r\n<p style=\"margin-left:66px; text-align:start\"><span style=\"font-size:14px\"><strong>4. Nilawati, S. Pd (085260089398)</strong></span></p>\r\n\r\n<p style=\"margin-left:66px; text-align:start\"><span style=\"font-size:14px\"><strong>5. Junaidi Effendi, S. Si (08126900702)</strong></span></p>\r\n\r\n<p style=\"margin-left:66px; text-align:start\"><span style=\"font-size:14px\"><strong>6. Drs. Mahdani Usman (085373853222)</strong></span></p>\r\n\r\n<p style=\"margin-left:66px; text-align:start\">&nbsp;</p>\r\n\r\n<p style=\"margin-left:66px; text-align:start\"><span style=\"font-size:14px\"><strong>Narahubung Web Admin:</strong></span></p>\r\n\r\n<p style=\"margin-left:66px; text-align:start\"><span style=\"font-size:14px\"><strong>1. Nanta Es (081 804 292926)</strong></span></p>\r\n</blockquote>\r\n\r\n<p style=\"margin-left:66px; text-align:start\">&nbsp;</p>\r\n','Content box sebelah kiri',2147483647,2147483647,1,1,0),
-(23,7,'Keterangan','603','<p><span style=\"font-size:12px\"><strong>Informasi Tes Akademik</strong></span></p>\r\n\r\n<ul>\r\n	<li><span style=\"font-size:12px\">Hari/Tanggal : Minggu, 23 Februari 2020</span></li>\r\n	<li><span style=\"font-size:12px\">Pukul 08.00 - 10.00 :&nbsp;</span><span style=\"font-size:12px\">Matematika &amp;</span>&nbsp;<span style=\"font-size:12px\">Bahasa indonesia</span></li>\r\n	<li><span style=\"font-size:12px\">Pukul 10.30 - 12.30 :&nbsp;</span><span style=\"font-size:12px\">IPA &amp;&nbsp;</span><span style=\"font-size:12px\">Bahasa Inggris</span></li>\r\n	<li><span style=\"font-size:12px\">Pukul 14.00 - 16.00 :</span><span style=\"font-size:12px\">Panggung Apresiasi Siswa</span></li>\r\n	<li><span style=\"font-size:12px\">Lokasi :&nbsp;</span><span style=\"font-size:12px\">Kampus SMAN Modal Bangsa Arun</span></li>\r\n</ul>\r\n\r\n<p><span style=\"font-size:12px\"><strong>Jadwal Kegiatan PPDB TP 2020/2021</strong></span></p>\r\n\r\n<ul>\r\n	<li><span style=\"font-size:12px\">Pendaftaran Calon Siswa : 10-20 Feb&nbsp;2020</span></li>\r\n	<li><span style=\"font-size:12px\">Tes Tahap 1 : Minggu, 23 Feb&nbsp;2020</span></li>\r\n	<li><span style=\"font-size:12px\">Pengumuman Tes Tahap 1 : Rabu 26 Feb&nbsp;2020</span></li>\r\n	<li><span style=\"font-size:12px\">Tes Tahap 2 : Sabtu -&nbsp;Minggu, 29 Feb&nbsp;2020 - 1 Mar&nbsp;2020</span></li>\r\n	<li><span style=\"font-size:12px\">Pengumuman Tes Tahap 2 (Kelulusan)&nbsp;: Kamis 05 Mar&nbsp;2020</span></li>\r\n	<li><span style=\"font-size:12px\">Pendaftaran Ulang :</span><span style=\"font-size:12px\">&nbsp;09-14 Maret 2020,&nbsp;08.00 - 16.00</span>\r\n	<ul>\r\n		<li><span style=\"font-size:12px\">Untuk Hari Sabtu Pukul 08.00 - 12.00</span></li>\r\n	</ul>\r\n	</li>\r\n</ul>\r\n\r\n<p><span style=\"font-size:12px\"><strong>Perlengkapan Peserta Tes</strong></span></p>\r\n\r\n<ul>\r\n	<li><span style=\"font-size:12px\">Kartu Peserta PPDB 2020/2021</span></li>\r\n	<li><span style=\"font-size:12px\">Pakaian Seragam Sekolah Asal</span></li>\r\n	<li><span style=\"font-size:12px\">Alat Tulis : Pensil, Karet Penghapus, Rautan, Pulpen</span></li>\r\n</ul>\r\n','Catatan tambahan untuk cetak kartu',2147483647,1581178339,1,1,11),
-(24,7,'Keterangan','604','<p>-</p>\r\n','Catatan tambahan untuk cetak dokumen',2147483647,2147483647,1,1,0),
-(25,7,'Report Kiri','605','gSY8Gb_tOaFCXRubb5_O4PkxY_i5Qb16.png','Logo Report Kiri',2147483647,1581146731,1,1,1),
-(26,7,'Report Kanan','606','kShC_A0Z1FYGAkqMyqSvEW-UhFalmkSs.jpg','Logo Report Kanan',2147483647,1581146723,1,1,1);
+insert  into `tx_theme_detail`(`id`,`theme_id`,`title`,`token`,`content`,`file_name`,`description`,`created_at`,`updated_at`,`created_by`,`updated_by`,`is_deleted`,`deleted_at`,`deleted_by`,`verlock`) values 
+(1,1,'Logo 1','001','<p>b3MYTwJeYCkb4IUmLrPkjcePntzALUBi.png</p>\r\n','is-fk-glc4VPXRzkcsBdzI0kOHF0kanh.png','Logo 1 - Bagian Atas Kiri',2147483647,1611589918,1,1,0,NULL,NULL,1),
+(2,1,'Logo 2','002','q8Z7e_TqQrBwU8URdcZ4I7t62u3-EHCm.png',NULL,'Logo 2 - Bagian Bawah Kiri',2147483647,2147483647,1,1,NULL,NULL,NULL,0),
+(3,1,'Profile','005','/uploads/web/img5985a8c7b0133.jpg',NULL,'0',2147483647,2147483647,1,1,NULL,NULL,NULL,0),
+(4,1,'Deskripsi Bawah','006','',NULL,'-',2147483647,2147483647,1,1,NULL,NULL,NULL,0),
+(5,1,'Footer Links','007','<ul>\r\n	<li><a href=\"http://www.escyber.com\">www.escyber.com</a></li>\r\n</ul>\r\n',NULL,NULL,1515422835,1515422835,1,1,NULL,NULL,NULL,0),
+(6,1,'TERMS','008','CONTENT OF TERM',NULL,'DESCRIPTION OF TERM.',2147483647,2147483647,1,1,NULL,NULL,NULL,0),
+(7,1,'ABOUT','009','CONTENT OF ABOUT',NULL,'DESCRIPTION OF ABOUT.',2147483647,2147483647,1,1,NULL,NULL,NULL,0),
+(8,1,'SEO Description','011',NULL,NULL,'SEO Description',2147483647,2147483647,1,1,NULL,NULL,NULL,0),
+(9,1,'SEO Keyword','012',NULL,NULL,'SEO Keyword',2147483647,2147483647,1,1,NULL,NULL,NULL,0),
+(10,1,'Logo Report 1','016','b3MYTwJeYCkb4IUmLrPkjcePntzALUBi.png',NULL,'Logo 1 - Bagian Atas Kiri',2147483647,2147483647,1,1,NULL,NULL,NULL,0),
+(11,1,'Logo Report 2','017','q8Z7e_TqQrBwU8URdcZ4I7t62u3-EHCm.png',NULL,'NA',2147483647,2147483647,1,1,NULL,NULL,NULL,0),
+(12,1,'Deskripsi Report','018','q8Z7e_TqQrBwU8URdcZ4I7t62u3-EHCm.png',NULL,'DESKRIPSI',2147483647,2147483647,1,1,NULL,NULL,NULL,0),
+(13,1,'Facebook','021','<i class=\"fa fa-facebook\"></i>',NULL,NULL,2147483647,2147483647,1,1,NULL,NULL,NULL,0),
+(14,1,'Skype','022','<i class=\"fa fa-skype\"></i>',NULL,NULL,2147483647,2147483647,1,1,NULL,NULL,NULL,0),
+(15,1,'Google Plus','023','<i class=\"fa fa-google-plus\"></i>',NULL,NULL,2147483647,2147483647,1,1,NULL,NULL,NULL,0),
+(16,1,'Linkedin','024','<i class=\"fa fa-linkedin\"></i>',NULL,NULL,2147483647,2147483647,1,1,NULL,NULL,NULL,0),
+(17,1,'Pinterest','025','<i class=\"fa fa-pinterest\"></i>',NULL,NULL,2147483647,2147483647,1,1,NULL,NULL,NULL,0),
+(18,1,'Twitter','026','<i class=\"fa fa-twitter\"></i>',NULL,NULL,2147483647,2147483647,1,1,NULL,NULL,NULL,0),
+(19,1,'Dribbble','027','<i class=\"fa fa-dribbble\"></i>',NULL,NULL,2147483647,2147483647,1,1,NULL,NULL,NULL,0),
+(20,2,'Image Main','201','<p>IMG</p>\r\n','Av69ZGCDAvQ0l5yi6toEN15MBi-0kBbZ.JPG','IMAGE Ukuran 1600x1066',2147483647,1611423810,1,1,0,NULL,NULL,1),
+(21,2,'Promo Text 1','202','Tajaga <br> Asoe Nanggroe',NULL,'PROMO 1 - HEADER',2147483647,2147483647,1,1,NULL,NULL,NULL,0),
+(22,2,'Promo Text 2','203','Donec erat urna, tincidunt at leo non, blandit finibus ante.\r\n            <br> Nunc venenatis risus in finibus dapibus. Ut ac massa sodales,\r\n            <br> mattis enim id, efficitur tortor. Nullam',NULL,'PROMO 2 - DESKRIPSI',2147483647,2147483647,1,1,NULL,NULL,NULL,0),
+(23,2,'We know our job','204','<p>Sed feugiat porttitor nunc, non dignissim ipsum vestibulum in. Donec in blandit dolor. Vivamus a fringilla lorem, vel faucibus ante. Nunc ullamcorper, justo a iaculis elementum, enim orci viverra eros, fringilla porttitor lorem eros vel odio. In rutrum tellus vitae blandit lacinia.</p>\r\n','GNc_aJoiD7Jz04dGcF4Nis1vu0IGFaUy.JPG','ABOUT 1 / Image 1200x800',2147483647,1611424088,1,1,0,NULL,NULL,2),
+(24,2,'We are the best','205','<p>Sed feugiat porttitor nunc, non dignissim ipsum vestibulum in. Donec in blandit dolor. Vivamus a fringilla lorem, vel faucibus ante. Nunc ullamcorper, justo a iaculis elementum, enim orci viverra eros, fringilla porttitor lorem eros vel odio. In rutrum tellus vitae blandit lacinia.</p>\r\n','yRJWDN0o3NnJjlGFDvrOPJcZ-RjtoCSH.JPG','ABOUT 2 / Image 1200x800',2147483647,1611424114,1,1,0,NULL,NULL,1),
+(25,2,'We are winners','206','<p>Sed feugiat porttitor nunc, non dignissim ipsum vestibulum in. Donec in blandit dolor. Vivamus a fringilla lorem, vel faucibus ante. Nunc ullamcorper, justo a iaculis elementum, enim orci viverra eros, fringilla porttitor lorem eros vel odio. In rutrum tellus vitae blandit lacinia.</p>\r\n','16oLbEgpcrczEbHC0d82scw-5kgonxGT.JPG','ABOUT 3 / Image 1200x800',2147483647,1611424304,1,1,0,NULL,NULL,2),
+(26,2,'Berlangganan Hubungi','207','<p>Proin dignissim eget enim id aliquam. Proin ornare dictum leo, non elementum tellus molestie et. Vivamus sit amet scelerisque leo. In eu commodo est. Sed bibendum a metus ac sollicitudin.</p>\r\n            <p>Curabitur elementum placerat elit vel accumsan. Quisque fermentum libero sit amet condimentum tincidunt. Proin hendrerit nec turpis sit amet aliquet. Integer libero velit, molestie et sagittis non, maximus nec turpis.</p>',NULL,'TEAM - Header dan Deskripsi',2147483647,2147483647,1,1,NULL,NULL,NULL,0),
+(27,2,'Sara Lisbon','208','+48 555 2566 112',NULL,'TEAM 1 - PROFILE dan NO Telpon / Image 600 x 996',2147483647,2147483647,1,1,NULL,NULL,NULL,0),
+(28,2,'SAM KING','209','+48 555 2566 112',NULL,'TEAM 2 - PROFILE dan NO Telpon / Image 600 x 996',2147483647,2147483647,1,1,NULL,NULL,NULL,0),
+(29,2,'TOMAS KLEPTON','210','+48 555 2566 112',NULL,'TEAM 3 - PROFILE dan NO Telpon / Image 600 x 996',2147483647,2147483647,1,1,NULL,NULL,NULL,0);
 
 /*Table structure for table `tx_token` */
 
@@ -2318,7 +2402,7 @@ CREATE TABLE `tx_user` (
 /*Data for the table `tx_user` */
 
 insert  into `tx_user`(`id`,`username`,`email`,`password_hash`,`auth_key`,`unconfirmed_email`,`registration_ip`,`flags`,`confirmed_at`,`blocked_at`,`updated_at`,`created_at`,`last_login_at`,`auth_tf_key`,`auth_tf_enabled`) values 
-(1,'admin','ombakrinai@gmail.com','$2y$12$exl6mG/cWOt.DgoW11kiKuRkPKvQ/iYFNj.6FlwHLNtk3IYq8GmoO','JpJ77Y4v9Ffj8zN5lLGb2WN9-sotAgUx',NULL,'::1',0,1525156961,NULL,1527960555,1507741399,1581103307,NULL,0);
+(1,'admin','ombakrinai@gmail.com','$2y$12$exl6mG/cWOt.DgoW11kiKuRkPKvQ/iYFNj.6FlwHLNtk3IYq8GmoO','JpJ77Y4v9Ffj8zN5lLGb2WN9-sotAgUx',NULL,'::1',0,1525156961,NULL,1527960555,1507741399,1611637143,NULL,0);
 
 /*Table structure for table `tx_village` */
 
@@ -2333,6 +2417,9 @@ CREATE TABLE `tx_village` (
   `updated_at` int(11) DEFAULT NULL,
   `created_by` int(11) DEFAULT NULL,
   `updated_by` int(11) DEFAULT NULL,
+  `is_deleted` int(11) DEFAULT NULL,
+  `deleted_at` int(11) DEFAULT NULL,
+  `deleted_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `FK_tx_village_area` (`area_id`),

@@ -3,22 +3,26 @@
 namespace backend\controllers;
 
 use Yii;
-use backend\models\Staff;
-use backend\models\StaffSearch;
-use backend\models\Employment;
-use backend\models\Lookup;
-use common\helper\Helper;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\web\ForbiddenHttpException;
 use yii\filters\VerbFilter;
 use yii\helpers\ArrayHelper; // load classes
+use yii\helpers\FileHelper;
 
+use backend\models\Staff;
+use backend\models\StaffSearch;
+use backend\models\Employment;
+
+use common\helper\Helper;
 /**
  * StaffController implements the CRUD actions for Staff model.
  */
 class StaffController extends Controller
 {
+    
+    public static $pathTmpCrop='/uploads/tmp';
+    
     public function behaviors()
     {
         return [
@@ -31,6 +35,26 @@ class StaffController extends Controller
         ];
     }
 
+    public function actions()
+    {
+        $directory = str_replace('frontend', 'backend', Yii::getAlias('@webroot')) . self::$pathTmpCrop;
+        if (!is_dir($directory)) {
+            FileHelper::createDirectory($directory, $mode = 0777);      
+        }
+        
+        return [
+            'avatar' => [
+                'class' => 'developit\jcrop\actions\Upload',
+                'url' => Yii::$app->urlManager->baseUrl.self::$pathTmpCrop,
+                'path' => Yii::getAlias('@webroot').self::$pathTmpCrop,
+                'name' => Yii::$app->security->generateRandomString(),   
+                'width'=> '400',
+                'height'=> '400' ,    
+                'maxSize'=> 4097152,          
+            ]
+        ];
+    }        
+    
     /**
      * Lists all Staff models.
      * @return mixed
@@ -38,16 +62,18 @@ class StaffController extends Controller
     public function actionIndex()
     {
         if(Yii::$app->user->can('index-staff')){
-            $searchModel    = new StaffSearch;
-            $dataProvider   = $searchModel->search(Yii::$app->request->getQueryParams());
-            $employmentList = ArrayHelper::map(Employment::find()->asArray()->all(), 'id','title');
-            $ganderList     = ArrayHelper::map(Lookup::find()->where(['category' => Yii::$app->params['LookupCategory_Gender']])->asArray()->all(), 'id','title');
-
+            $searchModel        = new StaffSearch;
+            $dataProvider       = $searchModel->search(Yii::$app->request->getQueryParams());
+            $employmentList     = ArrayHelper::map(Employment::find()->asArray()->all(), 'id','title');
+            $ganderList         = Staff::getArrayGenderStatus();
+            $activeStatusList   = Staff::getArrayActiveStatus();
+            
             return $this->render('index', [
-                'dataProvider' => $dataProvider,
-                'searchModel' => $searchModel,
-                'employmentList'=>$employmentList,
-                'ganderList'=>$ganderList
+                'dataProvider'      => $dataProvider,
+                'searchModel'       => $searchModel,
+                'employmentList'    => $employmentList,
+                'ganderList'        => $ganderList,
+                'activeStatusList'  => $activeStatusList
             ]);            
         }
         else{
@@ -65,41 +91,25 @@ class StaffController extends Controller
     public function actionView($id)
     {
         if(Yii::$app->user->can('view-staff')){
-            $model = $this->findModel($id);
-            $employmentList=ArrayHelper::map(Employment::find()->asArray()->all(), 'id','title');
-            $genderList=ArrayHelper::map(Lookup::find()->where(['category' =>  Yii::$app->params['LookupCategory_Gender']])->asArray()->all(), 'id','title');
-
-            $oldFile = $model->getImageFile();
-            $oldAvatar = $model->file_name;
-            $oldFileName = $model->title;
+            
+            $model              = $this->findModel($id);
+            $employmentList     = ArrayHelper::map(Employment::find()->asArray()->all(), 'id','title');
+            $genderStatusList   = Staff::getArrayGenderStatus();
+            $activeStatusList   = Staff::getArrayActiveStatus();
 
             if ($model->load(Yii::$app->request->post())) {
-                // process uploaded image file instance
-                $image = $model->uploadImage();
-
-                // revert back if no valid file instance uploaded
-                if ($image === false) {
-                    $model->file_name = $oldAvatar;
-                    //$model->title = $oldFileName;
-                }
-
                 if ($model->save()) {
-                    // upload only if valid uploaded file instance found
-                    if ($image !== false) { // delete old and overwrite
-                        file_exists($oldFile) ? unlink($oldFile) : '' ;
-                        $path = $model->getImageFile();
-                        $image->saveAs($path);
-                    }
                     return $this->redirect(['view', 'id'=>$model->id]);
                 } else {
                     // error in saving model
                 }
-            }        
+            }    
             else {
                 return $this->render('view', [
-                    'model' => $model,
-                    'employmentList'=>$employmentList,
-                    'genderList'=>$genderList
+                    'model'             => $model,
+                    'employmentList'    => $employmentList,
+                    'genderStatusList'  => $genderStatusList,
+                    'activeStatusList'  => $activeStatusList
                 ]);
             }           
         }
@@ -118,29 +128,21 @@ class StaffController extends Controller
     public function actionCreate()
     {
         if(Yii::$app->user->can('create-staff')){
-            $model = new Staff;
-            $employmentList=ArrayHelper::map(Employment::find()->asArray()->all(), 'id','title');
-            $genderList=ArrayHelper::map(Lookup::find()->where(['category' =>  Yii::$app->params['LookupCategory_Gender']])->asArray()->all(), 'id','title');
+            $model              = new Staff;
+            $employmentList     = ArrayHelper::map(Employment::find()->asArray()->all(), 'id','title');
+            $genderStatusList   = Staff::getArrayGenderStatus();
 
             if ($model->load(Yii::$app->request->post())) {
-                // process uploaded image file instance
-                $image = $model->uploadImage();    
-
                 if ($model->save()) {
-                    // upload only if valid uploaded file instance found
-                    if ($image !== false) {
-                        $path = $model->getImageFile();
-                        $image->saveAs($path);
-                    }
                     return $this->redirect(['view', 'id'=>$model->id]);
                 } else {
                     // error in saving model
                 }
             }
             return $this->render('create', [
-                'model'=>$model,
-                'employmentList'=>$employmentList,
-                'genderList'=>$genderList
+                'model'             => $model,
+                'employmentList'    => $employmentList,
+                'genderStatusList'  => $genderStatusList
             ]);            
         }
         else{
@@ -160,46 +162,35 @@ class StaffController extends Controller
     {
         if(Yii::$app->user->can('update-staff')){
             $model = $this->findModel($id);
-            $employmentList=ArrayHelper::map(Employment::find()->asArray()->all(), 'id','title');
-            $genderList=ArrayHelper::map(Lookup::find()->where(['category' =>  Yii::$app->params['LookupCategory_Gender']])->asArray()->all(), 'id','title');
 
             $oldFile = $model->getImageFile();
-            $oldAvatar = $model->file_name;
-            $oldFileName = $model->title;
 
             if ($model->load(Yii::$app->request->post())) {
-                // process uploaded image file instance
-                $image = $model->uploadImage();
 
-                // revert back if no valid file instance uploaded
-                if ($image === false) {
-                    $model->file_name = $oldAvatar;
-                    //$model->title = $oldFileName;
-                }
-
+                $urlTmpCrop = Yii::$app->urlManager->baseUrl.self::$pathTmpCrop;
+                $model->file_name = str_replace($urlTmpCrop, '', $model->file_name);
+                $model->file_name = substr($model->file_name, 0, strpos($model->file_name, "?"));    
+                
                 if ($model->save()) {
-                    // upload only if valid uploaded file instance found
-                    if ($image !== false) { // delete old and overwrite
-                        file_exists($oldFile) ? unlink($oldFile) : '' ;
-                        $path = $model->getImageFile();
-                        $image->saveAs($path);
-                    }
+                    //DELETE FILE LAMA
+                    file_exists($oldFile) ? unlink($oldFile) : '' ;
+                    //PINDAHIN DATA DARI TMP KE DIREKTORI MODEL
+                    rename(Yii::getAlias('@webroot').self::$pathTmpCrop.$model->file_name, $model->getImageFile());
                     return $this->redirect(['view', 'id'=>$model->id]);
-                } else {
+                }
+                
+                else {
                     // error in saving model
                 }
             }
             return $this->render('update', [
                 'model'=>$model,
-                'employmentList'=>$employmentList,
-                'genderList'=>$genderList
-            ]);         
+            ]);            
         }
         else{
             Yii::$app->getSession()->setFlash('danger', ['message' => Yii::t('app', Helper::getAccessDenied())]);
             throw new ForbiddenHttpException;
-        } 
-
+        }          
     }
 
     /**

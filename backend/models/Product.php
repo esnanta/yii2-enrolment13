@@ -46,8 +46,8 @@ class Product extends BaseProduct
             'cover_url'         => Yii::$app->params['Attribute_Cover'],
             'created_at'       => Yii::$app->params['Attribute_CreatedAt'],
             'updated_at'       => Yii::$app->params['Attribute_UpdatedAt'],
-            'created_by'         => Yii::$app->params['Attribute_CreateBy'],
-            'updated_by'         => Yii::$app->params['Attribute_UpdateBy'],
+            'created_by'         => Yii::$app->params['Attribute_CreatedBy'],
+            'updated_by'         => Yii::$app->params['Attribute_UpdatedBy'],
             'verlock'           => 'Verlock',
         ];
     }

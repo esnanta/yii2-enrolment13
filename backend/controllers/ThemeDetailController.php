@@ -66,18 +66,17 @@ class ThemeDetailController extends Controller
             $dataList=ArrayHelper::map(Theme::find()->asArray()->all(), 'id','title');
 
             $oldFile = $model->getImageFile();
-            $oldAvatar = $model->content;
-            $oldFileName = $model->title;            
+            $oldAvatar = $model->file_name;
+            $oldFileName = $model->title;         
             
             if ($model->load(Yii::$app->request->post())) {
-                
                 // process uploaded image file instance
                 $image = $model->uploadImage();
 
                 // revert back if no valid file instance uploaded
                 if ($image === false) {
-                    //$model->content = $oldAvatar;
-                    //$model->title = $oldFileName;
+                    $model->file_name = $oldAvatar;
+                    $model->title = $oldFileName;
                 }
 
                 if ($model->save()) {
@@ -87,11 +86,13 @@ class ThemeDetailController extends Controller
                         $path = $model->getImageFile();
                         $image->saveAs($path);
                     }
-                    return $this->redirect(['view', 'id' => $model->id]);
-                } else {
+                    return $this->redirect(['view', 'id'=>$model->id]);
+                } 
+                else {
                     // error in saving model
-                }                
-            } else {
+                }
+            }  
+            else {
                 return $this->render('view', [
                     'model' => $model,
                     'dataList'=>$dataList
@@ -112,12 +113,9 @@ class ThemeDetailController extends Controller
     public function actionCreate()
     {
         if(Yii::$app->user->can('create-content')){
-            $model              = new ThemeDetail;
-            $themeId            = Theme::getIdByTitle(Yii::$app->params['Theme_Active']);
-            $model->theme_id    = $themeId;
+            $model      = new ThemeDetail;            
+            $dataList   = ArrayHelper::map(Theme::find()->asArray()->all(), 'id','title');
             
-            $dataList=ArrayHelper::map(Theme::find()->asArray()->all(), 'id','title');
-
             if ($model->load(Yii::$app->request->post())) {
                 // process uploaded image file instance
                 $image = $model->uploadImage();    

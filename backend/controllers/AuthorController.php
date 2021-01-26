@@ -8,9 +8,15 @@ use yii\web\NotFoundHttpException;
 use yii\web\ForbiddenHttpException;
 use yii\filters\VerbFilter;
 use yii\helpers\ArrayHelper;
+use yii\helpers\FileHelper;
 
 use backend\models\Author;
 use backend\models\AuthorSearch;
+
+use backend\models\Blog;
+use backend\models\Category;
+use backend\models\BlogSearch;
+
 use common\helper\Helper;
 
 /**
@@ -18,6 +24,9 @@ use common\helper\Helper;
  */
 class AuthorController extends Controller
 {
+    
+    public static $pathTmpCrop='/uploads/tmp';
+    
     public function behaviors()
     {
         return [
@@ -30,6 +39,26 @@ class AuthorController extends Controller
         ];
     }
 
+    public function actions()
+    {
+        $directory = str_replace('frontend', 'backend', Yii::getAlias('@webroot')) . self::$pathTmpCrop;
+        if (!is_dir($directory)) {
+            FileHelper::createDirectory($directory, $mode = 0777);      
+        }
+        
+        return [
+            'avatar' => [
+                'class' => 'developit\jcrop\actions\Upload',
+                'url' => Yii::$app->urlManager->baseUrl.self::$pathTmpCrop,
+                'path' => Yii::getAlias('@webroot').self::$pathTmpCrop,
+                'name' => Yii::$app->security->generateRandomString(),   
+                'width'=> '400',
+                'height'=> '400' ,    
+                'maxSize'=> 4097152,          
+            ]
+        ];
+    }    
+    
     /**
      * Lists all Author models.
      * @return mixed
@@ -63,27 +92,17 @@ class AuthorController extends Controller
         if(Yii::$app->user->can('view-author')){
             $model = $this->findModel($id);
 
-            $oldFile = $model->getImageFile();
-            $oldAvatar = $model->file_name;
-            //$oldFileName = $model->title;
+            $searchModel = new BlogSearch;
+            $dataProvider = $searchModel->search(Yii::$app->request->getQueryParams());
+            $dataProvider->query->andWhere(['author_id'=> $model->id]);
+
+            $categoryList   =ArrayHelper::map(Category::find()->asArray()->all(), 'id','title');
+            $publishList    =Blog::getArrayPublishStatus();
+            $pinnedList     =Blog::getArrayPinnedStatus();             
 
             if ($model->load(Yii::$app->request->post())) {
-                // process uploaded image file instance
-                $image = $model->uploadImage();
-
-                // revert back if no valid file instance uploaded
-                if ($image === false) {
-                    $model->file_name = $oldAvatar;
-                    //$model->title = $oldFileName;
-                }
 
                 if ($model->save()) {
-                    // upload only if valid uploaded file instance found
-                    if ($image !== false) { // delete old and overwrite
-                        file_exists($oldFile) ? unlink($oldFile) : '' ;
-                        $path = $model->getImageFile();
-                        $image->saveAs($path);
-                    }
                     return $this->redirect(['view', 'id'=>$model->id]);
                 } else {
                     // error in saving model
@@ -92,6 +111,12 @@ class AuthorController extends Controller
             else {
                 return $this->render('view', [
                     'model' => $model,
+                    'dataProvider'  => $dataProvider,
+                    'searchModel'   => $searchModel,
+                    'categoryList'  => $categoryList,
+                    'publishList'   => $publishList,
+                    'pinnedList'    => $pinnedList,                 
+                    
                 ]);
             }           
         }
@@ -99,8 +124,6 @@ class AuthorController extends Controller
             Yii::$app->getSession()->setFlash('danger', ['message' => Yii::t('app', Helper::getAccessDenied())]);
             throw new ForbiddenHttpException;
         }         
-        
-        
     }
 
     /**
@@ -113,29 +136,18 @@ class AuthorController extends Controller
         if(Yii::$app->user->can('create-author')){
             $model          = new Author;
 
-            if ($model->load(Yii::$app->request->post())) {
-                // process uploaded image file instance
-                $image = $model->uploadImage();    
-
-                if ($model->save()) {
-                    // upload only if valid uploaded file instance found
-                    if ($image !== false) {
-                        $path = $model->getImageFile();
-                        $image->saveAs($path);
-                    }
-                    return $this->redirect(['view', 'id'=>$model->id]);
-                } else {
-                    // error in saving model
-                }
-            }
-            return $this->render('create', [
-                'model'=>$model,
-            ]);           
+            if ($model->load(Yii::$app->request->post()) && $model->save()) {
+                return $this->redirect(['view', 'id' => $model->id]);
+            } else {
+                return $this->render('create', [
+                    'model' => $model,
+                ]);
+            }          
         }
         else{
             Yii::$app->getSession()->setFlash('danger', ['message' => Yii::t('app', Helper::getAccessDenied())]);
             throw new ForbiddenHttpException;
-        }         
+        }              
     }
 
     /**
@@ -147,31 +159,25 @@ class AuthorController extends Controller
     public function actionUpdate($id)
     {
         if(Yii::$app->user->can('update-author')){
-            $model          = $this->findModel($id);
+            $model = $this->findModel($id);
 
             $oldFile = $model->getImageFile();
-            $oldAvatar = $model->file_name;
-            $oldFileName = $model->title;
 
             if ($model->load(Yii::$app->request->post())) {
-                // process uploaded image file instance
-                $image = $model->uploadImage();
 
-                // revert back if no valid file instance uploaded
-                if ($image === false) {
-                    $model->file_name = $oldAvatar;
-                    //$model->title = $oldFileName;
-                }
-
+                $urlTmpCrop = Yii::$app->urlManager->baseUrl.self::$pathTmpCrop;
+                $model->file_name = str_replace($urlTmpCrop, '', $model->file_name);
+                $model->file_name = substr($model->file_name, 0, strpos($model->file_name, "?"));    
+                
                 if ($model->save()) {
-                    // upload only if valid uploaded file instance found
-                    if ($image !== false) { // delete old and overwrite
-                        file_exists($oldFile) ? unlink($oldFile) : '' ;
-                        $path = $model->getImageFile();
-                        $image->saveAs($path);
-                    }
+                    //DELETE FILE LAMA
+                    file_exists($oldFile) ? unlink($oldFile) : '' ;
+                    //PINDAHIN DATA DARI TMP KE DIREKTORI MODEL
+                    rename(Yii::getAlias('@webroot').self::$pathTmpCrop.$model->file_name, $model->getImageFile());
                     return $this->redirect(['view', 'id'=>$model->id]);
-                } else {
+                }
+                
+                else {
                     // error in saving model
                 }
             }
@@ -183,8 +189,6 @@ class AuthorController extends Controller
             Yii::$app->getSession()->setFlash('danger', ['message' => Yii::t('app', Helper::getAccessDenied())]);
             throw new ForbiddenHttpException;
         }          
-                     
-
     }
 
     /**

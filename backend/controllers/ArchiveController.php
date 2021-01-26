@@ -33,7 +33,7 @@ class ArchiveController extends Controller
     { 
         $model  = $this->findModel($id);
         $path   = $model->getAssetFile();
-        if (file_exists($path)) {
+        if (!empty($path)) {
             return $model->downloadFile($path);
         } else {
             throw new NotFoundHttpException("can't find {$model->title} file");

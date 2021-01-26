@@ -5,7 +5,6 @@ namespace backend\controllers;
 use Yii;
 use backend\models\Blog;
 use backend\models\Tag;
-use backend\models\Lookup;
 use backend\models\Category;
 use backend\models\Author;
 use backend\models\BlogSearch;
@@ -25,7 +24,7 @@ class BlogController extends Controller
 {
     public function behaviors()
     {
-        return [
+        return [          
             'verbs' => [
                 'class' => VerbFilter::className(),
                 'actions' => [
@@ -72,8 +71,8 @@ class BlogController extends Controller
 
             $authorList     =ArrayHelper::map(Author::find()->asArray()->all(), 'id','title');
             $categoryList   =ArrayHelper::map(Category::find()->asArray()->all(), 'id','title');
-            $publishList    =ArrayHelper::map(Lookup::find()->where(['category' => Yii::$app->params['LookupCategory_DraftPublish']])->asArray()->all(), 'id','title');
-            $pinnedList     =ArrayHelper::map(Lookup::find()->where(['category' => Yii::$app->params['LookupCategory_YesNo']])->asArray()->all(), 'id','title');
+            $publishList    =Blog::getArrayPublishStatus();
+            $pinnedList     =Blog::getArrayPinnedStatus();
 
             return $this->render('index', [
                 'dataProvider' => $dataProvider,
@@ -104,8 +103,8 @@ class BlogController extends Controller
             $tagList        =ArrayHelper::map(Tag::find()->asArray()->all(), 'tag_name','tag_name');
             $authorList     =ArrayHelper::map(Author::find()->asArray()->all(), 'id','title');
             $categoryList   =ArrayHelper::map(Category::find()->asArray()->all(), 'id','title');
-            $publishList    =ArrayHelper::map(Lookup::find()->where(['category' => Yii::$app->params['LookupCategory_DraftPublish']])->asArray()->all(), 'id','title');
-            $pinnedList     =ArrayHelper::map(Lookup::find()->where(['category' => Yii::$app->params['LookupCategory_YesNo']])->asArray()->all(), 'id','title');
+            $publishList    =Blog::getArrayPublishStatus();
+            $pinnedList     =Blog::getArrayPinnedStatus();
 
             $test = $model->tags;
 
@@ -163,9 +162,6 @@ class BlogController extends Controller
             $tagList        =ArrayHelper::map(Tag::find()->asArray()->all(), 'tag_name','tag_name');
             $authorList     =ArrayHelper::map(Author::find()->asArray()->all(), 'id','title');
             $categoryList   =ArrayHelper::map(Category::find()->asArray()->all(), 'id','title');
-            $publishList    =ArrayHelper::map(Lookup::find()->where(['category' => Yii::$app->params['LookupCategory_DraftPublish']])->asArray()->all(), 'id','title');
-            $pinnedList     =ArrayHelper::map(Lookup::find()->where(['category' => Yii::$app->params['LookupCategory_YesNo']])->asArray()->all(), 'id','title');        
-
 
             if ($model->load(Yii::$app->request->post())) {
                 $test = $model->tags;
@@ -182,9 +178,7 @@ class BlogController extends Controller
                     'model' => $model,
                     'tagList'=>$tagList,
                     'authorList'=>$authorList,
-                    'categoryList'=>$categoryList,
-                    'publishList'=>$publishList,
-                    'pinnedList'=>$pinnedList,                   
+                    'categoryList'=>$categoryList,                
                 ]);
             }            
         }
@@ -209,9 +203,6 @@ class BlogController extends Controller
             $tagList        =ArrayHelper::map(Tag::find()->asArray()->all(), 'tag_name','tag_name');
             $authorList     =ArrayHelper::map(Author::find()->asArray()->all(), 'id','title');
             $categoryList   =ArrayHelper::map(Category::find()->asArray()->all(), 'id','title');
-            $publishList    =ArrayHelper::map(Lookup::find()->where(['category' => Yii::$app->params['LookupCategory_DraftPublish']])->asArray()->all(), 'id','title');
-            $pinnedList     =ArrayHelper::map(Lookup::find()->where(['category' => Yii::$app->params['LookupCategory_YesNo']])->asArray()->all(), 'id','title');
-
 
             $tagsVal        =explode(',',$model->tags);//split as array
             $tagsFlip       =array_flip($tagsVal); //reverse key =>value       
@@ -232,9 +223,7 @@ class BlogController extends Controller
                     'tagsFlip'      =>$tagsFlip,
                     'tagList'       =>$tagList,
                     'authorList'    =>$authorList,
-                    'categoryList'  =>$categoryList,
-                    'publishList'   =>$publishList,
-                    'pinnedList'    =>$pinnedList,                   
+                    'categoryList'  =>$categoryList,               
                 ]);
             }            
         }
@@ -257,35 +246,35 @@ class BlogController extends Controller
             $model = $this->findModel($id);
             $model->deleteImage();
             $model->delete();
+            $model->deleteWithRelated();
             return $this->redirect(['index']);         
         }
         else{
             Yii::$app->getSession()->setFlash('danger', ['message' => Yii::t('app', Helper::getAccessDenied())]);
             throw new ForbiddenHttpException;
-        } 
-        
+        }
     }
 
     public function actionPublish($id){
         
         $model = $this->findModel($id);
-        $model->publish_status = ($model->publish_status == Lookup::getId(Yii::$app->params['LookupToken_Draft'])) ? 
-                Lookup::getId(Yii::$app->params['LookupToken_Publish']) : Lookup::getId(Yii::$app->params['LookupToken_Draft']);
+        $model->publish_status = ($model->publish_status == Blog::PUBLISH_STATUS_NO) ? 
+                Blog::PUBLISH_STATUS_YES : Blog::PUBLISH_STATUS_NO;
         $model->save();
         
         return $this->redirect(['view', 'id' => $model->id]);
     }
-    
+
     public function actionPinned($id){
         
         $model = $this->findModel($id);
-        $model->pinned_status = ($model->pinned_status == Lookup::getId(Yii::$app->params['LookupToken_NO'])) ? 
-                Lookup::getId(Yii::$app->params['LookupToken_YES']) : Lookup::getId(Yii::$app->params['LookupToken_NO']);
+        $model->pinned_status = ($model->pinned_status == Blog::PINNED_STATUS_NO) ? 
+                Blog::PINNED_STATUS_YES : Blog::PINNED_STATUS_NO;
         $model->save();
         
         return $this->redirect(['view', 'id' => $model->id]);
     }    
-    
+
     /**
      * Finds the Blog model based on its primary key value.
      * If the model is not found, a 404 HTTP exception will be thrown.

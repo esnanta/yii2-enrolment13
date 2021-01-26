@@ -60,8 +60,8 @@ class Category extends BaseCategory
     {
         return [
             //MASTER
-            self::TIME_LINE_NO      => 'Yes',
-            self::TIME_LINE_YES     => 'No',
+            self::TIME_LINE_NO      => 'No',
+            self::TIME_LINE_YES     => 'Yes',
         ];
     }    
     
@@ -74,7 +74,7 @@ class Category extends BaseCategory
 
             switch ($_module) {
                 case ($_module == self::TIME_LINE_NO):
-                    $returnValue = '<span class="label label-default">'.$arrayModule[$_module].'</span>';
+                    $returnValue = '<span class="label label-danger">'.$arrayModule[$_module].'</span>';
                     break;
                 case ($_module == self::TIME_LINE_YES):
                     $returnValue = '<span class="label label-primary">'.$arrayModule[$_module].'</span>';

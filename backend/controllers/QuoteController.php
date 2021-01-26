@@ -3,19 +3,24 @@
 namespace backend\controllers;
 
 use Yii;
-use backend\models\Quote;
-use backend\models\QuoteSearch;
 use yii\web\Controller;
-use common\helper\Helper;
 use yii\web\NotFoundHttpException;
 use yii\web\ForbiddenHttpException;
 use yii\filters\VerbFilter;
+use yii\helpers\FileHelper;
+
+use backend\models\Quote;
+use backend\models\QuoteSearch;
+
+use common\helper\Helper;
 
 /**
  * QuoteController implements the CRUD actions for Quote model.
  */
 class QuoteController extends Controller
 {
+    public static $pathTmpCrop='/uploads/tmp';
+    
     public function behaviors()
     {
         return [
@@ -28,6 +33,27 @@ class QuoteController extends Controller
         ];
     }
 
+
+    public function actions()
+    {
+        $directory = str_replace('frontend', 'backend', Yii::getAlias('@webroot')) . self::$pathTmpCrop;
+        if (!is_dir($directory)) {
+            FileHelper::createDirectory($directory, $mode = 0777);      
+        }
+        
+        return [
+            'avatar' => [
+                'class' => 'developit\jcrop\actions\Upload',
+                'url' => Yii::$app->urlManager->baseUrl.self::$pathTmpCrop,
+                'path' => Yii::getAlias('@webroot').self::$pathTmpCrop,
+                'name' => Yii::$app->security->generateRandomString(),   
+                'width'=> '400',
+                'height'=> '400' ,    
+                'maxSize'=> 4097152,          
+            ]
+        ];
+    }      
+    
     /**
      * Lists all Quote models.
      * @return mixed
@@ -109,13 +135,29 @@ class QuoteController extends Controller
         if(Yii::$app->user->can('update-quote')){
             $model = $this->findModel($id);
 
-            if ($model->load(Yii::$app->request->post()) && $model->save()) {
-                return $this->redirect(['view', 'id' => $model->id]);
-            } else {
-                return $this->render('update', [
-                    'model' => $model,
-                ]);
-            }           
+            $oldFile = $model->getImageFile();
+
+            if ($model->load(Yii::$app->request->post())) {
+
+                $urlTmpCrop = Yii::$app->urlManager->baseUrl.self::$pathTmpCrop;
+                $model->file_name = str_replace($urlTmpCrop, '', $model->file_name);
+                $model->file_name = substr($model->file_name, 0, strpos($model->file_name, "?"));    
+                
+                if ($model->save()) {
+                    //DELETE FILE LAMA
+                    file_exists($oldFile) ? unlink($oldFile) : '' ;
+                    //PINDAHIN DATA DARI TMP KE DIREKTORI MODEL
+                    rename(Yii::getAlias('@webroot').self::$pathTmpCrop.$model->file_name, $model->getImageFile());
+                    return $this->redirect(['view', 'id'=>$model->id]);
+                }
+                
+                else {
+                    // error in saving model
+                }
+            }
+            return $this->render('update', [
+                'model'=>$model,
+            ]);        
         }
         else{
             Yii::$app->getSession()->setFlash('danger', ['message' => Yii::t('app', Helper::getAccessDenied())]);
