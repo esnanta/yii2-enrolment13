@@ -58,6 +58,34 @@ $(document).on('ready', function () {
 });
 
 $(window).on('load', function () {
+    // initialization of header
+    $.HSCore.components.HSHeader.init($('#js-header'));
+    $.HSCore.helpers.HSHamburgers.init('.hamburger');
+
+    // initialization of HSMegaMenu component
+    $('.js-mega-menu').HSMegaMenu({
+        event: 'hover',
+        pageContainer: $('.container'),
+        breakpoint: 991
+    });
+
+    // initialization of masonry
+    $('.masonry-grid').imagesLoaded().then(function () {
+        $('.masonry-grid').masonry({
+            columnWidth: '.masonry-grid-sizer',
+            itemSelector: '.masonry-grid-item',
+            percentPosition: true
+        });
+    });
+
+    // initialization of sticky blocks
+    setTimeout(function () {
+        $.HSCore.components.HSStickyBlock.init('.js-sticky-block');
+    }, 300);
+});
+
+
+$(window).on('load', function () {
     // initialization of HSScrollNav
     $.HSCore.components.HSScrollNav.init($('#js-scroll-nav'), {
         duration: 700

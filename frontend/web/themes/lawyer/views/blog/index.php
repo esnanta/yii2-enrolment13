@@ -3,20 +3,21 @@ use yii\widgets\ListView;
 $this->title = 'Blogs';
 ?>
 
-<?php echo $this->render('_search', ['model' => $searchModel]); ?>
+<?php //echo $this->render('_search', ['model' => $searchModel]); ?>
+
 
 <?=
     ListView::widget([
         'dataProvider' => $dataProvider,
         'summary' => '',
-//        'options' => [
-//             'tag' => 'div',
-//             'class' => 'masonry-box margin-bottom-50', //Masonry Box
-//             'id' => '',//list-wrapper
-//         ],        
+        'options' => [
+             'tag' => 'div',
+             'class' => '', //Masonry Box
+             'id' => '',//list-wrapper
+         ],        
         'itemOptions' => [
             'tag' => 'div',
-            'class' => '', //Blog Grid
+            'class' => 'masonry-grid-item col-sm-6 g-mb-30', //Blog Grid
         ],      
         
         'pager' => [

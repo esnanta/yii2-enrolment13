@@ -13,7 +13,7 @@ class LawyerAsset extends AssetBundle {
     public $baseUrl = '@web/themes/lawyer';
     
     public $css = [
-        'https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700',
+        '//fonts.googleapis.com/css?family=Open+Sans:300,400,600,700',
         
         //CSS Global Compulsory
         'vendor/bootstrap/bootstrap.min.css',
@@ -34,17 +34,13 @@ class LawyerAsset extends AssetBundle {
         'vendor/revolution-slider/revolution/css/navigation.css',
         
         //CSS Template
-//        'css/unify-core.css',
-//        'css/unify-components.css',
-//        'css/unify-globals.css',
-        
         'css/styles.op-lawyer.css',
         
         //CSS Customization
         //NOT EXIST
         //'css/custom.css'
     ];
-    
+
     public $js = [
         
         //JS Global Compulsory
@@ -57,6 +53,8 @@ class LawyerAsset extends AssetBundle {
         'vendor/appear.js',
         'vendor/slick-carousel/slick/slick.js',
         'vendor/gmaps/gmaps.min.js',
+        'vendor/masonry/dist/masonry.pkgd.min.js',
+        'vendor/imagesloaded/imagesloaded.pkgd.min.js',
         
         //JS Revolution Slider
         'vendor/revolution-slider/revolution/js/jquery.themepunch.tools.min.js',
@@ -79,6 +77,9 @@ class LawyerAsset extends AssetBundle {
         'js/components/gmap/hs.map.js',
         'js/components/hs.go-to.js',
     
+        'js/components/hs.tabs.js',
+        'js/components/hs.sticky-block.js',
+        
         //JS Customization
         'js/custom.js'
     ];
@@ -86,7 +87,7 @@ class LawyerAsset extends AssetBundle {
     public $depends = [
         //WAJIB YA, KALAU GA DATA-METHOD POST GA JALAN
         'yii\web\YiiAsset',
-        //'yii\bootstrap\BootstrapAsset',
+        'yii\bootstrap\BootstrapAsset',
     ];
 
 }

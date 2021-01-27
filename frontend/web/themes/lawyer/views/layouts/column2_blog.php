@@ -18,14 +18,19 @@ $this->beginContent('@app/views/layouts/main.php');
 //        'pageTitle' => 'Blog',
 //    ]); 
 ?> 
+<section class="g-bg-secondary">
 
 
-<div class="container g-pt-100 g-pb-20">
+<div class="container g-pt-50 g-pb-20">
     <div class="row justify-content-between">
         <div class="col-lg-9 g-mb-80">
-            <?= $content; ?>
+            <div class="g-pr-20--lg">
+                <div class="masonry-grid row g-mb-70">
+                    
+                    <?= $content; ?>
+                </div>
+            </div>
         </div>
-
 
         <div class="col-lg-3 g-brd-left--lg g-brd-gray-light-v4 g-mb-80">
             <div class="g-pl-20--lg">
@@ -71,6 +76,6 @@ $this->beginContent('@app/views/layouts/main.php');
 
 
 
-
+</section>
 
 <?php $this->endContent(); ?>

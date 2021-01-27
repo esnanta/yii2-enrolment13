@@ -46,7 +46,7 @@ LawyerAsset::register($this);
     <meta name="description" content="<?=$description->content?>">
     <meta name="keywords" content="<?=$keyword->content?>">
     <meta name="author" content="nanta es | www.escyber.com" />
-
+    
     <?= Html::csrfMetaTags() ?>
     <title><?= Html::encode($this->title) ?></title>
     <?php $this->head() ?>
@@ -67,7 +67,7 @@ LawyerAsset::register($this);
                         <a href="#" class="js-go-to navbar-brand u-header__logo"
                            data-type="static">
                             <?= str_replace('user/', '', Html::a($logo1Image, ['site/index'], 
-                                    ['class' => 'u-header__logo-img u-header__logo-img--main g-width-110', 'alt'=>'Logo'],
+                                    ['class' => 'u-header__logo-img u-header__logo-img--main', 'alt'=>'Logo'],
                                     ['style' => 'height:100px;width:200px'])); ?>
                             
                         </a>
