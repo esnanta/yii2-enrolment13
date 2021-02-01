@@ -8,9 +8,9 @@ use yii\helpers\Html;
  */
 
 $this->title = 'Update Applicant: ' . ' ' . $model->title;
-$this->params['breadcrumbs'][] = ['label' => 'Applicants', 'url' => ['index']];
-$this->params['breadcrumbs'][] = ['label' => $model->title, 'url' => ['view', 'id' => $model->id]];
-$this->params['breadcrumbs'][] = 'Update';
+//$this->params['breadcrumbs'][] = ['label' => 'Applicants', 'url' => ['index']];
+//$this->params['breadcrumbs'][] = ['label' => $model->title, 'url' => ['view', 'id' => $model->id]];
+//$this->params['breadcrumbs'][] = 'Update';
 ?>
 
 

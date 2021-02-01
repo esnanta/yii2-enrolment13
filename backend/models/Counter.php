@@ -23,9 +23,9 @@ class Counter extends BaseCounter
         return array_replace_recursive(parent::rules(),
 	    [
             [['id'], 'required'],
-            [['counter', 'verlock', 'created_at', 'updated_at', 'created_by', 'updated_by'], 'integer'],
+            [['counter', 'created_at', 'updated_at', 'created_by', 'updated_by', 'is_deleted', 'deleted_at', 'deleted_by', 'verlock'], 'integer'],
             [['id'], 'string', 'max' => 8],
-            [['verlock'], 'default', 'value' => '0'],
+            [['verlock', 'is_deleted'], 'default', 'value' => '0'],
             [['verlock'], 'mootensai\components\OptimisticLockValidator']
         ]);
     }
@@ -34,8 +34,7 @@ class Counter extends BaseCounter
         $counter = 0;
         $period = date("y");
 
-        $codeLookup = Lookup::find()->where(['token' => $_code])->asArray()->one();
-        $formattedCode = $codeLookup['token'] . $period;
+        $formattedCode = $_code . $period;
 
         $model = Counter::find()->where(['id' => $formattedCode])->one();
         if ($model == null) {

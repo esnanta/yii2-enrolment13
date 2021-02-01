@@ -81,7 +81,7 @@ class Applicant extends BaseApplicant
         }        
 
         if(empty($this->record_number)) {
-            $this->record_number = Counter::getSerialNumber(Yii::$app->params['Counter_Applicant']);
+            $this->record_number = Counter::getSerialNumber('SNA');
         }
 
         if(empty($this->email)) {
@@ -313,18 +313,8 @@ class Applicant extends BaseApplicant
 
     public function getFinalStatus(){
 
-        $cache              = Yii::$app->cache;
-        $cacheToken         = Yii::$app->params['Cache_Token'];
-
-        //TOKEN
-        $finalStatus        = $cache->getOrSet($cacheToken.Yii::$app->params['LookupToken_NA'], function () {
-                                return Lookup::getId(Yii::$app->params['LookupToken_NA']);
-                            });
-
-        if(!empty($this->applicantStandings)){
-            $applicantStanding  = ApplicantStanding::find()->where(['applicant_id'=>$this->id])->one();
-            $finalStatus = $applicantStanding->final_status;
-        }
+        $applicantStanding  = ApplicantStanding::find()->where(['applicant_id'=>$this->id])->one();
+        $finalStatus = $applicantStanding->final_status;
 
         return $finalStatus;
     }

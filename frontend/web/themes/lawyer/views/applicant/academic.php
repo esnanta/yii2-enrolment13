@@ -6,8 +6,8 @@ use kartik\select2\Select2;
  * @var backend\models\Applicant $model
  */
 $this->title = 'Data Akademik '.$model->applicant->title;
-$this->params['breadcrumbs'][] = ['label' => 'Applicants', 'url' => ['index']];
-$this->params['breadcrumbs'][] = $this->title;
+//$this->params['breadcrumbs'][] = ['label' => 'Applicants', 'url' => ['index']];
+//$this->params['breadcrumbs'][] = $this->title;
 ?>
 <div class="applicant-view">
 

@@ -15,8 +15,8 @@ use DOMXPath;
  * @var backend\models\Blog $model
  */
 $this->title = $model->title;
-$this->params['breadcrumbs'][] = ['label' => 'Blogs', 'url' => ['index']];
-$this->params['breadcrumbs'][] = $this->title;
+//$this->params['breadcrumbs'][] = ['label' => 'Blogs', 'url' => ['index']];
+//$this->params['breadcrumbs'][] = $this->title;
 
 $model->content = $model->configureContentImage();
 $model->content = $model->configureContentTable();
@@ -88,7 +88,8 @@ Yii::$app->params['googleplus_image']['content'] = $model->getCover($model->cont
 
         <ul class="list-inline text-uppercase mb-0">
             <li class="list-inline-item">
-                <span style="float:left"><?=
+                <span style="float:left">
+                <?=
                     FacebookPlugin::widget([
                         'type' => FacebookPlugin::SHARE,
                         'settings' => [
@@ -148,7 +149,7 @@ Yii::$app->params['googleplus_image']['content'] = $model->getCover($model->cont
             <div class="media-body">
                 <h4 class="g-color-gray-dark-v1 g-mb-15">
                     <?php
-                        $authorUrl = (empty($model->author_id)) ? $unset : Html::a($model->author->title, $model->author->getUrl(), ['class' => 'u-link-v5 g-color-gray-dark-v1 g-color-primary--hover']);
+                        $authorUrl = (empty($model->author_id)) ? $unset : $model->author->title;
                         echo $authorUrl;
                     ?>
                 </h4>

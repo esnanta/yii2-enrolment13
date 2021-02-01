@@ -12,7 +12,7 @@ $this->title = 'Blogs';
         'summary' => '',
         'options' => [
              'tag' => 'div',
-             'class' => '', //Masonry Box
+             'class' => 'masonry-grid row g-mb-70', //Masonry Box
              'id' => '',//list-wrapper
          ],        
         'itemOptions' => [

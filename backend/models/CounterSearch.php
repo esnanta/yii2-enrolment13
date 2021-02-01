@@ -16,7 +16,7 @@ class CounterSearch extends Counter
     {
         return [
             [['id'], 'safe'],
-            [['counter', 'verlock', 'created_at', 'updated_at', 'created_by', 'updated_by'], 'integer'],
+            [['counter', 'created_at', 'updated_at', 'created_by', 'updated_by', 'is_deleted', 'deleted_at', 'deleted_by', 'verlock'], 'integer'],
         ];
     }
 

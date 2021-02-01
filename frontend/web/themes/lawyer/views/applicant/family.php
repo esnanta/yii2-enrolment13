@@ -10,8 +10,8 @@ use kartik\datecontrol\DateControl;
  * @var backend\models\ApplicantFamily $model
  */
 $this->title = $model->applicant->record_number.' : '.$model->getOneModule($model->family_type).' '.$model->applicant->title;
-$this->params['breadcrumbs'][] = ['label' => 'Applicant Families', 'url' => ['index']];
-$this->params['breadcrumbs'][] = $this->title;
+//$this->params['breadcrumbs'][] = ['label' => 'Applicant Families', 'url' => ['index']];
+//$this->params['breadcrumbs'][] = $this->title;
 ?>
 <div class="applicant-family-view">
     <?= DetailView::widget([

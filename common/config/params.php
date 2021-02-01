@@ -112,10 +112,6 @@ return [
     'Cache_Occupation'                  => 'occ',
     'Cache_Income'                      => 'inc',
     
-/*
- * COUNTER
- */     
-    'Counter_Applicant'                => 'SNA',
     
     
 /*

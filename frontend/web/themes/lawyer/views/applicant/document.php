@@ -11,8 +11,8 @@ use kartik\select2\Select2;
  */
 
 $this->title = 'Data Dokumen '.$model->applicant->title;
-$this->params['breadcrumbs'][] = ['label' => 'Applicant Documents', 'url' => ['index']];
-$this->params['breadcrumbs'][] = $this->title;
+//$this->params['breadcrumbs'][] = ['label' => 'Applicant Documents', 'url' => ['index']];
+//$this->params['breadcrumbs'][] = $this->title;
 ?>
 <div class="applicant-document-view">
 

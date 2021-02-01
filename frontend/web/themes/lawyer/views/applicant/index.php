@@ -11,7 +11,7 @@ use yii\widgets\Pjax;
  */
 
 $this->title = 'Applicants';
-$this->params['breadcrumbs'][] = $this->title;
+//$this->params['breadcrumbs'][] = $this->title;
 ?>
 
 

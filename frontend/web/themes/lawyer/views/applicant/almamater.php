@@ -9,8 +9,8 @@ use yii\helpers\Html;
  */
 
 $this->title = $model->applicant->record_number.' : Almamater '.$model->applicant->title;
-$this->params['breadcrumbs'][] = ['label' => 'Applicant Almamaters', 'url' => ['index']];
-$this->params['breadcrumbs'][] = $this->title;
+//$this->params['breadcrumbs'][] = ['label' => 'Applicant Almamaters', 'url' => ['index']];
+//$this->params['breadcrumbs'][] = $this->title;
 ?>
 <div class="applicant-almamater-view">
 

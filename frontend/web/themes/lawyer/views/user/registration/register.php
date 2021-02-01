@@ -153,7 +153,8 @@ $dateDueFormatted   = Yii::$app->formatter->format($dateDue, 'date');
                             </div>
                             <div class="media-body align-self-center">
                                 <p class="g-color-gray-dark-v5 mb-0">
-                                    Periksa email anda dan klik link yang dikirim untuk mengaktifkan akun.
+                                    Periksa kotak surat email anda dan klik link yang 
+                                    dikirim untuk proses aktivasi akun.
                                 </p>
                             </div>
                         </div>

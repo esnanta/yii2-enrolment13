@@ -11,16 +11,33 @@ use yii\behaviors\BlameableBehavior;
  *
  * @property string $id
  * @property integer $counter
- * @property string $verlock
  * @property integer $created_at
  * @property integer $updated_at
  * @property integer $created_by
  * @property integer $updated_by
+ * @property integer $is_deleted
+ * @property integer $deleted_at
+ * @property integer $deleted_by
+ * @property integer $verlock
  */
 class Counter extends \yii\db\ActiveRecord
 {
     use \mootensai\relation\RelationTrait;
 
+    private $_rt_softdelete;
+    private $_rt_softrestore;
+
+    public function __construct(){
+        parent::__construct();
+        $this->_rt_softdelete = [
+            'deleted_by' => \Yii::$app->user->id,
+            'deleted_at' => date('Y-m-d H:i:s'),
+        ];
+        $this->_rt_softrestore = [
+            'deleted_by' => 0,
+            'deleted_at' => date('Y-m-d H:i:s'),
+        ];
+    }
 
     /**
     * This function helps \mootensai\relation\RelationTrait runs faster
@@ -40,7 +57,7 @@ class Counter extends \yii\db\ActiveRecord
     {
         return [
             [['id'], 'required'],
-            [['counter', 'verlock', 'created_at', 'updated_at', 'created_by', 'updated_by'], 'integer'],
+            [['counter', 'created_at', 'updated_at', 'created_by', 'updated_by', 'is_deleted', 'deleted_at', 'deleted_by', 'verlock'], 'integer'],
             [['id'], 'string', 'max' => 8],
             [['verlock'], 'default', 'value' => '0'],
             [['verlock'], 'mootensai\components\OptimisticLockValidator']
@@ -74,11 +91,8 @@ class Counter extends \yii\db\ActiveRecord
         return [
             'id' => 'ID',
             'counter' => 'Counter',
+            'is_deleted' => 'Is Deleted',
             'verlock' => 'Verlock',
-            'created_at' => 'Create Time',
-            'updated_at' => 'Update Time',
-            'created_by' => 'Create By',
-            'updated_by' => 'Update By',
         ];
     }
 
@@ -93,6 +107,7 @@ class Counter extends \yii\db\ActiveRecord
                 'class' => TimestampBehavior::className(),
                 'createdAtAttribute' => 'created_at',
                 'updatedAtAttribute' => 'updated_at',
+                'value' => new \yii\db\Expression('NOW()'),
             ],
             'blameable' => [
                 'class' => BlameableBehavior::className(),

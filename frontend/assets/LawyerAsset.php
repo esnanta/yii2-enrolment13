@@ -33,6 +33,15 @@ class LawyerAsset extends AssetBundle {
         'vendor/revolution-slider/revolution/css/layers.css',
         'vendor/revolution-slider/revolution/css/navigation.css',
         
+        //CSS Global Icons
+        'vendor/animate.css',
+        'vendor/malihu-scrollbar/jquery.mCustomScrollbar.min.css',
+        
+        //CSS Unify
+        'css/unify-core.css',
+        'css/unify-components.css',
+        'css/unify-globals.css',
+
         //CSS Template
         'css/styles.op-lawyer.css',
         
@@ -45,9 +54,9 @@ class LawyerAsset extends AssetBundle {
         
         //JS Global Compulsory
         'vendor/jquery/jquery.min.js',
+        'vendor/bootstrap/bootstrap.min.js',
         'vendor/jquery-migrate/jquery-migrate.min.js',
         'vendor/popper.js/popper.min.js',
-        'vendor/bootstrap/bootstrap.min.js',
         
         //JS Implementing Plugins
         'vendor/appear.js',
@@ -55,6 +64,7 @@ class LawyerAsset extends AssetBundle {
         'vendor/gmaps/gmaps.min.js',
         'vendor/masonry/dist/masonry.pkgd.min.js',
         'vendor/imagesloaded/imagesloaded.pkgd.min.js',
+        'vendor/malihu-scrollbar/jquery.mCustomScrollbar.concat.min.js',
         
         //JS Revolution Slider
         'vendor/revolution-slider/revolution/js/jquery.themepunch.tools.min.js',
@@ -80,6 +90,11 @@ class LawyerAsset extends AssetBundle {
         'js/components/hs.tabs.js',
         'js/components/hs.sticky-block.js',
         
+        'js/components/hs.counter.js',
+        'js/components/hs.progress-bar.js',
+        'js/components/hs.rating.js',
+        'js/components/hs.scrollbar.js',
+
         //JS Customization
         'js/custom.js'
     ];

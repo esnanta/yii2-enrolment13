@@ -110,12 +110,14 @@ LawyerAsset::register($this);
                                     else{
                                         if(Yii::$app->user->identity->isAdmin==true){
                                             echo '<li class="nav-item g-ml-15--lg">';
-                                                echo Html::a('Dashboard', ['/backend/web/site/index'], ['class' => 'nav-link p-0']);
+                                                echo Html::a('Dashboard', ['/backend/web/site/index'], 
+                                                        ['class' => 'nav-link p-0']);
                                             echo '</li>';
                                         }
                                         else{
                                             echo '<li class="nav-item g-ml-15--lg">';
-                                                echo str_replace('user/', '', Html::a('Pendaftaran', ['applicant/summary', 'title'=>Yii::$app->user->identity->username], ['class' => ''])) ;
+                                                echo str_replace('user/', '', Html::a('Pendaftaran', ['applicant/summary', 'title'=>Yii::$app->user->identity->username], 
+                                                        ['class' => 'nav-link p-0'])) ;
                                             echo '</li>';
                                         }
                                         echo '<li class="nav-item g-ml-15--lg">';

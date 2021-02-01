@@ -416,20 +416,33 @@ $this->title = Yii::$app->name;
 
                     <div class="col-md-12 col-lg-4">
                         <h2 class="text-uppercase g-font-weight-800 g-font-size-default g-mb-20">
-                            Email Us
+                            Web Admin
                         </h2>
-
-                        <form>
-                            <div class="form-group g-mb-20">
-                                <input id="inputGroup1_1" class="form-control h-100 g-font-size-default g-color-gray-light-v4 g-theme-bg-gray-dark-v1 g-brd-none g-rounded-1 g-px-10 g-py-15" type="text" placeholder="Your name">
-                            </div>
-
-                            <div class="form-group g-mb-20">
-                                <input id="inputGroup1_2" class="form-control h-100 g-font-size-default g-color-gray-light-v4 g-theme-bg-gray-dark-v1 g-brd-none g-rounded-1 g-px-10 g-py-15" type="email" placeholder="Your email">
-                            </div>
-
-                            <button class="btn btn-md text-uppercase u-btn-primary g-font-weight-700 g-font-size-12 g-font-secondary g-brd-none rounded-0 g-py-10 g-px-25" type="submit" role="button">Submit</button>
-                        </form>
+                        <address class="g-bg-no-repeat g-font-size-12 mb-0">
+                            
+                            <div class="d-flex g-mb-10">
+                                <div class="g-mr-10">
+                                    <span class="u-icon-v1 u-icon-size--xs">
+                                        <i class="align-middle g-font-size-default mr-1 icon-education-029 u-line-icon-pro"></i>
+                                    </span>
+                                </div>
+                                <p class="g-font-size-default g-mb-20">
+                                    Syahrul Hamdi, S. Pd
+                                </p>
+                            </div>  
+                            
+                            <div class="d-flex g-mb-10">
+                                <div class="g-mr-10">
+                                    <span class="u-icon-v1 u-icon-size--xs">
+                                        <i class="align-middle g-font-size-default mr-1 icon-hotel-restaurant-005 u-line-icon-pro"></i>
+                                    </span>
+                                </div>
+                                <p class="g-font-size-default g-mb-20">
+                                    Nanta Es (081 804 292926)
+                                </p>
+                            </div>                            
+                        </address>
+                        
                     </div>
                 </div>
             </div>

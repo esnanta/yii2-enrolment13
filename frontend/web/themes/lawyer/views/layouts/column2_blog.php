@@ -1,5 +1,4 @@
 <?php
-use yii\helpers\Html;
 use common\widgets\BlogUnify263RecentBlogs;
 use common\widgets\BlogUnify263TagCloud;
 
@@ -19,63 +18,52 @@ $this->beginContent('@app/views/layouts/main.php');
 //    ]); 
 ?> 
 <section class="g-bg-secondary">
-
-
-<div class="container g-pt-50 g-pb-20">
-    <div class="row justify-content-between">
-        <div class="col-lg-9 g-mb-80">
-            <div class="g-pr-20--lg">
-                <div class="masonry-grid row g-mb-70">
-                    
+    <div class="container g-pt-50 g-pb-20">
+        <div class="row justify-content-between">
+            <div class="col-lg-9 g-mb-80">
+                <div class="g-pr-20--lg">
                     <?= $content; ?>
                 </div>
             </div>
-        </div>
-
-        <div class="col-lg-3 g-brd-left--lg g-brd-gray-light-v4 g-mb-80">
-            <div class="g-pl-20--lg">
-                <!-- Tags -->
-                <div class="g-mb-50">
-                    <h3 class="h5 g-color-black g-font-weight-600 mb-4">Tags</h3>
-                    <ul class="list-unstyled g-font-size-13 mb-0">
-                        <?=
-                        BlogUnify263TagCloud::widget([
-                            'title' => 'Tags',
-                            'maxTags' => 5,
-                        ]) 
-                                ?>   
-                    </ul>
-                </div>
-                <!-- End Tags -->
-
-                <hr class="g-brd-gray-light-v4 g-mt-50 mb-0">
-
-                <div id="stickyblock-start">
-                    <div class="js-sticky-block g-sticky-block--lg g-pt-50" data-responsive="true" data-start-point="#stickyblock-start" data-end-point="#stickyblock-end">
-                        <!-- Publications -->
-                        <div class="g-mb-50">
-                            <h3 class="h5 g-color-black g-font-weight-600 mb-4">Publications</h3>
-                            
+            <div class="col-lg-3 g-brd-left--lg g-brd-gray-light-v4 g-mb-80">
+                <div class="g-pl-20--lg">
+                    <!-- Tags -->
+                    <div class="g-mb-50">
+                        <h3 class="h5 g-color-black g-font-weight-600 mb-4">Tags</h3>
+                        <ul class="list-unstyled g-font-size-13 mb-0">
                             <?=
-                            BlogUnify263RecentBlogs::widget([
-                                'title' => 'Recent Blog',
-                                'maxData' => 5,
+                            BlogUnify263TagCloud::widget([
+                                'title' => 'Tags',
+                                'maxTags' => 5,
                             ]) 
-                            ?>                                  
+                                    ?>   
+                        </ul>
+                    </div>
+                    <!-- End Tags -->
 
+                    <hr class="g-brd-gray-light-v4 g-mt-50 mb-0">
+
+                    <div id="stickyblock-start">
+                        <div class="js-sticky-block g-sticky-block--lg g-pt-50" data-responsive="true" data-start-point="#stickyblock-start" data-end-point="#stickyblock-end">
+                            <!-- Publications -->
+                            <div class="g-mb-50">
+                                <h3 class="h5 g-color-black g-font-weight-600 mb-4">Publications</h3>
+
+                                <?=
+                                BlogUnify263RecentBlogs::widget([
+                                    'title' => 'Recent Blog',
+                                    'maxData' => 5,
+                                ]) 
+                                ?>                                  
+
+                            </div>
+                            <!-- End Publications -->
                         </div>
-                        <!-- End Publications -->
                     </div>
                 </div>
-            </div>
-        </div>        
-
+            </div>        
+        </div>
     </div>
-</div>
-
-
-
-
 </section>
 
 <?php $this->endContent(); ?>

@@ -11,7 +11,7 @@ use yii\widgets\Pjax;
  */
 
 $this->title = 'Applicant Grades';
-$this->params['breadcrumbs'][] = $this->title;
+//$this->params['breadcrumbs'][] = $this->title;
 ?>
 <div class="applicant-grade-index">
 

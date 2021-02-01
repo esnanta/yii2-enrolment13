@@ -10,8 +10,8 @@ use backend\models\ApplicantFamily;
  */
 
 $this->title = $applicant->title;
-$this->params['breadcrumbs'][] = ['label' => 'Applicants', 'url' => ['index']];
-$this->params['breadcrumbs'][] = $this->title;
+//$this->params['breadcrumbs'][] = ['label' => 'Applicants', 'url' => ['index']];
+//$this->params['breadcrumbs'][] = $this->title;
 
 $finalStatus        = $applicant->final_status;
 $buttonText         = ($finalStatus == Applicant::FINAL_STATUS_YES) ? 'Selesai pada '.Yii::$app->formatter->format($applicant->date_final, 'datetime') : 'Finalisasi';

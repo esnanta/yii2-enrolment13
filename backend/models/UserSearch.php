@@ -8,24 +8,37 @@ use yii\data\ActiveDataProvider;
 use backend\models\User;
 
 /**
- * UserSearch represents the model behind the search form about `backend\models\User`.
+ * backend\models\UserSearch represents the model behind the search form about `backend\models\User`.
  */
-class UserSearch extends User
+ class UserSearch extends User
 {
+    /**
+     * @inheritdoc
+     */
     public function rules()
     {
         return [
-            [['id', 'confirmed_at', 'blocked_at', 'created_at', 'updated_at', 'flags', 'last_login_at'], 'integer'],
+            [['id', 'flags', 'confirmed_at', 'blocked_at', 'updated_at', 'created_at', 'last_login_at'], 'integer'],
             [['username', 'email', 'password_hash', 'auth_key', 'unconfirmed_email', 'registration_ip'], 'safe'],
         ];
     }
 
+    /**
+     * @inheritdoc
+     */
     public function scenarios()
     {
         // bypass scenarios() implementation in the parent class
         return Model::scenarios();
     }
 
+    /**
+     * Creates data provider instance with search query applied
+     *
+     * @param array $params
+     *
+     * @return ActiveDataProvider
+     */
     public function search($params)
     {
         $query = User::find();
@@ -34,17 +47,21 @@ class UserSearch extends User
             'query' => $query,
         ]);
 
-        if (!($this->load($params) && $this->validate())) {
+        $this->load($params);
+
+        if (!$this->validate()) {
+            // uncomment the following line if you do not want to return any records when validation fails
+            // $query->where('0=1');
             return $dataProvider;
         }
 
         $query->andFilterWhere([
             'id' => $this->id,
+            'flags' => $this->flags,
             'confirmed_at' => $this->confirmed_at,
             'blocked_at' => $this->blocked_at,
-            'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
-            'flags' => $this->flags,
+            'created_at' => $this->created_at,
             'last_login_at' => $this->last_login_at,
         ]);
 

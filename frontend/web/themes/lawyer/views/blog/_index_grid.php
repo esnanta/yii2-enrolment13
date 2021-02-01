@@ -43,12 +43,12 @@ $unset = '#NA';
         <ul class="list-inline d-flex justify-content-between mb-0">
             <li class="list-inline-item g-color-gray-dark-v4">
                 <a class="d-inline-block g-color-gray-dark-v4 g-font-size-13 g-cursor-pointer g-text-underline--none--hover" href="#">
-                    <i class="align-middle g-font-size-default mr-1 icon-finance-206 u-line-icon-pro"></i>
-                    <?= (empty($model->author_id)) ? $unset: Html::a($model->author->title, $model->author->getUrl(), ['class' => '']);?>
+                    <i class="align-middle g-font-size-default mr-1 icon-user"></i>
+                    <?= (empty($model->author_id)) ? $unset : $model->author->title;?>
                 </a>
             </li>
             <li class="list-inline-item g-color-gray-dark-v4">
-                <i class="align-middle g-color-primary g-font-size-default mr-1 icon-medical-022 u-line-icon-pro"></i>
+                <i class="align-middle g-color-primary g-font-size-default mr-1 icon-eye"></i>
                 <a class="d-inline-block g-color-gray-dark-v4 g-font-size-13 g-cursor-pointer g-text-underline--none--hover" href="#">
                     <?= $model->view_counter;?>
                 </a>

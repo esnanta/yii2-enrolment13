@@ -55,6 +55,20 @@ $(document).on('ready', function () {
 
     // initialization of go to section
     $.HSCore.components.HSGoTo.init('.js-go-to');
+    
+    // initialization of tabs
+    $.HSCore.components.HSTabs.init('[role="tablist"]');
+    
+    // initialization of counters
+    var counters = $.HSCore.components.HSCounter.init('[class*="js-counter"]');
+
+    // initialization of rating
+    $.HSCore.components.HSRating.init($('.js-rating'), {
+      spacing: 2
+    });
+
+    // initialization of HSScrollBar component
+    $.HSCore.components.HSScrollBar.init( $('.js-scrollbar') );    
 });
 
 $(window).on('load', function () {
@@ -68,7 +82,16 @@ $(window).on('load', function () {
         pageContainer: $('.container'),
         breakpoint: 991
     });
-
+    
+    // initialization of horizontal progress bars
+    setTimeout(function () { // important in this case
+      var horizontalProgressBars = $.HSCore.components.HSProgressBar.init('.js-hr-progress-bar', {
+        direction: 'horizontal',
+        indicatorSelector: '.js-hr-progress-bar-indicator'
+      });
+    }, 1);
+        
+        
     // initialization of masonry
     $('.masonry-grid').imagesLoaded().then(function () {
         $('.masonry-grid').masonry({
@@ -77,7 +100,12 @@ $(window).on('load', function () {
             percentPosition: true
         });
     });
-
+    
+    // initialization of HSScrollNav
+    $.HSCore.components.HSScrollNav.init($('#js-scroll-nav'), {
+        duration: 700
+    });
+    
     // initialization of sticky blocks
     setTimeout(function () {
         $.HSCore.components.HSStickyBlock.init('.js-sticky-block');
@@ -85,9 +113,8 @@ $(window).on('load', function () {
 });
 
 
-$(window).on('load', function () {
-    // initialization of HSScrollNav
-    $.HSCore.components.HSScrollNav.init($('#js-scroll-nav'), {
-        duration: 700
-    });
+$(window).on('resize', function () {
+    setTimeout(function () {
+        $.HSCore.components.HSTabs.init('[role="tablist"]');
+    }, 200);
 });

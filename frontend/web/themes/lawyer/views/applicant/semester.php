@@ -11,7 +11,7 @@ use yii\widgets\Pjax;
  */
 
 $this->title = 'Applicant Grades';
-$this->params['breadcrumbs'][] = $this->title;
+//$this->params['breadcrumbs'][] = $this->title;
 
 $updateButton   = ($editMode == true) ? 
                                 Html::a('<i class="glyphicon glyphicon-pencil"></i> Update', ['update-grade','id'=>$model->id,'title'=>$model->title], ['class' => 'btn btn-success']) 
