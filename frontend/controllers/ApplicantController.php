@@ -682,8 +682,8 @@ class ApplicantController extends Controller
 
     public function actionPrintDocument($title=null){
         
-        $logoLeft               = ThemeDetail::find()->where(['token'=>Yii::$app->params['Home8_Logo_Report_Kiri']])->one();
-        $logoRight              = ThemeDetail::find()->where(['token'=>Yii::$app->params['Home8_Logo_Report_Kanan']])->one();
+        $logoLeft               = ThemeDetail::getByToken(Yii::$app->params['ContentToken_Logo1']);
+        $logoRight              = ThemeDetail::getByToken(Yii::$app->params['ContentToken_Logo2']);
 
         $applicant              = $this->findModelByUser(Yii::$app->user->identity->id);
         $applicantAcademic      = ApplicantAcademic::find()->where(['applicant_id'=>$applicant->id])->one();
@@ -756,9 +756,9 @@ class ApplicantController extends Controller
     public function actionPrintCard($title=null){
 
         //CACHE CONTENT
-        $logoLeft           = ThemeDetail::find()->where(['token'=>Yii::$app->params['Home8_Logo_Report_Kiri']])->one();
-        $logoRight          = ThemeDetail::find()->where(['token'=>Yii::$app->params['Home8_Logo_Report_Kanan']])->one();
-        $keteranganKartu    = ThemeDetail::find()->where(['token'=>Yii::$app->params['Home8_Keterangan_Kartu']])->one();
+        $logoLeft           = ThemeDetail::getByToken(Yii::$app->params['ContentToken_Logo1']);
+        $logoRight          = ThemeDetail::getByToken(Yii::$app->params['ContentToken_Logo2']);
+        //$keteranganKartu    = ThemeDetail::find()->where(['token'=>Yii::$app->params['Home8_Keterangan_Kartu']])->one();
                                    
                         
         $applicant              = $this->findModelByUser(Yii::$app->user->identity->id);
@@ -771,7 +771,7 @@ class ApplicantController extends Controller
 
             'logoLeft'              => $logoLeft,
             'logoRight'             => $logoRight,
-            'keteranganKartu'       => $keteranganKartu,
+            //'keteranganKartu'       => $keteranganKartu,
             'applicant'             => $applicant,
             'applicantAlmamater'    => $applicantAlmamater,
             'courses'               => $courses,

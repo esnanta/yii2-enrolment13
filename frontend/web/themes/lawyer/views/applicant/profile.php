@@ -3,8 +3,6 @@ use kartik\detail\DetailView;
 use kartik\datecontrol\DateControl;
 use kartik\select2\Select2;
 
-use yii\helpers\Html;
-
 /**
  * @var yii\web\View $this
  * @var backend\models\Applicant $model

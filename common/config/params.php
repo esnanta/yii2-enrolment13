@@ -50,7 +50,7 @@ return [
 
     'Enrolment-Enabled'         => true,
     'Feat-Applicant'            => true,
-    'Feat-Applicant-Academic'   => false,
+    'Feat-Applicant-Academic'   => false,//TIDAK PERLU
     'Feat-Applicant-Almamater'  => true,
     'Feat-Applicant-Family'     => true,
     'Feat-Applicant-Grade'      => true,

@@ -13,7 +13,6 @@ use backend\models\Applicant;
 use backend\models\ApplicantFamily;
 use backend\models\Semester;
 use backend\models\Document;
-use backend\models\Lookup;
 
 use common\widgets\BlogUnify263RecentBlogs;
 
@@ -23,147 +22,177 @@ $applicant              = Applicant::find()->where(['user_id'=>Yii::$app->user->
 $semesters              = Semester::find()->all();
 $documents              = Document::find()->all();
 
-$cache                  = Yii::$app->cache;
-$cacheModel             = Yii::$app->params['Cache_Model']; 
-$cacheToken             = Yii::$app->params['Cache_Token'];
-
-$lookupTokenYes         = $cache->getOrSet($cacheToken.Yii::$app->params['LookupToken_YES'], function () {
-                                        return Lookup::getId(Yii::$app->params['LookupToken_YES']);
-                        }); 
-
 $familyTypeFather       = ApplicantFamily::find()->where(['applicant_id'=>$applicant->id,'family_type'=>ApplicantFamily::FAMILY_TYPE_FATHER])->one();
 $familyTypeMother       = ApplicantFamily::find()->where(['applicant_id'=>$applicant->id,'family_type'=>ApplicantFamily::FAMILY_TYPE_MOTHER])->one();
 $familyTypeGuardian     = ApplicantFamily::find()->where(['applicant_id'=>$applicant->id,'family_type'=>ApplicantFamily::FAMILY_TYPE_GUARDIAN])->one();
 
 $finalStatus    = $applicant->final_status;
 $buttonIcon     = ($finalStatus == Applicant::FINAL_STATUS_YES) ? '<i class="fa fa-check"></i>' :'<i class="fa fa-exclamation-circle"></i>';
-$buttonLabel    = ($finalStatus == Applicant::FINAL_STATUS_YES) ? 'primary' :'danger';                        
+$buttonLabel    = ($finalStatus == Applicant::FINAL_STATUS_YES) ? 'primary' :'yellow';                        
 ?>
 
 
 
-<!--<section class="g-bg-secondary">
-    <div class="container g-pt-50 g-pb-20">
-        <div class="row justify-content-between">-->
 <section class="g-bg-secondary">
 
     <div class="container g-pt-50 g-pb-20 content profile">
         <div class="row justify-content-between">
+            <div class="col-lg-3 g-mb-50 g-mb-0--lg hidden-print">
+                <div class="u-block-hover g-pos-rel">
+                    <figure>
+                        <?= Html::img(str_replace('frontend', 'backend', $applicant->getImageUrl()), 
+                                ['class' => 'img-fluid w-100 u-block-hover__main--zoom-v1']); ?>
+                    </figure>
+                    <!-- Figure Caption -->
+                    <figcaption class="u-block-hover__additional--fade g-bg-black-opacity-0_5 ">
+                        <div class="u-block-hover__additional--fade u-block-hover__additional--fade-up g-flex-middle">
+                            <!-- Figure Social Icons -->
+                            <ul class="list-inline text-center g-flex-middle-item--bottom g-mb-20">
+                                <li class="list-inline-item align-middle g-mx-12--lg">
+                                    <?= Html::a('<i class="fa fa-picture-o"></i> Foto (4x3)', ['applicant/picture'], 
+                                            ['class' => 'u-icon-v1 u-icon-size--md g-color-white']);?>
+                                </li>
+                            </ul>
+                            <!-- End Figure Social Icons -->
+                        </div>
+                    </figcaption>
+                    <!-- End Figure Caption -->
+                    <!-- User Info -->
+                    <span class="g-pos-abs g-top-20 g-left-0">
+                        <?php $applicantTitle = (!empty($applicant->title) ? $applicant->title:'Nama Anda') ;?>
+                        <?= Html::a($applicantTitle, 
+                                ['applicant/profile','title'=>$applicant->title],
+                                ['class'=>'btn btn-sm u-btn-primary rounded-0']);?>
+                        <small class="d-block g-bg-black g-color-white g-pa-5">
+                            <?=Yii::$app->user->identity->username;?>
+                        </small>
+                    </span>
+                    <!-- End User Info -->
+                </div>
 
-            <div class="col-lg-3 g-brd-left--lg g-brd-gray-light-v4 g-mb-80 hidden-print">
+                <div class="list-group list-group-border-0 g-mb-40">    
+                    <!-- SUMMARY -->
+                    <?php 
+                        $summaryTextLeft = '<span><i class="fa fa-bar-chart-o g-pos-rel g-top-1 g-mr-8"></i> Summary</span>';
+                        $summaryTextRight = '<span class="pull pull-right u-label g-font-size-11 g-bg-'.$buttonLabel.' g-color-main g-rounded-20 g-px-10">'.$buttonIcon.'</span>';
+                    ?>
+                    <?= Html::a($summaryTextLeft.$summaryTextRight, ['applicant/summary','title'=>$applicant->title],
+                            ['class'=>'list-group-item justify-content-between']);?>
+                    <!-- End SUMMARY -->  
+                    
+                    <!-- Profile -->
+                    <?= Html::a('<i class="fa fa-user g-pos-rel g-top-1 g-mr-8"></i> Biodata', ['applicant/profile','title'=>$applicant->title],
+                            ['class'=>'list-group-item list-group-item-action justify-content-between']);?>
+                    <!-- End Profile -->         
+                    
+                    <!-- Academic -->
+                    <?php if(Yii::$app->params['Feat-Applicant-Academic']){?>
+                        <?= Html::a('<i class="fa fa-user g-pos-rel g-top-1 g-mr-8"></i> Akademik', ['applicant/academic','title'=>$applicant->title],
+                                ['class'=>'list-group-item list-group-item-action justify-content-between']);?>
+                    <?php } ?>
+                    <!-- End Academic -->    
+                    
+                    <!-- Almamater -->
+                    <?php if(Yii::$app->params['Feat-Applicant-Almamater']){?>
+                        <?= Html::a('<i class="fa fa-cubes"></i> Almamater', ['applicant/almamater','title'=>$applicant->title],
+                                ['class'=>'list-group-item list-group-item-action justify-content-between']);?>
+                    <?php } ?>  
+                    <!-- End Almamater --> 
+                    
+                    <!-- FAMILY -->
+                    <?php if(Yii::$app->params['Feat-Applicant-Family']){?>
+                        <?php
 
-                    <?= Html::img(str_replace('frontend', 'backend', $applicant->getImageUrl()), ['class' => 'img-responsive img-thumbnail profile-img margin-bottom-5']); ?>
-                    <br>
-                    <?= Html::a('<i class="fa fa-picture-o"></i> Upload Foto (4x3)', ['applicant/picture'], ['class' => 'btn-u btn-u-sm margin-bottom-10']);?>
+                            $father     = 'Ayah';
+                            $mother     = 'Ibu';
+                            $guardian   = 'Wali';
 
-                    <ul class="list-group sidebar-nav-v1 margin-bottom-40" id="sidebar-nav-1">
-                        <li class="list-group-item">
-                            <?= Html::a('<i class="fa fa-bar-chart-o"></i> Summary <span class="pull pull-right label label-'.$buttonLabel.'">'.$buttonIcon.'</span>', ['applicant/summary','title'=>$applicant->title]);?>
-                        </li>
-                        <li class="list-group-item">
-                            <?= Html::a('<i class="fa fa-user"></i> Biodata', ['applicant/profile','title'=>$applicant->title]);?>
-                        </li>
-                        <?php if(Yii::$app->params['Feat-Applicant-Academic']){?>
-                            <li class="list-group-item">
-                                <?= Html::a('<i class="fa fa-university"></i> Akademik', ['applicant/academic','title'=>$applicant->title]);?>
-                            </li>
-                        <?php } ?>
-                        <?php if(Yii::$app->params['Feat-Applicant-Almamater']){?>
-                            <li class="list-group-item">
-                                <?= Html::a('<i class="fa fa-cubes"></i> Almamater', ['applicant/almamater','title'=>$applicant->title]);?>
-                            </li>
-                        <?php } ?>           
+                            $isFamilyActive = '';
+                            $collapseInFamily = '';
+                            if (stripos($url, 'applicant/family?type='.ApplicantFamily::FAMILY_TYPE_FATHER) !== false ||
+                                    stripos($url, 'applicant/family?type='.ApplicantFamily::FAMILY_TYPE_MOTHER) !== false ||
+                                    stripos($url, 'applicant/family?type='.ApplicantFamily::FAMILY_TYPE_GUARDIAN) !== false) {
+                                    $isFamilyActive='active';
+                                    $collapseInFamily='in';
+                            }                              
+                        ?>                        
+                        <?= Html::a('<i class="fa fa-angle-right "></i> Data '.$father, 
+                                ['applicant/family','type'=>ApplicantFamily::FAMILY_TYPE_FATHER,'title'=>$applicant->title],
+                                ['class'=>'list-group-item list-group-item-action justify-content-between']);?>
+                        <?= Html::a('<i class="fa fa-angle-right "></i> Data '.$mother, 
+                                ['applicant/family','type'=>ApplicantFamily::FAMILY_TYPE_MOTHER,'title'=>$applicant->title],
+                                ['class'=>'list-group-item list-group-item-action justify-content-between']);?>
+                        <?= Html::a('<i class="fa fa-angle-right "></i> Data '.$guardian, 
+                                ['applicant/family','type'=>ApplicantFamily::FAMILY_TYPE_GUARDIAN,'title'=>$applicant->title],
+                                ['class'=>'list-group-item list-group-item-action justify-content-between']);?>
+                    <?php } ?>  
+                    <!-- END FAMILY -->
+                    
+                    <!-- NILAI -->
+                    <?php if(Yii::$app->params['Feat-Applicant-Grade']){?>
+                        <?php
+                            $isSemesterActive = '';
+                            $collapseInSemester = '';
+                            if (stripos($url, 'applicant/semester') !== false ||
+                                    stripos($url, 'applicant/recapitulation') !== false ||
+                                    stripos($url, 'applicant/update-grade') !== false) {
+                                    $isSemesterActive='active';
+                                    $collapseInSemester='in';
+                            }                              
+                        ?>                    
+                    
+                        <?php foreach ($semesters as $i => $semesterModel) { ?>
+                            <?= Html::a('<i class="fa fa-angle-right "></i> Nilai '.$semesterModel->title, 
+                                    ['applicant/semester','id'=>$semesterModel->id,'title'=>$semesterModel->title],
+                                    ['class'=>'list-group-item list-group-item-action justify-content-between']);?>     
+                        <?php
+                            }
+                        ?>                    
+                        <?= Html::a('<i class="fa fa-angle-right "></i> Rekapitulasi Nilai ', 
+                                ['applicant/recapitulation','title'=>$semesterModel->title],
+                                ['class'=>'list-group-item list-group-item-action justify-content-between']);?>
+                    <?php } ?>
+                    <!-- END NILAI -->
+                    
+                    
+                    <!-- DOKUMEN -->
+                    <?php if(Yii::$app->params['Feat-Applicant-Document']){?>
+                        <?php
+                            $isDocumentActive = '';
+                            $collapseInDocument = '';
+                            if (stripos($url, 'applicant/document') !== false) {
+                                    $isDocumentActive='active';
+                                    $collapseInDocument='in';
+                            }                              
+                        ?>
+                        <?php foreach ($documents as $i => $documentModel) { ?>
+                            <?= Html::a('<i class="fa fa-angle-right "></i> ('.$documentModel->quantity.') '.$documentModel->title, 
+                                    ['applicant/document','id'=>$documentModel->id,'title'=>$documentModel->title],
+                                    ['class'=>'list-group-item list-group-item-action justify-content-between']);?>
+                        <?php
+                            }
+                        ?>
+                    <?php } ?>
+                    <!-- END DOKUMEN -->
+                    
+                </div>
 
+                <div class="panel-heading-v2 overflow-h">
+                    <h2 class="heading-xs pull-left"><i class="fa fa-newspaper-o"></i> Informasi</h2>
 
-                        <?php if(Yii::$app->params['Feat-Applicant-Family']){?>
-                            <?php
+                </div> 
+                
+                <div class="g-mb-50">
+                    <h3 class="h5 g-color-black g-font-weight-600 mb-4">Publications</h3>
 
-                                $father     = 'Ayah';
-                                $mother     = 'Ibu';
-                                $guardian   = 'Wali';
-
-                                $isFamilyActive = '';
-                                $collapseInFamily = '';
-                                if (stripos($url, 'applicant/family?type='.ApplicantFamily::FAMILY_TYPE_FATHER) !== false ||
-                                        stripos($url, 'applicant/family?type='.ApplicantFamily::FAMILY_TYPE_MOTHER) !== false ||
-                                        stripos($url, 'applicant/family?type='.ApplicantFamily::FAMILY_TYPE_GUARDIAN) !== false) {
-                                        $isFamilyActive='active';
-                                        $collapseInFamily='in';
-                                }                              
-                            ?>
-                            <li class="list-group-item list-toggle <?=$isFamilyActive;?>">
-                                <a data-toggle="collapse" data-parent="#sidebar-nav-1" href="#collapse-family"><i class="fa fa-users"></i> Keluarga</a>
-                                <ul id="collapse-family" class="collapse <?=$collapseInFamily;?>">
-                                    <li class="list-group-item"><?= Html::a('<i class="fa fa-angle-right "></i> Data '.$father, ['applicant/family','type'=>ApplicantFamily::FAMILY_TYPE_FATHER,'title'=>$applicant->title]);?></li>
-                                    <li class="list-group-item"><?= Html::a('<i class="fa fa-angle-right "></i> Data '.$mother, ['applicant/family','type'=>ApplicantFamily::FAMILY_TYPE_MOTHER,'title'=>$applicant->title]);?></li>
-                                    <li class="list-group-item"><?= Html::a('<i class="fa fa-angle-right "></i> Data '.$guardian, ['applicant/family','type'=>ApplicantFamily::FAMILY_TYPE_GUARDIAN,'title'=>$applicant->title]);?></li>
-                                </ul>                        
-                            </li>                       
-                        <?php } ?>  
-
-
-                        <?php if(Yii::$app->params['Feat-Applicant-Grade']){?>
-
-                            <?php
-                                $isSemesterActive = '';
-                                $collapseInSemester = '';
-                                if (stripos($url, 'applicant/semester') !== false ||
-                                        stripos($url, 'applicant/recapitulation') !== false ||
-                                        stripos($url, 'applicant/update-grade') !== false) {
-                                        $isSemesterActive='active';
-                                        $collapseInSemester='in';
-                                }                              
-                            ?>
-                            <li class="list-group-item list-toggle <?=$isSemesterActive;?>">
-                                <a data-toggle="collapse" data-parent="#sidebar-nav-1" href="#collapse-semester"><i class="fa fa-book"></i> Raport</a>
-                                <ul id="collapse-semester" class="collapse <?=$collapseInSemester;?>">
-                                    <?php foreach ($semesters as $i => $semesterModel) { ?>
-                                        <li class="list-group-item"><?= Html::a('<i class="fa fa-angle-right "></i> Nilai '.$semesterModel->title, ['applicant/semester','id'=>$semesterModel->id,'title'=>$semesterModel->title]);?></li>
-                                    <?php
-                                        }
-                                    ?>
-                                    <li class="list-group-item"><?= Html::a('<i class="fa fa-angle-right "></i> Rekapitulasi Nilai ', ['applicant/recapitulation','title'=>$semesterModel->title]);?></li>
-                                </ul>                        
-                            </li>                          
-
-                        <?php } ?>       
-
-                        <?php if(Yii::$app->params['Feat-Applicant-Document']){?>
-
-                            <?php
-                                $isDocumentActive = '';
-                                $collapseInDocument = '';
-                                if (stripos($url, 'applicant/document') !== false) {
-                                        $isDocumentActive='active';
-                                        $collapseInDocument='in';
-                                }                              
-                            ?>
-                            <li class="list-group-item list-toggle <?=$isDocumentActive;?>">
-                                <a data-toggle="collapse" data-parent="#sidebar-nav-1" href="#collapse-document"><i class="fa fa-book"></i> Dokumen</a>
-                                <ul id="collapse-document" class="collapse <?=$collapseInDocument;?>">
-                                    <?php foreach ($documents as $i => $documentModel) { ?>
-                                        <li class="list-group-item"><?= Html::a('<i class="fa fa-angle-right "></i> ('.$documentModel->quantity.') '.$documentModel->title, ['applicant/document','id'=>$documentModel->id,'title'=>$documentModel->title]);?></li>
-                                    <?php
-                                        }
-                                    ?>
-                                </ul>                        
-                            </li>                          
-
-                        <?php } ?>                         
-
-                    </ul>
-
-                    <div class="panel-heading-v2 overflow-h">
-                        <h2 class="heading-xs pull-left"><i class="fa fa-newspaper-o"></i> Informasi</h2>
-
-                    </div>            
-
-                    <!-- Latest Links -->
-                    <?= BlogUnify263RecentBlogs::widget([
+                    <?=
+                    BlogUnify263RecentBlogs::widget([
                         'title' => 'Recent Blog',
                         'maxData' => 5,
-                    ]) ?> 
-                    <!-- End Latest Links -->                
+                    ]) 
+                    ?>                                  
+
+                </div>              
 
             </div>     
 
@@ -180,3 +209,14 @@ $buttonLabel    = ($finalStatus == Applicant::FINAL_STATUS_YES) ? 'primary' :'da
 
 
 <?php $this->endContent(); ?>
+
+<script>
+    var url = window.location;
+    // Will only work if string in href matches with location
+    $('list-group a[href="'+ url +'"]').parent().addClass('active');
+
+    // Will also work for relative and absolute hrefs
+    $('div a').filter(function() {
+        return this.href == url;
+    }).parent().addClass('active');
+</script>

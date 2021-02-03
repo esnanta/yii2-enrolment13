@@ -31,7 +31,7 @@ class ApplicantAcademic extends BaseApplicantAcademic
         return [
             
             //TAMBAHAN
-            [['applicant_id'], 'required'],                
+//            [['applicant_id'], 'required'],                
             
             [['applicant_id', 'academic_year_id', 'residence_id', 'distance', 'transportation_id', 'tuition_payer_status', 'created_at', 'updated_at', 'created_by', 'updated_by', 'verlock'], 'integer'],
             [['description'], 'string'],

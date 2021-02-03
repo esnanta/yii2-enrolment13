@@ -14,6 +14,10 @@ use \backend\models\base\Document as BaseDocument;
  */
 class Document extends BaseDocument
 {
+    
+    const APPROVAL_STATUS_UNCONFIRM     = 1;
+    const APPROVAL_STATUS_APPROVE       = 2;
+    const APPROVAL_STATUS_REJECT        = 3;    
     /**
      * @inheritdoc
      */
@@ -48,6 +52,44 @@ class Document extends BaseDocument
         ];
     }    
 
+    public static function getArrayApprovalStatus()
+    {
+        return [
+            //MASTER
+            self::APPROVAL_STATUS_UNCONFIRM     => 'Antrian',
+            self::APPROVAL_STATUS_REJECT        => 'Ditolak',
+            self::APPROVAL_STATUS_APPROVE       => 'Disetujui',
+        ];
+    }
+
+    public static function getOneApprovalStatus($_module = null)
+    {
+        if($_module)
+        {
+            $arrayModule = self::getArrayApprovalStatus();
+            $returnValue = 'NULL';
+
+            switch ($_module) {
+                case ($_module == self::APPROVAL_STATUS_UNCONFIRM):
+                    $returnValue = '<span class="label label-warning">'.$arrayModule[$_module].'</span>';
+                    break;
+                case ($_module == self::APPROVAL_STATUS_REJECT):
+                    $returnValue = '<span class="label label-danger">'.$arrayModule[$_module].'</span>';
+                    break;
+                case ($_module == self::APPROVAL_STATUS_APPROVE):
+                    $returnValue = '<span class="label label-success">'.$arrayModule[$_module].'</span>';
+                    break;
+                default:
+                    $returnValue = '<span class="label label-default">'.$arrayModule[$_module].'</span>';
+            }
+
+            return $returnValue;
+        }
+        else
+            return;
+    }
+    
+    
     /**
      *
      */

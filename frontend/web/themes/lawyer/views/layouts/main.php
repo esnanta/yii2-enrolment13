@@ -116,13 +116,13 @@ LawyerAsset::register($this);
                                         }
                                         else{
                                             echo '<li class="nav-item g-ml-15--lg">';
-                                                echo str_replace('user/', '', Html::a('Pendaftaran', ['applicant/summary', 'title'=>Yii::$app->user->identity->username], 
+                                                echo str_replace('user/', '', Html::a('Pendaftaran ('.Yii::$app->user->identity->username.')', ['applicant/summary', 'title'=>Yii::$app->user->identity->username], 
                                                         ['class' => 'nav-link p-0'])) ;
                                             echo '</li>';
                                         }
                                         echo '<li class="nav-item g-ml-15--lg">';
                                             echo Html::a(
-                                                '<i class="fa fa-sign-out"></i> ('.Yii::$app->user->identity->username.') Sign Out',
+                                                '<i class="fa fa-sign-out"></i> Sign Out',
                                                 ['/site/logout'],
                                                 ['class' => 'nav-link p-0','data-confirm' => "Logout?", 'data-method' => 'POST','title'=>'Sign Out']
                                             );                                

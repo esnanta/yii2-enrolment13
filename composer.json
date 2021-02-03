@@ -23,7 +23,7 @@
         
         "yiisoft/yii2-authclient": "~2.1.7",
 
-        "fxp/composer-asset-plugin":"1.*",
+        "fxp/composer-asset-plugin":"^1.4.0",
         "dmstr/yii2-adminlte-asset":"2.*",
         
         "kartik-v/yii2-widgets": "*",
@@ -93,7 +93,7 @@
             "type": "composer",
             "url": "https://asset-packagist.org"
         }
-    ],    
+    ],   
     "extra": {
         "branch-alias": {
             "dev-master": "master-dev"

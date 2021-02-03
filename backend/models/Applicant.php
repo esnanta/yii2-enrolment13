@@ -11,7 +11,6 @@ use backend\models\ApplicantGrade;
 use backend\models\ApplicantStanding;
 use backend\models\Counter;
 use backend\models\Course;
-use backend\models\Lookup;
 use common\helper\Helper as Helper;
 
 use yii\behaviors\BlameableBehavior;
@@ -149,6 +148,15 @@ class Applicant extends BaseApplicant
                 }                   
             } 
 
+            $documents = Document::find()->orderBy(['sequence'=>SORT_ASC])->all();
+            foreach ($documents as $documentModel) {
+                $applicantDocument                  = new ApplicantDocument();
+                $applicantDocument->applicant_id    = $this->id;
+                $applicantDocument->document_id     = $documentModel->id;
+                $applicantDocument->document_status = Document::APPROVAL_STATUS_UNCONFIRM;
+                $applicantDocument->save();
+            }
+            
             $transaction->commit();
         } 
         catch (\Exception $e) {
@@ -490,7 +498,7 @@ class Applicant extends BaseApplicant
     {
         return [
             //MASTER
-            self::APPROVAL_STATUS_UNCONFIRM     => 'Menunggu',
+            self::APPROVAL_STATUS_UNCONFIRM     => 'Antrian',
             self::APPROVAL_STATUS_REJECT        => 'Ditolak',
             self::APPROVAL_STATUS_APPROVE       => 'Disetujui',
         ];

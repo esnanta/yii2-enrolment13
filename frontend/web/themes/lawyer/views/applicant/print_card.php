@@ -67,7 +67,7 @@ $width2 = '300px';
 <div class="row">
     <div class="col-xs-6 text-left">
         <div class="tag-box tag-box-v3 no-margin-bottom">
-            <?=$keteranganKartu->content;?>
+            <?php //$keteranganKartu->content;?>
         </div>     
     </div>
     <div class="col-xs-6">

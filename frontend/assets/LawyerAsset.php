@@ -53,8 +53,8 @@ class LawyerAsset extends AssetBundle {
     public $js = [
         
         //JS Global Compulsory
-        'vendor/jquery/jquery.min.js',
-        'vendor/bootstrap/bootstrap.min.js',
+        //'vendor/jquery/jquery.min.js',//kalau aktiv, edit form gak jalan
+        //'vendor/bootstrap/bootstrap.min.js',
         'vendor/jquery-migrate/jquery-migrate.min.js',
         'vendor/popper.js/popper.min.js',
         
@@ -102,7 +102,8 @@ class LawyerAsset extends AssetBundle {
     public $depends = [
         //WAJIB YA, KALAU GA DATA-METHOD POST GA JALAN
         'yii\web\YiiAsset',
-        'yii\bootstrap\BootstrapAsset',
+        //'yii\bootstrap\BootstrapAsset',
+        'yii\bootstrap4\BootstrapAsset'
     ];
 
 }
