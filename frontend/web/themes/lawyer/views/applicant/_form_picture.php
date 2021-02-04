@@ -11,17 +11,21 @@ use kartik\widgets\FileInput;
  */
 ?>
 
-<div class="product-image-form">
-
+<div class="form-group g-mb-25">
     <?php $form = ActiveForm::begin([
-        'type' => ActiveForm::TYPE_HORIZONTAL,
-        'options'=>['enctype'=>'multipart/form-data'] 
+        'type' => ActiveForm::TYPE_VERTICAL,
+        'options'=>[
+            'enctype'=>'multipart/form-data',
+            'class'=>'g-brd-around g-brd-gray-light-v4 g-pa-30 g-mb-30'
+        ],
+        
     ]); 
     
     // your fileinput widget for single file upload
     echo $form->field($model, 'image')->widget(FileInput::classname(), [
-        'options'=>['accept'=>'image/*'],
+        'options'=>['accept'=>'image/*', 'class'=>'form-group g-mb-25'],
         'pluginOptions'=>['allowedFileExtensions'=>['jpg','gif','png','jpeg']
+            
     ]]); 
     
     // render a delete image button 

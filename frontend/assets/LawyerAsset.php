@@ -14,6 +14,7 @@ class LawyerAsset extends AssetBundle {
     
     public $css = [
         '//fonts.googleapis.com/css?family=Open+Sans:300,400,600,700',
+        '//use.fontawesome.com/releases/v5.3.1/css/all.css',
         
         //CSS Global Compulsory
         'vendor/bootstrap/bootstrap.min.css',
@@ -53,8 +54,8 @@ class LawyerAsset extends AssetBundle {
     public $js = [
         
         //JS Global Compulsory
-        //'vendor/jquery/jquery.min.js',//kalau aktiv, edit form gak jalan
-        //'vendor/bootstrap/bootstrap.min.js',
+//        'vendor/jquery/jquery.min.js',//kalau aktiv, edit form gak jalan
+        'vendor/bootstrap/bootstrap.min.js',
         'vendor/jquery-migrate/jquery-migrate.min.js',
         'vendor/popper.js/popper.min.js',
         
