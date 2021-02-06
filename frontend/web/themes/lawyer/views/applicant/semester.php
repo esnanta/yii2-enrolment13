@@ -10,11 +10,11 @@ use yii\widgets\Pjax;
  * @var backend\models\ApplicantGradeSearch $searchModel
  */
 
-$this->title = 'Applicant Grades';
+$this->title = 'Nilai Raport';
 //$this->params['breadcrumbs'][] = $this->title;
 
 $updateButton   = ($editMode == true) ? 
-                                Html::a('<i class="glyphicon glyphicon-pencil"></i> Update', ['update-grade','id'=>$model->id,'title'=>$model->title], ['class' => 'btn btn-success']) 
+                                Html::a('<i class="glyphicon glyphicon-pencil"></i> Update', ['update-grade','id'=>$model->id,'title'=>$model->title], ['class' => 'btn btn-primary']) 
                                 :
                                 '<button type="button" class="btn btn-md btn-success" disabled><i class="glyphicon glyphicon-pencil"></i> Update</button>';
 ?>
@@ -22,7 +22,7 @@ $updateButton   = ($editMode == true) ?
 
     <?php Pjax::begin(); echo GridView::widget([
         'dataProvider' => $dataProvider,
-        'filterModel' => $searchModel,
+        //'filterModel' => $searchModel,
         'export' => false,
         'columns' => [
             ['class' => 'yii\grid\SerialColumn'],
@@ -58,10 +58,10 @@ $updateButton   = ($editMode == true) ?
         'floatHeader' => true,
 
         'panel' => [
-            'heading' => '<h3 class="panel-title"><i class="glyphicon glyphicon-th-list"></i> '.Html::encode($this->title).' </h3>',
-            'type' => 'info',
-            'before' => $updateButton,          
-            //'after' => Html::a('<i class="glyphicon glyphicon-repeat"></i> Reset List', ['index'], ['class' => 'btn btn-info']),
+            'heading' => '<h3 class="panel-title"><i class="glyphicon glyphicon-th-list"></i> '.'<span style="color:white">'.$this->title.'</span>'.'</h3>',
+            'type' => GridView::TYPE_DANGER,
+            //'before' => $updateButton,          
+            'after' => '<span class="pull pull-right">'.$updateButton.'</span>',
             'showFooter' => false
         ],
     ]); Pjax::end(); ?>

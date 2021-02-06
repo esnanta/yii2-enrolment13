@@ -21,6 +21,8 @@ class ApplicantFamily extends BaseApplicantFamily
     const FAMILY_TYPE_MOTHER        = 2;    
     const FAMILY_TYPE_GUARDIAN      = 3;     
     
+    const CITIZENSHIP_STATUS_WNI    = 1;
+    const CITIZENSHIP_STATUS_WNA    = 2;
     
     public static function getArrayModule()
     {
@@ -59,6 +61,40 @@ class ApplicantFamily extends BaseApplicantFamily
             return;
     }        
     
+    public static function getArrayCitizenshipStatus()
+    {
+        return [
+            //MASTER
+            self::CITIZENSHIP_STATUS_WNI    => 'Indonesia',
+            self::CITIZENSHIP_STATUS_WNA    => 'Asing',
+        ];
+    }
+
+    public static function getOneCitizenshipStatus($_module = null)
+    {
+        if($_module)
+        {
+            $arrayModule = self::getArrayCitizenshipStatus();
+            $returnValue = 'NULL';
+
+            switch ($_module) {
+                case ($_module == self::CITIZENSHIP_STATUS_WNI):
+                    $returnValue = '<span class="label label-primary">'.$arrayModule[$_module].'</span>';
+                    break;
+                case ($_module == self::CITIZENSHIP_STATUS_WNA):
+                    $returnValue = '<span class="label label-warning">'.$arrayModule[$_module].'</span>';
+                    break;
+                default:
+                    $returnValue = '<span class="label label-default">'.$arrayModule[$_module].'</span>';
+            }
+
+            return $returnValue;
+
+        }
+        else
+            return;
+    } 
+    
     /**
      * @inheritdoc
      */
@@ -68,7 +104,7 @@ class ApplicantFamily extends BaseApplicantFamily
             
             [['applicant_id'], 'required'],                
             
-            [['applicant_id', 'family_type', 'date_birth', 'religion_id', 'educational_stage_id', 'occupation_id', 'income_id', 'citizenship_id', 'created_at', 'updated_at', 'created_by', 'updated_by', 'verlock'], 'integer'],
+            [['applicant_id', 'family_type', 'date_birth', 'religion_id', 'educational_stage_id', 'occupation_id', 'income_id', 'citizenship_status', 'created_at', 'updated_at', 'created_by', 'updated_by', 'verlock'], 'integer'],
             [['description'], 'string'],
             [['title', 'birth_place'], 'string', 'max' => 100],
             [['identity_number', 'phone_number', 'address_street', 'address_village', 'address_sub_district', 'address_city', 'address_province'], 'string', 'max' => 50],
@@ -113,7 +149,7 @@ class ApplicantFamily extends BaseApplicantFamily
             'occupation_id'                 => Yii::$app->params['Attribute_Occupation'],
             'income_id'                     => Yii::$app->params['Attribute_Income'],
             'phone_number'                  => Yii::$app->params['Attribute_PhoneNumber'],
-            'citizenship_id'                => Yii::$app->params['Attribute_Citizenship'],
+            'citizenship_status'                => Yii::$app->params['Attribute_Citizenship'],
             'address_street'                => Yii::$app->params['Attribute_AddressStreet'],
             'address_village'               => Yii::$app->params['Attribute_AddressVillage'],
             'address_sub_district'          => Yii::$app->params['Attribute_AddressSubDistrict'],

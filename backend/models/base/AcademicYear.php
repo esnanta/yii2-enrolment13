@@ -17,14 +17,26 @@ use yii\behaviors\BlameableBehavior;
  * @property integer $updated_at
  * @property integer $created_by
  * @property integer $updated_by
- * @property string $verlock
- *
- * @property \backend\models\ApplicantAcademic[] $applicantAcademics
+ * @property integer $verlock
  */
 class AcademicYear extends \yii\db\ActiveRecord
 {
     use \mootensai\relation\RelationTrait;
 
+    private $_rt_softdelete;
+    private $_rt_softrestore;
+
+    public function __construct(){
+        parent::__construct();
+        $this->_rt_softdelete = [
+            'deleted_by' => \Yii::$app->user->id,
+            'deleted_at' => date('Y-m-d H:i:s'),
+        ];
+        $this->_rt_softrestore = [
+            'deleted_by' => 0,
+            'deleted_at' => date('Y-m-d H:i:s'),
+        ];
+    }
 
     /**
     * This function helps \mootensai\relation\RelationTrait runs faster
@@ -33,7 +45,7 @@ class AcademicYear extends \yii\db\ActiveRecord
     public function relationNames()
     {
         return [
-            'applicantAcademics'
+            ''
         ];
     }
 
@@ -80,22 +92,10 @@ class AcademicYear extends \yii\db\ActiveRecord
             'title' => 'Title',
             'sequence' => 'Sequence',
             'description' => 'Description',
-            'created_at' => 'Create Time',
-            'updated_at' => 'Update Time',
-            'created_by' => 'Create By',
-            'updated_by' => 'Update By',
             'verlock' => 'Verlock',
         ];
     }
-    
-    /**
-     * @return \yii\db\ActiveQuery
-     */
-    public function getApplicantAcademics()
-    {
-        return $this->hasMany(\backend\models\ApplicantAcademic::className(), ['academic_year_id' => 'id']);
-    }
-    
+
     /**
      * @inheritdoc
      * @return array mixed
@@ -107,6 +107,7 @@ class AcademicYear extends \yii\db\ActiveRecord
                 'class' => TimestampBehavior::className(),
                 'createdAtAttribute' => 'created_at',
                 'updatedAtAttribute' => 'updated_at',
+                'value' => new \yii\db\Expression('NOW()'),
             ],
             'blameable' => [
                 'class' => BlameableBehavior::className(),

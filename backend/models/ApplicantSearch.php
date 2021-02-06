@@ -22,7 +22,7 @@ class ApplicantSearch extends Applicant
             //TAMBAHAN
             [['user_email'], 'safe'],    
             
-            [['user_id', 'gender_status', 'date_birth', 'religion_id', 'citizenship_id', 'blood_type', 'height', 'weight', 'child_status', 'final_status', 'date_final', 'approval_status', 'date_approval', 'approved_by', 'created_at', 'updated_at', 'created_by', 'updated_by', 'verlock'], 'integer'],
+            [['user_id', 'gender_status', 'date_birth', 'religion_id', 'citizenship_status', 'blood_type', 'height', 'weight', 'child_status', 'final_status', 'date_final', 'approval_status', 'date_approval', 'approved_by', 'created_at', 'updated_at', 'created_by', 'updated_by', 'verlock'], 'integer'],
             [['record_number', 'identity_number', 'birth_certificate_number', 'title','nick_name', 'birth_place', 'address_street', 'address_village', 'address_sub_district', 'address_city', 'address_province', 'phone_number', 'email', 'hobby', 'number_of_sibling', 'number_of_dependent', 'number_of_step_sibling', 'birth_order', 'native_language', 'illness', 'disability', 'file_name', 'description'], 'safe'],
         ];
     }
@@ -52,7 +52,7 @@ class ApplicantSearch extends Applicant
             'tx_applicant.gender_status' => $this->gender_status,
             'tx_applicant.date_birth' => $this->date_birth,
             'tx_applicant.religion_id' => $this->religion_id,
-            'tx_applicant.citizenship_id' => $this->citizenship_id,
+            'tx_applicant.citizenship_status' => $this->citizenship_status,
             'tx_applicant.height' => $this->height,
             'tx_applicant.weight' => $this->weight,
             'tx_applicant.child_status' => $this->child_status,

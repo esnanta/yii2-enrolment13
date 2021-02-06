@@ -23,7 +23,7 @@ class ApplicantFamilySearch extends ApplicantFamily
             //TAMBAHAN
             [['applicant_record_number', 'applicant_title'], 'safe'],            
                         
-            [['id', 'applicant_id', 'family_type', 'date_birth', 'religion_id', 'educational_stage_id', 'occupation_id', 'income_id', 'citizenship_id', 'created_at', 'updated_at', 'created_by', 'updated_by', 'verlock'], 'integer'],
+            [['id', 'applicant_id', 'family_type', 'date_birth', 'religion_id', 'educational_stage_id', 'occupation_id', 'income_id', 'citizenship_status', 'created_at', 'updated_at', 'created_by', 'updated_by', 'verlock'], 'integer'],
             [['title', 'identity_number', 'birth_place', 'phone_number', 'address_street', 'address_village', 'address_sub_district', 'address_city', 'address_province', 'description'], 'safe'],
         ];
     }
@@ -65,7 +65,7 @@ class ApplicantFamilySearch extends ApplicantFamily
             'tx_applicant_family.educational_stage_id' => $this->educational_stage_id,
             'tx_applicant_family.occupation_id' => $this->occupation_id,
             'tx_applicant_family.income_id' => $this->income_id,
-            'tx_applicant_family.citizenship_id' => $this->citizenship_id,
+            'tx_applicant_family.citizenship_status' => $this->citizenship_status,
             'tx_applicant_family.created_at' => $this->created_at,
             'tx_applicant_family.updated_at' => $this->updated_at,
             'tx_applicant_family.created_by' => $this->created_by,

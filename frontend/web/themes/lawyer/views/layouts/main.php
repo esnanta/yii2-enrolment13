@@ -6,7 +6,8 @@
 use yii\helpers\Html;
 use yii\widgets\Breadcrumbs;
 
-use common\widgets\Alert;
+use kartik\widgets\AlertBlock;
+
 use backend\models\Office;
 use backend\models\Blog;
 use backend\models\ThemeDetail;
@@ -133,7 +134,7 @@ LawyerAsset::register($this);
                         </div>
                         <!-- End Navigation -->
 
-                        <!-- Responsive Toggle Button -->
+<!--                         Responsive Toggle Button 
                         <button class="navbar-toggler btn g-line-height-1 g-brd-none g-pa-0 g-pos-abs g-top-20 g-right-0" type="button"
                                 aria-label="Toggle navigation"
                                 aria-expanded="false"
@@ -146,7 +147,7 @@ LawyerAsset::register($this);
                                 </span>
                             </span>
                         </button>
-                        <!-- End Responsive Toggle Button -->
+                         End Responsive Toggle Button -->
                     </div>
                 </nav>
             </div>
@@ -157,10 +158,16 @@ LawyerAsset::register($this);
 
 
     <div class="">
-        <?= Breadcrumbs::widget([
-            'links' => isset($this->params['breadcrumbs']) ? $this->params['breadcrumbs'] : [],
-        ]) ?>
-        <?= Alert::widget() ?>
+        <?php 
+//            Breadcrumbs::widget([
+//                'links' => isset($this->params['breadcrumbs']) ? $this->params['breadcrumbs'] : [],
+//            ]) 
+        ?>
+        <?= 
+            AlertBlock::widget([
+                'useSessionFlash' => true,
+                'type' => AlertBlock::TYPE_GROWL])
+        ?>
         <?= $content ?>
     </div>
 

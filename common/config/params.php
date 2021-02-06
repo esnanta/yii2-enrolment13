@@ -50,11 +50,10 @@ return [
 
     'Enrolment-Enabled'         => true,
     'Feat-Applicant'            => true,
-    'Feat-Applicant-Academic'   => false,//TIDAK PERLU
     'Feat-Applicant-Almamater'  => true,
     'Feat-Applicant-Family'     => true,
     'Feat-Applicant-Grade'      => true,
-    'Feat-Applicant-Document'   => false,
+    'Feat-Applicant-Document'   => true,
     'Feat-Applicant-Print'      => true,
     'Register_Date_Due'         => '2021-02-21 23:59:59',
     'Register_Date_Start'       => '2021-01-10 08:00:00',

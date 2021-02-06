@@ -20,10 +20,10 @@ $this->title = $model->applicant->record_number.' : Almamater '.$model->applican
         'hover' => true,
         'mode' => Yii::$app->request->get('edit') == 't' ? DetailView::MODE_EDIT : DetailView::MODE_VIEW,
         'panel' => [
-            'heading' => $this->title,
-            'type' => DetailView::TYPE_INFO,
+            'heading' => '<span style="color:white">'.$this->title.'</span>',
+            'type' => DetailView::TYPE_DANGER,
         ],
-        'buttons1' => '{update}',
+        'buttons1' => '<strong>Edit</strong>'.'{update}',
         'attributes' => [
             
             [

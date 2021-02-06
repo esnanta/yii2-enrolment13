@@ -101,7 +101,7 @@ Yii::$app->params['googleplus_image']['content'] = $model->getCover($model->cont
             </li>
             <li class="list-inline-item g-mr-10">
                 <?=
-                $tmpTwitterButton = TwitterPlugin::widget([
+                    TwitterPlugin::widget([
                     'type' => TwitterPlugin::SHARE,
                     'settings' => ['size' => 'large']
                 ]);

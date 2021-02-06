@@ -16,14 +16,28 @@ use yii\behaviors\BlameableBehavior;
  * @property integer $updated_at
  * @property integer $created_by
  * @property integer $updated_by
- * @property string $verlock
+ * @property integer $verlock
  *
- * @property \backend\models\ApplicantAcademic[] $applicantAcademics
+ * @property \backend\models\ApplicantAlmamater[] $applicantAlmamaters
  */
 class Residence extends \yii\db\ActiveRecord
 {
     use \mootensai\relation\RelationTrait;
 
+    private $_rt_softdelete;
+    private $_rt_softrestore;
+
+    public function __construct(){
+        parent::__construct();
+        $this->_rt_softdelete = [
+            'deleted_by' => \Yii::$app->user->id,
+            'deleted_at' => date('Y-m-d H:i:s'),
+        ];
+        $this->_rt_softrestore = [
+            'deleted_by' => 0,
+            'deleted_at' => date('Y-m-d H:i:s'),
+        ];
+    }
 
     /**
     * This function helps \mootensai\relation\RelationTrait runs faster
@@ -32,7 +46,7 @@ class Residence extends \yii\db\ActiveRecord
     public function relationNames()
     {
         return [
-            'applicantAcademics'
+            'applicantAlmamaters'
         ];
     }
 
@@ -78,10 +92,6 @@ class Residence extends \yii\db\ActiveRecord
             'id' => 'ID',
             'title' => 'Title',
             'description' => 'Description',
-            'created_at' => 'Create Time',
-            'updated_at' => 'Update Time',
-            'created_by' => 'Create By',
-            'updated_by' => 'Update By',
             'verlock' => 'Verlock',
         ];
     }
@@ -89,9 +99,9 @@ class Residence extends \yii\db\ActiveRecord
     /**
      * @return \yii\db\ActiveQuery
      */
-    public function getApplicantAcademics()
+    public function getApplicantAlmamaters()
     {
-        return $this->hasMany(\backend\models\ApplicantAcademic::className(), ['residence_id' => 'id']);
+        return $this->hasMany(\backend\models\ApplicantAlmamater::className(), ['residence_id' => 'id']);
     }
     
     /**
@@ -105,6 +115,7 @@ class Residence extends \yii\db\ActiveRecord
                 'class' => TimestampBehavior::className(),
                 'createdAtAttribute' => 'created_at',
                 'updatedAtAttribute' => 'updated_at',
+                'value' => new \yii\db\Expression('NOW()'),
             ],
             'blameable' => [
                 'class' => BlameableBehavior::className(),

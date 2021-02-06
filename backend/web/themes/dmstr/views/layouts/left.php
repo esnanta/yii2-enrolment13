@@ -90,7 +90,6 @@
                                         ['label' => 'Tahun Ajaran', 'icon' => 'angle-right', 'url' => ['/academic-year/index'],],
                                         ['label' => 'Dokumen', 'icon' => 'angle-right', 'url' => ['/document/index'],],
                                         ['label' => 'Semester', 'icon' => 'angle-right', 'url' => ['/semester/index'],],
-                                        ['label' => 'Kewarganegaraan', 'icon' => 'angle-right', 'url' => ['/citizenship/index'],],
                                         ['label' => 'Mata Pelajaran', 'icon' => 'angle-right', 'url' => ['/course/index'],],
                                         ['label' => 'Pendidikan', 'icon' => 'angle-right', 'url' => ['/educational-stage/index'],],
                                         ['label' => 'Pekerjaan', 'icon' => 'angle-right', 'url' => ['/occupation/index'],],
@@ -107,7 +106,6 @@
                                     'url' => ['#'],
                                     'items' => [
                                         ['label' => 'Pendaftar', 'icon' => 'angle-right', 'url' => ['/applicant/index'],'visible' => Yii::$app->params['Feat-Applicant']],
-                                        ['label' => 'Akademik', 'icon' => 'angle-right', 'url' => ['/applicant-academic/index'],'visible' => Yii::$app->params['Feat-Applicant-Academic']],
                                         ['label' => 'Almamater', 'icon' => 'angle-right', 'url' => ['/applicant-almamater/index'],'visible' => Yii::$app->params['Feat-Applicant-Almamater']],
                                         ['label' => 'Keluarga', 'icon' => 'angle-right', 'url' => ['/applicant-family/index'],'visible' => Yii::$app->params['Feat-Applicant-Family']],
                                         ['label' => 'Nilai', 'icon' => 'angle-right', 'url' => ['/applicant-grade/index'],'visible' => Yii::$app->params['Feat-Applicant-Grade']],

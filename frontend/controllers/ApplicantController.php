@@ -10,10 +10,8 @@ use yii\web\NotFoundHttpException;
 use yii\web\ForbiddenHttpException;
 use yii\filters\VerbFilter;
 use yii\helpers\ArrayHelper;
-USE yii\data\ArrayDataProvider;
 
 use backend\models\Applicant as Applicant;
-use backend\models\ApplicantAcademic as ApplicantAcademic;
 use backend\models\ApplicantAlmamater as ApplicantAlmamater;
 use backend\models\ApplicantFamily as ApplicantFamily;
 use backend\models\ApplicantGrade as ApplicantGrade;
@@ -26,7 +24,6 @@ use backend\models\Income as Income;
 use backend\models\Semester as Semester;
 use backend\models\Course as Course;
 use backend\models\Occupation as Occupation;
-use backend\models\Citizenship as Citizenship;
 use backend\models\Document as Document;
 use backend\models\AcademicYear as AcademicYear;
 use backend\models\EducationalStage as EducationalStage;
@@ -159,7 +156,6 @@ class ApplicantController extends Controller
             }
 
             $applicant              = $this->findModelByUser(Yii::$app->user->identity->id);
-            $applicantAcademic      = ApplicantAcademic::find()->where(['applicant_id'=>$applicant->id])->one();
             $applicantAlmamater     = ApplicantAlmamater::find()->where(['applicant_id'=>$applicant->id])->one();
             $applicantFather        = ApplicantFamily::find()->where(['applicant_id'=>$applicant->id,'family_type'=>ApplicantFamily::FAMILY_TYPE_FATHER])->one();
             $applicantMother        = ApplicantFamily::find()->where(['applicant_id'=>$applicant->id,'family_type'=>ApplicantFamily::FAMILY_TYPE_MOTHER])->one();
@@ -175,7 +171,6 @@ class ApplicantController extends Controller
             } else {
                 return $this->render('summary', [
                     'applicant'             => $model,
-                    'applicantAcademic'     => $applicantAcademic,
                     'applicantAlmamater'    => $applicantAlmamater,
                     'applicantFather'       => $applicantFather,
                     'applicantMother'       => $applicantMother,
@@ -216,10 +211,6 @@ class ApplicantController extends Controller
         if(Yii::$app->user->can('update-applicant')){
             $model                  = $this->findModelByUser(Yii::$app->user->identity->id);
             
-                $applicantAcademic = new ApplicantAcademic;
-                $applicantAcademic->applicant_id = $model->id;
-                $applicantAcademic->save();               
-            
             if(empty($model)){
                 
                 $applicant = new Applicant;
@@ -233,7 +224,7 @@ class ApplicantController extends Controller
 
             $userList               = ArrayHelper::map(User::find()->asArray()->where(['id'=>$model->user_id])->all(), 'id', 'email');
             $religionList           = ArrayHelper::map(Religion::find()->asArray()->all(), 'id','title');
-            $citizenshipList        = ArrayHelper::map(Citizenship::find()->asArray()->all(), 'id','title');
+            $citizenshipList        = Applicant::getArrayCitizenshipStatus();
             $ganderList             = Applicant::getArrayGenderStatus();
             $bloodTypeList          = Applicant::getArrayBloodType();
             $childStatusList        = Applicant::getArrayChildStatus();
@@ -253,53 +244,6 @@ class ApplicantController extends Controller
                     'bloodTypeList'     => $bloodTypeList,
                     'childStatusList'   => $childStatusList,
                     'editMode'          => $editMode
-                ]);
-            }
-        }
-        else{
-            Yii::$app->getSession()->setFlash('error', ['message' => Yii::t('app', Helper::getAccessDenied())]);
-            throw new ForbiddenHttpException;
-        }
-    }
-
-    /**
-     * Displays a single Applicant model.
-     * @param integer $id
-     * @return mixed
-     */
-    public function actionAcademic($title=null)
-    {
-        if(Yii::$app->user->can('update-applicant')){
-            $applicant              = $this->findModelByUser(Yii::$app->user->identity->id);
-            $model                  = ApplicantAcademic::find()->where(['applicant_id'=>$applicant->id])->one();
-            if(empty($model)){
-                
-                $applicantAcademic = new ApplicantAcademic;
-                $applicantAcademic->applicant_id = $applicant->id;
-                $applicantAcademic->save();                
-
-                $model = ApplicantAcademic::find()->where(['applicant_id'=>$applicant->id])->one();
-            }  
-
-            $editMode           = ($applicant->final_status == Applicant::FINAL_STATUS_YES) ? false : true;          
-            
-            $applicantList          = ArrayHelper::map(Applicant::find()->asArray()->where(['user_id'=>$applicant->user_id])->all(), 'id', 'title');
-            $academicYearList       = ArrayHelper::map(AcademicYear::find()->asArray()->all(), 'id','title');
-            $residenceList          = ArrayHelper::map(Residence::find()->asArray()->all(), 'id','title');
-            $transportationList     = ArrayHelper::map(Transportation::find()->asArray()->all(), 'id','title');
-            $tuitionPayerList       = ApplicantAcademic::getArrayModule();
-       
-            if ($model->load(Yii::$app->request->post()) && $model->save()) {
-                return $this->redirect(['applicant/academic', 'title'=>$model->title]);
-            } else {
-                return $this->render('academic', [
-                    'model'                 => $model,
-                    'applicantList'         => $applicantList,
-                    'academicYearList'      => $academicYearList,
-                    'residenceList'         => $residenceList,
-                    'transportationList'    => $transportationList,
-                    'tuitionPayerList'      => $tuitionPayerList,
-                    'editMode'              => $editMode
                 ]);
             }
         }
@@ -405,7 +349,7 @@ class ApplicantController extends Controller
             $educationalStageList   = ArrayHelper::map(EducationalStage::find()->asArray()->all(), 'id','title');
             $occupationList         = ArrayHelper::map(Occupation::find()->asArray()->all(), 'id','title');
             $incomeList             = ArrayHelper::map(Income::find()->asArray()->all(), 'id','title');
-            $citizenshipList        = ArrayHelper::map(Citizenship::find()->asArray()->all(), 'id','title');
+            $citizenshipList        = ApplicantFamily::getArrayCitizenshipStatus();
 
             if ($model->load(Yii::$app->request->post()) && $model->save()) {
                 return $this->redirect(['applicant/family', 'type' => $type, 'title'=>$applicant->title]);
@@ -619,9 +563,10 @@ class ApplicantController extends Controller
                 }
                 //PANGGIL LAGI SUPAYA DATA BISA TAMPIL
                 //SETELAH DISIMPAN
-                $applicant = $this->findModelByUser(Yii::$app->user->identity->id);
+                $model      = ApplicantDocument::find()->where(['id'=>$id, 'applicant_id'=>$applicant->id])->one();
             }
 
+            
             return $this->render('document', [
                 'model' => $model,
                 'applicant' => $applicant,

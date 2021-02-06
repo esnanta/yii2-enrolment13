@@ -61,9 +61,11 @@ $printKartuDisplay   = ($finalStatus == Applicant::FINAL_STATUS_YES) ?
         
         <div class="card border-0 rounded-0 g-mb-50">
             <!-- Panel Header -->
-            <div class="card-header d-flex align-items-center justify-content-between g-bg-primary-opacity-0_1 border-0 g-mb-15">
+            <div class="card-header d-flex align-items-center justify-content-between g-bg-primary border-0 g-mb-15">
                 <h3 class="h6 mb-0">
-                    <i class="icon-layers g-pos-rel g-top-1 g-mr-5"></i> Indikator Pengisian
+                    <span style="color:white">
+                        <i class="icon-layers g-pos-rel g-top-1 g-mr-5"></i> Indikator Pengisian Data
+                    </span>
                 </h3>
             </div>
             <!-- End Panel Header -->
@@ -108,51 +110,10 @@ $printKartuDisplay   = ($finalStatus == Applicant::FINAL_STATUS_YES) ?
                             <?= yii\bootstrap4\Progress::widget([
                                 'percent' => $percentValue, 
                                 'label' => $percentValue,
-                                'barOptions' => ['class' => 'g-bg-blue']]) ?>
+                                'barOptions' => ['class' => 'g-bg-green']]) ?>
                             
                             <small class="g-font-size-12">11% more than last week</small>
                         </div>
-                <?php } ?>
-                
-                
-
-                <?php 
-                    if(Yii::$app->params['Feat-Applicant-Academic']){
-
-                        $fieldFilled     = 0;              
-                        $totalField     = 13;
-
-                        /*01*/(!empty($applicantAcademic->title)) ? ($fieldFilled+=1) : ($fieldFilled+0);
-                        /*02*/(!empty($applicantAcademic->academic_year_id)) ? ($fieldFilled+=1) : ($fieldFilled+0);
-                        /*03*/(!empty($applicantAcademic->national_registration_number)) ? ($fieldFilled+=1) : ($fieldFilled+0);
-                        /*04*/(!empty($applicantAcademic->school_registration_number)) ? ($fieldFilled+=1) : ($fieldFilled+0);
-                        /*05*/(!empty($applicantAcademic->residence_id)) ? ($fieldFilled+=1) : ($fieldFilled+0);
-                        /*06*/(!empty($applicantAcademic->address_street)) ? ($fieldFilled+=1) : ($fieldFilled+0);
-                        /*07*/(!empty($applicantAcademic->address_village)) ? ($fieldFilled+=1) : ($fieldFilled+0);
-                        /*08*/(!empty($applicantAcademic->address_sub_district)) ? ($fieldFilled+=1) : ($fieldFilled+0);
-                        /*09*/(!empty($applicantAcademic->address_city)) ? ($fieldFilled+=1) : ($fieldFilled+0);
-                        /*10*/(!empty($applicantAcademic->address_province)) ? ($fieldFilled+=1) : ($fieldFilled+0);
-                        /*11*/(!empty($applicantAcademic->distance)) ? ($fieldFilled+=1) : ($fieldFilled+0);
-                        /*12*/(!empty($applicantAcademic->transportation_id)) ? ($fieldFilled+=1) : ($fieldFilled+0);
-                        /*13*/(!empty($applicantAcademic->tuition_payer_status)) ? ($fieldFilled+=1) : ($fieldFilled+0);
-                        /*14*///(!empty($applicantAcademic->description)) ? ($fieldFilled+=1) : ($fieldFilled+0);
-
-                        $percentValue = ($fieldFilled == 0) ? 0 :ceil((($fieldFilled/$totalField)*100));
-                ?>
-                
-                        <div class="g-mb-20" style="padding-right:10px; padding-left: 10px">
-                            <h6 class="g-mb-10">Data Akademik
-                                <span class="float-right g-ml-10"><?=$percentValue?>%</span>
-                            </h6>
-                            
-                            <?= yii\bootstrap4\Progress::widget([
-                                'percent' => $percentValue, 
-                                'label' => $percentValue,
-                                'barOptions' => ['class' => 'g-bg-blue']]) ?>
-                            
-                            <small class="g-font-size-12">11% more than last week</small>
-                        </div>
-                
                 <?php } ?>
                 
                 <?php 
@@ -199,7 +160,7 @@ $printKartuDisplay   = ($finalStatus == Applicant::FINAL_STATUS_YES) ?
                             <?= yii\bootstrap4\Progress::widget([
                                 'percent' => $percentValue, 
                                 'label' => $percentValue,
-                                'barOptions' => ['class' => 'g-bg-blue']]) ?>
+                                'barOptions' => ['class' => 'g-bg-green']]) ?>
                             
                             <small class="g-font-size-12">11% more than last week</small>
                         </div>
@@ -240,7 +201,7 @@ $printKartuDisplay   = ($finalStatus == Applicant::FINAL_STATUS_YES) ?
                             <?= yii\bootstrap4\Progress::widget([
                                 'percent' => $percentValue, 
                                 'label' => $percentValue,
-                                'barOptions' => ['class' => 'g-bg-blue']]) ?>
+                                'barOptions' => ['class' => 'g-bg-green']]) ?>
                             
                             <small class="g-font-size-12">11% more than last week</small>
                         </div>                
@@ -281,7 +242,7 @@ $printKartuDisplay   = ($finalStatus == Applicant::FINAL_STATUS_YES) ?
                             <?= yii\bootstrap4\Progress::widget([
                                 'percent' => $percentValue, 
                                 'label' => $percentValue,
-                                'barOptions' => ['class' => 'g-bg-blue']]) ?>
+                                'barOptions' => ['class' => 'g-bg-green']]) ?>
                             
                             <small class="g-font-size-12">11% more than last week</small>
                         </div>
@@ -321,7 +282,7 @@ $printKartuDisplay   = ($finalStatus == Applicant::FINAL_STATUS_YES) ?
                             <?= yii\bootstrap4\Progress::widget([
                                 'percent' => $percentValue, 
                                 'label' => $percentValue,
-                                'barOptions' => ['class' => 'g-bg-blue']]) ?>
+                                'barOptions' => ['class' => 'g-bg-green']]) ?>
                             
                             <small class="g-font-size-12">11% more than last week</small>
                         </div>                
@@ -361,7 +322,7 @@ $printKartuDisplay   = ($finalStatus == Applicant::FINAL_STATUS_YES) ?
                             <?= yii\bootstrap4\Progress::widget([
                                 'percent' => $percentValue, 
                                 'label' => $percentValue,
-                                'barOptions' => ['class' => 'g-bg-blue']]) ?>
+                                'barOptions' => ['class' => 'g-bg-green']]) ?>
                             
                             <small class="g-font-size-12">11% more than last week</small>
                         </div> 
@@ -396,7 +357,7 @@ $printKartuDisplay   = ($finalStatus == Applicant::FINAL_STATUS_YES) ?
                             <?= yii\bootstrap4\Progress::widget([
                                 'percent' => $percentValue, 
                                 'label' => $percentValue,
-                                'barOptions' => ['class' => 'g-bg-blue']]) ?>
+                                'barOptions' => ['class' => 'g-bg-green']]) ?>
                             
                             <small class="g-font-size-12">11% more than last week</small>
                         </div>

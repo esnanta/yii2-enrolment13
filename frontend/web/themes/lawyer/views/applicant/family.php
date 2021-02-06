@@ -1,15 +1,13 @@
 <?php
 
-use yii\helpers\Html;
 use kartik\detail\DetailView;
-use kartik\select2\Select2;
 use kartik\datecontrol\DateControl;
 
 /**
  * @var yii\web\View $this
  * @var backend\models\ApplicantFamily $model
  */
-$this->title = $model->applicant->record_number.' : '.$model->getOneModule($model->family_type).' '.$model->applicant->title;
+$this->title = $model->applicant->record_number.' : '.strip_tags($model->getOneModule($model->family_type)).' '.$model->applicant->title;
 //$this->params['breadcrumbs'][] = ['label' => 'Applicant Families', 'url' => ['index']];
 //$this->params['breadcrumbs'][] = $this->title;
 ?>
@@ -20,10 +18,10 @@ $this->title = $model->applicant->record_number.' : '.$model->getOneModule($mode
         'hover' => true,
         'mode' => Yii::$app->request->get('edit') == 't' ? DetailView::MODE_EDIT : DetailView::MODE_VIEW,
         'panel' => [
-            'heading' => $this->title,
-            'type' => DetailView::TYPE_INFO,
+            'heading'   => '<span style="color:white">'.$this->title.'</span>',
+            'type'      => DetailView::TYPE_DANGER,
         ],
-        'buttons1' => '{update}',
+        'buttons1' => '<strong>Edit</strong>'.'{update}',
         'attributes' => [
             
             
@@ -39,8 +37,6 @@ $this->title = $model->applicant->record_number.' : '.$model->getOneModule($mode
                 'label'=>'',
                 'rowOptions'=>['class'=>'default']
             ],               
-                        
-            
             [
                 'group'=>true,
                 'label'=>'1: Biodata '.$model->getOneModule($model->family_type),
@@ -86,28 +82,28 @@ $this->title = $model->applicant->record_number.' : '.$model->getOneModule($mode
                 'columns' => [
                     [
                         'attribute'=>'religion_id', 
+                        'format'=>'html',
                         'value'=>(!empty($model->religion_id)) ? $model->religion->title:'-',
-                        'type'=>DetailView::INPUT_SELECT2, 
+                        'type'=>DetailView::INPUT_DROPDOWN_LIST, 
                         'options' => ['id' => 'religion_id', 'prompt' => '', 'disabled'=>false],
                         'items' => $religionList,
                         'widgetOptions'=>[
-                            'class'=> Select2::className(),
                             'data'=>$religionList,
                         ],
                         'valueColOptions'=>['style'=>'width:30%']
-                    ],                 
+                    ],
                     [
-                        'attribute'=>'citizenship_id', 
-                        'value'=>(!empty($model->citizenship_id)) ? $model->citizenship->title:'-',
-                        'type'=>DetailView::INPUT_SELECT2, 
-                        'options' => ['id' => 'citizenship_id', 'prompt' => '', 'disabled'=>false],
+                        'attribute'=>'citizenship_status', 
+                        'format'=>'html',
+                        'value'=>(!empty($model->citizenship_status)) ? $model->getOneCitizenshipStatus($model->citizenship_status):'-',
+                        'type'=>DetailView::INPUT_DROPDOWN_LIST, 
+                        'options' => ['id' => 'citizenship_status', 'prompt' => '', 'disabled'=>false],
                         'items' => $citizenshipList,
                         'widgetOptions'=>[
-                            'class'=> Select2::className(),
                             'data'=>$citizenshipList,
                         ],
                         'valueColOptions'=>['style'=>'width:30%']
-                    ],
+                    ],               
                 ],
             ],
 
@@ -115,45 +111,45 @@ $this->title = $model->applicant->record_number.' : '.$model->getOneModule($mode
                 'columns' => [
                     [
                         'attribute'=>'educational_stage_id', 
+                        'format'=>'html',
                         'value'=>(!empty($model->educational_stage_id)) ? $model->educationalStage->title:'-',
-                        'type'=>DetailView::INPUT_SELECT2, 
+                        'type'=>DetailView::INPUT_DROPDOWN_LIST, 
                         'options' => ['id' => 'educational_stage_id', 'prompt' => '', 'disabled'=>false],
                         'items' => $educationalStageList,
                         'widgetOptions'=>[
-                            'class'=> Select2::className(),
                             'data'=>$educationalStageList,
                         ],
                         'valueColOptions'=>['style'=>'width:30%']
-                    ],                 
+                    ],   
                     [
                         'attribute'=>'occupation_id', 
+                        'format'=>'html',
                         'value'=>(!empty($model->occupation_id)) ? $model->occupation->title:'-',
-                        'type'=>DetailView::INPUT_SELECT2, 
+                        'type'=>DetailView::INPUT_DROPDOWN_LIST, 
                         'options' => ['id' => 'occupation_id', 'prompt' => '', 'disabled'=>false],
                         'items' => $occupationList,
                         'widgetOptions'=>[
-                            'class'=> Select2::className(),
                             'data'=>$occupationList,
                         ],
                         'valueColOptions'=>['style'=>'width:30%']
-                    ],
+                    ], 
                 ],
             ],            
             
             [
-                'columns' => [                                      
+                'columns' => [   
                     [
                         'attribute'=>'income_id', 
+                        'format'=>'html',
                         'value'=>(!empty($model->income_id)) ? $model->income->title:'-',
-                        'type'=>DetailView::INPUT_SELECT2, 
+                        'type'=>DetailView::INPUT_DROPDOWN_LIST, 
                         'options' => ['id' => 'income_id', 'prompt' => '', 'disabled'=>false],
                         'items' => $incomeList,
                         'widgetOptions'=>[
-                            'class'=> Select2::className(),
                             'data'=>$incomeList,
                         ],
                         'valueColOptions'=>['class'=>'pull-left','style'=>'width:38%']
-                    ],                    
+                    ],                     
                 ],
             ],          
             [

@@ -70,7 +70,7 @@ use kartik\datecontrol\DateControl;
                 ],                            
             ],  
 
-            'citizenship_id' => [
+            'citizenship_status' => [
                 'type' => Form::INPUT_WIDGET, 
                 'widgetClass'=> Select2::className(),
                 'options' => [

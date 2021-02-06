@@ -3,8 +3,6 @@
 use kartik\grid\GridView;
 use kartik\builder\TabularForm;
 use yii\data\ArrayDataProvider;
-use yii\helpers\Html;
-use yii\widgets\Pjax;
 
 $dataProvider = new ArrayDataProvider([
     'allModels' => $row,
@@ -59,7 +57,7 @@ echo TabularForm::widget([
     'gridSettings' => [
         'panel' => [
             'heading' => false,
-            'type' => GridView::TYPE_DEFAULT,
+            'type' => GridView::TYPE_WARNING,
             'before' => false,
             'footer' => false,
             //'after' => Html::button('<i class="glyphicon glyphicon-plus"></i>' . 'Add', ['type' => 'button', 'class' => 'btn btn-success kv-batch-create', 'onClick' => 'addRowAccountPayableDetail()']),

@@ -4,7 +4,6 @@ namespace backend\models;
 
 use Yii;
 use backend\models\base\Applicant as BaseApplicant;
-use backend\models\ApplicantAcademic;
 use backend\models\ApplicantAlmamater;
 use backend\models\ApplicantFamily;
 use backend\models\ApplicantGrade;
@@ -49,7 +48,9 @@ class Applicant extends BaseApplicant
     const APPROVAL_STATUS_APPROVE       = 2;
     const APPROVAL_STATUS_REJECT        = 3;
   
-
+    const CITIZENSHIP_STATUS_WNI        = 1;
+    const CITIZENSHIP_STATUS_WNA        = 2;
+    
     /**
      * @inheritdoc
      */
@@ -59,7 +60,7 @@ class Applicant extends BaseApplicant
             //TAMBAHAN
             [['image'], 'file', 'extensions' => 'jpg, gif, png, jpeg', 'maxSize' => (1024 * 1024), 'tooBig' => 'Limit is 1Mb'],
 
-            [['user_id', 'gender_status', 'date_birth', 'religion_id', 'citizenship_id', 'blood_type', 'height', 'weight', 'number_of_sibling', 'number_of_dependent', 'number_of_step_sibling', 'birth_order', 'child_status', 'final_status', 'date_final', 'approval_status', 'date_approval', 'approved_by', 'created_at', 'updated_at', 'created_by', 'updated_by', 'verlock'], 'integer'],
+            [['user_id', 'gender_status', 'date_birth', 'religion_id', 'citizenship_status', 'blood_type', 'height', 'weight', 'number_of_sibling', 'number_of_dependent', 'number_of_step_sibling', 'birth_order', 'child_status', 'final_status', 'date_final', 'approval_status', 'date_approval', 'approved_by', 'created_at', 'updated_at', 'created_by', 'updated_by', 'verlock'], 'integer'],
             [['hobby', 'illness', 'disability', 'description'], 'string'],
             [['record_number'], 'string', 'max' => 15],
             [['identity_number', 'birth_place', 'address_street', 'address_village', 'address_sub_district', 'address_city', 'address_province', 'phone_number'], 'string', 'max' => 50],
@@ -109,10 +110,6 @@ class Applicant extends BaseApplicant
     public function addChildData(){
         $transaction = \Yii::$app->db->beginTransaction();
         try {  
-            $applicantAcademic = new ApplicantAcademic();
-            $applicantAcademic->applicant_id = $this->id;
-            $applicantAcademic->save();         
-
             $applicantAlmamater = new ApplicantAlmamater();
             $applicantAlmamater->applicant_id = $this->id;
             $applicantAlmamater->save();      
@@ -187,7 +184,7 @@ class Applicant extends BaseApplicant
             'birth_place'               => Yii::$app->params['Attribute_BirthPlace'],
             'date_birth'                => Yii::$app->params['Attribute_DateBirth'],
             'religion_id'               => Yii::$app->params['Attribute_Religion'],
-            'citizenship_id'            => Yii::$app->params['Attribute_Citizenship'],
+            'citizenship_status'            => Yii::$app->params['Attribute_Citizenship'],
             'address_street'            => Yii::$app->params['Attribute_AddressStreet'],
             'address_village'           => Yii::$app->params['Attribute_AddressVillage'],
             'address_sub_district'      => Yii::$app->params['Attribute_AddressSubDistrict'],
@@ -531,6 +528,42 @@ class Applicant extends BaseApplicant
             return;
     }
 
+    public static function getArrayCitizenshipStatus()
+    {
+        return [
+            //MASTER
+            self::CITIZENSHIP_STATUS_WNI    => 'Indonesia',
+            self::CITIZENSHIP_STATUS_WNA    => 'Asing',
+        ];
+    }
+
+    public static function getOneCitizenshipStatus($_module = null)
+    {
+        if($_module)
+        {
+            $arrayModule = self::getArrayCitizenshipStatus();
+            $returnValue = 'NULL';
+
+            switch ($_module) {
+                case ($_module == self::CITIZENSHIP_STATUS_WNI):
+                    $returnValue = '<span class="label label-primary">'.$arrayModule[$_module].'</span>';
+                    break;
+                case ($_module == self::CITIZENSHIP_STATUS_WNA):
+                    $returnValue = '<span class="label label-warning">'.$arrayModule[$_module].'</span>';
+                    break;
+                default:
+                    $returnValue = '<span class="label label-default">'.$arrayModule[$_module].'</span>';
+            }
+
+            return $returnValue;
+
+        }
+        else
+            return;
+    }    
+    
+    
+    
     public static function countDaily($yearMonth,$day){
 
         $dateFirst      = strtotime($yearMonth.'-'.$day.' 00:00:01');

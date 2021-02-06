@@ -21,7 +21,7 @@ use yii\behaviors\BlameableBehavior;
  * @property integer $occupation_id
  * @property integer $income_id
  * @property string $phone_number
- * @property integer $citizenship_id
+ * @property integer $citizenship_status
  * @property string $address_street
  * @property string $address_village
  * @property string $address_sub_district
@@ -35,7 +35,6 @@ use yii\behaviors\BlameableBehavior;
  * @property integer $verlock
  *
  * @property \backend\models\Applicant $applicant
- * @property \backend\models\Citizenship $citizenship
  * @property \backend\models\EducationalStage $educationalStage
  * @property \backend\models\Income $income
  * @property \backend\models\Occupation $occupation
@@ -45,6 +44,20 @@ class ApplicantFamily extends \yii\db\ActiveRecord
 {
     use \mootensai\relation\RelationTrait;
 
+    private $_rt_softdelete;
+    private $_rt_softrestore;
+
+    public function __construct(){
+        parent::__construct();
+        $this->_rt_softdelete = [
+            'deleted_by' => \Yii::$app->user->id,
+            'deleted_at' => date('Y-m-d H:i:s'),
+        ];
+        $this->_rt_softrestore = [
+            'deleted_by' => 0,
+            'deleted_at' => date('Y-m-d H:i:s'),
+        ];
+    }
 
     /**
     * This function helps \mootensai\relation\RelationTrait runs faster
@@ -54,7 +67,6 @@ class ApplicantFamily extends \yii\db\ActiveRecord
     {
         return [
             'applicant',
-            'citizenship',
             'educationalStage',
             'income',
             'occupation',
@@ -68,7 +80,7 @@ class ApplicantFamily extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['applicant_id', 'family_type', 'date_birth', 'religion_id', 'educational_stage_id', 'occupation_id', 'income_id', 'citizenship_id', 'created_at', 'updated_at', 'created_by', 'updated_by', 'verlock'], 'integer'],
+            [['applicant_id', 'family_type', 'date_birth', 'religion_id', 'educational_stage_id', 'occupation_id', 'income_id', 'citizenship_status', 'created_at', 'updated_at', 'created_by', 'updated_by', 'verlock'], 'integer'],
             [['description'], 'string'],
             [['title', 'birth_place'], 'string', 'max' => 100],
             [['identity_number', 'phone_number', 'address_street', 'address_village', 'address_sub_district', 'address_city', 'address_province'], 'string', 'max' => 50],
@@ -114,17 +126,13 @@ class ApplicantFamily extends \yii\db\ActiveRecord
             'occupation_id' => 'Occupation ID',
             'income_id' => 'Income ID',
             'phone_number' => 'Phone Number',
-            'citizenship_id' => 'Citizenship ID',
+            'citizenship_status' => 'Citizenship ID',
             'address_street' => 'Address Street',
             'address_village' => 'Address Village',
             'address_sub_district' => 'Address Sub District',
             'address_city' => 'Address City',
             'address_province' => 'Address Province',
             'description' => 'Description',
-            'created_at' => 'Create Time',
-            'updated_at' => 'Update Time',
-            'created_by' => 'Create By',
-            'updated_by' => 'Update By',
             'verlock' => 'Verlock',
         ];
     }
@@ -135,14 +143,6 @@ class ApplicantFamily extends \yii\db\ActiveRecord
     public function getApplicant()
     {
         return $this->hasOne(\backend\models\Applicant::className(), ['id' => 'applicant_id']);
-    }
-        
-    /**
-     * @return \yii\db\ActiveQuery
-     */
-    public function getCitizenship()
-    {
-        return $this->hasOne(\backend\models\Citizenship::className(), ['id' => 'citizenship_id']);
     }
         
     /**

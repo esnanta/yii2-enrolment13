@@ -3,9 +3,6 @@
 use yii\helpers\Html;
 
 use kartik\widgets\ActiveForm;
-use kartik\builder\Form;
-use kartik\datecontrol\DateControl;
-use kartik\widgets\Select2;
 
 /* @var $this yii\web\View */
 /* @var $model backend\models\AccountPayable */
@@ -53,9 +50,9 @@ use kartik\widgets\Select2;
     ]);
     ?>    
     
-    <div class="form-group">
-        <?= Html::submitButton('Save', ['class' => 'btn btn-primary']) ?>
-        <?= Html::a(Yii::t('app', 'Cancel'), Yii::$app->request->referrer , ['class'=> 'btn btn-danger']) ?>
+    <div class="form-group  pull pull-right">
+        <?= Html::submitButton('Save', ['class' => 'btn btn-primary','style'=>'margin-right:5px']) ?>
+        <?= Html::a(Yii::t('app', 'Cancel'), Yii::$app->request->referrer , ['class'=> 'btn btn-warning pull pull-right']) ?>
     </div>
 
     <?php ActiveForm::end(); ?>
