@@ -1,41 +1,38 @@
 <?php
 use yii\helpers\Html;
-use kartik\grid\GridView;
-use yii\widgets\Pjax;
 
 $width1 = '5px';
 $width2 = '300px';
 ?>
 
 <!--Invoice Header-->
-<div class="row invoice-header">
-    <div class="col-xs-3 text-center">
-        <?= Html::img(str_replace('frontend', 'backend', $logoLeft->getImageUrl()), ['class'=>'img-responsive','style'=>'width:80px;height:90px'])?> 
+<div class="row justify-content-between">
+    <div class="col-xs-3">
+        <?= Html::img(str_replace('frontend', 'backend', $logoLeft->getImageUrl()), ['class'=>'img-responsive pull pull-left','style'=>'width:150px;height:90px'])?> 
     </div>
-    <div class="col-xs-6 invoice-numb text-center">
+    <div class="col-xs-6" style="text-align: center">
         <h3>Dokumen Pendaftaran Siswa Baru<br>
         SMA Negeri Modal Bangsa Arun<br>
-        Tahun Ajaran 2020/2021</h3>
+        Tahun Ajaran 2021/2022</h3>
     </div>
-    <div class="col-xs-3 text-center">
-        <?= Html::img(str_replace('frontend', 'backend', $logoRight->getImageUrl()), ['class'=>'img-responsive pull-right','style'=>'width:80px;height:90px'])?> 
+    <div class="col-xs-3">
+        <?= Html::img(str_replace('frontend', 'backend', $logoRight->getImageUrl()), ['class'=>'img-responsive pull pull-right','style'=>'width:150px;height:90px'])?> 
     </div> 
 </div>
-
+<span class="pull pull-right"><small><i class="fa fa-print"></i> <?= Yii::$app->formatter->format(time(), 'date'); ?></small></span>
 <br>
 
 <!--Invoice Detials-->
-<div class="row invoice-info">
+<div class="row justify-content-between">
     <div class="col-xs-3">
         <div class="tag-box tag-box-v3" style="padding:10px">
-            <?= Html::img(str_replace('frontend', 'backend', $applicant->getImageUrl()), ['class'=>'img-responsive','style'=>'width:100%;height:150px'])?> 
+            <?= Html::img(str_replace('frontend', 'backend', $applicant->getImageUrl()), ['class'=>'img-responsive','style'=>'width:150px;height:100%'])?> 
         </div>
     </div>
-    <div class="col-xs-9">
-        <div class="tag-box tag-box-v3" style="padding:10px">
+    <div class="col-xs-6">
+        <div class="" style="padding:10px">
             <h4>
                 Reg : <?=$applicant->record_number;?> - <?=$applicant->title;?>
-                <span class="pull pull-right"><small><i class="fa fa-print"></i> <?= Yii::$app->formatter->format(time(), 'date'); ?></small></span>
             </h4>
             <div class="row">
                 <div class="col-md-12 col-xs-12">
@@ -52,13 +49,33 @@ $width2 = '300px';
                             <tr>
                                 <td>Rata-rata</td>
                                 <td>: <?= Yii::$app->formatter->asDecimal($applicant->sumAverage());?></td>
-                            </tr>                    
+                            </tr>     
                         </tbody>
                     </table>                      
                 </div>
             </div>             
         </div>
     </div>
+    <div class="col-xs-3">
+        <div class="tag-box tag-box-v3" style="padding:10px">
+            <table class="table table-striped" style="margin-bottom:0px">
+                <tbody>
+                    <tr>
+                        <td>Dokumen</td>
+                        <td>
+                            <?php 
+                                foreach ($documents as $documentModel) {
+                            ?>
+                            <?= '<i class="fa fa-square-o"></i> ('.$documentModel->quantity.') '.$documentModel->title.'<br>';?>
+                            <?php
+                                }
+                            ?>
+                        </td>
+                    </tr>  
+                </tbody>
+            </table>
+        </div>
+    </div>    
 </div>
 <!--End Invoice Detials-->
 
@@ -73,35 +90,7 @@ $width2 = '300px';
     'editMode'          => $editMode
 ]) 
 ?>
-
-
-
-<?php if(!empty($applicantAcademic)){ ?>
-    
-    <?= $this->render('academic', [
-
-        'model'                 => $applicantAcademic,
-        'applicantList'         => $applicantList,
-        'academicYearList'      => $academicYearList,
-        'residenceList'         => $residenceList,
-        'transportationList'    => $transportationList,
-        'tuitionPayerList'      => $tuitionPayerList,
-
-        'editMode'              => $editMode
-    ]) 
-    ?>
-<?php }
-    else{
-?>
-<!--        <hr class="devider devider-db">
-        <div class="tag-box tag-box-v3">
-            <p>Data Akademik Belum Diisi</p>
-        </div>-->
-<?php
-    }
-?>
-    
-    
+  
 <?php if(!empty($applicantAlmamater)){ ?>    
     
 
@@ -273,7 +262,7 @@ $width2 = '300px';
 </p>
 
 <!--Invoice Footer-->
-<div class="row">
+<div class="row justify-content-between">
     <div class="col-xs-6 text-center">
         <div class="tag-box tag-box-v3 no-margin-bottom">
             <address class="no-margin-bottom">

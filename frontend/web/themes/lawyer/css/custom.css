@@ -1,1 +1,8 @@
 /* Add here all your css styles (customizations) */
+@media print
+{    
+    .hidden-print, .hidden-print *
+    {
+        display: none !important;
+    }
+}

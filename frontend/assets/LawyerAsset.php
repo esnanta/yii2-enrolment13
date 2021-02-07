@@ -48,7 +48,7 @@ class LawyerAsset extends AssetBundle {
         
         //CSS Customization
         //NOT EXIST
-        //'css/custom.css'
+        'css/custom.css'
     ];
 
     public $js = [

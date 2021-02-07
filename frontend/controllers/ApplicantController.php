@@ -675,7 +675,6 @@ class ApplicantController extends Controller
         $logoRight              = ThemeDetail::getByToken(Yii::$app->params['ContentToken_Logo2']);
 
         $applicant              = $this->findModelByUser(Yii::$app->user->identity->id);
-        $applicantAcademic      = ApplicantAcademic::find()->where(['applicant_id'=>$applicant->id])->one();
         $applicantAlmamater     = ApplicantAlmamater::find()->where(['applicant_id'=>$applicant->id])->one();
         $applicantFather        = ApplicantFamily::find()->where(['applicant_id'=>$applicant->id,'family_type'=>ApplicantFamily::FAMILY_TYPE_FATHER])->one();
         $applicantMother        = ApplicantFamily::find()->where(['applicant_id'=>$applicant->id,'family_type'=>ApplicantFamily::FAMILY_TYPE_MOTHER])->one();
@@ -683,11 +682,11 @@ class ApplicantController extends Controller
 
         
         $courses                = Course::find()->orderBy(['id'=>SORT_ASC])->all();
+        $documents              = Document::find()->orderBy(['id'=>SORT_ASC])->all();
         $semesters              = Semester::find()->orderBy(['id'=>SORT_ASC])->all();
 
         $userList               = ArrayHelper::map(User::find()->asArray()->where(['id'=>$applicant->user_id])->all(), 'id', 'email');
         $religionList           = ArrayHelper::map(Religion::find()->asArray()->all(), 'id','title');
-        $citizenshipList        = ArrayHelper::map(Citizenship::find()->asArray()->all(), 'id','title');
         $applicantList          = ArrayHelper::map(Applicant::find()->asArray()->where(['user_id'=>$applicant->user_id])->all(), 'id', 'title');
         $academicYearList       = ArrayHelper::map(AcademicYear::find()->asArray()->all(), 'id','title');
         $residenceList          = ArrayHelper::map(Residence::find()->asArray()->all(), 'id','title');
@@ -698,7 +697,8 @@ class ApplicantController extends Controller
         
         $ganderList             = Applicant::getArrayGenderStatus();
         $bloodTypeList          = Applicant::getArrayBloodType();
-        $childStatusList        = Applicant::getArrayChildStatus();        
+        $childStatusList        = Applicant::getArrayChildStatus();     
+        $citizenshipList        = Applicant::getArrayCitizenshipStatus();    
         $tuitionPayerList       = ApplicantAlmamater::getArrayTuitionPayer();
         $schoolStatusList       = ApplicantAlmamater::getArraySchoolStatus();
         $familyTypeList         = ApplicantFamily::getArrayModule();
@@ -709,7 +709,6 @@ class ApplicantController extends Controller
             'logoRight'             => $logoRight,
 
             'applicant'             => $applicant,
-            'applicantAcademic'     => $applicantAcademic,
             'applicantAlmamater'    => $applicantAlmamater,
             'applicantFather'       => $applicantFather,
             'applicantMother'       => $applicantMother,
@@ -717,6 +716,7 @@ class ApplicantController extends Controller
 
             'courses'               => $courses,
             'semesters'             => $semesters,
+            'documents'            => $documents,
             
             'userList'              => $userList,
             'religionList'          => $religionList,

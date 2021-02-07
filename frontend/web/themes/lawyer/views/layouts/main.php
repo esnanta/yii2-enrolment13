@@ -65,7 +65,7 @@ LawyerAsset::register($this);
                 <nav class="navbar navbar-expand-lg g-py-0">
                     <div class="container g-pos-rel">
                         <!-- Logo -->
-                        <a href="#" class="js-go-to navbar-brand u-header__logo"
+                        <a href="#" class="js-go-to navbar-brand u-header__logo hidden-print"
                            data-type="static">
                             <?= str_replace('user/', '', Html::a($logo1Image, ['site/index'], 
                                     ['class' => 'u-header__logo-img u-header__logo-img--main', 'alt'=>'Logo'],
@@ -174,7 +174,7 @@ LawyerAsset::register($this);
 
 
     <!-- Copyright Footer -->
-    <footer class="g-bg-gray-dark-v1 g-color-white-opacity-0_8 g-py-20">
+    <footer class="g-bg-gray-dark-v1 g-color-white-opacity-0_8 g-py-20 hidden-print">
         <div class="container">
             <div class="row">
                 <div class="col-md-8 text-center text-md-left g-mb-10 g-mb-0--md">
