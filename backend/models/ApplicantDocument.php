@@ -20,7 +20,7 @@ class ApplicantDocument extends BaseApplicantDocument
     public $asset;
     
     //HANYA UNTUK INFO DI VIEW BACKEND
-    public $file;
+    public $file; //ATRIBUTE DOWNLOAD FILE
     public $url;
     //END HANYA UNTUK INFO DI VIEW BACKEND    
     
@@ -96,10 +96,10 @@ class ApplicantDocument extends BaseApplicantDocument
             'file_name'         => Yii::$app->params['Attribute_FileName'],
             'document_status'   => Yii::$app->params['Attribute_Status'],
             'description'       => Yii::$app->params['Attribute_Description'],
-            'created_at'       => Yii::$app->params['Attribute_CreatedAt'],
-            'updated_at'       => Yii::$app->params['Attribute_UpdatedAt'],
-            'created_by'         => Yii::$app->params['Attribute_CreatedBy'],
-            'updated_by'         => Yii::$app->params['Attribute_UpdatedBy'],
+            'created_at'        => Yii::$app->params['Attribute_CreatedAt'],
+            'updated_at'        => Yii::$app->params['Attribute_UpdatedAt'],
+            'created_by'        => Yii::$app->params['Attribute_CreatedBy'],
+            'updated_by'        => Yii::$app->params['Attribute_UpdatedBy'],
             'verlock'           => 'Verlock',
         ];
     }
@@ -142,9 +142,9 @@ class ApplicantDocument extends BaseApplicantDocument
      */
     public function getAssetFile() 
     {
-        $directory = Yii::getAlias('@webroot') . self::$path;
+        $directory = str_replace('frontend', 'backend', Yii::getAlias('@webroot')) . self::$path;
         if (!is_dir($directory)) {
-            FileHelper::createDirectory($directory, $mode = 0777);      
+            FileHelper::createDirectory($directory, $mode = 0777);
         }
         return isset($this->file_name) ? $directory.'/'. $this->file_name : null;
     }   
@@ -155,9 +155,22 @@ class ApplicantDocument extends BaseApplicantDocument
      */
     public function getAssetUrl() 
     {
-        // return a default asset placeholder if your source avatar is not found
-        $file_name = isset($this->file_name) ? $this->file_name : 'default_user.jpg';
-        return Yii::$app->urlManager->baseUrl .self::$path.'/'. $file_name;
+        // return a default image placeholder if your source avatar is not found
+        $defaultImage = '/images/no_image.jpg';
+        $file_name = isset($this->file_name) ? $this->file_name : $defaultImage;
+        $directory = str_replace('frontend', 'backend', Yii::getAlias('@webroot')) . self::$path;
+
+        if (file_exists($directory.'/'.$file_name)) {
+            $file_parts = pathinfo($directory.'/'.$file_name);
+            if($file_parts['extension']=='pdf'){
+                return Yii::$app->urlManager->baseUrl . '/images/pdf.png';
+            }
+            
+            return Yii::$app->urlManager->baseUrl . self::$path.'/'.$file_name;
+        }
+        else{
+            return Yii::$app->urlManager->baseUrl . $defaultImage;
+        }
     }    
     
     /**
@@ -211,7 +224,7 @@ class ApplicantDocument extends BaseApplicantDocument
 
         // if deletion successful, reset your file attributes
         $this->file_name = null;
-        $this->title = null;
+        $this->document_status = self::DOCUMENT_TYPE_NO;
 
         return true;
     }    

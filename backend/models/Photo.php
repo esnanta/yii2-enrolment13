@@ -46,18 +46,26 @@ class Photo extends BasePhoto
             FileHelper::createDirectory($directory, $mode = 0777);      
         }
         return isset($this->file_name) ? $directory.'/'. $this->file_name : null;
-    }   
+    }  
     
     /**
      * fetch stored image url
      * @return string
      */
-    public function getImageUrl() 
+    public function getImageUrl()
     {
         // return a default image placeholder if your source avatar is not found
-        $file_name = isset($this->file_name) ? $this->file_name : 'default_user.jpg';
-        return Yii::$app->urlManager->baseUrl .self::$path.'/'. $file_name;
-    }    
+        $defaultImage = '/images/default_user.jpg';
+        $file_name = isset($this->file_name) ? $this->file_name : $defaultImage;
+        $directory = str_replace('frontend', 'backend', Yii::getAlias('@webroot')) . self::$path;
+
+        if (file_exists($directory.'/'.$file_name)) {
+            return Yii::$app->urlManager->baseUrl . self::$path.'/'.$file_name;
+        }
+        else{
+            return Yii::$app->urlManager->baseUrl . $defaultImage;
+        }
+    }
     
     /**
     * Process upload of image

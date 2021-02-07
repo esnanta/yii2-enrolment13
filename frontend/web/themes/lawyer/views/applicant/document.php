@@ -1,7 +1,8 @@
 <?php
-
+use yii\helpers\Html;
 use kartik\detail\DetailView;
 use kartik\widgets\FileInput;
+
 /**
  * @var yii\web\View $this
  * @var backend\models\ApplicantDocument $model
@@ -23,7 +24,7 @@ $this->title = 'Data Dokumen '.$model->applicant->title;
             'type' => DetailView::TYPE_DANGER,
         ],
         'buttons1' => '<strong>Edit</strong>'.'{update}',
-        'attributes' => [
+        'attributes' => [  
 
             [
                 'columns' => [                                    
@@ -39,18 +40,29 @@ $this->title = 'Data Dokumen '.$model->applicant->title;
                         ],
                         'valueColOptions'=>['style'=>'width:30%']
                     ],
+                    
                     [
-                        'attribute'=>'document_status', 
+                        'attribute'=>'file_name', 
                         'format'=>'html',
-                        'value'=>(!empty($model->document_status)) ? $model->getOneModule($model->document_status):'-',
-                        'type'=>DetailView::INPUT_DROPDOWN_LIST, 
-                        'options' => ['id' => 'document_status', 'prompt' => '', 'disabled'=>true],
-                        'items' => $documentStatusList,
-                        'widgetOptions'=>[
-                            'data'=>$documentStatusList,
-                        ],
+                        'value'=>(!empty($model->file_name)) ? 
+                                        Html::a('DOWNLOAD', ['applicant/download','id'=>$model->id,'title'=>$model->title],['class'=>'btn-u btn-u-md btn-u-dark'])
+                                        :'-',
+                        'type'=>DetailView::INPUT_HIDDEN,
                         'valueColOptions'=>['style'=>'width:30%']
-                    ],                  
+                    ],
+                    
+//                    [
+//                        'attribute'=>'document_status', 
+//                        'format'=>'html',
+//                        'value'=>(!empty($model->document_status)) ? $model->getOneModule($model->document_status):'-',
+//                        'type'=>DetailView::INPUT_DROPDOWN_LIST, 
+//                        'options' => ['id' => 'document_status', 'prompt' => '', 'disabled'=>true],
+//                        'items' => $documentStatusList,
+//                        'widgetOptions'=>[
+//                            'data'=>$documentStatusList,
+//                        ],
+//                        'valueColOptions'=>['style'=>'width:30%']
+//                    ],                  
                 ],
             ],            
             [
@@ -72,7 +84,7 @@ $this->title = 'Data Dokumen '.$model->applicant->title;
             [
                 'attribute' => 'asset',
                 'value' => ($model->getAssetUrl()),
-                'format' => ['image',['width'=>'100%','height'=>'100%']],
+                'format' => ['image',['width'=>'50%','height'=>'50%']],
                 'type'=>DetailView::INPUT_WIDGET, 
                 'widgetOptions'=>[
                     'class'=> FileInput::classname(),

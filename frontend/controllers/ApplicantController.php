@@ -11,13 +11,13 @@ use yii\web\ForbiddenHttpException;
 use yii\filters\VerbFilter;
 use yii\helpers\ArrayHelper;
 
-use backend\models\Applicant as Applicant;
-use backend\models\ApplicantAlmamater as ApplicantAlmamater;
-use backend\models\ApplicantFamily as ApplicantFamily;
-use backend\models\ApplicantGrade as ApplicantGrade;
-use backend\models\ApplicantGradeSearch as ApplicantGradeSearch;
-use backend\models\ApplicantDocument as ApplicantDocument;
-use backend\models\ApplicantStanding as ApplicantStanding;
+use backend\models\Applicant;
+use backend\models\ApplicantAlmamater;
+use backend\models\ApplicantFamily;
+use backend\models\ApplicantGrade;
+use backend\models\ApplicantGradeSearch;
+use backend\models\ApplicantDocument;
+use backend\models\ApplicantStanding;
 use backend\models\User as User;
 use backend\models\Religion as Religion;
 use backend\models\Income as Income;
@@ -543,42 +543,86 @@ class ApplicantController extends Controller
         if(Yii::$app->user->can('update-applicant')){
             
             $applicant              = $this->findModelByUser(Yii::$app->user->identity->id);
-            $model                  = ApplicantDocument::find()->where(['id'=>$id, 'applicant_id'=>$applicant->id])->one();
+            $model                  = ApplicantDocument::find()->where(['document_id'=>$id, 'applicant_id'=>$applicant->id])->one();
             $documentList           = ArrayHelper::map(Document::find()->asArray()->all(), 'id','title');
             $documentStatusList     = ApplicantDocument::getArrayModule();
             
             $checkApplicantDocument = ApplicantDocument::find()
                 ->where(['applicant_id'=>$applicant->id])->all();
 
-            if(empty($checkApplicantDocument) || ($checkApplicantDocument==null)){
-                ////////////////////////////////////////////////////////////////
-                $documents = Document::find()->orderBy(['sequence'=>SORT_ASC])->all();
-                foreach ($documents as $documentModel) {
-                    $newDocument                   = new ApplicantDocument();
-                    $newDocument->applicant_id     = $applicant->id;
-                    $newDocument->document_id      = $documentModel->id;
-                    $newDocument->title            = $documentModel->title;
-                    $newDocument->quantity         = $documentModel->quantity;
-                    $newDocument->save();
+            if(empty($checkApplicantDocument)){
+                $transaction = Yii::$app->db->beginTransaction();
+                try {
+                    $documents = Document::find()->orderBy(['sequence'=>SORT_ASC])->all();
+                    foreach ($documents as $documentModel) {
+                        $newDocument                   = new ApplicantDocument();
+                        $newDocument->applicant_id     = $applicant->id;
+                        $newDocument->document_id      = $documentModel->id;
+                        $newDocument->title            = $documentModel->title;
+                        $newDocument->quantity         = $documentModel->quantity;
+                        $newDocument->save();
+                    }
+                    $transaction->commit();
+                } 
+                catch (\Exception $e) {
+                    $transaction->rollBack();
+                    throw $e;
                 }
+                catch (\Throwable $e) {
+                    $transaction->rollBack();
+                    throw $e;
+                }             
+                    
                 //PANGGIL LAGI SUPAYA DATA BISA TAMPIL
                 //SETELAH DISIMPAN
                 $model      = ApplicantDocument::find()->where(['id'=>$id, 'applicant_id'=>$applicant->id])->one();
             }
 
             
-            return $this->render('document', [
-                'model' => $model,
-                'applicant' => $applicant,
-                'documentList' => $documentList,
-                'documentStatusList' => $documentStatusList
-            ]);
+            if ($model->load(Yii::$app->request->post())) {
+                // process uploaded image file instance
+                $oldFile    = $model->getAssetFile(); //HARUS SEBELUM UPLOAD ASSET
+                $image      = $model->uploadAsset();
+                if ($model->save()) {
+                    // upload only if valid uploaded file instance found
+                    if ($image !== false) { // delete old and overwrite
+                        file_exists($oldFile) ? unlink($oldFile) : '' ;
+                        $path = $model->getAssetFile();
+                        $image->saveAs($path);
+                    }
+                    return $this->redirect(['applicant/document', 'id' => $model->document_id, 'title'=>$model->title]);
+                }
+                else {
+                    // error in saving model
+                }
+            }
+            else {
+                return $this->render('document', [
+                    'model' => $model,
+                    'applicant' => $applicant,
+                    'documentList' => $documentList,
+                    'documentStatusList' => $documentStatusList
+                ]);
+            }
+            
+
         }
         else{
             Yii::$app->getSession()->setFlash('error', ['message' => Yii::t('app', Helper::getAccessDenied())]);
             throw new ForbiddenHttpException;
         }
     }    
+    
+    public function actionDownload($id,$title=null) 
+    { 
+        $model  = ApplicantDocument::find()->where(['id'=>$id])->one();
+        $path   = $model->getAssetFile();
+        if (file_exists($path)) {
+            return $model->downloadFile($path);
+        } else {
+            throw new NotFoundHttpException("can't find {$model->title} file");
+        }
+    }   
     
     /**
      * Deletes an existing Applicant model.
