@@ -21,7 +21,9 @@ return [
     ],
 
     'components' => [
-
+        
+//PINDAH KE COMMON MAIN.PHP 
+//SUPAYA JADI SINGLE LOGIN  
         'request' => [
             'class' => 'common\components\Request',
             'web' => '/frontend/web',
@@ -41,7 +43,9 @@ return [
                 'path' => '/',
             ],
         ],
-
+//END PINDAH
+        
+        
 //        'user' => [
         //            'identityClass' => 'common\models\User',
         //            'enableAutoLogin' => true,

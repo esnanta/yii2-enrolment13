@@ -1,10 +1,7 @@
 <?php
 
-use yii\helpers\Html;
 use kartik\detail\DetailView;
-use kartik\datecontrol\DateControl;
 use kartik\widgets\FileInput;
-use kartik\select2\Select2;
 /**
  * @var yii\web\View $this
  * @var backend\models\ApplicantDocument $model
@@ -76,7 +73,6 @@ $this->title = 'Data Dokumen '.$model->applicant->title;
                 'attribute' => 'asset',
                 'value' => ($model->getAssetUrl()),
                 'format' => ['image',['width'=>'100%','height'=>'100%']],
-
                 'type'=>DetailView::INPUT_WIDGET, 
                 'widgetOptions'=>[
                     'class'=> FileInput::classname(),

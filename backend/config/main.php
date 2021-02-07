@@ -29,7 +29,8 @@ return [
             'adminUrl' => '/admin'
         ],
                 
-        
+//PINDAH KE COMMON MAIN.PHP 
+//SUPAYA JADI SINGLE LOGIN        
         'user' => [
             'identityCookie' => [
                 'name'     => '_backendIdentity',
@@ -44,6 +45,8 @@ return [
                 'path'     => '/',
             ],
         ],         
+//END PINDAH
+
         
 //        'user' => [
 //            'identityClass' => 'common\models\User',

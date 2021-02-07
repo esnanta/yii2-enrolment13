@@ -134,7 +134,7 @@ LawyerAsset::register($this);
                         </div>
                         <!-- End Navigation -->
 
-<!--                         Responsive Toggle Button 
+                         <!--Responsive Toggle Button--> 
                         <button class="navbar-toggler btn g-line-height-1 g-brd-none g-pa-0 g-pos-abs g-top-20 g-right-0" type="button"
                                 aria-label="Toggle navigation"
                                 aria-expanded="false"
@@ -147,7 +147,7 @@ LawyerAsset::register($this);
                                 </span>
                             </span>
                         </button>
-                         End Responsive Toggle Button -->
+                         <!--End Responsive Toggle Button--> 
                     </div>
                 </nav>
             </div>
@@ -256,8 +256,6 @@ LawyerAsset::register($this);
        }' data-offset-top="400" data-compensation="#js-header" data-show-effect="zoomIn">
         <i class="hs-icon hs-icon-arrow-top"></i>
     </a>
-
-    <div class="u-outer-spaces-helper"></div>
 
     <?php $this->endBody() ?>
 </body>

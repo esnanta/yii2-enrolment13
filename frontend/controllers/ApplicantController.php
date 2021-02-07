@@ -81,7 +81,7 @@ class ApplicantController extends Controller
                 return $this->redirect(['summary', 'title'=>$model->title]);
             } else {
                 return $this->render('update', [
-                    'model' => $model,
+                    'model'=>$model,
                     'userList'=>$userList,
                     'religionList'=>$religionList,
                     'citizenshipList'=>$citizenshipList,
@@ -550,7 +550,7 @@ class ApplicantController extends Controller
             $checkApplicantDocument = ApplicantDocument::find()
                 ->where(['applicant_id'=>$applicant->id])->all();
 
-            if(empty($checkApplicantDocument)){
+            if(empty($checkApplicantDocument) || ($checkApplicantDocument==null)){
                 ////////////////////////////////////////////////////////////////
                 $documents = Document::find()->orderBy(['sequence'=>SORT_ASC])->all();
                 foreach ($documents as $documentModel) {
@@ -558,7 +558,7 @@ class ApplicantController extends Controller
                     $newDocument->applicant_id     = $applicant->id;
                     $newDocument->document_id      = $documentModel->id;
                     $newDocument->title            = $documentModel->title;
-                    $newDocument->quantity         = 0;
+                    $newDocument->quantity         = $documentModel->quantity;
                     $newDocument->save();
                 }
                 //PANGGIL LAGI SUPAYA DATA BISA TAMPIL

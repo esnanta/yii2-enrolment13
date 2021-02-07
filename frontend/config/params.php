@@ -3,7 +3,6 @@ return [
     'adminEmail' => 'ombakrinai@gmail.com',
     
     'bsVersion'                 => '4.x',
-    'bsDependencyEnabled'       => false,
     
 
 /*

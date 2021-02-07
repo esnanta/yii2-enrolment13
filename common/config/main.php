@@ -10,6 +10,23 @@ return [
     
     'components' => [
         
+        //REMOVE THIS IF WANT 2 SESSION
+        //THEN UNCOMMENT BACKEND AND FRONTEND
+//        'user' => [
+//            'identityCookie' => [
+//                'name'     => '_allIdentity',
+//                'path'     => '/',
+//                'httpOnly' => true,
+//            ],
+//        ],
+//        'session' => [
+//            'name' => 'ALLSESSID',
+//            'cookieParams' => [
+//                'httpOnly' => true,
+//                'path'     => '/',
+//            ],
+//        ],          
+        
         'cache' => [
             'class' => 'yii\caching\FileCache',
         ],
@@ -49,19 +66,7 @@ return [
             'thousandSeparator' => ',',
             'decimalSeparator' => '.',              
         ],          
-        
-        'assetManager' => [
-            'bundles' => [
-                'dosamigos\google\maps\MapAsset' => [
-                    'options' => [
-                        'key' => 'AIzaSyAZNe15CKz-4N6xZIwAEsZD8i03FFBVy08',
-                        'language' => 'id',
-                        'version' => '3.1.18'
-                    ]
-                ]
-            ]
-        ],        
-        
+       
     ],
     
     'aliases' => [

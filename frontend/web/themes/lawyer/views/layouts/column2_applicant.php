@@ -27,11 +27,9 @@ $familyTypeMother       = ApplicantFamily::find()->where(['applicant_id'=>$appli
 $familyTypeGuardian     = ApplicantFamily::find()->where(['applicant_id'=>$applicant->id,'family_type'=>ApplicantFamily::FAMILY_TYPE_GUARDIAN])->one();
 
 $finalStatus    = $applicant->final_status;
-$buttonIcon     = ($finalStatus == Applicant::FINAL_STATUS_YES) ? '<i class="fa fa-check"></i>' :'<i class="fa fa-exclamation-circle"></i>';
-$buttonLabel    = ($finalStatus == Applicant::FINAL_STATUS_YES) ? 'primary' :'yellow';                        
+$buttonIcon     = ($finalStatus == Applicant::FINAL_STATUS_YES) ? '<i class="fas fa-check"></i>' :'<i class="fas fa-exclamation"></i>';
+$buttonLabel    = ($finalStatus == Applicant::FINAL_STATUS_YES) ? 'green' :'yellow';                        
 ?>
-
-
 
 <section class="g-bg-secondary">
 
@@ -49,7 +47,7 @@ $buttonLabel    = ($finalStatus == Applicant::FINAL_STATUS_YES) ? 'primary' :'ye
                             <!-- Figure Social Icons -->
                             <ul class="list-inline text-center g-flex-middle-item--bottom g-mb-20">
                                 <li class="list-inline-item align-middle g-mx-12--lg">
-                                    <?= Html::a('<i class="fa fa-picture-o"></i> Foto (4x3)', ['applicant/picture'], 
+                                    <?php Html::a('<i class="fa fa-picture-o"></i> Foto (4x3)', ['applicant/picture'], 
                                             ['class' => 'u-icon-v1 u-icon-size--md g-color-white']);?>
                                 </li>
                             </ul>
@@ -60,11 +58,11 @@ $buttonLabel    = ($finalStatus == Applicant::FINAL_STATUS_YES) ? 'primary' :'ye
                     <!-- User Info -->
                     <span class="g-pos-abs g-top-20 g-left-0">
                         <?php $applicantTitle = (!empty($applicant->title) ? $applicant->title:'Nama Anda') ;?>
-                        <?= Html::a($applicantTitle, 
-                                ['applicant/profile','title'=>$applicant->title],
+                        <?= Html::a('<i class="fa fa-picture-o"></i> update foto', 
+                                ['applicant/picture','title'=>$applicant->title],
                                 ['class'=>'btn btn-sm u-btn-primary rounded-0']);?>
                         <small class="d-block g-bg-black g-color-white g-pa-5">
-                            <?=Yii::$app->user->identity->username;?>
+                            <?=$applicant->title;?>
                         </small>
                     </span>
                     <!-- End User Info -->
@@ -73,18 +71,19 @@ $buttonLabel    = ($finalStatus == Applicant::FINAL_STATUS_YES) ? 'primary' :'ye
                 <div class="list-group list-group-border-0 g-mb-40">   
                     <!-- SUMMARY -->
                     <?php 
-                        $summaryTextLeft = '<span><i class="fa fa-bar-chart-o g-pos-rel g-top-1 g-mr-8"></i> Summary</span>';
-                        $summaryTextRight = '<span class="pull pull-right u-label g-font-size-11 g-bg-'.$buttonLabel.' g-color-main g-rounded-20 g-px-10">'.$buttonIcon.'</span>';
+                        $summaryTextLeft = '<span><i class="fas fa-bell g-pos-rel g-top-1 g-mr-8"></i> Summary</span>';
+                        $summaryTextRight = '<span class="pull pull-right u-label g-font-size-11 g-bg-'.$buttonLabel.' g-color-main g-rounded-20 g-px-15">'.$buttonIcon.'</span>';
                         $activeSummary = (stripos($url, 'summary')) ? 'active':'';
                         $activeBiodata = (stripos($url, 'profile')) ? 'active':'';
                         $activeAlmamater = (stripos($url, 'almamater')) ? 'active':'';
                     ?>
+
                     <?= Html::a($summaryTextLeft.$summaryTextRight, ['applicant/summary','title'=>$applicant->title],
                             ['class'=>'list-group-item justify-content-between '.$activeSummary]);?>
                     <!-- End SUMMARY -->  
                     
                     <!-- Profile -->
-                    <?= Html::a('<i class="fa fa-user g-pos-rel g-top-1 g-mr-8"></i> Biodata', ['applicant/profile','title'=>$applicant->title],
+                    <?= Html::a('<i class="fas fa-book-reader g-pos-rel g-top-1 g-mr-8"></i> Biodata', ['applicant/profile','title'=>$applicant->title],
                             ['class'=>'list-group-item list-group-item-action justify-content-between '.$activeBiodata]);?>
                     <!-- End Profile -->         
                      
@@ -94,7 +93,7 @@ $buttonLabel    = ($finalStatus == Applicant::FINAL_STATUS_YES) ? 'primary' :'ye
                                 ['class'=>'list-group-item list-group-item-action justify-content-between '.$activeAlmamater]);?>
                     <?php } ?>  
                     <!-- End Almamater --> 
-                    
+
                     
                     <!-- FAMILY -->
                     <?php if(Yii::$app->params['Feat-Applicant-Family']){?>
@@ -114,9 +113,9 @@ $buttonLabel    = ($finalStatus == Applicant::FINAL_STATUS_YES) ? 'primary' :'ye
                             }                              
                         ?>              
                         <div id="accordion">
-                            <?= Html::a('<i class="fa fa-group"></i> Data orang Tua', [''],
+                            <?= Html::a('<i class="fas fa-address-book"></i> Data orang Tua', [''],
                                         [
-                                            'class'=>'list-group-item list-group-item-action justify-content-between ', 
+                                            'class'=>'list-group-item list-group-item-action justify-content-between', 
                                             'data-toggle'=>'collapse',
                                             'data-target'=>'#collapseFamily'
                                         ]);
@@ -226,19 +225,15 @@ $buttonLabel    = ($finalStatus == Applicant::FINAL_STATUS_YES) ? 'primary' :'ye
 
                 </div>
                 
-                <div class="panel-heading-v2 overflow-h">
-                    <h2 class="heading-xs pull-left"><i class="fa fa-newspaper-o"></i> Informasi</h2>
 
-                </div> 
-                
                 <div class="g-mb-50">
-                    <h3 class="h5 g-color-black g-font-weight-600 mb-4">Publications</h3>
+                    <h3 class="h5 g-color-black g-font-weight-600 mb-4">Pinned</h3>
 
                     <?=
-                    BlogUnify263RecentBlogs::widget([
-                        'title' => 'Recent Blog',
-                        'maxData' => 5,
-                    ]) 
+                        BlogUnify263RecentBlogs::widget([
+                            'title' => 'Recent Blog',
+                            'maxData' => 5,
+                        ]) 
                     ?>                                  
 
                 </div>              
@@ -248,8 +243,7 @@ $buttonLabel    = ($finalStatus == Applicant::FINAL_STATUS_YES) ? 'primary' :'ye
             <div class="col-lg-9 g-mb-80">
                 <?= $content; ?>
             </div>
-
-
+            
         </div>
     </div>
 
@@ -258,14 +252,3 @@ $buttonLabel    = ($finalStatus == Applicant::FINAL_STATUS_YES) ? 'primary' :'ye
 
 
 <?php $this->endContent(); ?>
-
-<!--<script>
-    var url = window.location;
-    // Will only work if string in href matches with location
-    $('list-group a[href="'+ url +'"]').parent().addClass('active');
-
-    // Will also work for relative and absolute hrefs
-    $('div a').filter(function() {
-        return this.href == url;
-    }).parent().addClass('active');
-</script>-->

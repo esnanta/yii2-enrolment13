@@ -1,7 +1,7 @@
 <?php
 use kartik\detail\DetailView;
 use kartik\datecontrol\DateControl;
-
+use kartik\date\DatePicker;
 /**
  * @var yii\web\View $this
  * @var backend\models\Applicant $model
@@ -102,6 +102,15 @@ $this->title = $model->record_number.' : Biodata '.$model->title;
                         ],
                         'valueColOptions'=>['style'=>'width:30%']
                     ],
+//                    [
+//                        'attribute'=>'date_birth', 
+//                        'format'=>['date', 'php:d-m-Y'],
+//                        'type'=>DetailView::INPUT_WIDGET, // setup custom widget
+//                        'widgetOptions'=>[
+//                            'class'=>DateControl::classname(),
+//                            'type'=>DateControl::FORMAT_DATE
+//                        ]
+//                    ],              
                 ],
             ],
             [

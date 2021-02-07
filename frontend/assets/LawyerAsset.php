@@ -55,7 +55,7 @@ class LawyerAsset extends AssetBundle {
         
         //JS Global Compulsory
 //        'vendor/jquery/jquery.min.js',//kalau aktiv, edit form gak jalan
-        'vendor/bootstrap/bootstrap.min.js',
+//        'vendor/bootstrap/bootstrap.min.js',
         'vendor/jquery-migrate/jquery-migrate.min.js',
         'vendor/popper.js/popper.min.js',
         

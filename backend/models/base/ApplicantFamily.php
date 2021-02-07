@@ -126,7 +126,7 @@ class ApplicantFamily extends \yii\db\ActiveRecord
             'occupation_id' => 'Occupation ID',
             'income_id' => 'Income ID',
             'phone_number' => 'Phone Number',
-            'citizenship_status' => 'Citizenship ID',
+            'citizenship_status' => 'Citizenship Status',
             'address_street' => 'Address Street',
             'address_village' => 'Address Village',
             'address_sub_district' => 'Address Sub District',

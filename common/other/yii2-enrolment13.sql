@@ -79,7 +79,7 @@ CREATE TABLE `tx_applicant` (
   `birth_place` varchar(50) DEFAULT NULL,
   `date_birth` int(11) DEFAULT NULL,
   `religion_id` int(11) DEFAULT NULL,
-  `citizenship_id` int(11) DEFAULT NULL,
+  `citizenship_status` int(11) DEFAULT NULL,
   `address_street` varchar(50) DEFAULT NULL,
   `address_village` varchar(50) DEFAULT NULL,
   `address_sub_district` varchar(50) DEFAULT NULL,
@@ -113,57 +113,20 @@ CREATE TABLE `tx_applicant` (
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `FK_tx_applicant_user` (`user_id`),
-  KEY `FK_tx_applicant_citizenship` (`citizenship_id`),
+  KEY `FK_tx_applicant_citizenship` (`citizenship_status`),
   KEY `FK_tx_applicant_religion` (`religion_id`),
   KEY `FK_tx_applicant_gender` (`gender_status`),
   KEY `FK_tx_applicant_blood_type` (`blood_type`),
   KEY `FK_tx_applicant_child_status` (`child_status`),
-  CONSTRAINT `FK_tx_applicant_citizenship` FOREIGN KEY (`citizenship_id`) REFERENCES `tx_citizenship` (`id`),
   CONSTRAINT `FK_tx_applicant_religion` FOREIGN KEY (`religion_id`) REFERENCES `tx_religion` (`id`),
   CONSTRAINT `FK_tx_applicant_user` FOREIGN KEY (`user_id`) REFERENCES `tx_user` (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=latin1;
 
 /*Data for the table `tx_applicant` */
 
-/*Table structure for table `tx_applicant_academic` */
-
-DROP TABLE IF EXISTS `tx_applicant_academic`;
-
-CREATE TABLE `tx_applicant_academic` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `applicant_id` int(11) DEFAULT NULL,
-  `title` varchar(50) DEFAULT NULL,
-  `academic_year_id` int(11) DEFAULT NULL,
-  `national_registration_number` varchar(20) DEFAULT NULL COMMENT 'NISN',
-  `school_registration_number` varchar(20) DEFAULT NULL COMMENT 'NIS',
-  `residence_id` int(11) DEFAULT NULL,
-  `address_street` varchar(50) DEFAULT NULL,
-  `address_village` varchar(50) DEFAULT NULL,
-  `address_sub_district` varchar(50) DEFAULT NULL,
-  `address_city` varchar(50) DEFAULT NULL,
-  `address_province` varchar(50) DEFAULT NULL,
-  `distance` int(4) DEFAULT NULL,
-  `transportation_id` int(11) DEFAULT NULL,
-  `tuition_payer_status` int(11) DEFAULT NULL,
-  `description` tinytext DEFAULT NULL,
-  `created_at` int(11) DEFAULT NULL,
-  `updated_at` int(11) DEFAULT NULL,
-  `created_by` int(11) DEFAULT NULL,
-  `updated_by` int(11) DEFAULT NULL,
-  `verlock` bigint(20) DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  KEY `FK_tx_applicant_academic` (`applicant_id`),
-  KEY `FK_tx_applicant_academic_year` (`academic_year_id`),
-  KEY `FK_tx_applicant_academic_residence` (`residence_id`),
-  KEY `FK_tx_applicant_academic_transportation` (`transportation_id`),
-  KEY `FK_tx_applicant_academic_tuition` (`tuition_payer_status`),
-  CONSTRAINT `FK_tx_applicant_academic` FOREIGN KEY (`applicant_id`) REFERENCES `tx_applicant` (`id`),
-  CONSTRAINT `FK_tx_applicant_academic_residence` FOREIGN KEY (`residence_id`) REFERENCES `tx_residence` (`id`),
-  CONSTRAINT `FK_tx_applicant_academic_transportation` FOREIGN KEY (`transportation_id`) REFERENCES `tx_transportation` (`id`),
-  CONSTRAINT `FK_tx_applicant_academic_year` FOREIGN KEY (`academic_year_id`) REFERENCES `tx_academic_year` (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1;
-
-/*Data for the table `tx_applicant_academic` */
+insert  into `tx_applicant`(`id`,`user_id`,`record_number`,`identity_number`,`birth_certificate_number`,`title`,`nick_name`,`gender_status`,`birth_place`,`date_birth`,`religion_id`,`citizenship_status`,`address_street`,`address_village`,`address_sub_district`,`address_city`,`address_province`,`phone_number`,`email`,`hobby`,`blood_type`,`height`,`weight`,`number_of_sibling`,`number_of_dependent`,`number_of_step_sibling`,`birth_order`,`child_status`,`native_language`,`illness`,`disability`,`file_name`,`final_status`,`date_final`,`approval_status`,`date_approval`,`approved_by`,`description`,`created_at`,`updated_at`,`created_by`,`updated_by`,`verlock`) values 
+(1,6,'SNA2100001','','','Oke Deh','Oke',1,'Lhokseumawe',18000,1,1,'','','','','','','test@123.com','',1,NULL,NULL,NULL,NULL,NULL,NULL,1,'','','','EF_uqF_h-2E5Nq5SQshbxhUriojuRIpo.jpeg',1,1612289028,1,NULL,NULL,'',1612195157,1612540629,NULL,6,7),
+(2,7,'SNA2100002','','','Yayayaya','',1,'',18000,6,1,'','','','','','','oke@test.com','',1,56,45,NULL,NULL,NULL,NULL,NULL,'','','','Ud-tizr0JPeQYYOlBuciFKg2biTELwcp.jpg',1,1612627323,1,NULL,NULL,'',1612604836,1612627323,NULL,7,7);
 
 /*Table structure for table `tx_applicant_almamater` */
 
@@ -209,9 +172,13 @@ CREATE TABLE `tx_applicant_almamater` (
   CONSTRAINT `FK_tx_applicant_almamater_educational_stage` FOREIGN KEY (`educational_stage_id`) REFERENCES `tx_educational_stage` (`id`),
   CONSTRAINT `FK_tx_applicant_almamater_residence` FOREIGN KEY (`residence_id`) REFERENCES `tx_residence` (`id`),
   CONSTRAINT `FK_tx_applicant_almamater_transportation` FOREIGN KEY (`transportation_id`) REFERENCES `tx_transportation` (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=latin1;
 
 /*Data for the table `tx_applicant_almamater` */
+
+insert  into `tx_applicant_almamater`(`id`,`applicant_id`,`title`,`national_school_principal_number`,`national_registration_number`,`school_registration_number`,`educational_stage_id`,`school_status`,`phone_number`,`date_graduation`,`study_time_length`,`tuition_payer`,`certificate_serial_number`,`examination_serial_number`,`examination_card_number`,`address_street`,`address_village`,`address_sub_district`,`address_city`,`address_province`,`residence_id`,`distance`,`transportation_id`,`description`,`created_at`,`updated_at`,`created_by`,`updated_by`,`verlock`) values 
+(1,1,'',NULL,NULL,NULL,NULL,NULL,NULL,18000,NULL,NULL,NULL,NULL,NULL,'','','','','',NULL,NULL,NULL,NULL,1612195184,1612195184,NULL,NULL,0),
+(2,2,'',NULL,NULL,NULL,NULL,NULL,NULL,18000,NULL,NULL,NULL,NULL,NULL,'','','','','',NULL,NULL,NULL,NULL,1612604836,1612604836,NULL,NULL,0);
 
 /*Table structure for table `tx_applicant_document` */
 
@@ -237,9 +204,13 @@ CREATE TABLE `tx_applicant_document` (
   KEY `FK_tx_applicant_document_lookup_status` (`document_status`),
   CONSTRAINT `FK_tx_applicant_document_applicant` FOREIGN KEY (`applicant_id`) REFERENCES `tx_applicant` (`id`),
   CONSTRAINT `FK_tx_applicant_document_document` FOREIGN KEY (`document_id`) REFERENCES `tx_document` (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=latin1;
 
 /*Data for the table `tx_applicant_document` */
+
+insert  into `tx_applicant_document`(`id`,`applicant_id`,`document_id`,`title`,`quantity`,`file_name`,`document_status`,`description`,`created_at`,`updated_at`,`created_by`,`updated_by`,`verlock`) values 
+(1,2,1,'Fotocopy Kartu Keluarga',0,NULL,1,NULL,1612608331,1612608331,7,7,0),
+(2,2,2,'Fotocopy Ijazah',0,NULL,1,NULL,1612608331,1612608331,7,7,0);
 
 /*Table structure for table `tx_applicant_family` */
 
@@ -258,7 +229,7 @@ CREATE TABLE `tx_applicant_family` (
   `occupation_id` int(11) DEFAULT NULL,
   `income_id` int(11) DEFAULT NULL,
   `phone_number` varchar(50) DEFAULT NULL,
-  `citizenship_id` int(11) DEFAULT NULL,
+  `citizenship_status` int(11) DEFAULT NULL,
   `address_street` varchar(50) DEFAULT NULL,
   `address_village` varchar(50) DEFAULT NULL,
   `address_sub_district` varchar(50) DEFAULT NULL,
@@ -276,17 +247,23 @@ CREATE TABLE `tx_applicant_family` (
   KEY `FK_tx_applicant_family_income` (`income_id`),
   KEY `FK_tx_applicant_family_religion` (`religion_id`),
   KEY `FK_tx_applicant_family_occupation` (`occupation_id`),
-  KEY `FK_tx_applicant_family_citizenship` (`citizenship_id`),
+  KEY `FK_tx_applicant_family_citizenship` (`citizenship_status`),
   KEY `FK_tx_applicant_family_educational_stage` (`educational_stage_id`),
   CONSTRAINT `FK_tx_applicant_family` FOREIGN KEY (`applicant_id`) REFERENCES `tx_applicant` (`id`),
-  CONSTRAINT `FK_tx_applicant_family_citizenship` FOREIGN KEY (`citizenship_id`) REFERENCES `tx_citizenship` (`id`),
   CONSTRAINT `FK_tx_applicant_family_educational_stage` FOREIGN KEY (`educational_stage_id`) REFERENCES `tx_educational_stage` (`id`),
   CONSTRAINT `FK_tx_applicant_family_income` FOREIGN KEY (`income_id`) REFERENCES `tx_income` (`id`),
   CONSTRAINT `FK_tx_applicant_family_occupation` FOREIGN KEY (`occupation_id`) REFERENCES `tx_occupation` (`id`),
   CONSTRAINT `FK_tx_applicant_family_religion` FOREIGN KEY (`religion_id`) REFERENCES `tx_religion` (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=latin1;
 
 /*Data for the table `tx_applicant_family` */
+
+insert  into `tx_applicant_family`(`id`,`applicant_id`,`family_type`,`title`,`identity_number`,`birth_place`,`date_birth`,`religion_id`,`educational_stage_id`,`occupation_id`,`income_id`,`phone_number`,`citizenship_status`,`address_street`,`address_village`,`address_sub_district`,`address_city`,`address_province`,`description`,`created_at`,`updated_at`,`created_by`,`updated_by`,`verlock`) values 
+(1,1,2,'',NULL,'',18000,NULL,NULL,NULL,NULL,NULL,NULL,'','','','','',NULL,1612281753,1612281753,6,6,0),
+(2,1,1,'Ooo','','',18000,1,6,8,5,'',1,'','','','','','',1612281768,1612546822,6,6,1),
+(3,1,3,'',NULL,'',18000,NULL,NULL,NULL,NULL,NULL,NULL,'','','','','',NULL,1612281771,1612281771,6,6,0),
+(4,2,1,'',NULL,'',18000,NULL,NULL,NULL,NULL,NULL,NULL,'','','','','',NULL,1612630061,1612630061,7,7,0),
+(5,2,2,'',NULL,'',18000,NULL,NULL,NULL,NULL,NULL,NULL,'','','','','',NULL,1612630084,1612630084,7,7,0);
 
 /*Table structure for table `tx_applicant_grade` */
 
@@ -312,9 +289,26 @@ CREATE TABLE `tx_applicant_grade` (
   CONSTRAINT `FK_tx_applicant_grade_applicnat` FOREIGN KEY (`applicant_id`) REFERENCES `tx_applicant` (`id`),
   CONSTRAINT `FK_tx_applicant_grade_course` FOREIGN KEY (`course_id`) REFERENCES `tx_course` (`id`),
   CONSTRAINT `FK_tx_applicant_grade_semester` FOREIGN KEY (`semester_id`) REFERENCES `tx_semester` (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB AUTO_INCREMENT=16 DEFAULT CHARSET=latin1;
 
 /*Data for the table `tx_applicant_grade` */
+
+insert  into `tx_applicant_grade`(`id`,`applicant_id`,`course_id`,`title`,`semester_id`,`grade`,`description`,`created_at`,`updated_at`,`created_by`,`updated_by`,`verlock`) values 
+(1,1,1,'Pendidikan Agama',1,84.77,NULL,1612282031,1612547244,6,6,7),
+(2,1,2,'Bahasa Indonesia',1,65.00,NULL,1612282031,1612547244,6,6,7),
+(3,1,3,'Bahasa Inggris',1,75.89,NULL,1612282031,1612547244,6,6,7),
+(4,1,4,'Matematika',1,80.00,NULL,1612282031,1612547244,6,6,7),
+(5,1,5,'IPA',1,94.00,NULL,1612282031,1612547244,6,6,7),
+(6,1,1,'Pendidikan Agama',2,0.00,NULL,1612282562,1612282562,6,6,0),
+(7,1,2,'Bahasa Indonesia',2,0.00,NULL,1612282562,1612282562,6,6,0),
+(8,1,3,'Bahasa Inggris',2,0.00,NULL,1612282562,1612282562,6,6,0),
+(9,1,4,'Matematika',2,0.00,NULL,1612282562,1612282562,6,6,0),
+(10,1,5,'IPA',2,0.00,NULL,1612282562,1612282562,6,6,0),
+(11,1,1,'Pendidikan Agama',3,0.00,NULL,1612282564,1612282564,6,6,0),
+(12,1,2,'Bahasa Indonesia',3,0.00,NULL,1612282564,1612282564,6,6,0),
+(13,1,3,'Bahasa Inggris',3,0.00,NULL,1612282564,1612282564,6,6,0),
+(14,1,4,'Matematika',3,0.00,NULL,1612282564,1612282564,6,6,0),
+(15,1,5,'IPA',3,0.00,NULL,1612282564,1612282564,6,6,0);
 
 /*Table structure for table `tx_applicant_standing` */
 
@@ -407,7 +401,9 @@ CREATE TABLE `tx_auth_assignment` (
 
 insert  into `tx_auth_assignment`(`item_name`,`user_id`,`created_at`) values 
 ('admin','1',1525160867),
-('reguler','14',1581095751);
+('reguler','14',1581095751),
+('reguler','6',1612195157),
+('reguler','7',1612604836);
 
 /*Table structure for table `tx_auth_item` */
 
@@ -1012,9 +1008,12 @@ CREATE TABLE `tx_author` (
   PRIMARY KEY (`id`),
   KEY `FK_tx_author_user` (`user_id`),
   CONSTRAINT `FK_tx_author_user` FOREIGN KEY (`user_id`) REFERENCES `tx_user` (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=latin1;
 
 /*Data for the table `tx_author` */
+
+insert  into `tx_author`(`id`,`user_id`,`title`,`phone_number`,`email`,`google_plus`,`instagram`,`facebook`,`twitter`,`file_name`,`address`,`description`,`created_at`,`updated_at`,`created_by`,`updated_by`,`is_deleted`,`deleted_at`,`deleted_by`,`verlock`) values 
+(1,NULL,'Admin','','','','','','',NULL,'','',1611637710,1611637710,1,1,0,NULL,NULL,0);
 
 /*Table structure for table `tx_blog` */
 
@@ -1051,9 +1050,13 @@ CREATE TABLE `tx_blog` (
   KEY `FK_tx_blog_pinned` (`pinned_status`),
   CONSTRAINT `FK_tx_blog_author` FOREIGN KEY (`author_id`) REFERENCES `tx_author` (`id`),
   CONSTRAINT `FK_tx_blog_category` FOREIGN KEY (`category_id`) REFERENCES `tx_category` (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8;
 
 /*Data for the table `tx_blog` */
+
+insert  into `tx_blog`(`id`,`category_id`,`author_id`,`title`,`cover`,`url`,`content`,`description`,`tags`,`month_period`,`publish_status`,`pinned_status`,`view_counter`,`rating`,`date_issued`,`created_at`,`updated_at`,`created_by`,`updated_by`,`is_deleted`,`deleted_at`,`deleted_by`,`verlock`) values 
+(1,1,1,'Titik Temu Agama-Agama Besar di Jawa',NULL,NULL,'<p>Tidak terhitung ada berapa banyak jumlah tradisi kebudayaan yang ada di Indonesia karena saking kayanya keberagaman yang ada. Di Banyuwangi misalnya, terdapat tradisi Petik Laut yang dilakukan para nelayan sebagai bentuk rasa syukur dan keselamatan dari wabah penyakit dan bencana. Ada pula di Yogyakarta dengan tradisi Grebeg yang diselenggarakan Kraton Yogyakarta sebagai mengingat hari-hari besar dalam Islam.</p>\r\n\r\n<p>Meskipun hingga kini tradisi-tradisi yang diselenggarakan oleh sebagian muslim tersebut masih bertahan, tidak jarang kita sering mendengar ujaran-ujaran bernada antagonisme dan sinisme atas perilaku tersebut &mdash;bukan &nbsp;bagian dari ajaran Islam yang sesungguhnya. Akibatnya kita sering pula mendengar peristiwa-peristiwa persekusi baik secara verbal, teks, maupun fisik yang menimpa minoritas agama maupun minoritas aliran kepercayaan.</p>\r\n\r\n<p>Atas dasar itu Asah Kritis Indonesia (ASKI) menggelar di diskusi dari seri kesembilan dengan topik Panel Antropologi Agama. Adapun pembicara dalam diskusi ini di antaranya adalah Masudi Jufri (Dosen Fakultas Dakwah dan Komunikasi Islam IAIN Kudus), Aris Arif Mundayat Pendiri Asah Kritis Indonesia (ASKI), Andri Rosadi (Dosen Fakultas Adab UIN Padang).</p>\r\n\r\n<p><strong>Genealogi Islam Nusantara</strong></p>\r\n\r\n<p>Terminologi Islam Nusantara yang sempat muncul di penghujung Muktamar Nahdlatul Ulama di Jombang pada 2015 lalu, sempat menimbulkan pro kontra kepada sebagian besar kalangan muslim di Indonesia. Sinisme yang muncul adalah anggapan Islam Nusantara sebagai bentuk ajaran baru yang memiliki kencenderungan pengelompokan atau sebagai Islam varian baru.</p>\r\n\r\n<p>Masudi Jufri punya anggapan lain, bahwa Islam Nusantara tidak bisa dilihat secara sepotong hanya dengan berdasarkan aspek terminologis semata. Islam yang lahir di Indonesia atau yang saat itu lebih populer disebut nusantara merupakan hasil sebuah difusi kebudayaan yang berasal dari tempat lain yang berkesinambungan.</p>\r\n\r\n<p>Bila dirunut ke belakang, proses kodifikasi dari perjalanan peradaban pengetahuan berlangsung secara periodik. Bermula dari periode Yunani sejak abad 6 SM sampai dengan 6 M. Dilanjutkan periode Islam sejak abad 6 M sampai abad 12 M. Dan, berlanjut pada periode Eropa/Barat sejak abad 12 M, sekaligus mulai menunjukan dominasi sejak filsuf kenamaan Rene Descartes menggelorakan kredo&nbsp;<em>Cogito Ergo Sum&nbsp;</em>yang berarti &ldquo;Aku berpikir. Maka aku ada.&rdquo;</p>\r\n\r\n<p>Nusantara yang sejak awal berada pada posisi pinggiran dunia Islam menyebabkan terjadi proses perpindahan Islam secara besar-besaran dikarenakan terdapat sebuah hubungan. Beberapa di antaranya adalah hubungan perdagangan, banyak pedagang Islam yang membawa hasil komoditas yang diperdagangkan ke nusantara; Hubungan keagamaan dan keilmuan, terjadi sejak banyak ulama nusantara yang mempelajari ilmu hadis dan tasawuf di Mekkah dan Madinah sebagai pusat keilmuan Islam; Hubungan politis, dalam beberapa catatan sejarah menjelaskan tentang hubungan Kerajaan Yogyakarta dengan Turki Usmani.</p>\r\n\r\n<p>Masudi juga sempat menunjukan beberapa teori yang diutarakan Pijnappel, Moquette, Fatimi, Marrison, dan Naguib Al-Attas. Berdasarkan teori-teori tersebut meski memiliki beberapa atribut berbeda, sebagai basis analisis terdapat entitas yang memiliki kemiripan dan terbuka untuk diperdebatkan. Entitas yang memiliki kemiripan itu di antaranya memuat tempat asal kedatangan Islam, waktu kedatangan Islam, dan para pembawa Islam.</p>\r\n\r\n<p>Jaringan ulama nusantara kemudian dapat terlacak pada periode sekitar abad 17-18, seiring mulai berakhirnya kekuasaan Kerajaan Majapahit pada abad ke-16. Walaupun kemudian, monumen bersejarah Islam yakni Masjid Menara Kudus sudah ada sejak tahun 1549 yang menunjukan keberadaan Islam walau belum secara hegemonik.</p>\r\n\r\n<p><strong>Usaha Akulturasi Islam di Jawa</strong></p>\r\n\r\n<p>Hubungan keagamaan sekaligus keilmuan ulama nusantara dalam mempelajari ilmu hadis dan tasawuf kemudian menjadikan ciri khas bentuk keislaman di nusantara. Kedalaman ilmu tasawuf falsafi yang dimiliki para ulama nusantara, menjadikan modal utama dalam menyampaikan Islam dengan cara yang lembut di tengah dominasi Budha dan Hindu saat itu. Ulama yang tergabung dalam Wali Songo mencontohkan dakwah Islam dengan baik.</p>\r\n\r\n<p>Seperti halnya yang dicatat oleh Solichin Salam yang menerangkan Sunan Kudus misalnya, selalu membawa sapi yang diikatkan di halaman Masjid Menara Kudus. Di saat bersamaan juga membiarkan masyarakat Kudus yang saat itu masih beragama Hindu agar masuk ke masjid untuk mendengarkan ceramah yang disampaikan dengan menggunakan potongan Surah Al-Baqarah yang berarti sapi betina sebagai materi dakwah.</p>\r\n\r\n<p>Sunan Kudus juga menghimbau kepada kaum muslim agar tidak menyembelih dan memakan daging sapi. Sebab, umat Hindu memuliakan sapi sebagai salah satu hewan suci. Himbauan tersebut berbuah simpati dari umat Hindu dan bersedia masuk Islam. Tidak hanya itu, Sunan Kudus juga memanfaatkan wayang golek sebagai medium dakwah dan membangun Menara Kudus yang menyerupai pura berarsitektur Hindu. Masudi menyebut apa yang diupayakan Sunan Kudus bagian dari semangat tauhidi bernafaskan egalitarianisme. Tidak menempatkan Islam sebagai agama superior.</p>\r\n\r\n<blockquote>\r\n<p>Pada akhirnya Sunan Kudus melakukan islamisasi di Kudus tanpa mengupayakannya dengan cara kekerasan secara fisik maupun kekerasan secara budaya, sehingga umat Hindu di Kudus tidak merasakan Islam sebagai sebuah ancaman yang menakutan yang bersifat memberhangus kepada&nbsp;<em>liyan.</em></p>\r\n</blockquote>\r\n\r\n<p>Kini, nilai-nilai yang sudah lama ditanamkan oleh Sunan Kudus masih terus berlangsung. Di antaranya seperti masyarakat Kudus tidak menyembelih sapi, sekalipun itu bertepatan pada momen besar seperti Iduladha. Bahkan kini Kudus yang sudah bercorak kota Islami dan termasuk bagian dari Kota Wali, masih terus mempertahankan dan melestarikan Menara Kudus sebagai tanda penyebaran Islam di Kudus.</p>\r\n\r\n<p>Selain Sunan Kudus, proses akulturasi pendekatan sufisme juga dilakukan oleh Sunan Kalijaga yang memanfaatkan wayang sebagai medium dakwah &mdash;termasuk menciptakan tembang syair Lir-Ilir yang memiliki nilai islami dan bermuatan ketauhidan sebagai tanda pengingat umat. Adapun Sunan Bonang yang memanfaatkan alat-alat musik tradisional seperti gamelan sebagai medium dakwah Islam agar mudah diterima dan menarik simpatik umat lain untuk mengenal Islam lebih mendalam.</p>\r\n\r\n<p><strong>Soekarno: Ber-Tuhan secara Berkebudayaan</strong></p>\r\n\r\n<p>Sebelum menjelaskan perspektif Soekarno dalam ber-Tuhan, Aris mencoba mengurai bahwa terminologi Tuhan mulai dimunculkan oleh Melchior Leijdecker, seorang penginjil berkebangsaan Belanda yang di dalam Kitab Testamentvm Baharv yang berbahasa Inggris dan &nbsp;Belanda tertuliskan kata&nbsp;<em>Lord Jesus</em>. Tak satu pun tertulis sebagai&nbsp;<em>Lord God</em>&nbsp;sebagaimana kemudian belakangan Jesus diasosiasikan sebagai bagian dari Tuhan.</p>\r\n\r\n<p>Leijdecker yang pernah mendatangi Indonesia 1675 sebagai pendeta militer Belanda sempat menerjemahkan&nbsp;<em>Lord&nbsp;</em>menjadi Tuan atau bermakna sebagai seorang yang memiliki kedudukan. Ini karena ketekunannya meneliti naskah-naskah Alkitab dalam bahasa aslinya &mdash;termasuk bagaimana Leijdecker menelusuri kata dan istilah dalam bahasa Melayu untuk proses mengalihbahasakan Alkitab agar mudah dipahami jamaahnya.</p>\r\n\r\n<p>Selanjutnya makna Tuan, oleh Abdullah bin Abdul Kadir Munsyi seorang sastrawan Melayu berubah menjadi Tuhan. Perubahan ini dikarenakan semakin lama makna Tuan mengalami proses transendensi yang bersifat keillahian, maka dalam penerjemahan Injil dapat ditemui kata Tuhan Bapak &mdash;terkadang disebut Tuhan Allah. Tuhan kemudian menemukan padanan kata sekaligus pemaknaanya sebagai bagian dari bahasa Melayu lama, sekali pun tradisi lisan sempat bertahan dengan penyebutan Tuan.</p>\r\n\r\n<p>Dalam penafsiran Aris, ber-Tuhan dengan huruf T besar perspektif Soekarno tidaklah dimaknai secara eskatologis, melainkan pemaknaan secara politis dan berkebudayaan meskipun tidak bermaksud mereduksi makna kandungan keillahian di dalamnya. Langkah politis ini bagian dari mengoperasionalkan terminologi Tuhan agar dapat diterima semua kalangan sebagai bentuk kompromis kepada umat selain agama Islam dan aliran kepercayaan yang keberatan penyebutan Allah sebagai Tuhan.</p>\r\n\r\n<blockquote>\r\n<p>Dalam konteks tersebut, Soekarno ingin menekankan bagaimana beragama dan ber-Tuhan secara leluasa dengan kata kunci ber-Tuhan secara berkebudayaan dengan maksud menanggalkan egoisme dalam beragama. Caranya adalah bagaimana memunculkan sikap penghargaan antara manusia satu dengan yang lainnya sebagai takdir perbedaan yang tidak bisa dielakkan.</p>\r\n</blockquote>\r\n\r\n<p>Gagasan ber-Tuhan dan berkebudayaan tentunya tidak bisa dipisahkan dengan momentum pidato Pancasila pada 1 Juni 1945 dengan ajakan untuk ber-Tuhan kepada seluruh rakyat Indonesia. Walau kemudian Soekarno memunculkan pertanyaan, &ldquo;Kita ber-Tuhan seperti apa di dalam konteks masyarakat majemuk?&rdquo; Sebuah pertanyaan besar yang bagi Soekarno memunculkan jawaban yang sulit perihal tidak mudahnya mengelola kemajemukan rakyat Indonesia saat itu.</p>\r\n\r\n<p>Soekarno yang berkesempatan melakukan pidato PBB pada 30 September 1960 mengawali pidatonya dengan potongan Surah Al-Hujurat Ayat 13 yang berarti, secara garis besar adalah ajakan persatuan di atas perbedaan merupakan hasil kegelisahan manisfestasi pemikiran Soekarno pada pidato Pancasila pada 1 Juni sebelumnya.</p>\r\n\r\n<p>Menurut analisis Aris kepada tulisan-tulisan Soekarno terdapat ribuan kata kunci seperti kemanusiaan dan keadilan. Logika inti yang coba dibangun Soekarno adalah hubungan kemanusiaan sebagai pondasi hubungan dalam beragama. Ketika Soekarno menempatkan sila Ketuhanan pada sila kelima, berarti sekaligus menjalankan sila satu sampai empat yang bernilai profan &mdash;akan dengan sendirinya mendapat ridha dan ganjaran dari Tuhan. Kedalaman gagasan Soekarno soal Pancasila, tak menjadikan persoalan serius ketika sila Ketuhanan yang semula sila kelima berpindah pada sila pertama.</p>\r\n\r\n<p><strong>Konsep Ajaran dan Interkorelasi Budha-Hindu-Islam</strong></p>\r\n\r\n<p>Sebagaimana sebelumnya Soekarno menekankan ber-Tuhan dan berkebudayaan, Aris mencoba mengurai bahwa kebudayaan memiliki akar kata Budi yang berasal dari bahasa sansekerta yakni Bodhi. Dalam keyakinan Budha, terdapat konsep yang disebut dengan Bodhi Satva.</p>\r\n\r\n<p>Satva yang berarti makhluk, sedangkan Bodi dalam Budha berarti level penyerahan diri paling tinggi dengan mengikat nafsu yang dapat membuat rasa sengsara, seperti iri, dengki, berhasrat yang bukan hak, tidak mau kelintasan, suka menyesali dan lainnya. Dalam bahasa Arab pengartian Bodhi Satva setara dengan makna Insan Kamil. Dalam kitab-kitab agama Budha pun dapat ditemukan persamaan konsep-konsep Bodi Satva dengan konsep Insan Kamil.</p>\r\n\r\n<p>Secara spesifik patung Budha di Candi Borobudur yang dalam catatan pengelana muslim Ibnu Battuta menyebutnya sebagai kaum bersila. Posisi Budha yang bersila dapat diartikan menjadi tiga bagian; Pertama, bagian atas adalah kepala yang dimaknai aspek akal; Kedua, bagian tengah dari pangkal kepala sampai pinggang yang dimaknai aspek rasa; Ketiga, bagian bawah dari pinggang sampai kaki yang dimaknai sebagai aspek nasfu.</p>\r\n\r\n<p>Posisi Budha yang duduk bersila dengan cara menumpangkan kaki satu sama lain sehingga tidak bergerak dapat dimaknai sebagai pengekangan nafsu biologis. Siapa yang mengekang nafsu? Adalah bagian tengah yang terletak pada badan. Adapun kepala yang berarti akal sebagai tempat bermukimnya panca indra menjadi pintu masuk nafsu yang bersifat keduniawian (non biologis).</p>\r\n\r\n<p>Seseorang yang melawati fase perlawanan terhadap nafsu dapat pula kemudian disebut mencapai level Bodhi Satva atau Insan Kamil. Tujuannya adalah menyatu dengan tataran&nbsp;<em>Arupa Datu&nbsp;</em>yang berarti penyatuan yang wujud dan tiada. Pencapaian tersebut memiliki kesamaan seperti halnya konsep&nbsp;<em>Wahdlatul Wujud</em>.</p>\r\n\r\n<p>Persamaan konsep antara&nbsp;<em>Wahdlatul Wujud</em>&nbsp;dengan praktik bersila menuju Vodgi Satva dapat kemudian menjadi titik temu antara ajaran Budha dan Islam yang sufistik dalam proses akulturasi yang terjadi secara natural dengan tidak saling menegasikan satu sama lain. Konsekuensinya, agama Budha ataupun Hindu perlahan mengalami proses islamisasi secara halus &mdash;walau tidak bisa ditampik dalam selama proses tersebut berlangsung juga terdapat konflik dan pergesekkan namun tidak dalam berskala besar dan meluas .</p>\r\n\r\n<p>Pertemuan konsep ajaran tersebut yang berakhir pada transformasi kebudayaan juga dilatarbelakangi dengan kuatnya pemahaman dan implementasi ilmu tasawuf yang dibawa Wali Songo. Jumlah ulama yang tergabung dalam Wali Songo juga memiliki kesamaan dengan konsep ajaran Hindu tentang Dewa Sembilan.</p>\r\n\r\n<p>Kita juga bisa melihat bagaimana tradisi tumpengan &mdash;hasil transformasi kebudayaan yang masih berlangsung dan bertahan sejak sekian ratus tahun sampai sekarang. Baik itu yang dilakukan menjadi prasyarat utama ritus adat maupun keagamaan, juga sebagai pelengkap kegiatan masyarakat tradisionalis maupun masyarakat modern perkotaan sebagai wujud syukur kepada Tuhan &mdash;atas capaian dalam bentuk pemberian maupun dalam bentuk keselamatan dan kebahagiaan.</p>\r\n\r\n<p>Nasi tumpeng yang berbentuk kerucut juga dapat dimaknai memiliki nilai tauhid yang terletak pada posisi atas yang meruncing. Adapun nasi tumpeng yang semakin melebar ke bawah memiliki arti hubungan manusia &mdash;sebagai dasar nasi yang bermakna manusia.</p>\r\n\r\n<p>Sejak keberadaan nasi tumpeng dalam tradisi Hindu, tidak ditemui daging hewan sebagai pelengkap karena larangan umat Hindu memakan daging dalam setiap upacara keagamaan. Jadi hanya sayuran sebagai pelengkap yang mengelilingi nasi tumpeng disimbolkan sebagai hubungan manusia dengan alam.</p>\r\n\r\n<p>Secara keseluruhan dapat disimpulkan nasi kuning disimbolkan sebagai bentuk hubungan manusia dengan sesama manusia, manusia dengan alam, dan manusia dengan Tuhan. Tradisi nasi tumpeng yang masih bertahan inilah yang lebih mudah diterima kelompok Islam tradisionalis seperti Nahdlatul Ulama.</p>\r\n\r\n<p>Melanggengnya nasi tumpeng sebagai bagian dari tradisi, kata Aris, sebagai bentuk penerimaan sekaligus kesamaan konsep ajaran Budha, Hindu, dan Islam yang bernafaskan tasawuf falsafi&mdash;seperti halnya yang dilakukan Wali Songo dengan merangkul budaya dan agama sebagai entitas yang terpisahkan. Inilah yang sejalan dengan alam pikiran Soekarno dalam ber-Tuhan secara berkebudayaan adalah mengantisipasi sikap egoisme dalam beragama.</p>\r\n\r\n<blockquote>\r\n<p>Fanatisme agama yang terjadi belakangan ini disebabkan posisi agama yang terpeleset dari posisi semestinya yakni pada level rasa ke posisi identitas. Agama yang diletakkan pada posisi identitas lebih sering jatuh serendah-rendahnya karena terbakar sifat egoisme karena sifat alamiahnya yang mudah terbakar. Kala agama meresap sebagai rasa, ekspresi keagamaan lebih memiliki kecenderungan mudah terkendali sekaligus mendudukan agama dalam posisi yang terhormat.</p>\r\n</blockquote>\r\n\r\n<p><strong>Relasi Islam dengan Agama Setempat</strong></p>\r\n\r\n<p>Ketika sedang duduk bersila di Masjid Al-Azhar, punggung Andri Rosadi ditepuk oleh seorang temannya berbangsa Arab &mdash;lalu mengatakan, &ldquo;Kenapa cara dudukmu seperti orang Budha,&rdquo; kenang Andri saat menempuh S-1 Peradaban Islam di Universitas Al-Azhar, Kairo, Mesir.</p>\r\n\r\n<p>Bagi Andri, model duduk bersila sudah sering atau biasa dilakukan oleh orang-orang Asia Tenggara &mdash;meski kemudian dia menyadari bahwa duduk bersila tidak biasa dilakukan oleh orang-orang Arab. &ldquo;Andaikan Imam Syafii bangun dari tidurnya, mungkin hari ini dia akan mengubah banyak pendapatnya,&rdquo; kata Andri, mengutip Dekan Ushuluddin, Prof. Mukti Bayuni.</p>\r\n\r\n<p>Ungkapan tersebut merupakan bagian dari respon perubahan zaman yang menuntut adanya perubahan. Proses tersebut dapat dilalui dengan adanya dialog yang melibatkan antara kultur, konteks, dan lokalitas yang sudah sejak lama dipikirkan para ulama dan sarjana muslim &mdash;yang proses perubahannya mengalami keterbukaan sekaligus ketertutupan.</p>\r\n\r\n<p>Sebuah pertanyaan kemudian muncul, mungkinkah sejak awal keberadaan Islam merupakan bagian dari satu paket dari langit dalam bentuk Al-Quran yang mengandung originalitas yang tidak memiliki landasan historis dan kultural?</p>\r\n\r\n<blockquote>\r\n<p>Hipotesis inilah yang perlu dikonstruksi, sebagaimana ketika Andri, mengutip Jonathan P. Berkey dalam bukunya berjudul Proses Terbentuknya Islam (<em>The Formation of Islam</em>) yang menyebutkan bahwa Islam tidaklah muncul dalam sebuah ruang kosong. Sebab, Islam membutuhkan konteks sosial, historis, dan kultural untuk menerangkan defenisi konsep kenabian sebagai penerima risalah dan konsep keillahian sebagai pemberi risalah.</p>\r\n</blockquote>\r\n\r\n<p>Artinya proses akulturasi kepada Islam adalah sebuah gejala yang tidak bisa dipisahkan. Seperti halnya popularitas Islam di bawah kepemimpinan Nabi Muhammad juga bagian dari hasil evolusi sosial yang terus bergerak. Bagi Berkey, periode kegemilangan Islam tersebut adalah puncak kematangan yang melintasi batas wilayah karena keberpihakannya kepada nilai kemanusiaan sebagai landasan filosofisnya. Sehingga Islam mudah diterima di berbagai tempat dan berkembang selama ribuan tahun kemudian.</p>\r\n\r\n<p>Peran Islam dalam proses akulturasi, setidaknya tidak terlepas dari empat fungsi penting yang di antaranya: meneruskan, mengoreksi, memperkuat, dan menambah. Sebagai contoh, tradisi haji yang sudah ada sejak Nabi Ibrahim, sejak awal orang yang melakukan haji dengan tidak menggunakan pakaian dengan mengelilingi Kabah yang dipenuhi oleh ratusan berhala atau patung.</p>\r\n\r\n<p>Kehadiran Nabi Muhammad yang sekaligus membawa empat fungsi tersebut sebagai bagian proses akulturasi, sedikit banyak memberikan perubahan kepada tradisi haji yang dapat kita rasakan saat ini. Beberapa di antaranya seperti mengelilingi Kabah dengan bacaan dan pakaian ihram. Termasuk menghancurkan ratusan berhala yang sempat dipuja bangsa Arab saat itu. Dari peristiwa tersebut, setidaknya terdapat perubahan seperti yang salah dikoreksi, yang lemah diperkuat, yang baik diteruskan, dan yang kurang ditambahkan.</p>\r\n\r\n<p>Proses selektif tersebut menjadi bagian hubungan dialog antara agama dengan kultur lokal. Meminjam istilah yang digunakan oleh Dame Mary Douglas yang terbagi menjadi&nbsp;<em>pollutant, purity,&nbsp;</em>dan<em>&nbsp;danger.&nbsp;</em>Artinya langkah selektif yang kini lebih populer sebagai shahih dan bid&rsquo;ah tidak bisa disematkan secara brutal dengan mengingkari substansi Islam yang kemunculannya secara perlahan.</p>\r\n\r\n<p>Hal ini persis sebagaimana metode sufisme yang dibawa Wali Songo dalam mengajarkan dan menyebarkan Islam di Indonesia. Pada fase tersebut secara kebudayaan terjadi proses pengayaan dan pemiskinan secara sekaligus. Artinya, dialog akulturasi yang sedang berlangsung membawa konsekuensi akan adanya kultur yang dominan dan kultur subdominant yang terkikis karena kuatnya kultur yang dominan. Maka beragamnya varian Islam di setiap wilayah tertentu merupakan hasil dari evolusi secara sosial, historis, dan budaya yang saling beririsan dan saling berkaitan.</p>\r\n','Tidak terhitung ada berapa banyak jumlah tradisi kebudayaan yang ada di Indonesia karena saking kayanya keberagaman yang ada.','','012021',2,1,10,NULL,1611637200,1611638506,1612547541,1,6,0,NULL,NULL,11),
+(2,1,1,'Kegagalan Pembelajaran Jarak Jauh Murni karena Mental Pemalas',NULL,NULL,'<p>Terdampak di masa pandemi adalah sebuah keniscayaan, artinya tidak bisa tidak, semua orang adalah korban dalam pandemi. Seperti yang kita ketahui bahwa semua sektor terkena dampak, baik dalam jangka pendek maupun panjang. Semua sektor terdampak, termasuk sektor pendidikan, khususnya sekolah.</p>\r\n\r\n<p>Dalam perjalanannya, pendidikan tetap dilaksanakan meskipun dengan menggunakan pembelajaran jarak jauh atau disingkat PJJ.</p>\r\n\r\n<p>Ketika membincang PJJ, akan sangat mustahil jika kita tidak menghubungkannya dengan kritik dan keluhan, mulai dari kebutuhan kuota, kekuatan sinyal yang tidak memadahi, tidak memiliki gawai, mudah bosan, sampai kesulitan memahami materi.&nbsp;</p>\r\n\r\n<p>Kritik tersebut datang dari berbagai kalangan, mulai dari anak sekolah, emak-emak, bapak-bapak, sampai pedagang sayur keliling.</p>\r\n\r\n<p>PJJ memang isu yang selalu hangat dibahas di mana saja dan oleh siapa saja. Apalagi pada semester ini yang diramalkan akan menggunakan pembelajaran tatap muka, ternyata kembali menggunakan sistem pembelajaran jarak jauh.&nbsp;</p>\r\n\r\n<p>Hal ini menyebabkan banyak pihak khawatir dengan kualitas pendidikan di masa depan jika tetap menggunakan sistem ini. Namun, sepertinya kekhawatiran tersebut terlalu berlebihan.&nbsp;</p>\r\n\r\n<p>Memangnya sejak kapan sekolah benar-benar dirindukan? Bukankah sejak dulu sekolah adalah tempat yang mengganggu? bukankah sekolah adalah tempat yang membosankan? Sampai pelajaran yang paling ditunggu adalah pelajaran kosong.</p>\r\n\r\n<p>Seingat saya, sebelum pandemi sekolah selalu dikritik habis-habisan, entah dari metode, kurikulum, sarana prasarana, profesionalitas guru, sampai hukuman terhadap siswa.&nbsp;</p>\r\n\r\n<p>Namun ketika pandemi terjadi, dan sekolah harus menerapkan PJJ, tiba-tiba semua orang berlomba-lomba merindukan sekolah tatap muka. Seakan-akan beranggapan kalau pembelajaran tatap muka, maka pendidikan Indonesia akan sangat mencerdaskan kehidupan bangsa, warbiyasah.</p>\r\n\r\n<p>Ketika ada pernyataan kalau PJJ membuat peserta didik tidak terlalu memahami materi yang disampaikan, pertanyaan saya sederhana, apakah ketika pembelajaran normal mereka otomatis memahami materi? Bukankah ketika pembelajaran normal juga terjadi ketidakpahaman dan kebosanan? Bukankah hal tersebut selalu terjadi setiap tahun, bahkan sebelum pandemi?</p>\r\n\r\n<p>Lantas kenapa seakan-akan ketika ada anak yang tidak paham materi maka otomatis gara-gara pandemi? Ketika ada kesulitan dalam belajar maka pandemi yang disalahkan? Kenapa pandemi selalu dikambing hitamkan?</p>\r\n\r\n<p>Perlu diakui bersama bahwa ketidakefektifan PJJ bukan saja karena faktor eksternal, seperti sinyal, kuota, atau sebagainya. Namun juga diakibatkan oleh faktor internal, yaitu diri sendiri. Atau lebih tepatnya adalah kemalasan. Jadi faktor eksternal adalah salah satu, bukan satu-satunya. Dan faktor kedua dinilai cukup dominan pengaruhnya.</p>\r\n\r\n<p>Mengutip kalimat Mas Butet Kartaredjasa di salah satu video, ia mengatakan &ldquo;<em>Jangan beralasan karena covid-19 aku tidak berkarya, itu pernyataan yang tolol, karena jika anda beralasan seperti itu, itu karena Anda pemalas, murni pemalas</em>&rdquo;.</p>\r\n\r\n<p>Perkataan Mas Butet tersebut benar-benar lugas dan terkesan ganas dalam menanggapi keluhan tentang pandemi yang terjadi secara trengginas. Kalimat tersebut sedikit banyak menggedor-gedor dinding keangkuhan umat manusia yang selalu menyalahkan segala hal yang bukan tentang dirinya. Karena itu kalimat tersebut layak diberikan tepuk tangan yang meriah.</p>\r\n\r\n<p>Saya sendiri sangat setuju dengan kalimat Mas Butet di atas. Secara logika jika pandemi menghambat kreatifitas dan pemahaman, maka harusnya tidak ada lagi dong orang-orang yang bisa membuat karya di masa pandemi. Semua industri kreatif harusnya gulung tikar dan pindah menjadi peternak lele.</p>\r\n\r\n<p>Nyatanya industri kreatif tetap ada dan tetap hidup. Mereka menemukan cara berjalan masing-masing dan menyikapi pandemi dengan cara yang bijak. Kreatifitas memang tidak bisa dimatikan.</p>\r\n\r\n<p>***</p>\r\n\r\n<p>Kritik seenak perut tentang PJJ tentu saja adalah hal yang lucu. Bagaimana mungkin menyalahkan keadaan sedang dirinya malah berbaring nyaman di dekat jendela?</p>\r\n\r\n<p>Memang, kendala PJJ yang paling disuarakan adalah faktor sinyal dan kuota. Bagi yang tinggal di daerah susah sinyal, akan sangat layak dimaklumi ketika mengeluh, karena memang terdampak dan tidak bisa berbuat apa-apa. Namun, bagi kalian yang tinggal di daerah perkotaan tidak wajar untuk ikut-ikutan.</p>\r\n\r\n<p>Memangnya apa sih yang ingin mau dikeluhkan? Kalian kan tinggal di kota, harusnya bisa dong memakai subsidi dari pemerintah? Kan sinyal lancar. Atau kalau misal kuota habis, bukankah sangat mudah mencari wifi di daerah kota dengan bekal kopi satu cangkir?</p>\r\n\r\n<p>Yang ngomel-ngomel di media sosial jelas anak perkotaan, karena bagaimana mungkin yang tinggal di daerah susah sinyal bisa ngomel-ngomel di media sosial dengan sangat aktif dan trengginas? Lah wong sinyal saja susah kok.</p>\r\n\r\n<p>Darurat memang. Kedaruratan ini seharusnya menyadarkan kita bahwa masalah utama dalam pendidikan di Indonesia bukanlah kurikulum, metode, evaluasi, bahkan pandemi. Melainkan kemalasan yang masih dipegang erat-erat.</p>\r\n\r\n<p>Jadi yang harus diwaspadai dari pandemi pada bidang pendidikan bukan sistem pembelajarannya, melainkan sikap mental seorang pemalas. Dan pandemi bagaikan sasak tinju idaman bagi pemalas. Pandemi memang penyelamat orang-orang pemalas.</p>\r\n\r\n<p>Perlu diingat bahwa tidak ada yang menginginkan keadaan seperti ini, pandemi bukan pilihan, melainkan keterpaksaan, karena itu, ya mau gimana lagi. maka akan lebih bijak jika<strong>&nbsp;</strong>berhenti menyalahkan keadaan dan mencari solusi untuk beradaptasi dalam pandemi.</p>\r\n\r\n<p>&nbsp;</p>\r\n\r\n<p>Panjang umur kesehatan!</p>\r\n','Terdampak di masa pandemi adalah sebuah keniscayaan, artinya tidak bisa tidak, semua orang adalah korban dalam pandemi. Seperti yang kita ketahui bahwa semua sektor terkena dampak, baik dalam jangka pendek maupun panjang.','kesehatan, belajar','012021',2,1,23,NULL,1611637200,1611640996,1612541128,1,NULL,0,NULL,NULL,24);
 
 /*Table structure for table `tx_category` */
 
@@ -1082,29 +1085,7 @@ CREATE TABLE `tx_category` (
 /*Data for the table `tx_category` */
 
 insert  into `tx_category`(`id`,`title`,`label`,`sequence`,`description`,`time_line`,`created_at`,`updated_at`,`created_by`,`updated_by`,`is_deleted`,`deleted_at`,`deleted_by`,`verlock`) values 
-(1,'Informasi',NULL,1,'-',2,1527784489,1551601193,1,1,NULL,NULL,NULL,5);
-
-/*Table structure for table `tx_citizenship` */
-
-DROP TABLE IF EXISTS `tx_citizenship`;
-
-CREATE TABLE `tx_citizenship` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `title` varchar(100) DEFAULT NULL,
-  `description` tinytext DEFAULT NULL,
-  `created_at` int(11) DEFAULT NULL,
-  `updated_at` int(11) DEFAULT NULL,
-  `created_by` int(11) DEFAULT NULL,
-  `updated_by` int(11) DEFAULT NULL,
-  `verlock` bigint(20) DEFAULT NULL,
-  PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=latin1;
-
-/*Data for the table `tx_citizenship` */
-
-insert  into `tx_citizenship`(`id`,`title`,`description`,`created_at`,`updated_at`,`created_by`,`updated_by`,`verlock`) values 
-(1,'WNI','Warga Negara Indonesia',1551288250,1551288250,1,1,0),
-(2,'WNA','Warga Negara Asing',1551288263,1551288263,1,1,0);
+(1,'Informasi','',1,'-',2,1527784489,1611640816,1,1,0,NULL,NULL,11);
 
 /*Table structure for table `tx_comment` */
 
@@ -1154,6 +1135,9 @@ CREATE TABLE `tx_counter` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
 /*Data for the table `tx_counter` */
+
+insert  into `tx_counter`(`id`,`counter`,`created_at`,`updated_at`,`created_by`,`updated_by`,`is_deleted`,`deleted_at`,`deleted_by`,`verlock`) values 
+('SNA21',2,1612195184,1612604836,NULL,NULL,0,NULL,NULL,1);
 
 /*Table structure for table `tx_course` */
 
@@ -1994,7 +1978,9 @@ CREATE TABLE `tx_profile` (
 /*Data for the table `tx_profile` */
 
 insert  into `tx_profile`(`user_id`,`name`,`public_email`,`gravatar_email`,`gravatar_id`,`location`,`website`,`timezone`,`bio`,`file_name`) values 
-(1,'Nanta Es','ombakrinai@gmail.com','','d41d8cd98f00b204e9800998ecf8427e','Lhokseumawe','https://escyber.com/',NULL,'-','DBv6ptTbTKuTM6QtftkuLlQrikiL-3l9.JPG');
+(1,'Nanta Es','ombakrinai@gmail.com','','d41d8cd98f00b204e9800998ecf8427e','Lhokseumawe','https://escyber.com/',NULL,'-','DBv6ptTbTKuTM6QtftkuLlQrikiL-3l9.JPG'),
+(6,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL),
+(7,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL);
 
 /*Table structure for table `tx_quote` */
 
@@ -2238,9 +2224,13 @@ CREATE TABLE `tx_tag` (
   `tag_name` varchar(150) NOT NULL,
   `frequency` int(11) DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8;
 
 /*Data for the table `tx_tag` */
+
+insert  into `tx_tag`(`id`,`tag_name`,`frequency`) values 
+(1,'kesehatan',1),
+(2,'belajar',1);
 
 /*Table structure for table `tx_theme` */
 
@@ -2297,7 +2287,7 @@ CREATE TABLE `tx_theme_detail` (
 /*Data for the table `tx_theme_detail` */
 
 insert  into `tx_theme_detail`(`id`,`theme_id`,`title`,`token`,`content`,`file_name`,`description`,`created_at`,`updated_at`,`created_by`,`updated_by`,`is_deleted`,`deleted_at`,`deleted_by`,`verlock`) values 
-(1,1,'Logo 1','001','<p>b3MYTwJeYCkb4IUmLrPkjcePntzALUBi.png</p>\r\n','is-fk-glc4VPXRzkcsBdzI0kOHF0kanh.png','Logo 1 - Bagian Atas Kiri',2147483647,1611589918,1,1,0,NULL,NULL,1),
+(1,1,'Logo 1','001','<p>b3MYTwJeYCkb4IUmLrPkjcePntzALUBi.png</p>\r\n','3DebXxOAERUcc9Oo0y7dDFU1OADfAB5-.png','Logo 1 - Bagian Atas Kiri',2147483647,1611719276,1,1,0,NULL,NULL,2),
 (2,1,'Logo 2','002','q8Z7e_TqQrBwU8URdcZ4I7t62u3-EHCm.png',NULL,'Logo 2 - Bagian Bawah Kiri',2147483647,2147483647,1,1,NULL,NULL,NULL,0),
 (3,1,'Profile','005','/uploads/web/img5985a8c7b0133.jpg',NULL,'0',2147483647,2147483647,1,1,NULL,NULL,NULL,0),
 (4,1,'Deskripsi Bawah','006','',NULL,'-',2147483647,2147483647,1,1,NULL,NULL,NULL,0),
@@ -2317,7 +2307,7 @@ insert  into `tx_theme_detail`(`id`,`theme_id`,`title`,`token`,`content`,`file_n
 (18,1,'Twitter','026','<i class=\"fa fa-twitter\"></i>',NULL,NULL,2147483647,2147483647,1,1,NULL,NULL,NULL,0),
 (19,1,'Dribbble','027','<i class=\"fa fa-dribbble\"></i>',NULL,NULL,2147483647,2147483647,1,1,NULL,NULL,NULL,0),
 (20,2,'Image Main','201','<p>IMG</p>\r\n','Av69ZGCDAvQ0l5yi6toEN15MBi-0kBbZ.JPG','IMAGE Ukuran 1600x1066',2147483647,1611423810,1,1,0,NULL,NULL,1),
-(21,2,'Promo Text 1','202','Tajaga <br> Asoe Nanggroe',NULL,'PROMO 1 - HEADER',2147483647,2147483647,1,1,NULL,NULL,NULL,0),
+(21,2,'Promo Text 1','202','Penerimaan Siswa Baru',NULL,'PROMO 1 - HEADER',2147483647,2147483647,1,1,NULL,NULL,NULL,0),
 (22,2,'Promo Text 2','203','Donec erat urna, tincidunt at leo non, blandit finibus ante.\r\n            <br> Nunc venenatis risus in finibus dapibus. Ut ac massa sodales,\r\n            <br> mattis enim id, efficitur tortor. Nullam',NULL,'PROMO 2 - DESKRIPSI',2147483647,2147483647,1,1,NULL,NULL,NULL,0),
 (23,2,'We know our job','204','<p>Sed feugiat porttitor nunc, non dignissim ipsum vestibulum in. Donec in blandit dolor. Vivamus a fringilla lorem, vel faucibus ante. Nunc ullamcorper, justo a iaculis elementum, enim orci viverra eros, fringilla porttitor lorem eros vel odio. In rutrum tellus vitae blandit lacinia.</p>\r\n','GNc_aJoiD7Jz04dGcF4Nis1vu0IGFaUy.JPG','ABOUT 1 / Image 1200x800',2147483647,1611424088,1,1,0,NULL,NULL,2),
 (24,2,'We are the best','205','<p>Sed feugiat porttitor nunc, non dignissim ipsum vestibulum in. Donec in blandit dolor. Vivamus a fringilla lorem, vel faucibus ante. Nunc ullamcorper, justo a iaculis elementum, enim orci viverra eros, fringilla porttitor lorem eros vel odio. In rutrum tellus vitae blandit lacinia.</p>\r\n','yRJWDN0o3NnJjlGFDvrOPJcZ-RjtoCSH.JPG','ABOUT 2 / Image 1200x800',2147483647,1611424114,1,1,0,NULL,NULL,1),
@@ -2343,7 +2333,9 @@ CREATE TABLE `tx_token` (
 /*Data for the table `tx_token` */
 
 insert  into `tx_token`(`user_id`,`code`,`type`,`created_at`) values 
-(1,'XxnfcSJhSl93g2OskP24qV-XBKvNS9bj',0,1507741399);
+(1,'XxnfcSJhSl93g2OskP24qV-XBKvNS9bj',0,1507741399),
+(6,'hvLQVXRoCd7mTBA3kgqAmYDHUxMzrciF',0,1612195184),
+(7,'mqppPpXcPRGAZfkSCRYyn_odC3NOy-MG',0,1612604837);
 
 /*Table structure for table `tx_transportation` */
 
@@ -2397,12 +2389,14 @@ CREATE TABLE `tx_user` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `idx_user_username` (`username`),
   UNIQUE KEY `idx_user_email` (`email`)
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
 
 /*Data for the table `tx_user` */
 
 insert  into `tx_user`(`id`,`username`,`email`,`password_hash`,`auth_key`,`unconfirmed_email`,`registration_ip`,`flags`,`confirmed_at`,`blocked_at`,`updated_at`,`created_at`,`last_login_at`,`auth_tf_key`,`auth_tf_enabled`) values 
-(1,'admin','ombakrinai@gmail.com','$2y$12$exl6mG/cWOt.DgoW11kiKuRkPKvQ/iYFNj.6FlwHLNtk3IYq8GmoO','JpJ77Y4v9Ffj8zN5lLGb2WN9-sotAgUx',NULL,'::1',0,1525156961,NULL,1527960555,1507741399,1611637143,NULL,0);
+(1,'admin','ombakrinai@gmail.com','$2y$12$exl6mG/cWOt.DgoW11kiKuRkPKvQ/iYFNj.6FlwHLNtk3IYq8GmoO','JpJ77Y4v9Ffj8zN5lLGb2WN9-sotAgUx',NULL,'::1',0,1525156961,NULL,1527960555,1507741399,1612630004,NULL,0),
+(6,'test@123.com','test@123.com','$2y$12$Vu2RqWo3oQvpDrtU6.UzfOlNKdRC2VoOT3kpqlToYxjYabTldDQMy','PU74kmqdOgGhRPOZ03SQhGLzaDbStLVI',NULL,'127.0.0.1',0,NULL,NULL,1612195157,1612195157,1612601702,NULL,0),
+(7,'oke@test.com','oke@test.com','$2y$12$3DdebSIK27tzO4Hq7Bc5zenAT/0uPpghpW10xnsBR6na.LkI3y8da','cmbfgeJb2qg9mAwtL2vmYGRDCSHufFwm',NULL,'::1',0,NULL,NULL,1612604836,1612604836,1612627964,NULL,0);
 
 /*Table structure for table `tx_village` */
 

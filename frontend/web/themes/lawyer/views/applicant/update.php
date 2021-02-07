@@ -13,28 +13,17 @@ $this->title = 'Update Applicant: ' . ' ' . $model->title;
 //$this->params['breadcrumbs'][] = 'Update';
 ?>
 
-
-<div class="panel panel-info">
-    <div class="panel-heading">
-        <div class="panel-title">
-            Please fill out the form below
-            <div class="pull-right">
-                Applicant            
-            </div>            
-        </div>
-    </div>
-    <div class="panel-body">
-
-        <div class="applicant-update">
+<!-- Default Outline Panel-->
+<div class="card rounded-0">
+  <h3 class="card-header h5 rounded-0">
+    <i class="fa fa-tasks g-font-size-default g-mr-5"></i>
+    Upload Foto 3x4
+  </h3>
 
             <?= $this->render('_form_picture', [
                 'model' => $model,
             ]) ?>
 
-        </div>
-        
-    </div>
 </div>
-
-
+<!-- End Default Outline Panel-->
 

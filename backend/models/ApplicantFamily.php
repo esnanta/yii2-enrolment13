@@ -149,7 +149,7 @@ class ApplicantFamily extends BaseApplicantFamily
             'occupation_id'                 => Yii::$app->params['Attribute_Occupation'],
             'income_id'                     => Yii::$app->params['Attribute_Income'],
             'phone_number'                  => Yii::$app->params['Attribute_PhoneNumber'],
-            'citizenship_status'                => Yii::$app->params['Attribute_Citizenship'],
+            'citizenship_status'            => Yii::$app->params['Attribute_Citizenship'],
             'address_street'                => Yii::$app->params['Attribute_AddressStreet'],
             'address_village'               => Yii::$app->params['Attribute_AddressVillage'],
             'address_sub_district'          => Yii::$app->params['Attribute_AddressSubDistrict'],
