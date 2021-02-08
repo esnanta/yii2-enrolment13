@@ -8,7 +8,7 @@ $width2 = '300px';
 <!--Invoice Header-->
 <div class="row justify-content-between">
     <div class="col-xs-3">
-        <?= Html::img(str_replace('frontend', 'backend', $logoLeft->getImageUrl()), ['class'=>'img-responsive pull pull-left','style'=>'width:150px;height:90px'])?> 
+        <?= Html::img(str_replace('frontend', 'backend', $logoLeft->getImageUrl()), ['class'=>'img-responsive pull pull-left','style'=>'width:100px;height:120px'])?> 
     </div>
     <div class="col-xs-6" style="text-align: center">
         <h3>Dokumen Pendaftaran Siswa Baru<br>
@@ -16,10 +16,12 @@ $width2 = '300px';
         Tahun Ajaran 2021/2022</h3>
     </div>
     <div class="col-xs-3">
-        <?= Html::img(str_replace('frontend', 'backend', $logoRight->getImageUrl()), ['class'=>'img-responsive pull pull-right','style'=>'width:150px;height:90px'])?> 
+        <?= Html::img(str_replace('frontend', 'backend', $logoRight->getImageUrl()), ['class'=>'img-responsive pull pull-right','style'=>'width:100px;height:120px'])?> 
     </div> 
 </div>
+
 <span class="pull pull-right"><small><i class="fa fa-print"></i> <?= Yii::$app->formatter->format(time(), 'date'); ?></small></span>
+
 <br>
 
 <!--Invoice Detials-->

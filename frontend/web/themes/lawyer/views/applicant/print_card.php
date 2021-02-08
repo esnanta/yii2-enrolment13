@@ -8,64 +8,61 @@ $width2 = '300px';
 ?>
 
 <!--Invoice Header-->
-<div class="row invoice-header">
+<div class="row justify-content-between">
     <div class="col-xs-3 text-center">
-        <?= Html::img(str_replace('frontend', 'backend', $logoLeft->getImageUrl()), ['class'=>'img-responsive','style'=>'width:80px;height:90px'])?> 
+        <?= Html::img(str_replace('frontend', 'backend', $logoLeft->getImageUrl()), ['class'=>'img-responsive pull pull-left','style'=>'width:100px;height:120px'])?> 
     </div>
-    <div class="col-xs-6 invoice-numb text-center">
+    <div class="col-xs-6 text-center">
         <h3>Kartu Peserta Ujian PPDB<br>
         SMAN Modal Bangsa Arun<br>
         Tahun Ajaran 2020/2021</h3>
     </div>
-    <div class="col-xs-3 text-center">
-        <?= Html::img(str_replace('frontend', 'backend', $logoRight->getImageUrl()), ['class'=>'img-responsive pull-right','style'=>'width:80px;height:90px'])?> 
+    <div class="col-xs-3">
+        <?= Html::img(str_replace('frontend', 'backend', $logoRight->getImageUrl()), ['class'=>'img-responsive pull pull-right','style'=>'width:100px;height:120px'])?> 
     </div> 
 </div>
+
+<span class="pull pull-right"><small><i class="fa fa-print"></i> <?= Yii::$app->formatter->format(time(), 'date'); ?></small></span>
 
 <br>
 
 <!--Invoice Detials-->
-<div class="row invoice-info">
+<div class="row left-side">
 
     <div class="col-xs-3">
-        <div class="tag-box tag-box-v3" style="padding:10px">
-            <?= Html::img(str_replace('frontend', 'backend', $applicant->getImageUrl()), ['class'=>'img-responsive','style'=>'width:100%;height:150px'])?> 
+        <div style="padding:10px">
+            <?= Html::img(str_replace('frontend', 'backend', $applicant->getImageUrl()), ['class'=>'img-responsive','style'=>'width:150px;height:100%'])?> 
         </div>
     </div>
     <div class="col-xs-9">
-        <div class="tag-box tag-box-v3" style="padding:10px">
+        <div style="padding:10px">
             <h4>
                 Nomor Peserta : <?=$applicant->record_number;?>
-                <span class="pull pull-right"><small><i class="fa fa-print"></i> <?= Yii::$app->formatter->format(time(), 'date'); ?></small></span>
             </h4>
-            <div class="row">
-                <div class="col-md-12 col-xs-12">
-                    <table class="table table-striped" style="margin-bottom:0px">
-                        <tbody>
-                            <tr>
-                                <td style="width: 50px">Nama</td>
-                                <td>: <?=$applicant->title;?></td>
-                            </tr>   
-                            <tr>
-                                <td>NISN</td>
-                                <td>: <?= $applicantAlmamater->national_registration_number;?></td>
-                            </tr>  
-                            <tr>
-                                <td style="width: 50px">Almamater</td>
-                                <td>: <?= $applicantAlmamater->title;?></td>
-                            </tr>                              
-                        </tbody>
-                    </table>                      
-                </div>
-            </div>             
+            <table class="table table-striped" style="margin-bottom:0px">
+                <tbody>
+                    <tr>
+                        <td style="width: 50px">Nama</td>
+                        <td>: <?=$applicant->title;?></td>
+                    </tr>   
+                    <tr>
+                        <td>NISN</td>
+                        <td>: <?= $applicantAlmamater->national_registration_number;?></td>
+                    </tr>  
+                    <tr>
+                        <td style="width: 50px">Almamater</td>
+                        <td>: <?= $applicantAlmamater->title;?></td>
+                    </tr>                              
+                </tbody>
+            </table>            
         </div>
     </div>
 </div>
 <!--End Invoice Detials-->
 
 <!--Invoice Footer-->
-<div class="row">
-    <div class="col-xs-6 text-left">
+<div class="row justify-content-between">
+    <div class="col-xs-6">
         <div class="tag-box tag-box-v3 no-margin-bottom">
             <?php //$keteranganKartu->content;?>
         </div>     
@@ -105,7 +102,7 @@ $width2 = '300px';
         <br>
         <div class="tag-box tag-box-v3 no-margin-bottom  text-center">
             <address class="no-margin-bottom">
-                <span class="pull-left">Lhokseumawe,</span><br>
+                <span style="padding-right: 50px">Lhokseumawe,</span><br>
                 Panitia PPDB
                 <br>
                 <br>
