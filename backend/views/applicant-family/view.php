@@ -101,11 +101,11 @@ $this->params['breadcrumbs'][] = $this->title;
                         'valueColOptions'=>['style'=>'width:30%']
                     ],
                     [
-                        'attribute'=>'citizenship_id', 
+                        'attribute'=>'citizenship_status', 
                         'format'=>'html',
-                        'value'=> (empty($model->citizenship_id)) ? '-' : Html::a($model->citizenship->title, $model->citizenship->getUrl()),
+                        'value'=> (empty($model->citizenship_status)) ? '-' : $model->getOneCitizenshipStatus($model->citizenship_status),
                         'type'=>DetailView::INPUT_DROPDOWN_LIST, 
-                        'options' => ['id' => 'citizenship_id', 'prompt' => '', 'disabled'=>false],
+                        'options' => ['id' => 'citizenship_status', 'prompt' => '', 'disabled'=>false],
                         'items' => $citizenshipList,
                         'widgetOptions'=>[
                             'data'=>$citizenshipList,

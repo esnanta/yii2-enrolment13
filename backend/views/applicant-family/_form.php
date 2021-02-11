@@ -35,7 +35,7 @@ use kartik\datecontrol\DateControl;
 
             'income_id' => ['type' => Form::INPUT_TEXT, 'options' => ['placeholder' => 'Enter Pendapatan...']],
 
-            'citizenship_id' => ['type' => Form::INPUT_TEXT, 'options' => ['placeholder' => 'Enter Warga Negara...']],
+            'citizenship_status' => ['type' => Form::INPUT_TEXT, 'options' => ['placeholder' => 'Enter Warga Negara...']],
 
             'created_at' => ['type' => Form::INPUT_TEXT, 'options' => ['placeholder' => 'Enter Tgl Simpan...']],
 

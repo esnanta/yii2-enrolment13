@@ -49,7 +49,7 @@ class ThemeDetail extends BaseThemeDetail
             FileHelper::createDirectory($directory, $mode = 0777);      
         }
 
-        return (!empty($this->file_name)) ? $directory.'/'. $this->file_name : null;
+        return (!empty($this->file_name)) ? $directory.'/'. $this->file_name : '';
     }   
     
     /**

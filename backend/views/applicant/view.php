@@ -186,10 +186,10 @@ $this->params['breadcrumbs'][] = $this->title;
                         'valueColOptions'=>['style'=>'width:30%']
                     ],                 
                     [
-                        'attribute'=>'citizenship_id', 
-                        'value'=>(!empty($model->citizenship_id)) ? $model->citizenship->title:'-',
+                        'attribute'=>'citizenship_status', 
+                        'value'=>(!empty($model->citizenship_status)) ? $model->getOneCitizenshipStatus($model->citizenship_status):'-',
                         'type'=>DetailView::INPUT_SELECT2, 
-                        'options' => ['id' => 'citizenship_id', 'prompt' => '', 'disabled'=>false],
+                        'options' => ['id' => 'citizenship_status', 'prompt' => '', 'disabled'=>false],
                         'items' => $citizenshipList,
                         'widgetOptions'=>[
                             'class'=> Select2::className(),

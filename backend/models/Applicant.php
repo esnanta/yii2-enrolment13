@@ -240,7 +240,7 @@ class Applicant extends BaseApplicant
         if (!is_dir($directory)) {
             FileHelper::createDirectory($directory, $mode = 0777);
         }
-        return isset($this->file_name) ? $directory.'/'. $this->file_name : null;
+        return isset($this->file_name) ? $directory.'/'. $this->file_name : '';
     }
 
     /**

@@ -6,7 +6,6 @@ use Yii;
 use backend\models\Applicant;
 use backend\models\User;
 use backend\models\Religion;
-use backend\models\Citizenship;
 use backend\models\ApplicantSearch;
 
 use backend\models\ApplicantAcademic;
@@ -214,14 +213,14 @@ class ApplicantController extends Controller
      * @param integer $id
      * @return mixed
      */
-    public function actionView($id)
+    public function actionView($id,$title=null)
     {
         if(Yii::$app->user->can('view-applicant')){
             
             $model              = $this->findModel($id);
             $userList           = ArrayHelper::map(User::find()->asArray()->where(['id'=>$model->user_id])->all(), 'id', 'email');
             $religionList       = ArrayHelper::map(Religion::find()->asArray()->all(), 'id','title');
-            $citizenshipList    = ArrayHelper::map(Citizenship::find()->asArray()->all(), 'id','title');
+            $citizenshipList    = Applicant::getArrayCitizenshipStatus();
             
             $ganderList         = Applicant::getArrayGenderStatus();
             $bloodTypeList      = Applicant::getArrayBloodType();
@@ -286,7 +285,7 @@ class ApplicantController extends Controller
             $model              = new Applicant;
             $userList           = ArrayHelper::map(User::find()->asArray()->all(), 'id','email');
             $religionList       = ArrayHelper::map(Religion::find()->asArray()->all(), 'id','title');
-            $citizenshipList    = ArrayHelper::map(Citizenship::find()->asArray()->all(), 'id','title');
+            $citizenshipList    = Applicant::getArrayCitizenshipStatus();
             $ganderList         = Applicant::getArrayGenderStatus();
 
             if ($model->load(Yii::$app->request->post()) && $model->save()) {
@@ -319,7 +318,7 @@ class ApplicantController extends Controller
             $model              = $this->findModel($id);
             $userList           = ArrayHelper::map(User::find()->asArray()->all(), 'id','email');
             $religionList       = ArrayHelper::map(Religion::find()->asArray()->all(), 'id','title');
-            $citizenshipList    = ArrayHelper::map(Citizenship::find()->asArray()->all(), 'id','title');
+            $citizenshipList    = Applicant::getArrayCitizenshipStatus();
             $ganderList         = Applicant::getArrayGenderStatus();
 
             if ($model->load(Yii::$app->request->post()) && $model->save()) {
@@ -354,8 +353,6 @@ class ApplicantController extends Controller
 
             try {
 
-                $applicantAcademic = ApplicantAcademic::find()->where(['applicant_id'=>$model->id])->one();
-                if(!empty($applicantAcademic)){$applicantAcademic->delete();};
                 
                 $applicantAlmamater = ApplicantAlmamater::find()->where(['applicant_id'=>$model->id])->one();
                 if(!empty($applicantAlmamater)){$applicantAlmamater->delete();};                    

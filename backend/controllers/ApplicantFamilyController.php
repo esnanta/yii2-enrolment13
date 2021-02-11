@@ -79,7 +79,7 @@ class ApplicantFamilyController extends Controller
             $educationalStageList   = ArrayHelper::map(EducationalStage::find()->asArray()->all(), 'id','title');
             $occupationList         = ArrayHelper::map(Occupation::find()->asArray()->all(), 'id','title');
             $incomeList             = ArrayHelper::map(Income::find()->asArray()->all(), 'id','title');
-            $citizenshipList        = ArrayHelper::map(Citizenship::find()->asArray()->all(), 'id','title');
+            $citizenshipList        = Applicant::getArrayCitizenshipStatus();
             
             $familyTypeList         = $familyTypeList = ApplicantFamily::getArrayModule();
             

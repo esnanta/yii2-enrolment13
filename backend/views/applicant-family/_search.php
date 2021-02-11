@@ -41,7 +41,7 @@ use yii\widgets\ActiveForm;
 
     <?php // echo $form->field($model, 'phone_number') ?>
 
-    <?php // echo $form->field($model, 'citizenship_id') ?>
+    <?php // echo $form->field($model, 'citizenship_status') ?>
 
     <?php // echo $form->field($model, 'address_street') ?>
 
