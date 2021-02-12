@@ -47,7 +47,7 @@ LawyerAsset::register($this);
     <meta name="description" content="<?=$description->content?>">
     <meta name="keywords" content="<?=$keyword->content?>">
     <meta name="author" content="nanta es | www.escyber.com" />
-    
+
     <?= Html::csrfMetaTags() ?>
     <title><?= Html::encode($this->title) ?></title>
     <?php $this->head() ?>
@@ -67,10 +67,10 @@ LawyerAsset::register($this);
                         <!-- Logo -->
                         <a href="#" class="js-go-to navbar-brand u-header__logo hidden-print"
                            data-type="static">
-                            <?= str_replace('user/', '', Html::a($logo1Image, ['site/index'], 
+                            <?= str_replace('user/', '', Html::a($logo1Image, ['site/index'],
                                     ['class' => 'u-header__logo-img u-header__logo-img--main', 'alt'=>'Logo'],
                                     ['style' => 'height:100px;width:200px'])); ?>
-                            
+
                         </a>
                         <!-- End Logo -->
 
@@ -88,7 +88,7 @@ LawyerAsset::register($this);
                                         $blog = Html::a('Informasi', ['blog/index'], ['class' => 'nav-link p-0']);
                                         echo str_replace('user/', '', $blog);
                                     ?>
-                                </li>                                
+                                </li>
 <!--                                <li class="nav-item g-mx-15--lg g-mb-7 g-mb-0--lg">
                                     <a href="#team" class="nav-link p-0">Team</a>
                                 </li>
@@ -96,13 +96,13 @@ LawyerAsset::register($this);
                                     <a href="#about" class="nav-link p-0">About</a>
                                 </li>-->
 
-                                <?php                 
+                                <?php
                                     if(Yii::$app->user->getIsGuest()){
                                         echo '<li class="nav-item g-ml-15--lg">';
                                             $register = Html::a('Sign Up', ['user/registration/register'], ['class' => 'nav-link p-0']);
                                             echo str_replace('user/user/', 'user/', $register);
                                         echo '</li>';
-                                        
+
                                         echo '<li class="nav-item g-ml-15--lg">';
                                             $login = Html::a('Login', ['user/security/login'], ['class' => 'nav-link p-0']);
                                             echo str_replace('user/user/', 'user/', $login);
@@ -111,13 +111,13 @@ LawyerAsset::register($this);
                                     else{
                                         if(Yii::$app->user->identity->isAdmin==true){
                                             echo '<li class="nav-item g-ml-15--lg">';
-                                                echo Html::a('Dashboard', ['/backend/web/site/index'], 
+                                                echo Html::a('Dashboard', ['/backend/web/site/index'],
                                                         ['class' => 'nav-link p-0']);
                                             echo '</li>';
                                         }
                                         else{
                                             echo '<li class="nav-item g-ml-15--lg">';
-                                                echo str_replace('user/', '', Html::a('Pendaftaran ('.Yii::$app->user->identity->username.')', ['applicant/summary', 'title'=>Yii::$app->user->identity->username], 
+                                                echo str_replace('user/', '', Html::a('Pendaftaran ('.Yii::$app->user->identity->username.')', ['applicant/summary', 'title'=>Yii::$app->user->identity->username],
                                                         ['class' => 'nav-link p-0'])) ;
                                             echo '</li>';
                                         }
@@ -126,7 +126,7 @@ LawyerAsset::register($this);
                                                 '<i class="fa fa-sign-out"></i> Sign Out',
                                                 ['/site/logout'],
                                                 ['class' => 'nav-link p-0','data-confirm' => "Logout?", 'data-method' => 'POST','title'=>'Sign Out']
-                                            );                                
+                                            );
                                         echo '</li>';
                                     }
                                 ?>
@@ -134,7 +134,7 @@ LawyerAsset::register($this);
                         </div>
                         <!-- End Navigation -->
 
-                         <!--Responsive Toggle Button--> 
+                         <!--Responsive Toggle Button-->
                         <button class="navbar-toggler btn g-line-height-1 g-brd-none g-pa-0 g-pos-abs g-top-20 g-right-0" type="button"
                                 aria-label="Toggle navigation"
                                 aria-expanded="false"
@@ -147,26 +147,21 @@ LawyerAsset::register($this);
                                 </span>
                             </span>
                         </button>
-                         <!--End Responsive Toggle Button--> 
+                         <!--End Responsive Toggle Button-->
                     </div>
                 </nav>
             </div>
         </header>
-        <!-- End Header -->        
+        <!-- End Header -->
     </main>
-    
+
 
 
     <div class="">
-        <?php 
+        <?php
 //            Breadcrumbs::widget([
 //                'links' => isset($this->params['breadcrumbs']) ? $this->params['breadcrumbs'] : [],
-//            ]) 
-        ?>
-        <?= 
-            AlertBlock::widget([
-                'useSessionFlash' => true,
-                'type' => AlertBlock::TYPE_GROWL])
+//            ])
         ?>
         <?= $content ?>
     </div>

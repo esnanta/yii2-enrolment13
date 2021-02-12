@@ -20,6 +20,7 @@ use yii\helpers\Html;
 <div class="container content-md" style="padding-top:20px">
     <div class="row blog-page blog-item">
         <div class="col-md-12">
+            <?=$this->render('flash_message')?>
             <?= $content; ?>
         </div>
     </div>

@@ -21,7 +21,13 @@ class BlogUnify263RecentBlogs extends Widget
 
     public function run()
     {
-        $blogs = Blog::find()->where(['publish_status' => Blog::PUBLISH_STATUS_YES])->orderBy(['created_at' => SORT_DESC])->limit($this->maxData)->all();
+        $blogs = Blog::find()->where([
+            'publish_status' => Blog::PUBLISH_STATUS_YES,
+            'pinned_status' => Blog::PINNED_STATUS_YES
+        ])
+                ->orderBy(['created_at' => SORT_DESC])
+                ->limit($this->maxData)->all();
+        
         return $this->render('_blog_unify_263_recent_blog', [
             'title' => $this->title,
             'blogs' => $blogs,

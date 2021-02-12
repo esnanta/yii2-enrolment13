@@ -14,7 +14,7 @@ use backend\models\ApplicantFamily;
 use backend\models\Semester;
 use backend\models\Document;
 
-use common\widgets\BlogUnify263RecentBlogs;
+use common\widgets\lawyer\RecentBlogs;
 
 $url                    = Yii::$app->request->url;
 
@@ -230,7 +230,7 @@ $buttonLabel    = ($finalStatus == Applicant::FINAL_STATUS_YES) ? 'green' :'yell
                     <h3 class="h5 g-color-black g-font-weight-600 mb-4">Pinned</h3>
 
                     <?=
-                        BlogUnify263RecentBlogs::widget([
+                        RecentBlogs::widget([
                             'title' => 'Recent Blog',
                             'maxData' => 5,
                         ]) 
@@ -241,6 +241,7 @@ $buttonLabel    = ($finalStatus == Applicant::FINAL_STATUS_YES) ? 'green' :'yell
             </div>     
 
             <div class="col-lg-9 g-mb-80">
+                <?=$this->render('flash_message')?>
                 <?= $content; ?>
             </div>
             

@@ -12,6 +12,7 @@ $this->beginContent('@app/views/layouts/main.php');
 <div class="container g-pt-100 g-pb-20">
     <div class="row justify-content-between">
         <div class="col-lg-9 g-mb-80">
+            <?=$this->render('flash_message')?>
             <?= $content; ?>
         </div>
 
