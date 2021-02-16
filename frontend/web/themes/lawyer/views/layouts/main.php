@@ -98,30 +98,30 @@ LawyerAsset::register($this);
 
                                 <?php
                                     if(Yii::$app->user->getIsGuest()){
-                                        echo '<li class="nav-item g-ml-15--lg">';
-                                            $register = Html::a('Sign Up', ['user/registration/register'], ['class' => 'nav-link p-0']);
+                                        echo '<li class="nav-item g-mr-15--lg g-mb-7 g-mb-0--lg">';
+                                            $register = Html::a('Daftar Akun', ['user/registration/register'], ['class' => 'nav-link p-0']);
                                             echo str_replace('user/user/', 'user/', $register);
                                         echo '</li>';
 
-                                        echo '<li class="nav-item g-ml-15--lg">';
+                                        echo '<li class="nav-item g-mr-15--lg g-mb-7 g-mb-0--lg">';
                                             $login = Html::a('Login', ['user/security/login'], ['class' => 'nav-link p-0']);
                                             echo str_replace('user/user/', 'user/', $login);
                                         echo '</li>';
                                     }
                                     else{
                                         if(Yii::$app->user->identity->isAdmin==true){
-                                            echo '<li class="nav-item g-ml-15--lg">';
+                                            echo '<li class="nav-item g-mr-15--lg g-mb-7 g-mb-0--lg">';
                                                 echo Html::a('Dashboard', ['/backend/web/site/index'],
                                                         ['class' => 'nav-link p-0']);
                                             echo '</li>';
                                         }
                                         else{
-                                            echo '<li class="nav-item g-ml-15--lg">';
+                                            echo '<li class="nav-item g-mr-15--lg g-mb-7 g-mb-0--lg">';
                                                 echo str_replace('user/', '', Html::a('Pendaftaran ('.Yii::$app->user->identity->username.')', ['applicant/summary', 'title'=>Yii::$app->user->identity->username],
                                                         ['class' => 'nav-link p-0'])) ;
                                             echo '</li>';
                                         }
-                                        echo '<li class="nav-item g-ml-15--lg">';
+                                        echo '<li class="nav-item g-mr-15--lg g-mb-7 g-mb-0--lg">';
                                             echo Html::a(
                                                 '<i class="fa fa-sign-out"></i> Sign Out',
                                                 ['/site/logout'],

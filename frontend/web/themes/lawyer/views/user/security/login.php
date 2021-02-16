@@ -118,7 +118,8 @@ $this->title = Yii::t('user', 'Login');
                                         'tabindex' => '1',
                                         'placeholder'=>'Email'
                                     ]]
-                                )->textInput(['class' => 'form-control g-color-black g-bg-white g-bg-white--focus g-brd-gray-light-v4 g-brd-primary--hover rounded g-py-15 g-px-15']);
+                                )->textInput(['class' => 'form-control g-color-black g-bg-white g-bg-white--focus g-brd-gray-light-v4 g-brd-primary--hover rounded g-py-15 g-px-15'])
+                                    ->label('Email');
                                 ?>
                             <?php endif ?>
                         </div>
@@ -138,34 +139,35 @@ $this->title = Yii::t('user', 'Login');
                                         'placeholder'=>'Password'
                                     ]])
                                     ->passwordInput(['class' => 'form-control g-color-black g-bg-white g-bg-white--focus g-brd-gray-light-v4 g-brd-primary--hover rounded g-py-15 g-px-15'])
-//                                    ->label(
-//                                        Yii::t('user', 'Password')
-//                                        . ($module->enablePasswordRecovery ?
-//                                            ' (' . Html::a(
-//                                                Yii::t('user', 'Forgot password?'),
-//                                                ['/user/recovery/request'],
-//                                                ['tabindex' => '5']
-//                                            )
-//                                            . ')' : '')
-//                                    )
+                                    ->label(
+                                        Yii::t('user', 'Password')
+                                        . ($module->enablePasswordRecovery ?
+                                            ' (' . Html::a(
+                                                Yii::t('user', 'Forgot password?'),
+                                                ['/user/recovery/request'],
+                                                ['tabindex' => '5']
+                                            )
+                                            . ')' : '')
+                                    )
                                 ?>
                             <?php endif ?>
 
-                            <div class="row justify-content-between">
-                                <div class="col align-self-center text-right">
-                                    <?= ($module->enablePasswordRecovery) ?
-                                                Html::a('Lupa password?', ['/user/recovery/request'], ['class' => 'g-font-size-12']) :
-                                                '';
+<!--                            <div class="row justify-content-between">
+                                <div class="col align-self-center text-right">-->
+                                    <?php 
+//                                    ($module->enablePasswordRecovery) ?
+//                                                Html::a('Lupa password?', ['/user/recovery/request'], ['class' => 'g-font-size-12']) :
+//                                                '';
                                     ?>
-                                </div>
-                            </div>
+<!--                                </div>
+                            </div>-->
                         </div>
 
                         <div class="mb-4">
 
                             <?= Html::submitButton(
-                                Yii::t('user', 'Sign in'),
-                                ['class' => 'btn btn-md btn-block u-btn-primary g-rounded-50 g-py-13', 'tabindex' => '4']
+                                Yii::t('user', 'Login'),
+                                ['class' => 'btn btn-md btn-block u-btn-blue g-rounded-50 g-py-13', 'tabindex' => '4']
                             ) ?>
 
                         </div>
