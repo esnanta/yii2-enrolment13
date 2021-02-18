@@ -19,7 +19,8 @@ $profileImage   = (!empty($profile) ? $profile->getImageUrl() : '' );
 
 <header class="main-header">
     <?php 
-        $home       = Html::a('<span class="logo-mini">APP</span><span class="logo-lg"><i class="fa fa-home"></i> Home </span>', ['site/index'], ['class' => 'logo']);
+        $tmpHome       = Html::a('<span class="logo-mini">APP</span><span class="logo-lg"><i class="fa fa-home"></i> Home </span>', ['site/index'], ['class' => 'logo']);
+        $home       = str_replace('rbac/', '', $tmpHome)
     ?>
     
     <?= str_replace('admin/', '', $home) ?>

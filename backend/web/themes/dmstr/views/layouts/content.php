@@ -1,26 +1,12 @@
 <?php
 use yii\widgets\Breadcrumbs;
-use yii\bootstrap\Alert;
 use ercling\pace\PaceWidget;
 use yii\helpers\Html;
 use backend\models\Profile;
 ?>
 
 <?php 
-    $cache          = Yii::$app->cache;
-    $cacheModel     = Yii::$app->params['Cache_Model'];
-
-    $profile        = $cache->getOrSet($cacheModel.Yii::$app->user->id, function () {
-                                return Profile::find()->where(['user_id' => Yii::$app->user->id])->one();
-                    });
-
-    echo PaceWidget::widget([
-        'color'=>Yii::$app->params['Pace-Color'],
-        'theme'=>Yii::$app->params['Pace-Theme'],
-        'options'=>[
-            'ajax'=>['trackMethods'=>['GET','POST']]
-        ]
-    ]);
+    $profile        = Profile::find()->where(['user_id' => Yii::$app->user->id])->one();
 ?>    
 
 <div class="content-wrapper">
@@ -287,3 +273,14 @@ use backend\models\Profile;
 <!-- Add the sidebar's background. This div must be placed
      immediately after the control sidebar -->
 <div class='control-sidebar-bg'></div>
+
+
+<?php
+    echo PaceWidget::widget([
+        'color'=>Yii::$app->params['Pace-Color'],
+        'theme'=>Yii::$app->params['Pace-Theme'],
+        'options'=>[
+            'ajax'=>['trackMethods'=>['GET','POST']]
+        ]
+    ]);
+?>

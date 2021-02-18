@@ -73,9 +73,34 @@ class ApplicantController extends Controller
      * Lists all Applicant models.
      * @return mixed
      */
-    public function actionFinalize()
+    public function actionFinalize($id=null)
     {
         if(Yii::$app->user->can('create-applicant')){
+            
+            if(!empty($id)){
+                $transaction = \Yii::$app->db->beginTransaction();
+                try {             
+
+                    $model                  = Applicant::find()->where(['id'=>$id])->one();
+                    $finalStatus            = $model->final_status;
+
+                    if($finalStatus==Applicant::FINAL_STATUS_NO){
+                        $finalStatus=Applicant::FINAL_STATUS_YES;
+                    }else{
+                        $finalStatus=Applicant::FINAL_STATUS_NO;
+                    }      
+
+                    $model->final_status    = $finalStatus;
+                    $model->save();
+                    $transaction->commit();
+                    Yii::$app->getSession()->setFlash('success', ['message' => Yii::t('app', 'Data '.'['.$model->record_number.'] '. $model->title.' '.strip_tags($model->getOneFinalStatus($model->final_status)).' Finalisasi')]);
+                }
+                catch (\Exception $e) {
+                    $transaction->rollBack();
+                    throw $e;
+                } 
+            }
+
             $searchModel = new ApplicantSearch;
             $dataProvider = $searchModel->search(Yii::$app->request->getQueryParams());
 
@@ -97,40 +122,7 @@ class ApplicantController extends Controller
             throw new ForbiddenHttpException;
         }          
     }    
-    
-    public function actionDoFinale($id){
-        if(Yii::$app->user->can('create-applicant')){
-            
-            $transaction = \Yii::$app->db->beginTransaction();
-            try {             
- 
-                $model                  = Applicant::find()->where(['id'=>$id])->one();
-                $finalStatus            = $model->final_status;
-                
-                if($finalStatus==Applicant::FINAL_STATUS_NO){
-                    $finalStatus=Applicant::FINAL_STATUS_YES;
-                }else{
-                    $finalStatus=Applicant::FINAL_STATUS_NO;
-                }      
-                
-                $model->final_status    = $finalStatus;
-                $model->save();
-                $transaction->commit();
-                Yii::$app->getSession()->setFlash('success', ['message' => Yii::t('app', 'Data '.'['.$model->record_number.'] '. $model->title.' '.strip_tags($model->getOneFinalStatus($model->final_status)).' Finalisasi')]);
-                return $this->redirect(['finalize']);                
-            }
-            catch (\Exception $e) {
-                $transaction->rollBack();
-                throw $e;
-            }             
-        }
-        else{
-            Yii::$app->getSession()->setFlash('danger', ['message' => Yii::t('app', Helper::getAccessDenied())]);
-            throw new ForbiddenHttpException;
-        }         
-    }    
-    
-    
+        
     public function actionApproval()
     {
         if(Yii::$app->user->can('create-applicant')){
@@ -168,7 +160,7 @@ class ApplicantController extends Controller
                 $model->approved_by     = Yii::$app->user->id;
                 $model->save();
                 $transaction->commit();
-                Yii::$app->getSession()->setFlash('success', ['message' => Yii::t('app', 'Data '.'['.$model->record_number.'] Status : '. strip_tags($model->getOneFinalStatus($model->approval_status)))]);
+                Yii::$app->getSession()->setFlash('success', ['message' => Yii::t('app', 'Data '.'['.$model->record_number.'] Status : '. strip_tags($model->getOneApprovalStatus($model->approval_status)))]);
                 return $this->redirect(['approval']);                
             }
             catch (\Exception $e) {
@@ -191,10 +183,10 @@ class ApplicantController extends Controller
                 $model->approval_status = Applicant::APPROVAL_STATUS_REJECT;
                 $model->approved_by     = Yii::$app->user->id;
                 $model->date_approval   = time();
-                $model->date_final      = time();
+                //$model->date_final      = time();
                 $model->save();
                 $transaction->commit();
-                Yii::$app->getSession()->setFlash('danger', ['message' => Yii::t('app', 'Data '.'['.$model->record_number.'] Status : '. strip_tags($model->getOneFinalStatus($model->approval_status)))]);
+                Yii::$app->getSession()->setFlash('danger', ['message' => Yii::t('app', 'Data '.'['.$model->record_number.'] Status : '. strip_tags($model->getOneApprovalStatus($model->approval_status)))]);
                 return $this->redirect(['approval']);                
             }
             catch (\Exception $e) {

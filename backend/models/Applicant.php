@@ -474,14 +474,14 @@ class Applicant extends BaseApplicant
             $returnValue = 'NULL';
 
             switch ($_module) {
-                case ($_module == self::FINAL_STATUS_NO):
+                case ($_module == self::FINAL_STATUS_NO): //1
                     $returnValue = '<span class="label label-danger">'.$arrayModule[$_module].'</span>';
                     break;
-                case ($_module == self::FINAL_STATUS_YES):
+                case ($_module == self::FINAL_STATUS_YES): //2
                     $returnValue = '<span class="label label-success">'.$arrayModule[$_module].'</span>';
                     break;
                 default:
-                    $returnValue = '<span class="label label-default">'.$arrayModule[$_module].'</span>';
+                    $returnValue = '<span class="label label-default">NA</span>';
             }
 
             return $returnValue;
@@ -507,19 +507,19 @@ class Applicant extends BaseApplicant
         {
             $arrayModule = self::getArrayApprovalStatus();
             $returnValue = 'NULL';
-
+            
             switch ($_module) {
-                case ($_module == self::APPROVAL_STATUS_UNCONFIRM):
+                case ($_module == self::APPROVAL_STATUS_UNCONFIRM)://1
                     $returnValue = '<span class="label label-warning">'.$arrayModule[$_module].'</span>';
                     break;
-                case ($_module == self::APPROVAL_STATUS_REJECT):
-                    $returnValue = '<span class="label label-danger">'.$arrayModule[$_module].'</span>';
-                    break;
-                case ($_module == self::APPROVAL_STATUS_APPROVE):
+                case ($_module == self::APPROVAL_STATUS_APPROVE)://2
                     $returnValue = '<span class="label label-success">'.$arrayModule[$_module].'</span>';
                     break;
+                case ($_module == self::APPROVAL_STATUS_REJECT): //3
+                    $returnValue = '<span class="label label-danger">'.$arrayModule[$_module].'</span>';
+                    break;
                 default:
-                    $returnValue = '<span class="label label-default">'.$arrayModule[$_module].'</span>';
+                    $returnValue = '<span class="label label-default">NA</span>';
             }
 
             return $returnValue;

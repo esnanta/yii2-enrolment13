@@ -316,7 +316,7 @@ $this->title = $model->record_number.' : Biodata '.$model->title;
             ],
             [
                 'group'=>true,
-                'label'=>'5: Deskripsi',
+                'label'=>'5: Tentang Saya',
                 'rowOptions'=>['class'=>'default']
             ],
 

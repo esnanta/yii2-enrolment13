@@ -91,7 +91,7 @@ $this->params['breadcrumbs'][] = $this->title;
                     $finalText      = ($model->final_status==Applicant::FINAL_STATUS_NO) ? 'Final':'Batal';
                     $finalButton    = ($model->final_status==Applicant::FINAL_STATUS_NO) ? 'btn btn-sm btn-success':'btn btn-sm btn-danger';
                     return Html::a($finalIcon,
-                            Yii::$app->urlManager->createUrl(['applicant/do-finale', 'id' => $model->id]),
+                            Yii::$app->urlManager->createUrl(['applicant/finalize', 'id' => $model->id]),
                             [
                                 'title' => Yii::t('yii', $finalText),
                                 'class'=> $finalButton,
@@ -106,7 +106,7 @@ $this->params['breadcrumbs'][] = $this->title;
                 'buttons' => [
                     'update' => function ($url, $model) {
                         return Html::a('<span class="glyphicon glyphicon-pencil"></span>',
-                            Yii::$app->urlManager->createUrl(['applicant/view', 'id' => $model->id, 'edit' => 't']),
+                            Yii::$app->urlManager->createUrl(['applicant/view', 'id' => $model->id, 'title'=>$model->title,'edit' => 't']),
                             [
                                 'title' => Yii::t('yii', 'Edit'),
                                 'class'=>'btn btn-sm btn-info',

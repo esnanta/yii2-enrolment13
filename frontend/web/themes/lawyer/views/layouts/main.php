@@ -4,9 +4,6 @@
 /* @var $content string */
 
 use yii\helpers\Html;
-use yii\widgets\Breadcrumbs;
-
-use kartik\widgets\AlertBlock;
 
 use backend\models\Office;
 use backend\models\Blog;
@@ -19,7 +16,7 @@ $keyword        = ThemeDetail::getByToken(Yii::$app->params['ContentToken_Keywor
 
 $logo1          = ThemeDetail::getByToken(Yii::$app->params['ContentToken_Logo1']);
 $logo1Url       = str_replace('frontend', 'backend', $logo1->getImageUrl());
-$logo1Image     = Html::img($logo1Url, ['style'=>'width:105px;height:40px'],['alt' => 'alt image']);
+$logo1Image     = Html::img($logo1Url, ['style'=>'width:200px;height:60px'],['alt' => 'alt image']);
 
 $office         = Office::findOne(1);
 $blogLatests    = Blog::find()->limit(3)
@@ -68,8 +65,7 @@ LawyerAsset::register($this);
                         <a href="#" class="js-go-to navbar-brand u-header__logo hidden-print"
                            data-type="static">
                             <?= str_replace('user/', '', Html::a($logo1Image, ['site/index'],
-                                    ['class' => 'u-header__logo-img u-header__logo-img--main', 'alt'=>'Logo'],
-                                    ['style' => 'height:100px;width:200px'])); ?>
+                                    ['class' => 'u-header__logo-img u-header__logo-img--main hidden-print', 'alt'=>'Logo'])); ?>
 
                         </a>
                         <!-- End Logo -->

@@ -1,6 +1,5 @@
 <?php
 
-use yii\helpers\Html;
 use kartik\detail\DetailView;
 use kartik\datecontrol\DateControl;
 use kartik\widgets\FileInput;
@@ -27,9 +26,9 @@ $this->params['breadcrumbs'][] = $this->title;
         ],
         'attributes' => [
             [
-                'attribute'=>'user_id', 
+                'attribute'=>'user_id',
                 'value'=>(!empty($model->user_id)) ? $model->user->email:'-',
-                'type'=>DetailView::INPUT_SELECT2, 
+                'type'=>DetailView::INPUT_SELECT2,
                 'options' => ['id' => 'user_id', 'prompt' => '', 'disabled'=>false],
                 'items' => $userList,
                 'widgetOptions'=>[
@@ -37,36 +36,36 @@ $this->params['breadcrumbs'][] = $this->title;
                     'data'=>$userList,
                 ],
                 //'valueColOptions'=>['style'=>'width:30%']
-            ],            
+            ],
             [
                 'attribute' => 'image',
                 'value' => ($model->getImageUrl()),
                 'format' => ['image',['width'=>'130','height'=>'150']],
 
-                'type'=>DetailView::INPUT_WIDGET, 
+                'type'=>DetailView::INPUT_WIDGET,
                 'widgetOptions'=>[
                     'class'=> FileInput::classname(),
-                ]           
-            ],      
+                ]
+            ],
             [
                 'group'=>true,
                 'label'=>'',
                 'rowOptions'=>['class'=>'default']
-            ],             
-            
+            ],
+
             [
                 'group'=>true,
                 'label'=>'Finalisasi',
                 'rowOptions'=>['class'=>'default']
-            ],               
-            
+            ],
+
             [
                 'columns' => [
                     [
-                        'attribute'=>'final_status', 
+                        'attribute'=>'final_status',
                         'format'=>'html',
                         'value'=>(!empty($model->final_status)) ? $model->getOneFinalStatus($model->final_status):'-',
-                        'type'=>DetailView::INPUT_SELECT2, 
+                        'type'=>DetailView::INPUT_SELECT2,
                         'options' => ['id' => 'final_status', 'prompt' => '', 'disabled'=>false],
                         'items' => $finalStatusList,
                         'widgetOptions'=>[
@@ -74,27 +73,27 @@ $this->params['breadcrumbs'][] = $this->title;
                             'data'=>$finalStatusList,
                         ],
                         'valueColOptions'=>['style'=>'width:30%']
-                    ],     
+                    ],
                     [
-                        'attribute'=>'date_final', 
+                        'attribute'=>'date_final',
                         'format'=>'date',
-                        'type'=>DetailView::INPUT_WIDGET,             
+                        'type'=>DetailView::INPUT_WIDGET,
                         'widgetOptions'=>[
                             'class'=>DateControl::classname(),
-                            'type'=>DateControl::FORMAT_DATE,  
-                        ], 
+                            'type'=>DateControl::FORMAT_DATE,
+                        ],
                         'valueColOptions'=>['style'=>'width:30%']
-                    ],                      
+                    ],
                 ],
-            ],             
-            
+            ],
+
             [
                 'columns' => [
                     [
-                        'attribute'=>'approval_status', 
+                        'attribute'=>'approval_status',
                         'format'=>'html',
                         'value'=>(!empty($model->approval_status)) ? $model->getOneApprovalStatus($model->approval_status):'-',
-                        'type'=>DetailView::INPUT_SELECT2, 
+                        'type'=>DetailView::INPUT_SELECT2,
                         'options' => ['id' => 'approval_status', 'prompt' => '', 'disabled'=>false],
                         'items' => $approvalStatusList,
                         'widgetOptions'=>[
@@ -102,81 +101,82 @@ $this->params['breadcrumbs'][] = $this->title;
                             'data'=>$approvalStatusList,
                         ],
                         'valueColOptions'=>['style'=>'width:30%']
-                    ],     
+                    ],
                     [
-                        'attribute'=>'date_approval', 
+                        'attribute'=>'date_approval',
                         'format'=>'date',
-                        'type'=>DetailView::INPUT_WIDGET,             
+                        'type'=>DetailView::INPUT_WIDGET,
                         'widgetOptions'=>[
                             'class'=>DateControl::classname(),
-                            'type'=>DateControl::FORMAT_DATE,  
-                        ], 
+                            'type'=>DateControl::FORMAT_DATE,
+                        ],
                         'valueColOptions'=>['style'=>'width:30%']
-                    ],                      
+                    ],
                 ],
-            ],             
-            
+            ],
+
             [
                 'group'=>true,
                 'label'=>'Biodata',
                 'rowOptions'=>['class'=>'default']
-            ],           
-            
+            ],
+
             [
                 'columns' => [
                     [
                         'attribute' => 'title',
-                        'type'=>DetailView::INPUT_TEXT, 
+                        'type'=>DetailView::INPUT_TEXT,
                         'valueColOptions'=>['style'=>'width:30%']
-                    ],    
+                    ],
                     [
                         'attribute' => 'nick_name',
-                        'type'=>DetailView::INPUT_TEXT, 
+                        'type'=>DetailView::INPUT_TEXT,
                         'valueColOptions'=>['style'=>'width:30%']
-                    ],                                              
+                    ],
                 ],
-            ],             
-            
+            ],
+
             [
                 'columns' => [
                     [
                         'attribute' => 'identity_number',
-                        'type'=>DetailView::INPUT_TEXT, 
+                        'type'=>DetailView::INPUT_TEXT,
                         'valueColOptions'=>['style'=>'width:30%']
-                    ],      
+                    ],
                     [
                         'attribute' => 'birth_certificate_number',
-                        'type'=>DetailView::INPUT_TEXT, 
+                        'type'=>DetailView::INPUT_TEXT,
                         'valueColOptions'=>['style'=>'width:30%']
-                    ],                     
+                    ],
                 ],
-            ],            
+            ],
 
             [
                 'columns' => [
                     [
                         'attribute' => 'birth_place',
-                        'type'=>DetailView::INPUT_TEXT, 
+                        'type'=>DetailView::INPUT_TEXT,
                         'valueColOptions'=>['style'=>'width:30%']
-                    ],     
+                    ],
                     [
-                        'attribute'=>'date_birth', 
+                        'attribute'=>'date_birth',
                         'format'=>'date',
-                        'type'=>DetailView::INPUT_WIDGET,             
+                        'type'=>DetailView::INPUT_WIDGET,
                         'widgetOptions'=>[
                             'class'=>DateControl::classname(),
-                            'type'=>DateControl::FORMAT_DATE,  
-                        ], 
+                            'type'=>DateControl::FORMAT_DATE,
+                        ],
                         'valueColOptions'=>['style'=>'width:30%']
-                    ],                                                             
+                    ],
                 ],
-            ],              
+            ],
             [
                 'columns' => [
                     [
-                        'attribute'=>'religion_id', 
+                        'attribute'=>'religion_id',
+                        'format'=>'html',
                         'value'=>(!empty($model->religion_id)) ? $model->religion->title:'-',
-                        'type'=>DetailView::INPUT_SELECT2, 
+                        'type'=>DetailView::INPUT_SELECT2,
                         'options' => ['id' => 'religion_id', 'prompt' => '', 'disabled'=>false],
                         'items' => $religionList,
                         'widgetOptions'=>[
@@ -184,11 +184,12 @@ $this->params['breadcrumbs'][] = $this->title;
                             'data'=>$religionList,
                         ],
                         'valueColOptions'=>['style'=>'width:30%']
-                    ],                 
+                    ],
                     [
-                        'attribute'=>'citizenship_status', 
+                        'attribute'=>'citizenship_status',
+                        'format'=>'html',
                         'value'=>(!empty($model->citizenship_status)) ? $model->getOneCitizenshipStatus($model->citizenship_status):'-',
-                        'type'=>DetailView::INPUT_SELECT2, 
+                        'type'=>DetailView::INPUT_SELECT2,
                         'options' => ['id' => 'citizenship_status', 'prompt' => '', 'disabled'=>false],
                         'items' => $citizenshipList,
                         'widgetOptions'=>[
@@ -198,14 +199,14 @@ $this->params['breadcrumbs'][] = $this->title;
                         'valueColOptions'=>['style'=>'width:30%']
                     ],
                 ],
-            ],             
+            ],
             [
                 'columns' => [
                     [
-                        'attribute'=>'gender_status', 
+                        'attribute'=>'gender_status',
                         'format'=>'html',
                         'value'=>(!empty($model->gender_status)) ? $model->getOneGenderStatus($model->gender_status):'-',
-                        'type'=>DetailView::INPUT_SELECT2, 
+                        'type'=>DetailView::INPUT_SELECT2,
                         'options' => ['id' => 'gender_status', 'prompt' => '', 'disabled'=>false],
                         'items' => $ganderList,
                         'widgetOptions'=>[
@@ -213,12 +214,12 @@ $this->params['breadcrumbs'][] = $this->title;
                             'data'=>$ganderList,
                         ],
                         'valueColOptions'=>['style'=>'width:30%']
-                    ],                    
+                    ],
                     [
-                        'attribute'=>'blood_type', 
+                        'attribute'=>'blood_type',
                         'format'=>'html',
                         'value'=>(!empty($model->blood_type)) ? $model->getOneBloodType($model->blood_type):'-',
-                        'type'=>DetailView::INPUT_SELECT2, 
+                        'type'=>DetailView::INPUT_SELECT2,
                         'options' => ['id' => 'blood_type', 'prompt' => '', 'disabled'=>false],
                         'items' => $bloodTypeList,
                         'widgetOptions'=>[
@@ -226,91 +227,91 @@ $this->params['breadcrumbs'][] = $this->title;
                             'data'=>$bloodTypeList,
                         ],
                         'valueColOptions'=>['style'=>'width:30%']
-                    ],      
+                    ],
                 ],
-            ],            
+            ],
 
             [
                 'columns' => [
                     [
                         'attribute' => 'height',
-                        'type'=>DetailView::INPUT_TEXT, 
+                        'type'=>DetailView::INPUT_TEXT,
                         'valueColOptions'=>['style'=>'width:30%']
-                    ],                     
+                    ],
                     [
                         'attribute' => 'weight',
-                        'type'=>DetailView::INPUT_TEXT, 
+                        'type'=>DetailView::INPUT_TEXT,
                         'valueColOptions'=>['style'=>'width:30%']
-                    ], 
+                    ],
                 ],
             ],
-            
+
             [
                 'group'=>true,
                 'label'=>'Alamat',
                 'rowOptions'=>['class'=>'default']
-            ],            
+            ],
             [
                 'columns' => [
                     [
                         'attribute' => 'address_street',
-                        'type'=>DetailView::INPUT_TEXT, 
+                        'type'=>DetailView::INPUT_TEXT,
                         'valueColOptions'=>['style'=>'width:30%']
-                    ],  
+                    ],
                     [
                         'attribute' => 'address_village',
-                        'type'=>DetailView::INPUT_TEXT, 
+                        'type'=>DetailView::INPUT_TEXT,
                         'valueColOptions'=>['style'=>'width:30%']
-                    ],                      
+                    ],
                 ],
-            ],             
+            ],
             [
                 'columns' => [
                     [
                         'attribute' => 'address_sub_district',
-                        'type'=>DetailView::INPUT_TEXT, 
+                        'type'=>DetailView::INPUT_TEXT,
                         'valueColOptions'=>['style'=>'width:30%']
-                    ],  
+                    ],
                     [
                         'attribute' => 'address_city',
-                        'type'=>DetailView::INPUT_TEXT, 
+                        'type'=>DetailView::INPUT_TEXT,
                         'valueColOptions'=>['style'=>'width:30%']
-                    ],                      
+                    ],
                 ],
-            ], 
+            ],
             [
                 'columns' => [
                     [
                         'attribute' => 'address_province',
-                        'type'=>DetailView::INPUT_TEXT, 
+                        'type'=>DetailView::INPUT_TEXT,
                         'valueColOptions'=>['style'=>'width:30%']
-                    ],  
+                    ],
                     [
                         'attribute' => 'phone_number',
-                        'type'=>DetailView::INPUT_TEXT, 
+                        'type'=>DetailView::INPUT_TEXT,
                         'valueColOptions'=>['style'=>'width:30%']
-                    ],                      
+                    ],
                 ],
-            ],       
-            
+            ],
+
             [
                 'group'=>true,
                 'label'=>'Keluarga',
                 'rowOptions'=>['class'=>'default']
-            ],  
-            
+            ],
+
             [
                 'columns' => [
                     [
                         'attribute' => 'birth_order',
-                        'type'=>DetailView::INPUT_TEXT, 
+                        'type'=>DetailView::INPUT_TEXT,
                         'valueColOptions'=>['style'=>'width:30%']
-                    ],            
+                    ],
                     [
-                        'attribute'=>'child_status', 
+                        'attribute'=>'child_status',
                         'format'=>'html',
                         'value'=>(!empty($model->child_status)) ? $model->getOneChildStatus($model->child_status):'-',
-                        'type'=>DetailView::INPUT_SELECT2, 
+                        'type'=>DetailView::INPUT_SELECT2,
                         'options' => ['id' => 'child_status', 'prompt' => '', 'disabled'=>false],
                         'items' => $childStatusList,
                         'widgetOptions'=>[
@@ -318,95 +319,95 @@ $this->params['breadcrumbs'][] = $this->title;
                             'data'=>$childStatusList,
                         ],
                         'valueColOptions'=>['style'=>'width:30%']
-                    ],                         
+                    ],
                 ],
             ],
             [
                 'columns' => [
                     [
                         'attribute' => 'number_of_sibling',
-                        'type'=>DetailView::INPUT_TEXT, 
+                        'type'=>DetailView::INPUT_TEXT,
                         'valueColOptions'=>['style'=>'width:30%']
-                    ],            
+                    ],
                     [
                         'attribute' => 'number_of_step_sibling',
-                        'type'=>DetailView::INPUT_TEXT, 
+                        'type'=>DetailView::INPUT_TEXT,
                         'valueColOptions'=>['style'=>'width:30%']
-                    ],                          
-                ],
-            ], 
-            
-            [
-                'columns' => [
-                    [
-                        'attribute' => 'number_of_dependent',
-                        'type'=>DetailView::INPUT_TEXT, 
-                        'valueColOptions'=>['style'=>'width:30%']
-                    ],                       
-                    [
-                        'attribute' => 'native_language',
-                        'type'=>DetailView::INPUT_TEXT, 
-                        'valueColOptions'=>['style'=>'width:30%']
-                    ],                                   
-                ],
-            ], 
-            
-            [
-                'group'=>true,
-                'label'=>'Lainnya',
-                'rowOptions'=>['class'=>'default']
-            ],    
-            [
-                'attribute' => 'hobby',
-                'type'=>DetailView::INPUT_TEXTAREA, 
-                //'valueColOptions'=>['style'=>'width:30%']
-            ],                     
-            [
-                'attribute' => 'illness',
-                'type'=>DetailView::INPUT_TEXTAREA, 
-                //'valueColOptions'=>['style'=>'width:30%']
-            ], 
-            [
-                'attribute' => 'disability',
-                'type'=>DetailView::INPUT_TEXTAREA, 
-                //'valueColOptions'=>['style'=>'width:30%']
-            ],             
-            [
-                'group'=>true,
-                'label'=>'Deskripsi',
-                'rowOptions'=>['class'=>'default']
-            ],   
-            
-            [
-                'columns' => [
-                    [
-                        'attribute' => 'description',
-                        'type'=>DetailView::INPUT_TEXTAREA, 
-                        //'valueColOptions'=>['style'=>'width:30%']
-                    ],                             
+                    ],
                 ],
             ],
-            
-            [
-                'group'=>true,
-                'label'=>'Sistem',
-                'rowOptions'=>['class'=>'default']
-            ],              
 
             [
                 'columns' => [
                     [
-                        'attribute'=>'created_at', 
-                        'format'=>'date',
-                        'type'=>DetailView::INPUT_HIDDEN,      
+                        'attribute' => 'number_of_dependent',
+                        'type'=>DetailView::INPUT_TEXT,
                         'valueColOptions'=>['style'=>'width:30%']
-                    ],  
+                    ],
                     [
-                        'attribute'=>'updated_at', 
-                        'format'=>'date',
-                        'type'=>DetailView::INPUT_HIDDEN, 
+                        'attribute' => 'native_language',
+                        'type'=>DetailView::INPUT_TEXT,
                         'valueColOptions'=>['style'=>'width:30%']
-                    ],                                
+                    ],
+                ],
+            ],
+
+            [
+                'group'=>true,
+                'label'=>'Lainnya',
+                'rowOptions'=>['class'=>'default']
+            ],
+            [
+                'attribute' => 'hobby',
+                'type'=>DetailView::INPUT_TEXTAREA,
+                //'valueColOptions'=>['style'=>'width:30%']
+            ],
+            [
+                'attribute' => 'illness',
+                'type'=>DetailView::INPUT_TEXTAREA,
+                //'valueColOptions'=>['style'=>'width:30%']
+            ],
+            [
+                'attribute' => 'disability',
+                'type'=>DetailView::INPUT_TEXTAREA,
+                //'valueColOptions'=>['style'=>'width:30%']
+            ],
+            [
+                'group'=>true,
+                'label'=>'Deskripsi',
+                'rowOptions'=>['class'=>'default']
+            ],
+
+            [
+                'columns' => [
+                    [
+                        'attribute' => 'description',
+                        'type'=>DetailView::INPUT_TEXTAREA,
+                        //'valueColOptions'=>['style'=>'width:30%']
+                    ],
+                ],
+            ],
+
+            [
+                'group'=>true,
+                'label'=>'Sistem',
+                'rowOptions'=>['class'=>'default']
+            ],
+
+            [
+                'columns' => [
+                    [
+                        'attribute'=>'created_at',
+                        'format'=>'date',
+                        'type'=>DetailView::INPUT_HIDDEN,
+                        'valueColOptions'=>['style'=>'width:30%']
+                    ],
+                    [
+                        'attribute'=>'updated_at',
+                        'format'=>'date',
+                        'type'=>DetailView::INPUT_HIDDEN,
+                        'valueColOptions'=>['style'=>'width:30%']
+                    ],
                 ],
             ],
             [
@@ -422,11 +423,11 @@ $this->params['breadcrumbs'][] = $this->title;
                         'value'=>($model->updated_by!=null) ? \backend\models\User::getName($model->updated_by):'',
                         'type'=>DetailView::INPUT_HIDDEN,
                         'valueColOptions'=>['style'=>'width:30%']
-                    ],                                
+                    ],
                 ],
-            ],            
-            
-            
+            ],
+
+
         ],
         'deleteOptions' => [
             'url' => ['delete', 'id' => $model->id],

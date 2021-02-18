@@ -149,7 +149,7 @@ class Applicant extends \yii\db\ActiveRecord
             'birth_place' => 'Birth Place',
             'date_birth' => 'Date Birth',
             'religion_id' => 'Religion ID',
-            'citizenship_status' => 'Citizenship ID',
+            'citizenship_status' => 'Citizenship Status',
             'address_street' => 'Address Street',
             'address_village' => 'Address Village',
             'address_sub_district' => 'Address Sub District',
