@@ -24,12 +24,11 @@ $this->title = Yii::t('user', 'Login');
 //$this->params['breadcrumbs'][] = $this->title;
 ?>
 
-<?= $this->render('/_alert', ['module' => Yii::$app->getModule('user')]) ?>
-
-
-
 <section class="g-bg-secondary">
     <div class="container g-pt-50 g-pb-20">
+        
+        <?= $this->render('/_alert', ['module' => Yii::$app->getModule('user')]) ?>
+
         <div class="row justify-content-between">
 
             <div class="col-md-6 col-lg-5 flex-md-unordered align-self-center g-mb-80">
@@ -61,7 +60,23 @@ $this->title = Yii::t('user', 'Login');
                             </div>
                         </div>
                         <!-- End Icon Blocks -->
-
+                        
+                        <!-- Icon Blocks -->
+                        <div class="media mb-4">
+                            <div class="d-flex mr-4">
+                                <span class="align-self-center u-icon-v1 u-icon-size--lg g-color-primary">
+                                    <i class="icon-real-estate-028 u-line-icon-pro"></i>
+                                </span>
+                            </div>
+                            <div class="media-body align-self-center">
+                                <p class="g-color-gray-dark-v5 mb-0">
+                                    Apabila belum diaktivasi, bisa  
+                                    konfirmasi dengan <?=Html::a(Yii::t('user', 'kirim ulang kode'), ['/user/registration/resend']);?>.
+                                </p>
+                            </div>
+                        </div>
+                        <!-- End Icon Blocks -->
+                        
                         <!-- Icon Blocks -->
                         <div class="media mb-4">
                             <div class="d-flex mr-4">
@@ -71,7 +86,7 @@ $this->title = Yii::t('user', 'Login');
                             </div>
                             <div class="media-body align-self-center">
                                 <p class="g-color-gray-dark-v5 mb-0">
-                                    Siapkan dokumen seperti Akte Kelahiran, Kartu Keluarga, dan
+                                    Jangan lupa siapkan dokumen Akte Kelahiran, Kartu Keluarga, dan
                                     raport sekolah.
                                 </p>
                             </div>

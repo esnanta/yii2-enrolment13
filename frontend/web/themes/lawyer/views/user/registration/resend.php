@@ -24,39 +24,10 @@ $this->title = Yii::t('user', 'Kirim ulang pesan konfirmasi');
 
 <section class="g-bg-secondary">
     <div class="container g-pt-50 g-pb-20">
+        
+        <?= $this->render('/_alert', ['module' => Yii::$app->getModule('user')]) ?>
+        
         <div class="row justify-content-between">
-            <div class="col-md-6 col-lg-5 flex-md-unordered align-self-center g-mb-80">
-                <div class="u-shadow-v21 g-bg-white rounded g-pa-50">
-                    <header class="text-center mb-4">
-                        <h2 class="h2 g-color-black g-font-weight-600">
-                            <?= Html::encode($this->title) ?>
-                        </h2>
-                    </header>
-
-                    <?php $form = ActiveForm::begin([
-                        'id' => 'resend-form',
-                        'enableAjaxValidation' => true,
-                        'enableClientValidation' => false,
-                        'validateOnBlur' => false,
-                        'validateOnType' => false,
-                        'validateOnChange' => false,
-                    ]) ?>
-                    
-                    <?= $form->field($model, 'email',
-                        ['inputOptions' => [
-                            'autofocus' => 'autofocus',
-                            'tabindex' => '1',
-                            'placeholder'=>'Email'
-                        ]]
-                    )->textInput(['class' => 'form-control g-color-black g-bg-white g-bg-white--focus g-brd-gray-light-v4 g-brd-primary--hover rounded g-py-15 g-px-15']);;
-                    ?>
-                    
-                    <?= Html::submitButton(Yii::t('user', 'Continue'), ['class' => 'btn btn-md btn-block u-btn-primary g-rounded-50 g-py-13']) ?><br>
-
-                <?php ActiveForm::end(); ?>                    
-                    
-                </div>
-            </div>
             <div class="col-md-6 flex-md-first  g-mb-80">
                 <div class="mb-5">
                     <h1 class="h3 g-font-weight-600 mb-3">Konfirmasi Email</h1>
@@ -91,7 +62,7 @@ $this->title = Yii::t('user', 'Kirim ulang pesan konfirmasi');
                             </div>
                             <div class="media-body align-self-center">
                                 <p class="g-color-gray-dark-v5 mb-0">
-                                    Periksa email konfirmasi di kotak pesan email pribadi anda. 
+                                    Periksa kode konfirmasi di kotak pesan email pribadi anda. 
                                 </p>
                             </div>
                         </div>
@@ -110,6 +81,39 @@ $this->title = Yii::t('user', 'Kirim ulang pesan konfirmasi');
                     </div>
                 </div>
             </div>
+            <div class="col-md-6 col-lg-5 flex-md-unordered align-self-center g-mb-80">
+                <div class="u-shadow-v21 g-bg-white rounded g-pa-50">
+                    <header class="text-center mb-4">
+                        <h2 class="h2 g-color-black g-font-weight-600">
+                            <?= Html::encode($this->title) ?>
+                        </h2>
+                    </header>
+
+                    <?php $form = ActiveForm::begin([
+                        'id' => 'resend-form',
+                        'enableAjaxValidation' => true,
+                        'enableClientValidation' => false,
+                        'validateOnBlur' => false,
+                        'validateOnType' => false,
+                        'validateOnChange' => false,
+                    ]) ?>
+                    
+                    <?= $form->field($model, 'email',
+                        ['inputOptions' => [
+                            //'autofocus' => 'autofocus',
+                            'tabindex' => '1',
+                            'placeholder'=>'Email'
+                        ]]
+                    )->textInput(['class' => 'form-control g-color-black g-bg-white g-bg-white--focus g-brd-gray-light-v4 g-brd-primary--hover rounded g-py-15 g-px-15']);;
+                    ?>
+                    
+                    <?= Html::submitButton(Yii::t('user', 'Continue'), ['class' => 'btn btn-md btn-block u-btn-primary g-rounded-50 g-py-13']) ?><br>
+
+                <?php ActiveForm::end(); ?>                    
+                    
+                </div>
+            </div>
+            
         </div>
     </div>
 </section>

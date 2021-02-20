@@ -67,6 +67,7 @@ return [
 //                'host' => 'mail.smanmba.sch.id', // your host, here using fake email server (https://mailtrap.io/). You can use gmail: 'host' => 'smtp.gmail.com'
 //                'username' => 'no-reply@smanmba.sch.id',
 //                'password' => 'noreply3a21',
+//                'port' => '587',
 //                'encryption' => 'tls',
 //            ],
 //        ],         

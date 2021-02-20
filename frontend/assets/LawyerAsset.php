@@ -39,9 +39,9 @@ class LawyerAsset extends AssetBundle {
         'vendor/malihu-scrollbar/jquery.mCustomScrollbar.min.css',
         
         //CSS Unify
-        'css/unify-core.css',
-        'css/unify-components.css',
-        'css/unify-globals.css',
+        //'css/unify-core.css',
+        //'css/unify-components.css',
+        //'css/unify-globals.css',
 
         //CSS Template
         'css/styles.op-lawyer.css',

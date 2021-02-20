@@ -2,12 +2,7 @@
 use yii\helpers\Html;
 use backend\models\Profile;
 
-$cache          = Yii::$app->cache;
-$cacheModel     = Yii::$app->params['Cache_Model'];
-
-$profile        = $cache->getOrSet($cacheModel.Yii::$app->user->id, function () {
-                            return Profile::find()->where(['user_id' => Yii::$app->user->id])->one();
-                });
+$profile        = Profile::find()->where(['user_id' => Yii::$app->user->id])->one();
                     
 $profileId      = (!empty($profile) ? $profile->user_id : '#' );  
 $profileName    = (!empty($profile) ? $profile->name : 'Guest' );
@@ -19,8 +14,9 @@ $profileImage   = (!empty($profile) ? $profile->getImageUrl() : '' );
 
 <header class="main-header">
     <?php 
-        $tmpHome       = Html::a('<span class="logo-mini">APP</span><span class="logo-lg"><i class="fa fa-home"></i> Home </span>', ['site/index'], ['class' => 'logo']);
-        $home       = str_replace('rbac/', '', $tmpHome)
+        $tmpHome    = Html::a('<span class="logo-mini">APP</span><span class="logo-lg"><i class="fa fa-home"></i> Home </span>', ['site/index'], ['class' => 'logo']);
+        $userhome   = str_replace('user/', '', $tmpHome);
+        $home       = str_replace('rbac/', '', $userhome);
     ?>
     
     <?= str_replace('admin/', '', $home) ?>

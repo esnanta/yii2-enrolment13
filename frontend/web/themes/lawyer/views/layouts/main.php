@@ -110,6 +110,10 @@ LawyerAsset::register($this);
                                                 echo Html::a('Dashboard', ['/backend/web/site/index'],
                                                         ['class' => 'nav-link p-0']);
                                             echo '</li>';
+                                            echo '<li class="nav-item g-mr-15--lg g-mb-7 g-mb-0--lg">';
+                                                echo Html::a('Manage Users', ['/user/admin/index'],
+                                                        ['class' => 'nav-link p-0']);
+                                            echo '</li>';
                                         }
                                         else{
                                             echo '<li class="nav-item g-mr-15--lg g-mb-7 g-mb-0--lg">';

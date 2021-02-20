@@ -50,6 +50,9 @@ $this->title = Yii::t('user', 'Recover your password');
 
 <section class="g-bg-secondary">
     <div class="container g-pt-50 g-pb-20">
+        
+        <?= $this->render('/_alert', ['module' => Yii::$app->getModule('user')]) ?>
+        
         <div class="row justify-content-between">
             <div class="col-md-6 flex-md-first  g-mb-80">
                 <div class="mb-5">

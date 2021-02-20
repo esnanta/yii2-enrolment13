@@ -19,7 +19,6 @@ use frontend\models\SignupForm;
 use frontend\models\ContactForm;
 
 use backend\models\Blog as Blog;
-use backend\models\Lookup as Lookup;
 use backend\models\Office as Office;
 use backend\models\Subscriber as Subscriber;
 
@@ -102,7 +101,7 @@ class SiteController extends Controller
             $tmpKeyword = strtr(Yii::$app->request->get('keyword'), array('%'=>'\%', '_'=>'\_', '\\'=>'\\\\'));
             $keyword = Yii::$app->formatter->asText($tmpKeyword);
 
-            $searchQuery = Blog::find()->where(['publish_status' => Lookup::getId(Yii::$app->params['LookupToken_Publish'])])->all();
+            $searchQuery = Blog::find()->where(['publish_status' => Blog::PUBLISH_STATUS_YES])->all();
             $searchQuery->andFilterWhere([
                 'or', ['like', 'title', $keyword], ['like', 'content', $keyword]
             ]);

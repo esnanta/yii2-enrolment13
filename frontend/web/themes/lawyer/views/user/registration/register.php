@@ -30,7 +30,74 @@ $dateDueFormatted   = Yii::$app->formatter->format($dateDue, 'date');
 
 <section class="g-bg-secondary">
     <div class="container g-pt-50 g-pb-20">
+        
+        <?= $this->render('/_alert', ['module' => Yii::$app->getModule('user')]) ?>
+        
         <div class="row justify-content-between">
+            <div class="col-md-6 col-lg-5 flex-md-unordered align-self-center g-mb-80">
+
+                <div class="mb-5">
+                    <h1 class="h3 g-font-weight-600 mb-3">
+                        Petunjuk Daftar Akun <br>
+                        Penerimaan Siswa Baru
+                    </h1>
+                    <p class="g-color-gray-dark-v5 g-font-size-12 text-uppercase">
+                        <?= "Sudah punya akun? " . Html::a(Yii::t('user', 'Login'), ['/user/security/login']) ?>
+                    </p>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-11 col-lg-9">
+                        <!-- Icon Blocks -->
+                        <div class="media mb-4">
+                            <div class="d-flex mr-4">
+                                <span class="align-self-center u-icon-v1 u-icon-size--lg g-color-primary">
+                                    <i class="icon-communication-025 u-line-icon-pro"></i>
+                                </span>
+                            </div>
+                            <div class="media-body align-self-center">
+                                <p class="g-color-gray-dark-v5 mb-0">
+                                    Isilah dengan email aktif. Link aktivasi akan dikirim 
+                                    ke alamat email yang anda daftarkan.
+                                </p>
+                            </div>
+                        </div>
+                        <!-- End Icon Blocks -->
+
+                        <!-- Icon Blocks -->
+                        <div class="media mb-4">
+                            <div class="d-flex mr-4">
+                                <span class="align-self-center u-icon-v1 u-icon-size--lg g-color-primary">
+                                    <i class="icon-education-007 u-line-icon-pro"></i>
+                                </span>
+                            </div>
+                            <div class="media-body align-self-center">
+                                <p class="g-color-gray-dark-v5 mb-0">
+                                    Periksa kotak surat email anda dan klik link yang 
+                                    dikirim untuk proses aktivasi akun.
+                                </p>
+                            </div>
+                        </div>
+                        <!-- End Icon Blocks -->
+                        
+                        <!-- Icon Blocks -->
+                        <div class="media mb-4">
+                            <div class="d-flex mr-4">
+                                <span class="align-self-center u-icon-v1 u-icon-size--lg g-color-primary">
+                                    <i class="icon-education-141 u-line-icon-pro"></i>
+                                </span>
+                            </div>
+                            <div class="media-body align-self-center">
+                                <p class="g-color-gray-dark-v5 mb-0">
+                                    Login hanya bisa dilakukan setelah melakukan aktivasi email.
+                                </p>
+                            </div>
+                        </div>
+                        <!-- End Icon Blocks -->
+
+                    </div>
+                </div>
+            </div>
             
             <div class="col-md-6 col-lg-5 flex-md-unordered align-self-center g-mb-10">
                 <div class="u-shadow-v21 g-bg-white rounded g-pa-50">
@@ -69,7 +136,7 @@ $dateDueFormatted   = Yii::$app->formatter->format($dateDue, 'date');
                         $form->field($model, 'email',
                                 [
                                     'inputOptions' => [
-                                        'autofocus' => 'autofocus',
+                                        //'autofocus' => 'autofocus',
                                         'tabindex' => '1',
                                         'placeholder' => 'Email'
                                     ]
@@ -114,71 +181,8 @@ $dateDueFormatted   = Yii::$app->formatter->format($dateDue, 'date');
 
                 </div>
             </div>
-            <div class="col-md-6 col-lg-5 flex-md-unordered align-self-center g-mb-80">
-
-                <div class="mb-5">
-                    <h1 class="h3 g-font-weight-600 mb-3">
-                        Petunjuk Daftar Akun <br>
-                        Penerimaan Siswa Baru
-                    </h1>
-                    <p class="g-color-gray-dark-v5 g-font-size-12 text-uppercase">
-                        <?= "Sudah punya akun? " . Html::a(Yii::t('user', 'Login'), ['/user/security/login']) ?>
-                    </p>
-                </div>
-
-                <div class="row">
-                    <div class="col-md-11 col-lg-9">
-                        <!-- Icon Blocks -->
-                        <div class="media mb-4">
-                            <div class="d-flex mr-4">
-                                <span class="align-self-center u-icon-v1 u-icon-size--lg g-color-primary">
-                                    <i class="icon-communication-025 u-line-icon-pro"></i>
-                                </span>
-                            </div>
-                            <div class="media-body align-self-center">
-                                <p class="g-color-gray-dark-v5 mb-0">
-                                    Isilah dengan email aktif. Link aktivasi akan dikirim 
-                                    ke alamat email yang didaftarkan.
-                                </p>
-                            </div>
-                        </div>
-                        <!-- End Icon Blocks -->
-
-                        <!-- Icon Blocks -->
-                        <div class="media mb-4">
-                            <div class="d-flex mr-4">
-                                <span class="align-self-center u-icon-v1 u-icon-size--lg g-color-primary">
-                                    <i class="icon-education-007 u-line-icon-pro"></i>
-                                </span>
-                            </div>
-                            <div class="media-body align-self-center">
-                                <p class="g-color-gray-dark-v5 mb-0">
-                                    Periksa kotak surat email anda dan klik link yang 
-                                    dikirim untuk proses aktivasi akun.
-                                </p>
-                            </div>
-                        </div>
-                        <!-- End Icon Blocks -->
-                        
-                        <!-- Icon Blocks -->
-                        <div class="media mb-4">
-                            <div class="d-flex mr-4">
-                                <span class="align-self-center u-icon-v1 u-icon-size--lg g-color-primary">
-                                    <i class="icon-education-141 u-line-icon-pro"></i>
-                                </span>
-                            </div>
-                            <div class="media-body align-self-center">
-                                <p class="g-color-gray-dark-v5 mb-0">
-                                    Login hanya bisa dilakukan setelah melakukan aktivasi email.
-                                </p>
-                            </div>
-                        </div>
-                        <!-- End Icon Blocks -->
-
-                    </div>
-                </div>
-            </div>
+            
         </div>
     </div>
 </section>
-<!-- End Login -->
+<!-- End register -->
