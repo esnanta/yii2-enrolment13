@@ -138,7 +138,8 @@ $this->title = Yii::$app->name;
                 </div>
 
                 <!-- LAYER NR. 5 -->
-                <div id="promoSliderLayer7" class="tp-caption NotGeneric-CallToAction rev-btn rs-parallaxlevel-0" style="z-index: 9; font-weight: bold; white-space: nowrap; outline: none; box-shadow: none; box-sizing: border-box; text-transform: uppercase; border-width: 2px;"
+                <div id="promoSliderLayer7" class="tp-caption NotGeneric-CallToAction rev-btn rs-parallaxlevel-0" 
+                     style="z-index: 9; font-weight: bold; white-space: nowrap; outline: none; box-shadow: none; box-sizing: border-box; text-transform: uppercase; border-width: 2px;"
                      data-x="['center','center','center','center']"
                      data-y="['middle','middle','middle','middle']"
                      data-hoffset="['0','0','0','0']"
@@ -156,11 +157,11 @@ $this->title = Yii::$app->name;
                      data-splitin="none"
                      data-splitout="none"
                      data-actions='[
-                     {"event":"click","action":"scrollbelow","offset":"0px"}
+                     {"event":"click","action":"scrollbelow","offset":"-60px"}
                      ]'
                      data-responsive_offset="on"
                      data-responsive="off">
-                    Tentang Puja Tv
+                    <?=$this->title;?>
                 </div>
             </li>
         </ul>
@@ -250,7 +251,7 @@ $this->title = Yii::$app->name;
                 </div>
 
                 <?= str_replace('<p>','<p class ="g-font-size-default g-mb-30">',$teamHeader->content);?>
-                <a class="btn btn-md text-uppercase u-btn-primary g-font-weight-700 g-font-size-12 g-font-secondary g-brd-none rounded-0 g-py-10 g-px-25" href="#">Contact us</a>
+                <!--<a class="btn btn-md text-uppercase u-btn-primary g-font-weight-700 g-font-size-12 g-font-secondary g-brd-none rounded-0 g-py-10 g-px-25" href="#">Contact us</a>-->
             </div>
 
             <div class="col-lg-9">
@@ -263,7 +264,9 @@ $this->title = Yii::$app->name;
                             <!-- End Figure Image -->
 
                             <!-- Figure Info -->
-                            <em class="d-block text-uppercase g-font-size-11 g-font-weight-700 g-font-style-normal g-color-primary g-mb-10">Sales</em>
+                            <em class="d-block text-uppercase g-font-size-11 g-font-weight-700 g-font-style-normal g-color-primary g-mb-10">
+                                <?=$teamProfile1->description?>
+                            </em>
                             <h4 class="text-uppercase g-font-weight-800 g-font-size-18 g-mb-10">
                                 <?=$teamProfile1->title;?>
                             </h4>
@@ -291,7 +294,9 @@ $this->title = Yii::$app->name;
                             <!-- End Figure Image -->
 
                             <!-- Figure Info -->
-                            <em class="d-block text-uppercase g-font-size-11 g-font-weight-700 g-font-style-normal g-color-primary g-mb-10">Sales</em>
+                            <em class="d-block text-uppercase g-font-size-11 g-font-weight-700 g-font-style-normal g-color-primary g-mb-10">
+                                <?=$teamProfile2->description?>
+                            </em>
                             <h4 class="text-uppercase g-font-weight-800 g-font-size-18 g-mb-10"><?=$teamProfile2->title;?></h4>
                             <!-- End Info -->
 
@@ -316,7 +321,9 @@ $this->title = Yii::$app->name;
                             <!-- End Figure Image -->
 
                             <!-- Figure Info -->
-                            <em class="d-block text-uppercase g-font-size-11 g-font-weight-700 g-font-style-normal g-color-primary g-mb-10">Teknisi</em>
+                            <em class="d-block text-uppercase g-font-size-11 g-font-weight-700 g-font-style-normal g-color-primary g-mb-10">
+                                <?=$teamProfile3->description?>
+                            </em>
                             <h4 class="text-uppercase g-font-weight-800 g-font-size-18 g-mb-10"><?=$teamProfile3->title;?></h4>
                             <!-- End Info -->
 
@@ -339,6 +346,7 @@ $this->title = Yii::$app->name;
 </section>
 <!-- End Section Content -->
 
+<hr>
 
 <section id="about" class="container-fluid g-color-white">
     <!-- Footer -->
@@ -404,10 +412,7 @@ $this->title = Yii::$app->name;
                                     </span>
                                 </div>
                                 <p class="g-font-size-default g-mb-20">
-                                    <a class="g-color-white-opacity-0_8 g-color-white--hover"
-                                       href="mailto:info@htmlstream.com"><?php echo $office->email; ?></a>
-
-                                    <a href="#"><?php echo $office->web; ?></a>
+                                    <a href="<?=$office->web;?>"><?= $office->web; ?></a>
                                 </p>
                             </div>
                             <!-- End Email and Website -->
@@ -427,7 +432,7 @@ $this->title = Yii::$app->name;
                                     </span>
                                 </div>
                                 <p class="g-font-size-default g-mb-20">
-                                    Syahrul Hamdi, S. Pd
+                                    Syahrul Hamdi, S. Pd (0853 5883 6836)
                                 </p>
                             </div>  
                             

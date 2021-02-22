@@ -24,7 +24,9 @@ $model->username = 'dummy';
 
 $dateToday          = time();
 $dateDue            = strtotime(Yii::$app->params['Register_Date_Due']);
+$dateStart          = strtotime(Yii::$app->params['Register_Date_Start']);
 $dateDueFormatted   = Yii::$app->formatter->format($dateDue, 'date');
+$dateStartFormatted = Yii::$app->formatter->format($dateStart, 'date');
 
 ?>
 
@@ -118,6 +120,14 @@ $dateDueFormatted   = Yii::$app->formatter->format($dateDue, 'date');
                             </p>
                         </div>
 
+                    <?php } else if($dateToday < $dateStart) { ?>
+                        <div class="mb-5">
+                            <h1 class="h3 g-font-weight-600 mb-3">Mohon Maaf</h1>
+                            <p class="g-color-gray-dark-v5 g-font-size-12 text-uppercase">
+                                Pendaftaran belum dibuka. Mohon Bersabar.
+                                <!--dibuka tanggal : <?php //$dateStartFormatted; ?> -->
+                            </p>
+                        </div>
                     <?php } else { ?>
 
                         <?php

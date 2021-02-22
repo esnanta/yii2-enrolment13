@@ -210,7 +210,7 @@ $buttonLabel    = ($finalStatus == Applicant::FINAL_STATUS_YES) ? 'green' :'yell
                                         $newTitle       = str_replace(' ', '+', $documentModel->title);
                                         $activeDocument = (stripos($url, $newTitle)) ? 'active':'';                                    
                                 ?>
-                                    <?= Html::a('<i class="fa fa-angle-right "></i> ('.$documentModel->quantity.') '.$documentModel->title, 
+                                    <?= Html::a('<i class="fa fa-angle-right "></i> '.$documentModel->title, 
                                             ['applicant/document','id'=>$documentModel->id,'title'=>$documentModel->title],
                                             ['class'=>'list-group-item list-group-item-action justify-content-between '.$activeDocument]);?>
                                 <?php

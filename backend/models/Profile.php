@@ -35,7 +35,7 @@ class Profile extends \backend\models\base\Profile
         return [
             
             //TAMBAHAN
-            [['image'], 'file', 'extensions'=>'jpg, gif, png','maxSize' => (100 * 1024), 'tooBig' => 'Limit is 100KB'],                        
+            [['image'], 'file', 'extensions'=>'jpg, gif, png, jpeg','maxSize' => (100 * 1024), 'tooBig' => 'Limit is 100KB'],                        
             
             [['bio'], 'string'],
             [['name', 'public_email', 'gravatar_email', 'location', 'website'], 'string', 'max' => 255],
@@ -56,7 +56,7 @@ class Profile extends \backend\models\base\Profile
         if (!is_dir($directory)) {
             FileHelper::createDirectory($directory, $mode = 0777);      
         }
-        return isset($this->file_name) ? $directory.'/'. $this->file_name : '';
+        return (!empty($this->file_name)) ? $directory.'/'. $this->file_name : '';
     }   
     
     /**

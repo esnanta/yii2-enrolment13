@@ -11,6 +11,7 @@ use kartik\widgets\FileInput;
 $this->title = 'Data Dokumen '.$model->applicant->title;
 //$this->params['breadcrumbs'][] = ['label' => 'Applicant Documents', 'url' => ['index']];
 //$this->params['breadcrumbs'][] = $this->title;
+$editText = ($editMode==true) ? '<strong class="hidden-print">Edit</strong>':'Finalisasi '.Yii::$app->formatter->format($model->applicant->date_final, 'datetime');
 ?>
 <div class="applicant-document-view">
 
@@ -23,7 +24,7 @@ $this->title = 'Data Dokumen '.$model->applicant->title;
             'heading' => '<span style="color:white">'.$this->title.'</span>',
             'type' => DetailView::TYPE_DANGER,
         ],
-        'buttons1' => '<strong>Edit</strong>'.'{update}',
+        'buttons1' => $editText.'{update}',
         'attributes' => [  
 
             [
@@ -49,20 +50,7 @@ $this->title = 'Data Dokumen '.$model->applicant->title;
                                         :'-',
                         'type'=>DetailView::INPUT_HIDDEN,
                         'valueColOptions'=>['style'=>'width:30%']
-                    ],
-                    
-//                    [
-//                        'attribute'=>'document_status', 
-//                        'format'=>'html',
-//                        'value'=>(!empty($model->document_status)) ? $model->getOneModule($model->document_status):'-',
-//                        'type'=>DetailView::INPUT_DROPDOWN_LIST, 
-//                        'options' => ['id' => 'document_status', 'prompt' => '', 'disabled'=>true],
-//                        'items' => $documentStatusList,
-//                        'widgetOptions'=>[
-//                            'data'=>$documentStatusList,
-//                        ],
-//                        'valueColOptions'=>['style'=>'width:30%']
-//                    ],                  
+                    ],                
                 ],
             ],            
             [
@@ -72,11 +60,17 @@ $this->title = 'Data Dokumen '.$model->applicant->title;
                         'type'=>DetailView::INPUT_TEXT, 
                         'options' => ['disabled'=>true],
                         'valueColOptions'=>['style'=>'width:30%']
-                    ],                      
+                    ],       
                     [
-                        'attribute' => 'description',
-                        'type'=>DetailView::INPUT_TEXT, 
-                        'options' => ['disabled'=>true],
+                        'attribute'=>'document_status', 
+                        'format'=>'html',
+                        'value'=>(!empty($model->document_status)) ? $model->getOneModule($model->document_status):'-',
+                        'type'=>DetailView::INPUT_DROPDOWN_LIST, 
+                        'options' => ['id' => 'document_status', 'prompt' => '', 'disabled'=>true],
+                        'items' => $documentStatusList,
+                        'widgetOptions'=>[
+                            'data'=>$documentStatusList,
+                        ],
                         'valueColOptions'=>['style'=>'width:30%']
                     ],                             
                 ],
@@ -95,7 +89,7 @@ $this->title = 'Data Dokumen '.$model->applicant->title;
         'deleteOptions' => [
             'url' => ['delete', 'id' => $model->id],
         ],
-        'enableEditMode' => true,
+        'enableEditMode' => $editMode,
     ]) ?>
 
 </div>

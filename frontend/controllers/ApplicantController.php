@@ -506,7 +506,7 @@ class ApplicantController extends Controller
                     }
                     $transaction->commit();
 
-                    Yii::$app->getSession()->setFlash('success', ['message' => Yii::t('app', 'Data berhasil disimpan.')]);
+                    //Yii::$app->getSession()->setFlash('success', ['message' => Yii::t('app', 'Data berhasil disimpan.')]);
                     return $this->redirect(['applicant/semester', 'id' => $semester->id,'title'=>$semester->title]);
                 }
                 catch (\Exception $e) {
@@ -546,6 +546,7 @@ class ApplicantController extends Controller
             $model                  = ApplicantDocument::find()->where(['document_id'=>$id, 'applicant_id'=>$applicant->id])->one();
             $documentList           = ArrayHelper::map(Document::find()->asArray()->all(), 'id','title');
             $documentStatusList     = ApplicantDocument::getArrayModule();
+            $editMode               = ($applicant->final_status == Applicant::FINAL_STATUS_YES) ? false : true;  
             
             $checkApplicantDocument = ApplicantDocument::find()
                 ->where(['applicant_id'=>$applicant->id])->all();
@@ -601,7 +602,8 @@ class ApplicantController extends Controller
                     'model' => $model,
                     'applicant' => $applicant,
                     'documentList' => $documentList,
-                    'documentStatusList' => $documentStatusList
+                    'documentStatusList' => $documentStatusList,
+                    'editMode'=>$editMode,
                 ]);
             }
             
@@ -671,8 +673,8 @@ class ApplicantController extends Controller
 
     public function actionPrintDocument($title=null){
         
-        $logoLeft               = ThemeDetail::getByToken(Yii::$app->params['ContentToken_Logo1']);
-        $logoRight              = ThemeDetail::getByToken(Yii::$app->params['ContentToken_Logo2']);
+        $logoLeft               = ThemeDetail::getByToken(Yii::$app->params['ContentToken_LogoReport1']);
+        $logoRight              = ThemeDetail::getByToken(Yii::$app->params['ContentToken_LogoReport2']);
 
         $applicant              = $this->findModelByUser(Yii::$app->user->identity->id);
         $applicantAlmamater     = ApplicantAlmamater::find()->where(['applicant_id'=>$applicant->id])->one();
@@ -745,8 +747,8 @@ class ApplicantController extends Controller
     public function actionPrintCard($title=null){
 
         //CACHE CONTENT
-        $logoLeft           = ThemeDetail::getByToken(Yii::$app->params['ContentToken_Logo1']);
-        $logoRight          = ThemeDetail::getByToken(Yii::$app->params['ContentToken_Logo2']);
+        $logoLeft           = ThemeDetail::getByToken(Yii::$app->params['ContentToken_LogoReport1']);
+        $logoRight          = ThemeDetail::getByToken(Yii::$app->params['ContentToken_LogoReport2']);
         //$keteranganKartu    = ThemeDetail::find()->where(['token'=>Yii::$app->params['Home8_Keterangan_Kartu']])->one();
                                    
                         

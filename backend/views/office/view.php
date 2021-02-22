@@ -26,17 +26,11 @@ $this->params['breadcrumbs'][] = $this->title;
         ],
         'attributes' => [
             [
-                'columns' => [
-                    [
-                        'attribute'=>'title', 
-                        'valueColOptions'=>['style'=>'width:30%']
-                    ],                              
-                    [
-                        'attribute'=>'token', 
-                        'valueColOptions'=>['style'=>'width:30%']
-                    ],    
-                ],
-            ],              
+
+                'attribute'=>'title', 
+
+                'valueColOptions'=>['class'=>'pull-left','style'=>'width:38%']
+            ],     
             [
                 'columns' => [
                     [
@@ -64,16 +58,25 @@ $this->params['breadcrumbs'][] = $this->title;
             [
                 'columns' => [
                     [
-                        'attribute'=>'address', 
-                        'type'=>DetailView::INPUT_TEXTAREA,  
+                        'attribute'=>'google_plus', 
                         'valueColOptions'=>['style'=>'width:30%']
-                    ],     
+                    ],                              
                     [
-                        'attribute'=>'description', 
-                        'type'=>DetailView::INPUT_TEXTAREA,  
+                        'attribute'=>'facebook', 
                         'valueColOptions'=>['style'=>'width:30%']
-                    ],                          
-   
+                    ],    
+                ],
+            ], 
+            [
+                'columns' => [
+                    [
+                        'attribute'=>'instagram', 
+                        'valueColOptions'=>['style'=>'width:30%']
+                    ],                              
+                    [
+                        'attribute'=>'twitter', 
+                        'valueColOptions'=>['style'=>'width:30%']
+                    ],    
                 ],
             ], 
             [
@@ -88,7 +91,21 @@ $this->params['breadcrumbs'][] = $this->title;
                     ],    
                 ],
             ], 
-
+            [
+                'columns' => [
+                    [
+                        'attribute'=>'address', 
+                        'type'=>DetailView::INPUT_TEXTAREA,  
+                        'valueColOptions'=>['style'=>'width:30%']
+                    ],     
+                    [
+                        'attribute'=>'description', 
+                        'type'=>DetailView::INPUT_TEXTAREA,  
+                        'valueColOptions'=>['style'=>'width:30%']
+                    ],                          
+   
+                ],
+            ], 
             [
                 'group'=>true,
                 'rowOptions'=>['class'=>'default']

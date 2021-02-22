@@ -24,7 +24,7 @@ class Office extends BaseOffice
             [['description'], 'string'],
             [['created_at', 'updated_at', 'created_by', 'updated_by', 'is_deleted', 'deleted_at', 'deleted_by', 'verlock'], 'integer'],
             [['token'], 'string', 'max' => 5],
-            [['title', 'phone_number', 'fax_number', 'email', 'web', 'address', 'latitude', 'longitude', 'latitude_from', 'longitude_from', 'google_plus', 'instagram', 'twitter', 'facebook'], 'string', 'max' => 100],
+            [['title', 'phone_number', 'fax_number', 'email', 'web', 'address', 'latitude', 'longitude', 'google_plus', 'instagram', 'twitter', 'facebook'], 'string', 'max' => 100],
             [['verlock', 'is_deleted'], 'default', 'value' => '0'],
             [['verlock'], 'mootensai\components\OptimisticLockValidator']
         ]);

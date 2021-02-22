@@ -10,6 +10,7 @@ use kartik\datecontrol\DateControl;
 $this->title = $model->applicant->record_number.' : '.strip_tags($model->getOneModule($model->family_type)).' '.$model->applicant->title;
 //$this->params['breadcrumbs'][] = ['label' => 'Applicant Families', 'url' => ['index']];
 //$this->params['breadcrumbs'][] = $this->title;
+$editText = ($editMode==true) ? '<strong class="hidden-print">Edit</strong>':'Finalisasi '.Yii::$app->formatter->format($model->applicant->date_final, 'datetime');
 ?>
 <div class="applicant-family-view">
     <?= DetailView::widget([
@@ -21,7 +22,7 @@ $this->title = $model->applicant->record_number.' : '.strip_tags($model->getOneM
             'heading'   => '<span style="color:white">'.$this->title.'</span>',
             'type'      => DetailView::TYPE_DANGER,
         ],
-        'buttons1' => '<strong>Edit</strong>'.'{update}',
+        'buttons1' => $editText.'{update}',
         'attributes' => [
             
             
@@ -204,11 +205,11 @@ $this->title = $model->applicant->record_number.' : '.strip_tags($model->getOneM
                         'type'=>DetailView::INPUT_TEXT, 
                         //'valueColOptions'=>['style'=>'width:30%']
                     ],                     
-                    [
-                        'attribute' => 'description',
-                        'type'=>DetailView::INPUT_TEXTAREA, 
-                        //'valueColOptions'=>['style'=>'width:30%']
-                    ],  
+//                    [
+//                        'attribute' => 'description',
+//                        'type'=>DetailView::INPUT_TEXTAREA, 
+//                        //'valueColOptions'=>['style'=>'width:30%']
+//                    ],  
         ],
         'deleteOptions' => [
             'url' => ['delete', 'id' => $model->id],

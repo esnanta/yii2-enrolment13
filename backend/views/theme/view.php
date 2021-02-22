@@ -3,7 +3,6 @@
 use yii\helpers\Html;
 use yii\widgets\Pjax;
 use kartik\detail\DetailView;
-use kartik\datecontrol\DateControl;
 use kartik\grid\GridView;
 
 /**
@@ -28,12 +27,12 @@ $create = Html::a('<i class="glyphicon glyphicon-plus"></i>', ['create'], ['clas
             'type' => DetailView::TYPE_INFO,
         ],
         'attributes' => [
-            
+
             'title',
             [
-                'attribute'=>'description', 
-                'type'=>DetailView::INPUT_TEXTAREA,                    
-            ],  
+                'attribute'=>'description',
+                'type'=>DetailView::INPUT_TEXTAREA,
+            ],
         ],
         'deleteOptions' => [
             'url' => ['delete', 'id' => $model->id],
@@ -48,19 +47,26 @@ $create = Html::a('<i class="glyphicon glyphicon-plus"></i>', ['create'], ['clas
         'dataProvider' => $providerThemeDetail,
         'columns' => [
             ['class' => 'yii\grid\SerialColumn'],
-            
+
             'token',
             'title',
-            'description:ntext',                         
             [
-                'header'=>'Image', 
+                'attribute' => 'content',
+                'format'=>'html',
+                'value' => function($model){
+                    return $model->content;
+                },
+            ],
+            'description:ntext',
+            [
+                'header'=>'Image',
                 'format' => ['image',['width'=>'100','height'=>'60']],
                 'vAlign'=>'middle',
                 'width'=>'80px',
-                'value'=>function ($model, $key, $index, $widget) { 
+                'value'=>function ($model, $key, $index, $widget) {
                     return $model->getImageUrl();
                 },
-            ],   
+            ],
 
             [
                 'class' => 'common\widgets\ActionColumn',
@@ -73,7 +79,7 @@ $create = Html::a('<i class="glyphicon glyphicon-plus"></i>', ['create'], ['clas
                             ['title' => Yii::t('yii', 'View'),
                                 'class'=>'btn btn-sm btn-primary',]
                         );
-                    },                        
+                    },
                     'update' => function ($url, $model) {
                         return Html::a('<span class="glyphicon glyphicon-pencil"></span>',
                             Yii::$app->urlManager->createUrl(['theme-detail/view', 'id' => $model->id, 'edit' => 't']),
@@ -82,9 +88,9 @@ $create = Html::a('<i class="glyphicon glyphicon-plus"></i>', ['create'], ['clas
                         );
                     }
                 ],
-                
+
             ],
-            
+
         ],
         'responsive' => true,
         'hover' => true,

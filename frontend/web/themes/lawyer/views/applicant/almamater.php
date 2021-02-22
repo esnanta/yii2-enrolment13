@@ -2,15 +2,16 @@
 
 use kartik\detail\DetailView;
 use kartik\datecontrol\DateControl;
-use yii\helpers\Html;
+
 /**
  * @var yii\web\View $this
  * @var backend\models\ApplicantAlmamater $model
  */
 
-$this->title = $model->applicant->record_number.' : Almamater '.$model->applicant->title;
+$this->title = $model->applicant->record_number.' : Asal Sekolah '.$model->applicant->title;
 //$this->params['breadcrumbs'][] = ['label' => 'Applicant Almamaters', 'url' => ['index']];
 //$this->params['breadcrumbs'][] = $this->title;
+$editText = ($editMode==true) ? '<strong class="hidden-print">Edit</strong>':'Finalisasi '.Yii::$app->formatter->format($model->applicant->date_final, 'datetime');
 ?>
 <div class="applicant-almamater-view">
 
@@ -23,7 +24,7 @@ $this->title = $model->applicant->record_number.' : Almamater '.$model->applican
             'heading' => '<span style="color:white">'.$this->title.'</span>',
             'type' => DetailView::TYPE_DANGER,
         ],
-        'buttons1' => '<strong>Edit</strong>'.'{update}',
+        'buttons1' => $editText.'{update}',
         'attributes' => [
             
             [

@@ -1,7 +1,6 @@
 <?php
 use yii\helpers\Html;
 use kartik\detail\DetailView;
-use bajadev\ckeditor\CKEditor;
 use kartik\widgets\FileInput;
 /**
  * @var yii\web\View $this
@@ -13,8 +12,11 @@ $this->params['breadcrumbs'][] = ['label' => 'ThemeDetails', 'url' => ['theme/vi
 $this->params['breadcrumbs'][] = $this->title;
 
 $create = Html::a('<i class="glyphicon glyphicon-plus"></i>', ['create'], ['class' => 'pull-right detail-button','style'=>'padding:0 5px']);
-$editWithHtml = Html::a('<i class="fa fa-html5"></i>', ['update','id'=>$model->id,'editor'=>true], ['class' => 'pull-right detail-button','style'=>'padding:0 5px']);
-$stripTags = Html::a('Remove Tags', ['strip-tags','id'=>$model->id], ['class' => 'pull-right detail-button label-warning','style'=>'padding:0 5px']);
+$editWithHtml = Html::a('<i class="fa fa-html5"></i>', ['update','id'=>$model->id,'editor'=>true], [
+    'class' => 'pull-right detail-button',
+    'style'=>'padding:0 5px','data-toogle'=>'tooltip','title'=>'Update with editor'
+]);
+$stripTagsButton = Html::a('Remove Tags', ['strip-tags','id'=>$model->id], ['class' => 'pull-right detail-button label-warning','style'=>'padding:0 5px']);
 ?>
 <div class="theme-detail-view">
 
@@ -46,28 +48,28 @@ $stripTags = Html::a('Remove Tags', ['strip-tags','id'=>$model->id], ['class' =>
             ],            
             'title',
             'token',
-//            [
-//                'attribute'=>'content',
-//                'format'=>'html',
-//                'type'=>DetailView::INPUT_TEXTAREA,
-//            ],
-             [
-                 'attribute'=>'content',
-                 'format'=>'html',
-                 //'value'=>htmlspecialchars($model->content).$stripTags,
-                 'value'=>$model->content.$stripTags,
-                 'type'=>DetailView::INPUT_WIDGET,
-                 'widgetOptions'=>[
-                     'class'=> CKEditor::className(),
-                     'editorOptions' => [
-                         'preset' => 'full', // basic, standard, full
-                         'inline' => false,
-                         'filebrowserBrowseUrl' => 'browse-images',
-                         'filebrowserUploadUrl' => 'upload-images',
-                         'extraPlugins' => 'imageuploader',
-                     ],
-                 ],
-             ],
+            [
+                'attribute'=>'content',
+                'format'=>'html',
+                'type'=>DetailView::INPUT_TEXTAREA,
+            ],
+//             [
+//                 'attribute'=>'content',
+//                 'format'=>'html',
+//                 'value'=>htmlspecialchars($model->content).$stripTagsButton,
+//                 'value'=>$model->content.$stripTagsButton,
+//                 'type'=>DetailView::INPUT_WIDGET,
+//                 'widgetOptions'=>[
+//                     'class'=> CKEditor::className(),
+//                     'editorOptions' => [
+//                         'preset' => 'full', // basic, standard, full
+//                         'inline' => false,
+//                         'filebrowserBrowseUrl' => 'browse-images',
+//                         'filebrowserUploadUrl' => 'upload-images',
+//                         'extraPlugins' => 'imageuploader',
+//                     ],
+//                 ],
+//             ],
             [
                 'attribute' => 'image',
                 'value' => ($model->getImageUrl()),

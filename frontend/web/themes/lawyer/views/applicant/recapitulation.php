@@ -42,7 +42,7 @@ $this->title = 'Applicant Grades';
                 'vAlign'=>'middle',
                 //'width'=>'180px',
                 'value'=>function ($model, $key, $index, $widget) { 
-                    return ($model->semester_id!=null) ? Html::a($model->semester->title, ['/applicant/update-grade','id'=>$model->semester_id]) :'';
+                    return ($model->semester_id!=null) ? Html::a($model->semester->title, ['/applicant/semester','id'=>$model->semester_id,'title'=>$model->title]) :'';
                 },
                 'filterType'=>GridView::FILTER_SELECT2,
                 'filter'=>$semesterList, 
@@ -67,9 +67,9 @@ $this->title = 'Applicant Grades';
         'floatHeader' => true,
 
         'panel' => [
-            'heading' => '<h3 class="panel-title"><i class="glyphicon glyphicon-user"></i> ['.$applicant->record_number.'] '.$applicant->title.' </h3>',
-            'type' => 'info',
-            'before' => '<h3>Rata-rata : <span class="label label-success" style="font-size:16pt">'.$applicant->sumAverage().'</span></h3>',          
+            'heading' => '<h3 class="panel-title"><i class="glyphicon glyphicon-user"></i> <span style="color:white">['.$applicant->record_number.']</span> '.$applicant->title.' </h3>',
+            'type' => GridView::TYPE_DANGER,
+            'before' => '<h3>Rata-rata : <span class="label label-primary" style="font-size:16pt">'.$applicant->sumAverage().'</span></h3>',          
             //'after' => Html::a('<i class="glyphicon glyphicon-repeat"></i> Reset List', ['index'], ['class' => 'btn btn-info']),
             'showFooter' => false
         ],

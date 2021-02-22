@@ -10,6 +10,7 @@ use kartik\date\DatePicker;
 $this->title = $model->record_number.' : Biodata '.$model->title;
 //$this->params['breadcrumbs'][] = ['label' => 'Applicants', 'url' => ['index']];
 //$this->params['breadcrumbs'][] = $this->title;
+$editText = ($editMode==true) ? '<strong class="hidden-print">Edit</strong>':'Finalisasi '.Yii::$app->formatter->format($model->date_final, 'datetime');
 ?>
 <div class="applicant-view">
 
@@ -22,7 +23,7 @@ $this->title = $model->record_number.' : Biodata '.$model->title;
             'heading' => '<span style="color:white">'.$this->title.'</span>',
             'type' => DetailView::TYPE_DANGER,
         ],
-        'buttons1' => '<strong>Edit</strong>'.'{update}',
+        'buttons1' => $editText.'{update}',
         'attributes' => [
 
             [
@@ -316,7 +317,7 @@ $this->title = $model->record_number.' : Biodata '.$model->title;
             ],
             [
                 'group'=>true,
-                'label'=>'5: Tentang Saya',
+                'label'=>'5: Tentang saya dan motivasi bersekolah di Modal Bangsa Arun',
                 'rowOptions'=>['class'=>'default']
             ],
 
@@ -324,6 +325,7 @@ $this->title = $model->record_number.' : Biodata '.$model->title;
                 'columns' => [
                     [
                         'attribute' => 'description',
+                        'label'=>'',
                         'type'=>DetailView::INPUT_TEXTAREA,
                         //'valueColOptions'=>['style'=>'width:30%']
                     ],

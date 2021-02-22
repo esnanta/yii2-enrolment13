@@ -22,41 +22,47 @@ $this->params['breadcrumbs'][] = $this->title;
         'filterModel' => $searchModel,
         'columns' => [
             ['class' => 'yii\grid\SerialColumn'],
-            
+
             [
-                'attribute'=>'theme_id', 
+                'attribute'=>'theme_id',
                 'vAlign'=>'middle',
                 'width'=>'180px',
-                'value'=>function ($model, $key, $index, $widget) { 
+                'value'=>function ($model, $key, $index, $widget) {
                     return ($model->theme_id!=null) ? $model->theme->title:'';
                 },
                 'filterType'=>GridView::FILTER_SELECT2,
-                'filter'=>$dataList, 
+                'filter'=>$dataList,
                 'filterWidgetOptions'=>[
                     'pluginOptions'=>['allowClear'=>true],
                 ],
                 'filterInputOptions'=>['placeholder'=>''],
                 'format'=>'raw'
-            ],         
-               
+            ],
+
             'token',
             'title',
-            'description:ntext',                         
-            
             [
-                'header'=>'Image', 
+                'attribute' => 'content',
+                'format'=>'html',
+                'value' => function($model){
+                    return $model->content;
+                },
+            ],
+            'description:ntext',
+            [
+                'header'=>'Image',
                 'format' => ['image',['width'=>'100','height'=>'100']],
                 'vAlign'=>'middle',
                 'width'=>'80px',
-                'value'=>function ($model, $key, $index, $widget) { 
-                    return (!empty($model->file_name)) ? $model->getImageUrl():'';
+                'value'=>function ($model, $key, $index, $widget) {
+                    return ($model->getImageUrl());
                 },
-            ],   
+            ],
 
             [
                 'class' => 'common\widgets\ActionColumn',
                 'contentOptions' => ['style' => 'white-space:nowrap;'],
-                'template'=>'{update} {view}',                
+                'template'=>'{update} {view}',
                 'buttons' => [
                     'update' => function ($url, $model) {
                         return Html::a('<span class="glyphicon glyphicon-pencil"></span>',

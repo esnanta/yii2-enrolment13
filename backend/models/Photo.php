@@ -23,7 +23,7 @@ class Photo extends BasePhoto
     {
         return [
             //TAMBAHAN
-            [['image'], 'file', 'extensions'=>'jpg, gif, png','maxSize' => (500 * 1024), 'tooBig' => 'Limit is 500KB'],            
+            [['image'], 'file', 'extensions'=>'jpg, gif, png, jpeg','maxSize' => (500 * 1024), 'tooBig' => 'Limit is 500KB'],            
             
             [['album_id', 'size', 'created_at', 'updated_at', 'created_by', 'updated_by', 'is_deleted', 'deleted_at', 'deleted_by', 'verlock'], 'integer'],
             [['description'], 'string'],
@@ -45,7 +45,7 @@ class Photo extends BasePhoto
         if (!is_dir($directory)) {
             FileHelper::createDirectory($directory, $mode = 0777);      
         }
-        return isset($this->file_name) ? $directory.'/'. $this->file_name : '';
+        return (!empty($this->file_name)) ? $directory.'/'. $this->file_name : '';
     }  
     
     /**

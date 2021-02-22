@@ -54,7 +54,7 @@ class ApplicantDocument extends BaseApplicantDocument
         return [
             //MASTER
             self::DOCUMENT_TYPE_NO     => 'Belum',
-            self::DOCUMENT_TYPE_YES    => 'Sudah', 
+            self::DOCUMENT_TYPE_YES    => 'Oke', 
         ];
     }    
     
@@ -113,6 +113,10 @@ class ApplicantDocument extends BaseApplicantDocument
             $this->document_status  = ApplicantDocument::DOCUMENT_TYPE_NO;
         }
         
+        if (!empty($this->file_name)) {
+            $this->document_status  = ApplicantDocument::DOCUMENT_TYPE_YES;
+        }
+        
         //ATUR HURUF BESAR DI AWAL KATA-KATA
         $this->title    = ucwords($this->title);          
         
@@ -146,7 +150,7 @@ class ApplicantDocument extends BaseApplicantDocument
         if (!is_dir($directory)) {
             FileHelper::createDirectory($directory, $mode = 0777);
         }
-        return isset($this->file_name) ? $directory.'/'. $this->file_name : '';
+        return (!empty($this->file_name)) ? $directory.'/'. $this->file_name : '';
     }   
     
     /**
@@ -156,8 +160,8 @@ class ApplicantDocument extends BaseApplicantDocument
     public function getAssetUrl() 
     {
         // return a default image placeholder if your source avatar is not found
-        $defaultImage = '/images/no_image.jpg';
-        $file_name = isset($this->file_name) ? $this->file_name : $defaultImage;
+        $defaultImage = '/images/no-picture-available-icon-1.jpg';
+        $file_name = (!empty($this->file_name)) ? $this->file_name : $defaultImage;
         $directory = str_replace('frontend', 'backend', Yii::getAlias('@webroot')) . self::$path;
 
         if (file_exists($directory.'/'.$file_name)) {

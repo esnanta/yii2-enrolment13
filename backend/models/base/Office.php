@@ -19,6 +19,10 @@ use yii\behaviors\BlameableBehavior;
  * @property string $address
  * @property string $latitude
  * @property string $longitude
+ * @property string $facebook
+ * @property string $google_plus
+ * @property string $instagram
+ * @property string $twitter
  * @property string $description
  * @property integer $created_at
  * @property integer $updated_at
@@ -68,7 +72,7 @@ class Office extends \yii\db\ActiveRecord
             [['description'], 'string'],
             [['created_at', 'updated_at', 'created_by', 'updated_by', 'is_deleted', 'deleted_at', 'deleted_by', 'verlock'], 'integer'],
             [['token'], 'string', 'max' => 5],
-            [['title', 'phone_number', 'fax_number', 'email', 'web', 'address', 'latitude', 'longitude'], 'string', 'max' => 100],
+            [['title', 'phone_number', 'fax_number', 'email', 'web', 'address', 'latitude', 'longitude', 'facebook', 'google_plus', 'instagram', 'twitter'], 'string', 'max' => 100],
             [['verlock'], 'default', 'value' => '0'],
             [['verlock'], 'mootensai\components\OptimisticLockValidator']
         ];
@@ -109,6 +113,10 @@ class Office extends \yii\db\ActiveRecord
             'address' => 'Address',
             'latitude' => 'Latitude',
             'longitude' => 'Longitude',
+            'facebook' => 'Facebook',
+            'google_plus' => 'Google Plus',
+            'instagram' => 'Instagram',
+            'twitter' => 'Twitter',
             'description' => 'Description',
             'is_deleted' => 'Is Deleted',
             'verlock' => 'Verlock',

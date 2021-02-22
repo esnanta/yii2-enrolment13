@@ -23,7 +23,7 @@ class ThemeDetail extends BaseThemeDetail
         return [
             //TAMBAHAN
             [['theme_id'], 'required'],
-            [['image'], 'file', 'extensions'=>'jpg, gif, png','maxSize' => (500 * 1024 * 1024), 'tooBig' => 'Limit is 1MB'],                        
+            [['image'], 'file', 'extensions'=>'jpg, gif, png, jpeg','maxSize' => (500 * 1024 * 1024), 'tooBig' => 'Limit is 1MB'],                        
             
             [['theme_id', 'created_at', 'updated_at', 'created_by', 'updated_by', 'is_deleted', 'deleted_at', 'deleted_by', 'verlock'], 'integer'],
             [['content', 'description'], 'string'],
@@ -58,11 +58,10 @@ class ThemeDetail extends BaseThemeDetail
      */
     public function getImageUrl() 
     {
-        $test = isset($this->file_name);
         // return a default image placeholder if your source avatar is not found
         $file_name = isset($this->file_name) ? 
             Yii::$app->urlManager->baseUrl .self::$path.'/'.$this->file_name : 
-            Yii::$app->urlManager->baseUrl .'/images/1920x1050.jpg';
+            Yii::$app->urlManager->baseUrl .'/images/no-picture-available-icon-1.jpg';
         return $file_name;
     }    
     

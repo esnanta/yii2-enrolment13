@@ -15,7 +15,8 @@ $this->title = $applicant->title;
 //$this->params['breadcrumbs'][] = $this->title;
 
 $finalStatus        = $applicant->final_status;
-$buttonText         = ($finalStatus == Applicant::FINAL_STATUS_YES) ? 'Selesai pada '.Yii::$app->formatter->format($applicant->date_final, 'datetime') : 'Finalisasi';
+$finalTitle         = ($finalStatus == Applicant::FINAL_STATUS_YES) ? 'Finalisasi pada '.Yii::$app->formatter->format($applicant->date_final, 'datetime') : 'Belum Finalisasi';
+$buttonText         = ($finalStatus == Applicant::FINAL_STATUS_YES) ? 'Finalisasi pada '.Yii::$app->formatter->format($applicant->date_final, 'datetime') : 'Finalisasi';
 $buttonIcon         = ($finalStatus == Applicant::FINAL_STATUS_YES) ? '<i class="fa fa-check"></i>' :'<i class="fa fa-exclamation-circle"></i>';
 $buttonLabel        = ($finalStatus == Applicant::FINAL_STATUS_YES) ? 'primary' :'danger';
 
@@ -41,16 +42,15 @@ $printKartuDisplay   = ($finalStatus == Applicant::FINAL_STATUS_YES) ?
 <!-- Info Panel -->
 <div class="panel panel-info">
     <div class="panel-heading">
-        <h3 class="panel-title"><i class="fa fa-tasks"></i> Summary</h3>
+        <h3 class="panel-title"><i class="fa fa-tasks"></i> Summary <span class="pull pull-right"><?=$buttonText;?></span></h3>
     </div>
-    <div class="panel-body">
-        <h4>Status Data <span class="pull pull-right"><?= $finalDisplayStatus.' '.$printBerkasDisplay.' '.$printKartuDisplay; ?></span></h4>
-        <br>
+    <div class="panel-body">        
+       
         <div class="tag-box tag-box-v2" style="margin-bottom:0px; padding:10px">
             <ol>
                 <li style="padding-bottom:5px">Diharapkan setiap peserta mengisi data sehingga progress indikator mencapai sempurna.</li>
-                <li style="padding-bottom:5px">Klik tombol <span class="label label-primary">Finalisasi</span> setelah menyelesaikan seluruh proses pengisian data.</li>
-                <li style="padding-bottom:5px">Tombol <span class="label label-success">Print</span> bisa diakses setelah finalisasi data.</li>
+                <li style="padding-bottom:5px">Klik tombol <span class="u-label g-bg-primary g-rounded-3 g-mr-10">Finalisasi</span> setelah menyelesaikan seluruh proses pengisian data.</li>
+                <li style="padding-bottom:5px">Tombol <span class="u-label g-bg-green g-rounded-3 g-mr-10">Print</span> bisa diakses setelah finalisasi data.</li>
                 <li style="padding-bottom:5px">Web Admin : <strong>Syahrul Hamdi, S.Pd (085 358 836836)</strong> - <strong>Nanta Es (081 804 292926)</strong></li>
             </ol>
 
@@ -77,7 +77,7 @@ $printKartuDisplay   = ($finalStatus == Applicant::FINAL_STATUS_YES) ?
                     if(Yii::$app->params['Feat-Applicant']){
 
                         $fieldFilled     = 0;              
-                        $totalField     = 19;
+                        $totalField     = 20;
 
                         /*01*/(!empty($applicant->identity_number)) ? ($fieldFilled+=1) : ($fieldFilled+0);
                         /*02*/(!empty($applicant->title)) ? ($fieldFilled+=1) : ($fieldFilled+0);
@@ -98,21 +98,29 @@ $printKartuDisplay   = ($finalStatus == Applicant::FINAL_STATUS_YES) ?
                         /*17*/(!empty($applicant->weight)) ? ($fieldFilled+=1) : ($fieldFilled+0);
                         /*18*/(!empty($applicant->illness)) ? ($fieldFilled+=1) : ($fieldFilled+0);
                         /*19*/(!empty($applicant->disability)) ? ($fieldFilled+=1) : ($fieldFilled+0);
-                        /*20*///(!empty($applicant->description)) ? ($fieldFilled+=1) : ($fieldFilled+0);
+                        /*20*/(!empty($applicant->description)) ? ($fieldFilled+=1) : ($fieldFilled+0);
 
                         $percentValue = ($fieldFilled == 0) ? 0 :ceil((($fieldFilled/$totalField)*100));
                 ?>
                         <div class="g-mb-20" style="padding-right:10px; padding-left: 10px">
                             <h6 class="g-mb-10"><?= Html::a('<i class="fa fa-angle-right "></i> Biodata', ['applicant/profile','title'=>$applicant->title]);?>
-                                <span class="float-right g-ml-10"><?=$percentValue?>%</span>
+                                <span class="float-right g-ml-10">
+                                    <?php
+                                        if(100-$percentValue==0){
+                                            echo '<span class="u-label g-bg-cyan g-rounded-3"><i class="fa fa-check"></i></span>';
+                                        }
+                                        else{
+                                            echo '<span class="u-label g-bg-orange g-rounded-3">Belum diisi ' .(100-$percentValue).'%. Harap dilengkapi.</span>';
+                                        }
+                                    ?>
+                                </span>
                             </h6>
                             
                             <?= yii\bootstrap4\Progress::widget([
                                 'percent' => $percentValue, 
-                                'label' => $percentValue,
-                                'barOptions' => ['class' => 'g-bg-green']]) ?>
+                                'label' => $percentValue.'%',
+                                'barOptions' => ['class' => 'g-bg-cyan']]) ?>
                             
-                            <small class="g-font-size-12">11% more than last week</small>
                         </div>
                 <?php } ?>
                 
@@ -154,15 +162,22 @@ $printKartuDisplay   = ($finalStatus == Applicant::FINAL_STATUS_YES) ?
                 
                         <div class="g-mb-20" style="padding-right:10px; padding-left: 10px">
                             <h6 class="g-mb-10"><?= Html::a('<i class="fa fa-angle-right "></i> Almamater', ['applicant/almamater','title'=>$applicant->title]);?>
-                                <span class="float-right g-ml-10"><?=$percentValue?>%</span>
+                                <span class="float-right g-ml-10">
+                                    <?php
+                                        if(100-$percentValue==0){
+                                            echo '<span class="u-label g-bg-cyan g-rounded-3"><i class="fa fa-check"></i></span>';
+                                        }
+                                        else{
+                                            echo '<span class="u-label g-bg-orange g-rounded-3">Belum diisi ' .(100-$percentValue).'%. Harap dilengkapi.</span>';
+                                        }
+                                    ?>
+                                </span>
                             </h6>
                             
                             <?= yii\bootstrap4\Progress::widget([
                                 'percent' => $percentValue, 
-                                'label' => $percentValue,
-                                'barOptions' => ['class' => 'g-bg-green']]) ?>
-                            
-                            <small class="g-font-size-12">11% more than last week</small>
+                                'label' => $percentValue.'%',
+                                'barOptions' => ['class' => 'g-bg-cyan']]) ?>
                         </div>
 
                 <?php } ?>                 
@@ -195,15 +210,22 @@ $printKartuDisplay   = ($finalStatus == Applicant::FINAL_STATUS_YES) ?
                 
                         <div class="g-mb-20" style="padding-right:10px; padding-left: 10px">
                             <h6 class="g-mb-10"><?= Html::a('<i class="fa fa-angle-right "></i> Data Ayah', ['applicant/family','type'=>ApplicantFamily::FAMILY_TYPE_FATHER,'title'=>$applicant->title]);?>
-                                <span class="float-right g-ml-10"><?=$percentValue?>%</span>
+                                <span class="float-right g-ml-10">
+                                    <?php
+                                        if(100-$percentValue==0){
+                                            echo '<span class="u-label g-bg-cyan g-rounded-3"><i class="fa fa-check"></i></span>';
+                                        }
+                                        else{
+                                            echo '<span class="u-label g-bg-orange g-rounded-3">Belum diisi ' .(100-$percentValue).'%. Harap dilengkapi.</span>';
+                                        }
+                                    ?>
+                                </span>
                             </h6>
                             
                             <?= yii\bootstrap4\Progress::widget([
                                 'percent' => $percentValue, 
-                                'label' => $percentValue,
-                                'barOptions' => ['class' => 'g-bg-green']]) ?>
-                            
-                            <small class="g-font-size-12">11% more than last week</small>
+                                'label' => $percentValue.'%',
+                                'barOptions' => ['class' => 'g-bg-cyan']]) ?>
                         </div>                
     
                 <?php } ?>                 
@@ -236,15 +258,22 @@ $printKartuDisplay   = ($finalStatus == Applicant::FINAL_STATUS_YES) ?
                 
                         <div class="g-mb-20" style="padding-right:10px; padding-left: 10px">
                             <h6 class="g-mb-10"><?= Html::a('<i class="fa fa-angle-right "></i> Data Ibu', ['applicant/family','type'=>ApplicantFamily::FAMILY_TYPE_MOTHER,'title'=>$applicant->title]);?>
-                                <span class="float-right g-ml-10"><?=$percentValue?>%</span>
+                                <span class="float-right g-ml-10">
+                                    <?php
+                                        if(100-$percentValue==0){
+                                            echo '<span class="u-label g-bg-cyan g-rounded-3"><i class="fa fa-check"></i></span>';
+                                        }
+                                        else{
+                                            echo '<span class="u-label g-bg-orange g-rounded-3">Belum diisi ' .(100-$percentValue).'%. Harap dilengkapi.</span>';
+                                        }
+                                    ?>
+                                </span>
                             </h6>
                             
                             <?= yii\bootstrap4\Progress::widget([
                                 'percent' => $percentValue, 
-                                'label' => $percentValue,
-                                'barOptions' => ['class' => 'g-bg-green']]) ?>
-                            
-                            <small class="g-font-size-12">11% more than last week</small>
+                                'label' => $percentValue.'%',
+                                'barOptions' => ['class' => 'g-bg-cyan']]) ?>
                         </div>
 
                 <?php } ?> 
@@ -276,15 +305,22 @@ $printKartuDisplay   = ($finalStatus == Applicant::FINAL_STATUS_YES) ?
                 
                         <div class="g-mb-20" style="padding-right:10px; padding-left: 10px">
                             <h6 class="g-mb-10"><?= Html::a('<i class="fa fa-angle-right "></i> Data Wali', ['applicant/family','type'=>ApplicantFamily::FAMILY_TYPE_GUARDIAN,'title'=>$applicant->title]);?>
-                                <span class="float-right g-ml-10"><?=$percentValue?>%</span>
+                                <span class="float-right g-ml-10">
+                                    <?php
+                                        if(100-$percentValue==0){
+                                            echo '<span class="u-label g-bg-cyan g-rounded-3"><i class="fa fa-check"></i></span>';
+                                        }
+                                        else{
+                                            echo '<span class="u-label g-bg-orange g-rounded-3">Belum diisi ' .(100-$percentValue).'%. Harap dilengkapi.</span>';
+                                        }
+                                    ?>
+                                </span>
                             </h6>
                             
                             <?= yii\bootstrap4\Progress::widget([
                                 'percent' => $percentValue, 
-                                'label' => $percentValue,
-                                'barOptions' => ['class' => 'g-bg-green']]) ?>
-                            
-                            <small class="g-font-size-12">11% more than last week</small>
+                                'label' => $percentValue.'%',
+                                'barOptions' => ['class' => 'g-bg-cyan']]) ?>
                         </div>                
 
                 <?php } ?>
@@ -316,15 +352,22 @@ $printKartuDisplay   = ($finalStatus == Applicant::FINAL_STATUS_YES) ?
                 ?>
                         <div class="g-mb-20" style="padding-right:10px; padding-left: 10px">
                             <h6 class="g-mb-10"><?= Html::a('<i class="fa fa-angle-right "></i> Data Raport ', ['applicant/recapitulation','title'=>$semesterModel->title]);?>
-                                <span class="float-right g-ml-10"><?=$percentValue?>%</span>
+                                <span class="float-right g-ml-10">
+                                    <?php
+                                        if(100-$percentValue==0){
+                                            echo '<span class="u-label g-bg-cyan g-rounded-3"><i class="fa fa-check"></i></span>';
+                                        }
+                                        else{
+                                            echo '<span class="u-label g-bg-orange g-rounded-3">Belum diisi ' .(100-$percentValue).'%. Harap dilengkapi.</span>';
+                                        }
+                                    ?>
+                                </span>
                             </h6>
                             
                             <?= yii\bootstrap4\Progress::widget([
                                 'percent' => $percentValue, 
-                                'label' => $percentValue,
-                                'barOptions' => ['class' => 'g-bg-green']]) ?>
-                            
-                            <small class="g-font-size-12">11% more than last week</small>
+                                'label' => $percentValue.'%',
+                                'barOptions' => ['class' => 'g-bg-cyan']]) ?>
                         </div> 
                 <?php } ?>                
                 
@@ -350,21 +393,30 @@ $printKartuDisplay   = ($finalStatus == Applicant::FINAL_STATUS_YES) ?
                         $percentValue = ($fieldFilled == 0) ? 0 :ceil((($fieldFilled/$totalField)*100));
                 ?>
                         <div class="g-mb-20" style="padding-right:10px; padding-left: 10px">
-                            <h6 class="g-mb-10">Data Dokumen 
-                                <span class="float-right g-ml-10"><?=$percentValue?>%</span>
+                            <h6 class="g-mb-10"><?= Html::a('<i class="fa fa-angle-right "></i> Data Dokumen ', ['applicant/document','id'=>$documentModel->id,'title'=>$documentModel->title]);?>
+                                <span class="float-right g-ml-10">
+                                    <?php
+                                        if(100-$percentValue==0){
+                                            echo '<span class="u-label g-bg-cyan g-rounded-3"><i class="fa fa-check"></i></span>';
+                                        }
+                                        else{
+                                            echo '<span class="u-label g-bg-orange g-rounded-3">Belum diisi ' .(100-$percentValue).'%. Harap dilengkapi.</span>';
+                                        }
+                                    ?>
+                                </span>
                             </h6>
                             
                             <?= yii\bootstrap4\Progress::widget([
                                 'percent' => $percentValue, 
-                                'label' => $percentValue,
-                                'barOptions' => ['class' => 'g-bg-green']]) ?>
-                            
-                            <small class="g-font-size-12">11% more than last week</small>
+                                'label' => $percentValue.'%',
+                                'barOptions' => ['class' => 'g-bg-cyan']]) ?>
                         </div>
                 <?php } ?> 
             </div>
             <!-- End Panel Body -->
-        </div>        
+        </div>    
+        
+        <h4>Status Data <span class="pull pull-right"><?= $finalDisplayStatus.' '.$printBerkasDisplay.' '.$printKartuDisplay; ?></span></h4>
         
     </div>
 </div>
