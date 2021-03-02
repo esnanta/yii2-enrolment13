@@ -389,7 +389,7 @@ class Blog extends BaseBlog
     */
     public function deleteImage() {
         
-        $file = $this->getImageDirectory();
+        $fileDirectory = str_replace('frontend', 'backend', Yii::getAlias('@webroot')) . '/uploads/blog';
         
         $dom = new \DOMDocument();
         libxml_use_internal_errors(true);
@@ -403,7 +403,7 @@ class Blog extends BaseBlog
                 
                 $image = substr($poolNode, strpos($poolNode, 'blog/'));
                 
-                $file = $file.str_replace('blog/', '', $image);
+                $file = $fileDirectory.str_replace('blog', '', $image);
                 
                 file_exists($file) ? unlink($file) : '' ;
             }

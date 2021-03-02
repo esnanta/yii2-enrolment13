@@ -38,7 +38,7 @@ class ApplicantDocument extends BaseApplicantDocument
         return [
                 
             //TAMBAHAN
-            [['asset'], 'file', 'maxSize' => (700 * 1024), 'tooBig' => 'Limit is 700 KB'],                    
+            [['asset'], 'file', 'maxSize' => (1024 * 1024), 'tooBig' => 'Limit is 700 KB'],                    
                 
             [['applicant_id', 'document_id', 'quantity', 'document_status', 'created_at', 'updated_at', 'created_by', 'updated_by', 'verlock'], 'integer'],
             [['description'], 'string'],

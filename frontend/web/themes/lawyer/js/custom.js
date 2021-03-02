@@ -69,6 +69,16 @@ $(document).on('ready', function () {
 
     // initialization of HSScrollBar component
     $.HSCore.components.HSScrollBar.init( $('.js-scrollbar') );    
+    
+    // initialization of countdowns
+    var countdowns = $.HSCore.components.HSCountdown.init('.js-countdown', {
+      yearsElSelector: '.js-cd-years',
+      monthElSelector: '.js-cd-month',
+      daysElSelector: '.js-cd-days',
+      hoursElSelector: '.js-cd-hours',
+      minutesElSelector: '.js-cd-minutes',
+      secondsElSelector: '.js-cd-seconds'
+    });
 });
 
 $(window).on('load', function () {

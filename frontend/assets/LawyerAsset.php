@@ -77,6 +77,7 @@ class LawyerAsset extends AssetBundle {
         'vendor/masonry/dist/masonry.pkgd.min.js',
         'vendor/imagesloaded/imagesloaded.pkgd.min.js',
         'vendor/malihu-scrollbar/jquery.mCustomScrollbar.concat.min.js',
+        'vendor/jquery.countdown.min.js',
         
         //JS Revolution Slider
         'vendor/revolution-slider/revolution/js/jquery.themepunch.tools.min.js',
@@ -106,7 +107,9 @@ class LawyerAsset extends AssetBundle {
         'js/components/hs.progress-bar.js',
         'js/components/hs.rating.js',
         'js/components/hs.scrollbar.js',
-
+        'js/components/hs.countdown.js',
+        
+        
         //JS Customization
         'js/custom.js'
     ];

@@ -55,8 +55,8 @@ return [
     'Feat-Applicant-Grade'      => true,
     'Feat-Applicant-Document'   => true,
     'Feat-Applicant-Print'      => true,
-    'Register_Date_Due'         => '2021-02-21 23:59:59',
-    'Register_Date_Start'       => '2021-01-10 08:00:00',
+    'Register_Date_Start'       => '2021-03-08 08:00:00',
+    'Register_Date_Due'         => '2021-03-22 23:59:59',
     
 /*
  * *****************************************************************************

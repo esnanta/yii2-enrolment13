@@ -260,7 +260,7 @@ $this->title = Yii::$app->name;
                         <!-- Figure -->
                         <figure class="g-color-gray-dark-v2">
                             <!-- Figure Image -->
-                            <?=Html::img($teamProfile1->getImageUrl(), ['class'=>'w-100 g-mb-35'],['style'=>'width:600px;height:996px'],['alt' => 'alt image']);?>
+                            <?=Html::img($teamProfile1->getImageUrl(), ['class'=>'w-100 g-mb-35'],['alt' => 'alt image']);?>
                             <!-- End Figure Image -->
 
                             <!-- Figure Info -->
@@ -290,7 +290,7 @@ $this->title = Yii::$app->name;
                         <!-- Figure -->
                         <figure class="g-color-gray-dark-v2">
                             <!-- Figure Image -->
-                            <?=Html::img($teamProfile2->getImageUrl(), ['class'=>'w-100 g-mb-35'],['style'=>'width:600px;height:996px'],['alt' => 'alt image']);?>
+                            <?=Html::img($teamProfile2->getImageUrl(), ['class'=>'w-100 g-mb-35'],['alt' => 'alt image']);?>
                             <!-- End Figure Image -->
 
                             <!-- Figure Info -->
@@ -317,7 +317,7 @@ $this->title = Yii::$app->name;
                         <!-- Figure -->
                         <figure class="g-color-gray-dark-v2">
                             <!-- Figure Image -->
-                            <?=Html::img($teamProfile3->getImageUrl(), ['class'=>'w-100 g-mb-35'],['style'=>'width:600px;height:996px'],['alt' => 'alt image']);?>
+                            <?=Html::img($teamProfile3->getImageUrl(), ['class'=>'w-100 g-mb-35'],['alt' => 'alt image']);?>
                             <!-- End Figure Image -->
 
                             <!-- Figure Info -->

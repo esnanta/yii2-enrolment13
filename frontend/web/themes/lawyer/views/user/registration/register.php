@@ -114,19 +114,51 @@ $dateStartFormatted = Yii::$app->formatter->format($dateStart, 'date');
                     <?php if ($dateToday > $dateDue) { ?>
 
                         <div class="mb-5">
-                            <h1 class="h3 g-font-weight-600 mb-3">Mohon Maaf</h1>
+                            <h1 class="h3 g-font-weight-600 mb-3">Pendaftaran ditutup</h1>
                             <p class="g-color-gray-dark-v5 g-font-size-12 text-uppercase">
-                                Pendaftaran ditutup tanggal : <?= $dateDueFormatted; ?>
+                                batas akhir tanggal : <?= $dateDueFormatted; ?>
                             </p>
                         </div>
 
                     <?php } else if($dateToday < $dateStart) { ?>
                         <div class="mb-5">
-                            <h1 class="h3 g-font-weight-600 mb-3">Mohon Maaf</h1>
+                            <h1 class="h3 g-font-weight-600 mb-3">Pendaftaran belum dibuka</h1>
                             <p class="g-color-gray-dark-v5 g-font-size-12 text-uppercase">
-                                Pendaftaran belum dibuka. Mohon Bersabar.
-                                <!--dibuka tanggal : <?php //$dateStartFormatted; ?> -->
+                                dibuka tanggal : <?= $dateStartFormatted; ?> 
                             </p>
+                            
+                            <br>
+                            
+                            <div class="js-countdown u-countdown-v3 g-line-height-1_2 g-font-weight-300 g-color-black text-center text-uppercase" 
+                                 data-end-date="<?=Yii::$app->params['Register_Date_Start']?>" data-month-format="%m" data-days-format="%D" data-hours-format="%H" data-minutes-format="%M" data-seconds-format="%S">
+                                
+                                    <div class="d-inline-block g-mx-20 g-mb-20">
+                                        <div class="js-cd-days g-font-size-16 mb-0">12</div>
+                                        <span class="g-font-size-12">Days</span>
+                                    </div>
+
+                                    <div class="hidden-down d-inline-block align-top g-font-size-16">:</div>
+
+                                    <div class="d-inline-block g-mx-20 g-mb-20">
+                                        <div class="js-cd-hours g-font-size-16 mb-0">01</div>
+                                        <span class="g-font-size-12">Hours</span>
+                                    </div>
+
+                                    <div class="hidden-down d-inline-block align-top g-font-size-16">:</div>
+
+                                    <div class="d-inline-block g-mx-20 g-mb-20">
+                                        <div class="js-cd-minutes g-font-size-16 mb-0">52</div>
+                                        <span class="g-font-size-12">Minutes</span>
+                                    </div>
+
+                                    <div class="hidden-down d-inline-block align-top g-font-size-16">:</div>
+
+                                    <div class="d-inline-block g-mx-20 g-mb-20">
+                                        <div class="js-cd-seconds g-font-size-16 mb-0">52</div>
+                                        <span class="g-font-size-12">Seconds</span>
+                                    </div>
+                                </div>
+
                         </div>
                     <?php } else { ?>
 

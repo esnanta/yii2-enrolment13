@@ -1,8 +1,6 @@
 <?php
 use yii\helpers\Html;
 
-$width1 = '5px';
-$width2 = '300px';
 ?>
 
 <!--Invoice Header-->
@@ -11,7 +9,7 @@ $width2 = '300px';
         <?= Html::img(str_replace('frontend', 'backend', $logoLeft->getImageUrl()), ['class'=>'img-responsive pull pull-left','style'=>'width:100px;height:120px'])?> 
     </div>
     <div class="col-xs-6" style="text-align: center">
-        <h3>Dokumen Pendaftaran Siswa Baru<br>
+        <h3>Berkas Pendaftaran Siswa Baru<br>
         SMA Negeri Modal Bangsa Arun<br>
         Tahun Ajaran 2021/2022</h3>
     </div>
@@ -28,7 +26,7 @@ $width2 = '300px';
 <div class="row justify-content-between">
     <div class="col-xs-3">
         <div class="tag-box tag-box-v3" style="padding:10px">
-            <?= Html::img(str_replace('frontend', 'backend', $applicant->getImageUrl()), ['class'=>'img-responsive','style'=>'width:150px;height:100%'])?> 
+            <?= Html::img(str_replace('frontend', 'backend', $applicant->getImageUrl()), ['class'=>'img-responsive','style'=>'width:200px;height:250px'])?> 
         </div>
     </div>
     <div class="col-xs-6">
@@ -92,7 +90,9 @@ $width2 = '300px';
     'editMode'          => $editMode
 ]) 
 ?>
-  
+
+<br>
+
 <?php if(!empty($applicantAlmamater)){ ?>    
     
 
@@ -119,7 +119,8 @@ $width2 = '300px';
 <?php
     }
 ?>
-
+        
+<br>
     
 <?php if(!empty($applicant->applicantGrades)){ ?>        
     <div class="panel panel-info">
@@ -175,7 +176,11 @@ $width2 = '300px';
     }
 ?>
     
-    
+<br>
+<br>
+<br>
+<div class="page-break-before"></div>
+
 <?php if(!empty($applicantFather)){ ?>    
 
     <?= $this->render('family', [
@@ -201,8 +206,9 @@ $width2 = '300px';
 <?php
     }
 ?>
+        
+<br>
 
-    
 <?php if(!empty($applicantMother)){ ?>        
 
     <?= $this->render('family', [
@@ -228,8 +234,14 @@ $width2 = '300px';
 <?php
     }
 ?>
-    
- 
+<br> 
+<br>    
+<br> 
+<br> 
+<br> 
+<br> 
+<br> 
+<br> 
 <?php if(!empty($applicantGuardian)){ ?>
 
     <?= $this->render('family', [

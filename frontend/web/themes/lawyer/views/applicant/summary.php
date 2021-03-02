@@ -85,7 +85,7 @@ $printKartuDisplay   = ($finalStatus == Applicant::FINAL_STATUS_YES) ?
                         /*04*/(!empty($applicant->birth_place)) ? ($fieldFilled+=1) : ($fieldFilled+0);
                         /*05*/(!empty($applicant->date_birth)) ? ($fieldFilled+=1) : ($fieldFilled+0);
                         /*06*/(!empty($applicant->religion_id)) ? ($fieldFilled+=1) : ($fieldFilled+0);
-                        /*07*/(!empty($applicant->citizenship_id)) ? ($fieldFilled+=1) : ($fieldFilled+0);
+                        /*07*/(!empty($applicant->citizenship_status)) ? ($fieldFilled+=1) : ($fieldFilled+0);
                         /*08*/(!empty($applicant->address_street)) ? ($fieldFilled+=1) : ($fieldFilled+0);
                         /*09*/(!empty($applicant->address_village)) ? ($fieldFilled+=1) : ($fieldFilled+0);
                         /*10*/(!empty($applicant->address_sub_district)) ? ($fieldFilled+=1) : ($fieldFilled+0);
@@ -198,7 +198,7 @@ $printKartuDisplay   = ($finalStatus == Applicant::FINAL_STATUS_YES) ?
                         /*07*/(!empty($applicantFather->occupation_id)) ? ($fieldFilled+=1) : ($fieldFilled+0);
                         /*08*/(!empty($applicantFather->income_id)) ? ($fieldFilled+=1) : ($fieldFilled+0);
                         /*09*/(!empty($applicantFather->phone_number)) ? ($fieldFilled+=1) : ($fieldFilled+0);
-                        /*10*/(!empty($applicantFather->citizenship_id)) ? ($fieldFilled+=1) : ($fieldFilled+0);
+                        /*10*/(!empty($applicantFather->citizenship_status)) ? ($fieldFilled+=1) : ($fieldFilled+0);
                         /*11*/(!empty($applicantFather->address_street)) ? ($fieldFilled+=1) : ($fieldFilled+0);
                         /*12*/(!empty($applicantFather->address_village)) ? ($fieldFilled+=1) : ($fieldFilled+0);
                         /*13*/(!empty($applicantFather->address_sub_district)) ? ($fieldFilled+=1) : ($fieldFilled+0);
@@ -246,7 +246,7 @@ $printKartuDisplay   = ($finalStatus == Applicant::FINAL_STATUS_YES) ?
                         /*07*/(!empty($applicantMother->occupation_id)) ? ($fieldFilled+=1) : ($fieldFilled+0);
                         /*08*/(!empty($applicantMother->income_id)) ? ($fieldFilled+=1) : ($fieldFilled+0);
                         /*09*/(!empty($applicantMother->phone_number)) ? ($fieldFilled+=1) : ($fieldFilled+0);
-                        /*10*/(!empty($applicantMother->citizenship_id)) ? ($fieldFilled+=1) : ($fieldFilled+0);
+                        /*10*/(!empty($applicantMother->citizenship_status)) ? ($fieldFilled+=1) : ($fieldFilled+0);
                         /*11*/(!empty($applicantMother->address_street)) ? ($fieldFilled+=1) : ($fieldFilled+0);
                         /*12*/(!empty($applicantMother->address_village)) ? ($fieldFilled+=1) : ($fieldFilled+0);
                         /*13*/(!empty($applicantMother->address_sub_district)) ? ($fieldFilled+=1) : ($fieldFilled+0);
@@ -293,7 +293,7 @@ $printKartuDisplay   = ($finalStatus == Applicant::FINAL_STATUS_YES) ?
                         /*07*/(!empty($applicantGuardian->occupation_id)) ? ($fieldFilled+=1) : ($fieldFilled+0);
                         /*08*/(!empty($applicantGuardian->income_id)) ? ($fieldFilled+=1) : ($fieldFilled+0);
                         /*09*/(!empty($applicantGuardian->phone_number)) ? ($fieldFilled+=1) : ($fieldFilled+0);
-                        /*10*/(!empty($applicantGuardian->citizenship_id)) ? ($fieldFilled+=1) : ($fieldFilled+0);
+                        /*10*/(!empty($applicantGuardian->citizenship_status)) ? ($fieldFilled+=1) : ($fieldFilled+0);
                         /*11*/(!empty($applicantGuardian->address_street)) ? ($fieldFilled+=1) : ($fieldFilled+0);
                         /*12*/(!empty($applicantGuardian->address_village)) ? ($fieldFilled+=1) : ($fieldFilled+0);
                         /*13*/(!empty($applicantGuardian->address_sub_district)) ? ($fieldFilled+=1) : ($fieldFilled+0);

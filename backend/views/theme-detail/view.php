@@ -73,7 +73,7 @@ $stripTagsButton = Html::a('Remove Tags', ['strip-tags','id'=>$model->id], ['cla
             [
                 'attribute' => 'image',
                 'value' => ($model->getImageUrl()),
-                'format' => ['image',['width'=>'150','height'=>'100']],
+                'format' => ['image',['width'=>'auto','height'=>'100%']],
 
                 'type'=>DetailView::INPUT_WIDGET,
                 'widgetOptions'=>[

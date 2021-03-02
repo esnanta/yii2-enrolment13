@@ -60,8 +60,8 @@ use kartik\widgets\ActiveForm;
 </div>
 
 <?php
-    $this->registerJsFile(
-        '@web/js/applicant-grade.js',
-        ['depends' => [yii\web\JqueryAsset::className()]]
-    );
+//    $this->registerJsFile(
+//        '@web/js/applicant-grade.js',
+//        ['depends' => [yii\web\JqueryAsset::className()]]
+//    );
 ?>
