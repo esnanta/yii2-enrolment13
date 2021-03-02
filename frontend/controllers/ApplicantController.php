@@ -576,7 +576,7 @@ class ApplicantController extends Controller
                     
                 //PANGGIL LAGI SUPAYA DATA BISA TAMPIL
                 //SETELAH DISIMPAN
-                $model      = ApplicantDocument::find()->where(['id'=>$id, 'applicant_id'=>$applicant->id])->one();
+                $model      = ApplicantDocument::find()->where(['document_id'=>$id, 'applicant_id'=>$applicant->id])->one();
             }
 
             
