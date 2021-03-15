@@ -1,7 +1,7 @@
 <?php
 use kartik\detail\DetailView;
 use kartik\datecontrol\DateControl;
-use kartik\date\DatePicker;
+
 /**
  * @var yii\web\View $this
  * @var backend\models\Applicant $model

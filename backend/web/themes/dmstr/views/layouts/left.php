@@ -1,12 +1,7 @@
 <?php
     use backend\models\Profile;
 
-    $cache          = Yii::$app->cache;
-    $cacheModel     = Yii::$app->params['Cache_Model'];
-
-    $profile        = $cache->getOrSet($cacheModel.Yii::$app->user->id, function () {
-                                return Profile::find()->where(['user_id' => Yii::$app->user->id])->one();
-                    });
+    $profile = Profile::find()->where(['user_id' => Yii::$app->user->id])->one();
 
     $profileId = (!empty($profile) ? $profile->user_id : '#' );
     $profileName = (!empty($profile) ? $profile->name : 'Guest' );
@@ -64,7 +59,8 @@
                             'icon' => 'dashboard',
                             'url' => ['#'],
                             'items' => [
-                                ['label' => 'Index', 'icon' => 'angle-right', 'url' => ['/site/index'],],                               
+                                ['label' => 'Index', 'icon' => 'angle-right', 'url' => ['/site/index'],],  
+                                ['label' => 'Summary', 'icon' => 'angle-right', 'url' => ['/site/summary'],],  
                                 [
                                     'label' => 'Profile',
                                     'icon' => 'caret-right',

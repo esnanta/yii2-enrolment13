@@ -81,7 +81,7 @@ class Applicant extends BaseApplicant
         }        
 
         if(empty($this->record_number)) {
-            $this->record_number = Counter::getSerialNumber('SNA');
+            $this->record_number = Counter::getSerialNumber('MBA');
         }
 
         if(empty($this->email)) {
@@ -313,7 +313,7 @@ class Applicant extends BaseApplicant
             $totalData  = $query->asArray()->count();
             $value      = ($totalGrade/$totalData);
         }
-        return Yii::$app->formatter->asDecimal($value);
+        return Yii::$app->formatter->asDecimal(round($value,2,PHP_ROUND_HALF_UP));
     }
 
     public function getFinalStatus(){

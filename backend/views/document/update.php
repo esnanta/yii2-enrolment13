@@ -12,28 +12,12 @@ $this->params['breadcrumbs'][] = ['label' => 'Documents', 'url' => ['index']];
 $this->params['breadcrumbs'][] = ['label' => $model->title, 'url' => ['view', 'id' => $model->id]];
 $this->params['breadcrumbs'][] = 'Update';
 ?>
+<div class="document-update">
 
+    <h1><?= Html::encode($this->title) ?></h1>
 
-<div class="panel panel-info">
-    <div class="panel-heading">
-        <div class="panel-title">
-            Please fill out the form below
-            <div class="pull-right">
-                Document            </div>            
-        </div>
-    </div>
-    <div class="panel-body">
+    <?= $this->render('_form', [
+        'model' => $model,
+    ]) ?>
 
-        <div class="document-update">
-
-            <?= $this->render('_form', [
-                'model' => $model,
-            ]) ?>
-
-        </div>
-        
-    </div>
 </div>
-
-
-

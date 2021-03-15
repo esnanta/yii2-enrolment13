@@ -1,7 +1,5 @@
 <?php
 use yii\helpers\Html;
-use kartik\grid\GridView;
-use yii\widgets\Pjax;
 
 $width1 = '5px';
 $width2 = '300px';
@@ -50,7 +48,7 @@ $width2 = '300px';
                         <td>: <?= $applicantAlmamater->national_registration_number;?></td>
                     </tr>  
                     <tr>
-                        <td style="width: 50px">Almamater</td>
+                        <td style="width: 50px">Sekolah Asal</td>
                         <td>: <?= $applicantAlmamater->title;?></td>
                     </tr>                              
                 </tbody>
@@ -64,7 +62,7 @@ $width2 = '300px';
 <div class="row justify-content-between">
     <div class="col-xs-6">
         <div class="tag-box tag-box-v3 no-margin-bottom">
-            <?php //$keteranganKartu->content;?>
+            <?= $keteranganKartu->content;?>
         </div>     
     </div>
     <div class="col-xs-6">

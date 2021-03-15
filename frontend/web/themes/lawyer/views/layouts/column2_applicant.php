@@ -196,7 +196,7 @@ $buttonLabel    = ($finalStatus == Applicant::FINAL_STATUS_YES) ? 'green' :'yell
                             }                              
                         ?>
                         <div id="accordion">
-                                <?= Html::a('<i class="fa fa-cubes"></i> Data Dokumen', [''],
+                                <?= Html::a('<i class="fa fa-cubes"></i> Data Sertifikat', [''],
                                         [
                                             'class'=>'list-group-item list-group-item-action justify-content-between ', 
                                             'data-toggle'=>'collapse',

@@ -43,7 +43,7 @@ use yii\helpers\Html;
                                 <td>: <?= $applicantAlmamater->national_registration_number;?></td>
                             </tr>   
                             <tr>
-                                <td>Almamater</td>
+                                <td>Sekolah Asal</td>
                                 <td>: <?= $applicantAlmamater->title;?></td>
                             </tr>   
                             <tr>
@@ -57,7 +57,7 @@ use yii\helpers\Html;
         </div>
     </div>
     <div class="col-xs-3">
-        <div class="tag-box tag-box-v3" style="padding:10px">
+        <div class="tag-box tag-box-v3" style="padding:0px">
             <table class="table table-striped" style="margin-bottom:0px">
                 <tbody>
                     <tr>

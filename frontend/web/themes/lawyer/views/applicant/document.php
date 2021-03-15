@@ -25,15 +25,15 @@ $editText = ($editMode==true) ? '<strong class="hidden-print">Edit</strong>':'Fi
             'type' => DetailView::TYPE_DANGER,
         ],
         'buttons1' => $editText.'{update}',
-        'attributes' => [  
+        'attributes' => [
 
             [
-                'columns' => [                                    
+                'columns' => [
                     [
-                        'attribute'=>'document_id', 
+                        'attribute'=>'document_id',
                         'format'=>'html',
                         'value'=>(!empty($model->document_id)) ? $model->document->title:'-',
-                        'type'=>DetailView::INPUT_DROPDOWN_LIST, 
+                        'type'=>DetailView::INPUT_DROPDOWN_LIST,
                         'options' => ['id' => 'document_id', 'prompt' => '', 'disabled'=>true],
                         'items' => $documentList,
                         'widgetOptions'=>[
@@ -41,50 +41,44 @@ $editText = ($editMode==true) ? '<strong class="hidden-print">Edit</strong>':'Fi
                         ],
                         'valueColOptions'=>['style'=>'width:30%']
                     ],
-                    
+
                     [
-                        'attribute'=>'file_name', 
+                        'attribute'=>'file_name',
                         'format'=>'html',
-                        'value'=>(!empty($model->file_name)) ? 
+                        'value'=>(!empty($model->file_name)) ?
                                         Html::a('DOWNLOAD', ['applicant/download','id'=>$model->id,'title'=>$model->title],['class'=>'btn-u btn-u-md btn-u-dark'])
                                         :'-',
                         'type'=>DetailView::INPUT_HIDDEN,
                         'valueColOptions'=>['style'=>'width:30%']
-                    ],                
+                    ],
                 ],
-            ],            
+            ],
             [
                 'columns' => [
                     [
                         'attribute' => 'quantity',
-                        'type'=>DetailView::INPUT_TEXT, 
+                        'type'=>DetailView::INPUT_TEXT,
                         'options' => ['disabled'=>true],
                         'valueColOptions'=>['style'=>'width:30%']
-                    ],       
+                    ],
                     [
-                        'attribute'=>'document_status', 
-                        'format'=>'html',
-                        'value'=>(!empty($model->document_status)) ? $model->getOneModule($model->document_status):'-',
-                        'type'=>DetailView::INPUT_DROPDOWN_LIST, 
-                        'options' => ['id' => 'document_status', 'prompt' => '', 'disabled'=>true],
-                        'items' => $documentStatusList,
-                        'widgetOptions'=>[
-                            'data'=>$documentStatusList,
-                        ],
+                        'attribute' => 'description',
+                        'type'=>DetailView::INPUT_TEXT,
+                        'options' => ['disabled'=>true],
                         'valueColOptions'=>['style'=>'width:30%']
-                    ],                             
+                    ],
                 ],
-            ],            
+            ],
             [
                 'attribute' => 'asset',
                 'value' => ($model->getAssetUrl()),
                 'format' => ['image',['width'=>'50%','height'=>'50%']],
-                'type'=>DetailView::INPUT_WIDGET, 
+                'type'=>DetailView::INPUT_WIDGET,
                 'widgetOptions'=>[
                     'class'=> FileInput::classname(),
                 ] ,
-                
-            ],            
+
+            ],
         ],
         'deleteOptions' => [
             'url' => ['delete', 'id' => $model->id],

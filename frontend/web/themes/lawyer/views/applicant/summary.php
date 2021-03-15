@@ -26,12 +26,12 @@ $finalDisplayStatus         = ($finalStatus == Applicant::FINAL_STATUS_YES) ?
                                 Html::a($buttonIcon.' '.$buttonText, ['final','title'=>$applicant->title], ['data-method' => 'POST', 'data-confirm'=>'Data setelah finalisasi tidak bisa diedit. Lanjutkan?','class' => 'btn btn-'.$buttonLabel]) ;
 
 $printBerkasDisplay   = ($finalStatus == Applicant::FINAL_STATUS_YES) ? 
-                                Html::a('<i class="fa fa-print"></i> Print Berkas', ['print-document','title'=>$applicant->title], ['class' => 'btn btn-success']) 
+                                Html::a('<i class="fa fa-print"></i> Print Berkas', ['print-document','title'=>$applicant->title], ['class' => 'btn btn-success', 'target' => '_blank']) 
                                 :
                                 '<button type="button" class="btn btn-md btn-success" disabled><i class="fa fa-print"></i> Print Berkas</button>';
 
 $printKartuDisplay   = ($finalStatus == Applicant::FINAL_STATUS_YES) ? 
-                                Html::a('<i class="fa fa-print"></i> Print Kartu', ['print-card','title'=>$applicant->title], ['class' => 'btn btn-success']) 
+                                Html::a('<i class="fa fa-print"></i> Print Kartu', ['print-card','title'=>$applicant->title], ['class' => 'btn btn-success', 'target' => '_blank']) 
                                 :
                                 '<button type="button" class="btn btn-md btn-success" disabled><i class="fa fa-print"></i> Print Kartu</button>';
 
@@ -161,7 +161,7 @@ $printKartuDisplay   = ($finalStatus == Applicant::FINAL_STATUS_YES) ?
                 ?>
                 
                         <div class="g-mb-20" style="padding-right:10px; padding-left: 10px">
-                            <h6 class="g-mb-10"><?= Html::a('<i class="fa fa-angle-right "></i> Almamater', ['applicant/almamater','title'=>$applicant->title]);?>
+                            <h6 class="g-mb-10"><?= Html::a('<i class="fa fa-angle-right "></i> Asal Sekolah', ['applicant/almamater','title'=>$applicant->title]);?>
                                 <span class="float-right g-ml-10">
                                     <?php
                                         if(100-$percentValue==0){
@@ -393,7 +393,7 @@ $printKartuDisplay   = ($finalStatus == Applicant::FINAL_STATUS_YES) ?
                         $percentValue = ($fieldFilled == 0) ? 0 :ceil((($fieldFilled/$totalField)*100));
                 ?>
                         <div class="g-mb-20" style="padding-right:10px; padding-left: 10px">
-                            <h6 class="g-mb-10"><?= Html::a('<i class="fa fa-angle-right "></i> Data Dokumen ', ['applicant/document','id'=>$documentModel->id,'title'=>$documentModel->title]);?>
+                            <h6 class="g-mb-10"><?= Html::a('<i class="fa fa-angle-right "></i> Data Sertifikat ', ['applicant/document','id'=>$documentModel->id,'title'=>$documentModel->title]);?>
                                 <span class="float-right g-ml-10">
                                     <?php
                                         if(100-$percentValue==0){

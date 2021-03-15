@@ -12,10 +12,10 @@ use common\models\LoginForm;
 use common\models\ChartYearly;
 
 use backend\models\Profile;
+use backend\models\Applicant;
 use backend\models\Blog;
 use backend\models\Note;
 use backend\models\NoteType;
-use backend\models\Lookup;
 use backend\models\AuthAssignment;
 use backend\models\Staff;
 /**
@@ -25,15 +25,10 @@ class SiteController extends Controller
 {
     
     private $yearList=[
-        '2017'=>'2017','2018'=>'2018','2019'=>'2019','2020'=>'2020',
+        '2021'=>'2021',
     ];    
     
-    private $monthList =[
-                'januari','februari','maret', 
-                'april','mei','juni', 
-                'juli','agustus','september', 
-                'oktober','november', 'desember',          
-    ];    
+    private $dateList = [];  
     
     
     /**
@@ -86,12 +81,7 @@ class SiteController extends Controller
     public function actionIndex()
     {
         
-        $cache          = Yii::$app->cache;
-        $cacheModel     = Yii::$app->params['Cache_Model'];
-
-        $profile        = $cache->getOrSet($cacheModel.Yii::$app->user->id, function () {
-                                    return Profile::find()->where(['user_id' => Yii::$app->user->id])->one();
-                        });
+        $profile        = Profile::find()->where(['user_id' => Yii::$app->user->id])->one();
 
         $profileId      = (!empty($profile) ? $profile->user_id : '#' );  
         $profileName    = (!empty($profile) ? $profile->name : 'Guest' );
@@ -134,37 +124,45 @@ class SiteController extends Controller
         
         $model->option_year = $currYear;
         
-        $blogs   = Blog::find()->where([
-            'month_period'      => null
-        ])
-        ->limit(20);        
+        $dateStart      = strtotime(Yii::$app->params['Register_Date_Start']);
+        $dateEnd        = strtotime(Yii::$app->params['Register_Date_Due']);
         
-        foreach ($blogs->each(5) as $blogModel) {
-            $blogModel->save();
-        }
+        $datediff       = $dateEnd - $dateStart;
+        $formatDateDiff = round($datediff / (60 * 60 * 24));
         
-        $dataset = [];
-        $datasetCounter = [];
-        if ($model->load(Yii::$app->request->post())) {
-            for($i=1;$i<=12;$i++){
-                $dataset[] = Blog::countByMonthPeriod($model->option_year, $i);
-                $datasetCounter[] = Blog::getCounterByMonthPeriod($model->option_year, $i);
-            }            
-        }
-        else{
+        $this->dateList[]   = date('d-m', strtotime("+0 day", $dateStart)) ;
+        $yearMonth          = date('Y-m', strtotime("+1 day", $dateStart));
+        $day                = date('d', strtotime("+1 day", $dateStart));
+        
+        $datasetDaily[]     = Applicant::countDaily($yearMonth,$day);
+        $datasetFinal[]     = Applicant::countFinal($yearMonth,$day);
+        
+        for($i=0;$i<$formatDateDiff;$i++){
+            $this->dateList[]   = date('d-m', strtotime("+1 day", $dateStart));
             
-            for($i=1;$i<=12;$i++){
-                $dataset[] = Blog::countByMonthPeriod($currYear, $i);
-                $datasetCounter[] = Blog::getCounterByMonthPeriod($currYear, $i);
-            }              
+            $yearMonth          = date('Y-m', strtotime("+1 day", $dateStart));
+            $day                = date('d', strtotime("+1 day", $dateStart));
+            
+            $datasetDaily[]     = Applicant::countDaily($yearMonth,$day);
+            $datasetFinal[]     = Applicant::countFinal($yearMonth,$day);
+            
+            $dateStart          = strtotime("+1 day", $dateStart);
+            
+            
         }
+
+        $countMale = Applicant::countGender(Applicant::GENDER_STATUS_MALE);
+        $countFemale = Applicant::countGender(Applicant::GENDER_STATUS_FEMALE);
+        
         return $this->render('summary',[
             'model'=>$model,
             'profile'=>$profile,
-            'monthList'=>$this->monthList,
+            'dateList'=>$this->dateList,
             'yearList'=>$this->yearList,
-            'dataset'=>$dataset,
-            'datasetCounter'=>$datasetCounter            
+            'datasetDaily'=>$datasetDaily,
+            'datasetFinal'=>$datasetFinal,
+            'countMale'=>$countMale,
+            'countFemale'=>$countFemale,
           
         ]);        
     }

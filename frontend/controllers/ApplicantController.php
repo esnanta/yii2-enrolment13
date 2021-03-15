@@ -561,6 +561,7 @@ class ApplicantController extends Controller
                         $newDocument->document_id      = $documentModel->id;
                         $newDocument->title            = $documentModel->title;
                         $newDocument->quantity         = $documentModel->quantity;
+                        $newDocument->description      = $documentModel->description;
                         $newDocument->save();
                     }
                     $transaction->commit();
@@ -684,7 +685,7 @@ class ApplicantController extends Controller
 
         
         $courses                = Course::find()->orderBy(['id'=>SORT_ASC])->all();
-        $documents              = Document::find()->orderBy(['id'=>SORT_ASC])->all();
+        $documents              = Document::find()->orderBy(['sequence'=>SORT_ASC])->all();
         $semesters              = Semester::find()->orderBy(['id'=>SORT_ASC])->all();
 
         $userList               = ArrayHelper::map(User::find()->asArray()->where(['id'=>$applicant->user_id])->all(), 'id', 'email');
@@ -749,7 +750,7 @@ class ApplicantController extends Controller
         //CACHE CONTENT
         $logoLeft           = ThemeDetail::getByToken(Yii::$app->params['ContentToken_LogoReport1']);
         $logoRight          = ThemeDetail::getByToken(Yii::$app->params['ContentToken_LogoReport2']);
-        //$keteranganKartu    = ThemeDetail::find()->where(['token'=>Yii::$app->params['Home8_Keterangan_Kartu']])->one();
+        $keteranganKartu    = ThemeDetail::getByToken(Yii::$app->params['ContentToken_DescriptionReport']);
                                    
                         
         $applicant              = $this->findModelByUser(Yii::$app->user->identity->id);
@@ -762,7 +763,7 @@ class ApplicantController extends Controller
 
             'logoLeft'              => $logoLeft,
             'logoRight'             => $logoRight,
-            //'keteranganKartu'       => $keteranganKartu,
+            'keteranganKartu'       => $keteranganKartu,
             'applicant'             => $applicant,
             'applicantAlmamater'    => $applicantAlmamater,
             'courses'               => $courses,

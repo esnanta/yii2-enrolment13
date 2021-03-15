@@ -7,7 +7,6 @@ use backend\models\Document;
 use backend\models\DocumentSearch;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
-use yii\web\ForbiddenHttpException;
 use yii\filters\VerbFilter;
 
 /**
@@ -63,12 +62,12 @@ class DocumentController extends Controller
             } else {
                 return $this->render('view', ['model' => $model]);
             }
-        }
+    }
         else{
             Yii::$app->getSession()->setFlash('danger', ['message' => Yii::t('app', Helper::getAccessDenied())]);
             throw new ForbiddenHttpException;
         }           
-        
+
     }
 
     /**
@@ -129,16 +128,8 @@ class DocumentController extends Controller
     public function actionDelete($id)
     {
         if(Yii::$app->user->can('delete-document')){
-            
-            $model = $this->findModel($id);
-
-            // validate deletion and on failure process any exception 
-            // e.g. display an error message 
-            if ($model->delete()) {
-                if (!$model->deleteAsset()) {
-                    Yii::$app->session->setFlash('error', 'Error deleting asset');
-                }
-            }            
+        
+            $this->findModel($id)->delete();
 
             return $this->redirect(['index']);
         }

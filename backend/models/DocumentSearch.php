@@ -15,7 +15,7 @@ class DocumentSearch extends Document
     public function rules()
     {
         return [
-            [['id', 'quantity', 'created_at', 'updated_at', 'created_by', 'updated_by', 'verlock'], 'integer'],
+            [['id', 'quantity', 'sequence', 'created_at', 'updated_at', 'created_by', 'updated_by', 'verlock'], 'integer'],
             [['title', 'description'], 'safe'],
         ];
     }
@@ -41,6 +41,7 @@ class DocumentSearch extends Document
         $query->andFilterWhere([
             'id' => $this->id,
             'quantity' => $this->quantity,
+            'sequence' => $this->sequence,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
             'created_by' => $this->created_by,

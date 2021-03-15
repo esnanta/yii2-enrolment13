@@ -14,7 +14,6 @@ $this->title = 'Documents';
 $this->params['breadcrumbs'][] = $this->title;
 ?>
 <div class="document-index">
-
     <?php // echo $this->render('_search', ['model' => $searchModel]); ?>
 
     <p>
@@ -26,9 +25,18 @@ $this->params['breadcrumbs'][] = $this->title;
         'filterModel' => $searchModel,
         'columns' => [
             ['class' => 'yii\grid\SerialColumn'],
+
+            'id',
             'title',
+            'sequence',
             'quantity',
             'description:ntext',
+//            'created_at', 
+//            'updated_at', 
+//            'created_by', 
+//            'updated_by', 
+//            'verlock', 
+
             [
                 'class' => 'common\widgets\ActionColumn',
                 'contentOptions' => ['style' => 'white-space:nowrap;'],

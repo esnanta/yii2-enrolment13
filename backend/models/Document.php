@@ -14,25 +14,24 @@ use \backend\models\base\Document as BaseDocument;
  */
 class Document extends BaseDocument
 {
-    
+
     const APPROVAL_STATUS_UNCONFIRM     = 1;
     const APPROVAL_STATUS_APPROVE       = 2;
-    const APPROVAL_STATUS_REJECT        = 3;    
+    const APPROVAL_STATUS_REJECT        = 3;
     /**
      * @inheritdoc
      */
     public function rules()
     {
-        return array_replace_recursive(parent::rules(),
-	    [
+        return [
+            [['quantity', 'sequence', 'created_at', 'updated_at', 'created_by', 'updated_by', 'verlock'], 'integer'],
             [['description'], 'string'],
-            [['sequence','quantity', 'created_at', 'updated_at', 'created_by', 'updated_by', 'verlock'], 'integer'],
             [['title'], 'string', 'max' => 100],
             [['verlock'], 'default', 'value' => '0'],
             [['verlock'], 'mootensai\components\OptimisticLockValidator']
-        ]);
+        ];
     }
-    
+
     /**
      * @inheritdoc
      */
@@ -50,7 +49,7 @@ class Document extends BaseDocument
             'updated_by'         => Yii::$app->params['Attribute_UpdatedBy'],
             'verlock'           => 'Verlock',
         ];
-    }    
+    }
 
     public static function getArrayApprovalStatus()
     {
@@ -88,15 +87,14 @@ class Document extends BaseDocument
         else
             return;
     }
-    
-    
+
     /**
      *
      */
     public function getUrl()
     {
         return Yii::$app->getUrlManager()->createUrl(['document/view', 'id' => $this->id, 'title' => $this->title]);
-    }      
+    }
 
     public function behaviors() {
         return [
@@ -113,5 +111,5 @@ class Document extends BaseDocument
                 ],
             ],
         ];
-    }      
+    }
 }

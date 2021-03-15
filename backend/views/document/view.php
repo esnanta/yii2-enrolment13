@@ -12,19 +12,20 @@ use kartik\datecontrol\DateControl;
 $this->title = $model->title;
 $this->params['breadcrumbs'][] = ['label' => 'Documents', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
+$create = Html::a('<i class="glyphicon glyphicon-plus"></i>', ['create'], ['class' => 'pull-right detail-button','style'=>'padding:0 5px']);
 ?>
 <div class="document-view">
-
     <?= DetailView::widget([
         'model' => $model,
         'condensed' => false,
         'hover' => true,
         'mode' => Yii::$app->request->get('edit') == 't' ? DetailView::MODE_EDIT : DetailView::MODE_VIEW,
         'panel' => [
-            'heading' => $this->title,
+            'heading' => $this->title.$create,
             'type' => DetailView::TYPE_INFO,
         ],
         'attributes' => [
+            //'id',
             'title',
             'sequence',
             'quantity',
