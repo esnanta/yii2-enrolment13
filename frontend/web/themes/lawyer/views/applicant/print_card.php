@@ -13,7 +13,7 @@ $width2 = '300px';
     <div class="col-xs-6 text-center">
         <h3>Kartu Peserta Ujian PPDB<br>
         SMAN Modal Bangsa Arun<br>
-        Tahun Ajaran 2020/2021</h3>
+        Tahun Ajaran 2021/2022</h3>
     </div>
     <div class="col-xs-3">
         <?= Html::img(str_replace('frontend', 'backend', $logoRight->getImageUrl()), ['class'=>'img-responsive pull pull-right','style'=>'width:100px;height:120px'])?> 

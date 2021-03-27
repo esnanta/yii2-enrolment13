@@ -14,6 +14,9 @@ $this->title = $applicant->title;
 //$this->params['breadcrumbs'][] = ['label' => 'Applicants', 'url' => ['index']];
 //$this->params['breadcrumbs'][] = $this->title;
 
+$dateToday          = time();
+$dateDue            = strtotime(Yii::$app->params['Register_Date_Due']);
+
 $finalStatus        = $applicant->final_status;
 $finalTitle         = ($finalStatus == Applicant::FINAL_STATUS_YES) ? 'Finalisasi pada '.Yii::$app->formatter->format($applicant->date_final, 'datetime') : 'Belum Finalisasi';
 $buttonText         = ($finalStatus == Applicant::FINAL_STATUS_YES) ? 'Finalisasi pada '.Yii::$app->formatter->format($applicant->date_final, 'datetime') : 'Finalisasi';
@@ -416,7 +419,15 @@ $printKartuDisplay   = ($finalStatus == Applicant::FINAL_STATUS_YES) ?
             <!-- End Panel Body -->
         </div>    
         
-        <h4>Status Data <span class="pull pull-right"><?= $finalDisplayStatus.' '.$printBerkasDisplay.' '.$printKartuDisplay; ?></span></h4>
+        <h4>Status Data 
+            <span class="pull pull-right">
+                <?php if ($dateToday > $dateDue) { ?>
+                    Pendaftaran ditutup. <?= $finalTitle.' '.$printBerkasDisplay.' '.$printKartuDisplay; ?>
+                <?php } else {?>
+                    <?= $finalDisplayStatus.' '.$printBerkasDisplay.' '.$printKartuDisplay; ?>
+                <?php } ?>
+            </span>
+        </h4>
         
     </div>
 </div>

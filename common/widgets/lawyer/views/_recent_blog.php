@@ -17,6 +17,7 @@ use yii\helpers\Html;
         <div class="media-body">
             <h3 class="h6">
                 <?= Html::a(Html::encode($model->title), $model->getUrl(), ['class' => 'u-link-v5 g-color-gray-dark-v1 g-color-primary--hover']); ?>
+                <span class="float-right"><?=$model->getLabel();?></span>
             </h3>
 
             <ul class="u-list-inline g-font-size-12 g-color-gray-dark-v4">

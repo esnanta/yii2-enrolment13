@@ -48,13 +48,13 @@ class AuthorController extends Controller
         
         return [
             'avatar' => [
-                'class' => 'developit\jcrop\actions\Upload',
+                'class' => 'budyaga\cropper\actions\UploadAction',
                 'url' => Yii::$app->urlManager->baseUrl.self::$pathTmpCrop,
                 'path' => Yii::getAlias('@webroot').self::$pathTmpCrop,
-                'name' => Yii::$app->security->generateRandomString(),   
+                //'name' => Yii::$app->security->generateRandomString(),   
                 'width'=> '400',
                 'height'=> '400' ,    
-                'maxSize'=> 4097152,          
+                'maxSize'=> 4097152,  
             ]
         ];
     }    
@@ -161,19 +161,17 @@ class AuthorController extends Controller
         if(Yii::$app->user->can('update-author')){
             $model = $this->findModel($id);
 
-            $oldFile = $model->getImageFile();
-
             if ($model->load(Yii::$app->request->post())) {
 
                 $urlTmpCrop = Yii::$app->urlManager->baseUrl.self::$pathTmpCrop;
                 $model->file_name = str_replace($urlTmpCrop, '', $model->file_name);
-                $model->file_name = substr($model->file_name, 0, strpos($model->file_name, "?"));    
+                $model->file_name = str_replace('/', '', $model->file_name);      
                 
                 if ($model->save()) {
                     //DELETE FILE LAMA
-                    file_exists($oldFile) ? unlink($oldFile) : '' ;
+                    file_exists($urlTmpCrop.'/'.$model->file_name) ? unlink($urlTmpCrop.'/'.$model->file_name) : '' ;
                     //PINDAHIN DATA DARI TMP KE DIREKTORI MODEL
-                    rename(Yii::getAlias('@webroot').self::$pathTmpCrop.$model->file_name, $model->getImageFile());
+                    rename(Yii::getAlias('@webroot').self::$pathTmpCrop.'/'.$model->file_name, $model->getImageFile());
                     return $this->redirect(['view', 'id'=>$model->id]);
                 }
                 

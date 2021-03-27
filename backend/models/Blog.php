@@ -302,10 +302,10 @@ class Blog extends BaseBlog
         $value = '';
         
         if($diffValue <= 6){
-            $value = '<span class="badge badge-blue rounded-2x">NEW</span>';
+            $value = '<span class="float-right u-label g-bg-blue g-rounded-3 g-mr-10 g-mb-15">NEW</span>';
         }
         elseif($diffValue <= 6 && $this->view_counter >=50){
-            $value = '<span class="badge badge-red rounded-2x">HOT</span>';
+            $value = '<span class="float-right u-label g-bg-lightred g-rounded-3 g-mr-10 g-mb-15">HOT</span>';
         }        
         return $value;
     }

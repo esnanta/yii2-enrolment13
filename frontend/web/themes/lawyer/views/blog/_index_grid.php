@@ -27,7 +27,7 @@ $unset = '#NA';
     
     <div class="g-bg-white g-pa-30">
         <span class="d-block g-color-gray-dark-v4 g-font-weight-600 g-font-size-12 text-uppercase mb-2">
-            <?=$model->category->title;?> / <?= Yii::$app->formatter->format($model->created_at, 'date');?>
+            <?=$model->category->title;?> / <?= Yii::$app->formatter->format($model->created_at, 'date').' '.$model->getLabel();?>
         </span>
         <h2 class="h5 g-color-black g-font-weight-600 mb-3">
             <?= Html::a($model->title, $model->getUrl(),(['class'=>'u-link-v5 g-color-black g-color-primary--hover g-cursor-pointer'])); ?>

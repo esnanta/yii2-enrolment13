@@ -26,6 +26,15 @@ $blogLatests    = Blog::find()->limit(3)
                     ->orderBy(['created_at'=>SORT_DESC])
                     ->all();
 
+$countNewBlogs = 0;
+foreach ($blogLatests as $blogModel) {
+    $daysAgo        = (time() - $blogModel->created_at);
+    $formatToDays   = intval($daysAgo / 86400);
+    
+    if($formatToDays < 4){
+        $countNewBlogs = $countNewBlogs+1;
+    }
+}
 
 LawyerAsset::register($this);
 
@@ -81,7 +90,11 @@ LawyerAsset::register($this);
                                 </li>
                                 <li class="nav-item g-mr-15--lg g-mb-7 g-mb-0--lg">
                                     <?php
-                                        $blog = Html::a('Informasi', ['blog/index'], ['class' => 'nav-link p-0']);
+                                        $days = '';
+                                        if($countNewBlogs > 0){
+                                            $days = '<span class="float-right u-label u-label-num u-label--sm u-label-default g-color-white g-rounded-15 g-ml-5">'.$countNewBlogs.'</span>';
+                                        }
+                                        $blog = Html::a('Informasi'.$days, ['blog/index'], ['class' => 'nav-link p-0']);
                                         echo str_replace('user/', '', $blog);
                                     ?>
                                 </li>

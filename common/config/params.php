@@ -8,7 +8,7 @@ return [
     'og_description'            => ['property' => 'og:description', 'content' => 'description'],
     'og_type'                   => ['property' => 'og:type', 'content' => 'website'],
     'og_url'                    => ['property' => 'og:url', 'content' => '/'],
-    'og_image'                  => ['property' => 'og:image', 'content' => 'image'],
+    'og_image'                  => ['property' => 'og:image', 'itemprop'=>'image', 'content' => 'image'], 
 
     'twitter_title'             => ['property' => 'twitter:title', 'content' => 'title'],
     'twitter_description'       => ['property' => 'twitter:description', 'content' => 'description'],

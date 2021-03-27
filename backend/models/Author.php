@@ -23,7 +23,7 @@ class Author extends BaseAuthor
     {
         return [
             //TAMBAHAN
-            [['image'], 'file', 'extensions'=>'jpg, gif, png, jpeg','maxSize' => (500 * 1024), 'tooBig' => 'Limit is 500KB'],                        
+            [['image'], 'file', 'extensions'=>'jpg, gif, png, jpeg','maxSize' => (1024 * 1024 ), 'tooBig' => 'Limit is 1Mb'],                        
             
             [['user_id', 'created_at', 'updated_at', 'created_by', 'updated_by', 'is_deleted', 'deleted_at', 'deleted_by', 'verlock'], 'integer'],
             [['address', 'description'], 'string'],
@@ -51,14 +51,21 @@ class Author extends BaseAuthor
     /**
      * fetch stored image url
      * @return string
-     */
-    public function getImageUrl() 
+     */  
+    public function getImageUrl()
     {
         // return a default image placeholder if your source avatar is not found
-        $file_name = isset($this->file_name) ? self::$path.'/'.$this->file_name : '/images/'.'if_skype2512x512_197582.png';
-        return Yii::$app->urlManager->baseUrl . $file_name;
-    }    
-    
+        $defaultImage = '/images/if_skype2512x512_197582.png';
+        $file_name = isset($this->file_name) ? $this->file_name : $defaultImage;
+        $directory = str_replace('frontend', 'backend', Yii::getAlias('@webroot')) . self::$path;
+
+        if (file_exists($directory.'/'.$file_name)) {
+            return Yii::$app->urlManager->baseUrl . self::$path.'/'.$file_name;
+        }
+        else{
+            return Yii::$app->urlManager->baseUrl . $defaultImage;
+        }
+    }
     /**
     * Process upload of image
     *

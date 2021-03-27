@@ -176,7 +176,6 @@
                             'icon' => 'newspaper-o',
                             'url' => ['#'],
                             'items' => [
-                                ['label' => 'Summary', 'icon' => 'angle-right', 'url' => ['/site/summary'],],//BLOG SUMMARY
                                 [
                                     'label' => 'Page',
                                     'icon' => 'caret-right',
