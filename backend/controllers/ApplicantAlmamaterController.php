@@ -74,7 +74,6 @@ class ApplicantAlmamaterController extends Controller
     {
         if(Yii::$app->user->can('view-applicant')){
             $model                  = $this->findModel($id);
-            $applicantList          = ArrayHelper::map(Applicant::find()->where(['id'=>$model->applicant_id])->asArray()->all(), 'id','title');
             $educationalStageList   = ArrayHelper::map(EducationalStage::find()->asArray()->all(), 'id','title');
             $residenceList          = ArrayHelper::map(Residence::find()->asArray()->all(), 'id','title');
             $transportationList     = ArrayHelper::map(Transportation::find()->asArray()->all(), 'id','title');
@@ -86,7 +85,6 @@ class ApplicantAlmamaterController extends Controller
             } else {
                 return $this->render('view', [
                     'model'                 => $model,
-                    'applicantList'         => $applicantList,
                     'educationalStageList'  => $educationalStageList,
                     'residenceList'         => $residenceList,
                     'transportationList'    => $transportationList,

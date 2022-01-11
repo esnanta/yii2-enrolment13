@@ -12,6 +12,8 @@ use kartik\datecontrol\DateControl;
 $this->title = 'Data Almamater ['.$model->applicant->record_number.'] '.$model->applicant->title;
 $this->params['breadcrumbs'][] = ['label' => 'Applicant Almamaters', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
+
+$backToBio = Html::a('Kembali ke biodata <i class="glyphicon glyphicon-user"></i>', ['/applicant/view','id'=>$model->applicant_id,'title'=>$model->applicant->title], ['class' => 'pull-right detail-button','style'=>'padding:0 5px']);
 ?>
 <div class="applicant-almamater-view">
 
@@ -19,9 +21,10 @@ $this->params['breadcrumbs'][] = $this->title;
         'model' => $model,
         'condensed' => false,
         'hover' => true,
+        'buttons1' => '{update}',
         'mode' => Yii::$app->request->get('edit') == 't' ? DetailView::MODE_EDIT : DetailView::MODE_VIEW,
         'panel' => [
-            'heading' => $this->title,
+            'heading' => $this->title.$backToBio,
             'type' => DetailView::TYPE_INFO,
         ],
         'attributes' => [

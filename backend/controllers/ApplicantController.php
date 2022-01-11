@@ -12,8 +12,17 @@ use backend\models\ApplicantAcademic;
 use backend\models\ApplicantAlmamater;
 use backend\models\ApplicantFamily;
 use backend\models\ApplicantGrade;
+use backend\models\ApplicantGradeSearch;
 use backend\models\ApplicantDocument;
 use backend\models\ApplicantStanding;
+
+use backend\models\Course;
+use backend\models\EducationalStage;
+use backend\models\Income;
+use backend\models\Occupation;
+use backend\models\Residence;
+use backend\models\Semester;
+use backend\models\Transportation;
 
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
@@ -247,7 +256,52 @@ class ApplicantController extends Controller
                 }
             }        
             else {
+                
+                
+                /*
+                 * ALMAMATER VARIABEL   
+                 */
+                $almamaterModel         = ApplicantAlmamater::find()->where(['applicant_id'=>$model->id])->one();
+                $educationalStageList   = ArrayHelper::map(EducationalStage::find()->asArray()->all(), 'id','title');
+                $residenceList          = ArrayHelper::map(Residence::find()->asArray()->all(), 'id','title');
+                $transportationList     = ArrayHelper::map(Transportation::find()->asArray()->all(), 'id','title');
+                $schoolStatusList       = ApplicantAlmamater::getArraySchoolStatus();
+                $tuitionPayerList       = ApplicantAlmamater::getArrayTuitionPayer();
+
+                //END ALMAMATER VARIABEL   
+
+                
+                /*
+                 * FAMILY VARIABEL   
+                 */
+                
+                $fatherModel            = ApplicantFamily::find()->where(['applicant_id'=>$model->id,'family_type'=> ApplicantFamily::FAMILY_TYPE_FATHER])->one();
+                $motherModel            = ApplicantFamily::find()->where(['applicant_id'=>$model->id,'family_type'=> ApplicantFamily::FAMILY_TYPE_MOTHER])->one();
+                $guardianModel          = ApplicantFamily::find()->where(['applicant_id'=>$model->id,'family_type'=> ApplicantFamily::FAMILY_TYPE_GUARDIAN])->one();
+                
+                $applicantList          = ArrayHelper::map(Applicant::find()->where(['id'=>$model->id])->asArray()->all(), 'id','title');
+                $religionList           = ArrayHelper::map(Religion::find()->asArray()->all(), 'id','title');
+                $educationalStageList   = ArrayHelper::map(EducationalStage::find()->asArray()->all(), 'id','title');
+                $occupationList         = ArrayHelper::map(Occupation::find()->asArray()->all(), 'id','title');
+                $incomeList             = ArrayHelper::map(Income::find()->asArray()->all(), 'id','title');
+                $citizenshipList        = Applicant::getArrayCitizenshipStatus();
+
+                $familyTypeList         = $familyTypeList = ApplicantFamily::getArrayModule();
+
+                //END FAMILY VARIABEL   
+
+                /*
+                 * GRADE VARIABEL   
+                 */
+                
+                $gradeSearchModel = new ApplicantGradeSearch;
+                $gradeDataProvider = $gradeSearchModel->search(Yii::$app->request->getQueryParams());
+                $gradeDataProvider->query->andWhere(['applicant_id'=> $model->id]);
+                $semesterList  = ArrayHelper::map(Semester::find()->asArray()->all(), 'id','title');
+                $courseList  = ArrayHelper::map(Course::find()->asArray()->all(), 'id','title');
+                
                 return $this->render('view', [
+                    //BIODATA TAB
                     'model'                 => $model,
                     'userList'              => $userList,
                     'religionList'          => $religionList,
@@ -256,7 +310,33 @@ class ApplicantController extends Controller
                     'bloodTypeList'         => $bloodTypeList,
                     'childStatusList'       => $childStatusList,
                     'finalStatusList'       => $finalStatusList,
-                    'approvalStatusList'    => $approvalStatusList
+                    'approvalStatusList'    => $approvalStatusList,
+                    
+                    //ALMAMATER TAB
+                    'almamaterModel'        => $almamaterModel,
+                    'educationalStageList'  => $educationalStageList,
+                    'residenceList'         => $residenceList,
+                    'transportationList'    => $transportationList,
+                    'schoolStatusList'      => $schoolStatusList,
+                    'tuitionPayerList'      => $tuitionPayerList,
+                    
+                    //FAMILY TAB  
+                    'fatherModel'           => $fatherModel,
+                    'motherModel'           => $motherModel,
+                    'guardianModel'         => $guardianModel,
+                    'applicantList'         => $applicantList,
+                    'familyTypeList'        => $familyTypeList,
+                    //'religionList'          => $religionList,
+                    'educationalStageList'  => $educationalStageList,
+                    'occupationList'        => $occupationList,
+                    'incomeList'            => $incomeList,
+                    //'citizenshipList'       => $citizenshipList,
+                    
+                    //GRADE
+                    'gradeSearchModel'=>$gradeSearchModel,
+                    'gradeDataProvider'=>$gradeDataProvider,
+                    'semesterList'=>$semesterList,
+                    'courseList'=>$courseList,
                 ]);
             }             
         }

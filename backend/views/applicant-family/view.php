@@ -9,9 +9,11 @@ use kartik\datecontrol\DateControl;
  * @var backend\models\ApplicantFamily $model
  */
 
-$this->title = $model->getOneModule($model->family_type).' - '.$model->applicant->title;
+$this->title = strip_tags($model->getOneModule($model->family_type)).' - '.$model->applicant->title;
 $this->params['breadcrumbs'][] = ['label' => 'Applicant Families', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
+
+$backToBio = Html::a('Kembali ke biodata <i class="glyphicon glyphicon-user"></i>', ['/applicant/view','id'=>$model->applicant_id,'title'=>$model->applicant->title], ['class' => 'pull-right detail-button','style'=>'padding:0 5px']);
 ?>
 <div class="applicant-family-view">
 
@@ -19,9 +21,10 @@ $this->params['breadcrumbs'][] = $this->title;
         'model' => $model,
         'condensed' => false,
         'hover' => true,
+        'buttons1' => '{update}',
         'mode' => Yii::$app->request->get('edit') == 't' ? DetailView::MODE_EDIT : DetailView::MODE_VIEW,
         'panel' => [
-            'heading' => $this->title,
+            'heading' => $this->title.$backToBio,
             'type' => DetailView::TYPE_INFO,
         ],
         'attributes' => [

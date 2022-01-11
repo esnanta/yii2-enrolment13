@@ -12,6 +12,8 @@ use kartik\datecontrol\DateControl;
 $this->title = $model->title.' - '.$model->applicant->title;
 $this->params['breadcrumbs'][] = ['label' => 'Applicant Grades', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
+
+$backToBio = Html::a('Kembali ke biodata <i class="glyphicon glyphicon-user"></i>', ['/applicant/view','id'=>$model->applicant_id,'title'=>$model->applicant->title], ['class' => 'pull-right detail-button','style'=>'padding:0 5px']);
 ?>
 <div class="applicant-grade-view">
 
@@ -19,61 +21,54 @@ $this->params['breadcrumbs'][] = $this->title;
         'model' => $model,
         'condensed' => false,
         'hover' => true,
+        'buttons1' => '{update}',
         'mode' => Yii::$app->request->get('edit') == 't' ? DetailView::MODE_EDIT : DetailView::MODE_VIEW,
         'panel' => [
-            'heading' => $this->title,
+            'heading' => $this->title.$backToBio,
             'type' => DetailView::TYPE_INFO,
         ],
         'attributes' => [
             [
-                'columns' => [
-                    [
-                        'attribute'=>'applicant_id', 
-                        'format'=>'html',
-                        'value'=>Html::a('['.$model->applicant->record_number.'] '.$model->applicant->title, $model->applicant->getUrl()),
-                        'type'=>DetailView::INPUT_DROPDOWN_LIST, 
-                        'options' => ['id' => 'applicant_id', 'prompt' => '', 'disabled'=>true],
-                        'items' => $applicantList,
-                        'widgetOptions'=>[
-                            'data'=>$applicantList,
-                        ],
-                        'valueColOptions'=>['style'=>'width:30%']
-                    ],
-                    [
-                        'attribute'=>'course_id', 
-                        'format'=>'html',
-                        'value'=> (empty($model->course_id)) ? '-' : $model->course->title,
-                        'type'=>DetailView::INPUT_DROPDOWN_LIST, 
-                        'options' => ['id' => 'course_id', 'prompt' => '', 'disabled'=>true],
-                        'items' => $courseList,
-                        'widgetOptions'=>[
-                            'data'=>$courseList,
-                        ],
-                        'valueColOptions'=>['style'=>'width:30%']
-                    ],                                 
+                'attribute'=>'applicant_id', 
+                'format'=>'html',
+                'value'=>Html::a('['.$model->applicant->record_number.'] '.$model->applicant->title, $model->applicant->getUrl()),
+                'type'=>DetailView::INPUT_DROPDOWN_LIST, 
+                'options' => ['id' => 'applicant_id', 'prompt' => '', 'disabled'=>true],
+                'items' => $applicantList,
+                'widgetOptions'=>[
+                    'data'=>$applicantList,
                 ],
+                //'valueColOptions'=>['style'=>'width:30%']
+            ],
+            [
+                'attribute'=>'course_id', 
+                'format'=>'html',
+                'value'=> (empty($model->course_id)) ? '-' : $model->course->title,
+                'type'=>DetailView::INPUT_DROPDOWN_LIST, 
+                'options' => ['id' => 'course_id', 'prompt' => '', 'disabled'=>true],
+                'items' => $courseList,
+                'widgetOptions'=>[
+                    'data'=>$courseList,
+                ],
+                //'valueColOptions'=>['style'=>'width:30%']
             ],            
 
             [
-                'columns' => [
-                    [
-                        'attribute'=>'semester_id', 
-                        'format'=>'html',
-                        'value'=>(empty($model->semester_id)) ? '-' : Html::a($model->semester->title, $model->semester->getUrl()),
-                        'type'=>DetailView::INPUT_DROPDOWN_LIST, 
-                        'options' => ['id' => 'semester_id', 'prompt' => '', 'disabled'=>false],
-                        'items' => $semesterList,
-                        'widgetOptions'=>[
-                            'data'=>$semesterList,
-                        ],
-                        'valueColOptions'=>['style'=>'width:30%']
-                    ],
-                    [
-                        'attribute'=>'grade', 
-                        'valueColOptions'=>['style'=>'width:30%']
-                    ],                                    
+                'attribute'=>'semester_id', 
+                'format'=>'html',
+                'value'=>(empty($model->semester_id)) ? '-' : Html::a($model->semester->title, $model->semester->getUrl()),
+                'type'=>DetailView::INPUT_DROPDOWN_LIST, 
+                'options' => ['id' => 'semester_id', 'prompt' => '', 'disabled'=>true],
+                'items' => $semesterList,
+                'widgetOptions'=>[
+                    'data'=>$semesterList,
                 ],
-            ],   
+                //'valueColOptions'=>['style'=>'width:30%']
+            ],
+            [
+                'attribute'=>'grade', 
+                //'valueColOptions'=>['style'=>'width:30%']
+            ],  
             
             'description:ntext',
             
