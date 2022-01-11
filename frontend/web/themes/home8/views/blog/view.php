@@ -15,6 +15,10 @@ $unset = '#NA';
 ?>
 
 <?php
+    Yii::$app->params['meta_author']['content']             = (!empty($model->author_id)) ? $model->author->title:'-';
+    Yii::$app->params['meta_description']['content']        = $model->description;
+    Yii::$app->params['meta_keywords']['content']           = $model->tags;
+    
 //FACEBOOK
     Yii::$app->params['og_title']['content']        = $model->title;
     Yii::$app->params['og_description']['content']  = $model->description;

@@ -59,8 +59,8 @@
                             'icon' => 'dashboard',
                             'url' => ['#'],
                             'items' => [
-                                ['label' => 'Index', 'icon' => 'angle-right', 'url' => ['/site/index'],],  
-                                ['label' => 'Summary', 'icon' => 'angle-right', 'url' => ['/site/summary'],],  
+                                ['label' => 'Index', 'icon' => 'angle-right', 'url' => ['/site/index'],],                               
+                                ['label' => 'Summary', 'icon' => 'angle-right', 'url' => ['/site/summary'],],
                                 [
                                     'label' => 'Profile',
                                     'icon' => 'caret-right',
@@ -69,9 +69,32 @@
                                         ['label' => $profileName, 'icon' => 'angle-right', 'url' => ['/profile/view','id'=>$profileId]],
                                         ['label' => 'Password', 'icon' => 'angle-right', 'url' => ['/admin/update','id'=>Yii::$app->user->id]],
                                     ]
-                                ], 
+                                ],  
                             ]
-                        ],                        
+                        ],   
+                        [
+                            'label' => 'Office',
+                            'icon' => 'university',
+                            'url' => ['#'],
+                            'items' => [
+                                ['label' => 'Profile', 'icon' => 'angle-right', 'url' => ['/office/index'],],
+                                ['label' => 'Jabatan', 'icon' => 'angle-right', 'url' => ['/employment/index'],],
+                                ['label' => 'Staff', 'icon' => 'angle-right', 'url' => ['/staff/index'],],
+                            ]
+                        ],
+                        [
+                            'label' => 'Mailing',
+                            'icon' => 'envelope',
+                            'url' => ['#'],
+                            'visible' => Yii::$app->params['Feat-Mailing'],
+                            'items' => [
+                                ['label' => 'Jenis Surat', 'icon' => 'angle-right', 'url' => ['/mail-type/index'],],
+                                ['label' => 'Kategori Surat', 'icon' => 'angle-right', 'url' => ['/mail-category/index'],],
+                                ['label' => 'Surat Masuk', 'icon' => 'angle-right', 'url' => ['/mail-incoming/index'],],
+                                ['label' => 'Surat Disposisi', 'icon' => 'angle-right', 'url' => ['/mail-disposition/index'],],
+                                ['label' => 'Surat Keluar', 'icon' => 'angle-right', 'url' => ['/mail-outgoing/index'],],
+                            ]
+                        ],
                         [
                             'label' => 'Enrolment',
                             'icon' => 'file-text-o',
@@ -117,17 +140,9 @@
                                     'items' => [
                                         ['label' => 'Nomor Peserta', 'icon' => 'angle-right', 'url' => ['/report/applicant'],],
                                     ]
-                                ],                               
-                            ]
-                        ],                        
-                        [
-                            'label' => 'Charts',
-                            'icon' => 'area-chart',
-                            'url' => ['#'],
-                            'items' => [   
-                              
+                                ],    
                                 [
-                                    'label' => 'Bio',
+                                    'label' => 'Chart',
                                     'icon' => 'caret-right',
                                     'url' => ['#'],
                                     'items' => [
@@ -135,40 +150,9 @@
                                         ['label' => 'Jenis Kelamin', 'icon' => 'angle-right', 'url' => ['/chart-applicant/gender'],],
                                         ['label' => 'Status Anak', 'icon' => 'angle-right', 'url' => ['/chart-applicant/child-status'],],
                                         ['label' => 'Status Approval', 'icon' => 'angle-right', 'url' => ['/chart-applicant/approval-status'],],
-                                    ]
-                                ],                                 
-
-                                [
-                                    'label' => 'Almamater',
-                                    'icon' => 'caret-right',
-                                    'url' => ['#'],
-                                    'items' => [
                                         ['label' => 'Status Sekolah', 'icon' => 'angle-right', 'url' => ['/chart-applicant-almamater/school-status'],],
                                     ]
-                                ],                                      
-                                
-                                
-                            ]
-
-                        ],                         
-                        
-                        [
-                            'label' => 'Office',
-                            'icon' => 'university',
-                            'url' => ['#'],
-                            'items' => [
-                                ['label' => 'Office', 'icon' => 'angle-right', 'url' => ['/office/index'],],
-                                ['label' => 'Jabatan', 'icon' => 'angle-right', 'url' => ['/employment/index'],],
-                                ['label' => 'Staff', 'icon' => 'angle-right', 'url' => ['/staff/index'],],
-                            ]
-                        ],
-                        [
-                            'label' => 'Penulis',
-                            'icon' => 'male',
-                            'url' => ['#'],
-                            'items' => [
-                                ['label' => 'Ranking', 'icon' => 'angle-right', 'url' => ['/ranking/index'],],
-                                ['label' => 'Author', 'icon' => 'angle-right', 'url' => ['/author/index'],],
+                                ],  
                             ]
                         ],
                         [
@@ -176,24 +160,26 @@
                             'icon' => 'newspaper-o',
                             'url' => ['#'],
                             'items' => [
+                                ['label' => 'Penulis', 'icon' => 'angle-right', 'url' => ['/author/index'],],
+                                ['label' => 'Kategori', 'icon' => 'angle-right', 'url' => ['/category/index'],],
+                                ['label' => 'Blog', 'icon' => 'angle-right', 'url' => ['/blog/index'],],
                                 [
                                     'label' => 'Page',
                                     'icon' => 'caret-right',
                                     'url' => ['#'],
+                                    'visible' => Yii::$app->params['Feat-Page'],
                                     'items' => [
                                         ['label' => 'Jenis', 'icon' => 'angle-right', 'url' => ['/page-type/index'],],
                                         ['label' => 'Page', 'icon' => 'angle-right', 'url' => ['/page/index'],],
                                     ]
                                 ],
-                                ['label' => 'Kategori', 'icon' => 'angle-right', 'url' => ['/category/index'],],
-                                ['label' => 'Blog', 'icon' => 'angle-right', 'url' => ['/blog/index'],],
                             ]
-                        ],
+                        ], 
                         [
                             'label' => 'Portfolio',
                             'icon' => 'suitcase',
                             'url' => ['#'],
-                            'visible' => Yii::$app->params['Portfolio-Enabled'],
+                            'visible' => Yii::$app->params['Feat-Portfolio'],
                             'items' => [
                                 ['label' => 'Satuan', 'icon' => 'angle-right', 'url' => ['/measure/index'],],
                                 ['label' => 'Jenis', 'icon' => 'angle-right', 'url' => ['/product-type/index'],],
@@ -202,22 +188,30 @@
                                 ['label' => 'Pricing', 'icon' => 'angle-right', 'url' => ['/pricing/index'],],
                             ]
                         ],
-
-
-
+                                                 
                         [
                             'label' => 'Master',
                             'icon' => 'cloud',
                             'url' => ['#'],
                             'items' => [
-                                ['label' => 'Album', 'icon' => 'angle-right', 'url' => ['/album/index'],],
-                                //['label' => 'Photo', 'icon' => 'angle-right', 'url' => ['/photo/index'],],
-                                ['label' => 'Event', 'icon' => 'angle-right', 'url' => ['/event/index'],],
-                                ['label' => 'Archive', 'icon' => 'angle-right', 'url' => ['/archive/index'],],
-                                ['label' => 'Quote', 'icon' => 'angle-right', 'url' => ['/quote/index'],],
-                                //['label' => 'Subscriber', 'icon' => 'angle-right', 'url' => ['/subscriber/index'],],
+                                [
+                                    'label' => 'Dokumen',
+                                    'icon' => 'caret-right',
+                                    'url' => ['#'],
+                                    'visible' => Yii::$app->params['Feat-Archive'],
+                                    'items' => [
+                                        ['label' => 'Kategori', 'icon' => 'angle-right', 'url' => ['/archive-category/index'],],
+                                        ['label' => 'Arsip', 'icon' => 'angle-right', 'url' => ['/archive/index'],],
+                                    ]
+                                ],
+                                ['label' => 'Album', 'visible' => Yii::$app->params['Feat-Album'], 'icon' => 'angle-right', 'url' => ['/album/index'],],
+                                ['label' => 'Photo', 'visible' => Yii::$app->params['Feat-Album'], 'icon' => 'angle-right', 'url' => ['/photo/index'],],
+                                ['label' => 'Event', 'visible' => Yii::$app->params['Feat-Event'], 'icon' => 'angle-right', 'url' => ['/event/index'],],
+                                ['label' => 'Quote', 'visible' => Yii::$app->params['Feat-Quote'], 'icon' => 'angle-right', 'url' => ['/quote/index'],],
+                                ['label' => 'Subscriber', 'visible' => Yii::$app->params['Feat-Subscriber'], 'icon' => 'angle-right', 'url' => ['/subscriber/index'],],
                             ]
                         ],
+
                         [
                             'label' => 'Layout',
                             'icon' => 'laptop',
@@ -225,6 +219,7 @@
                             'items' => [
                                 ['label' => 'Theme', 'icon' => 'angle-right', 'url' => ['/theme/index'],],
                                 ['label' => 'Index', 'icon' => 'angle-right', 'url' => ['/theme-detail/index'],],
+                                ['label' => 'Links', 'icon' => 'angle-right', 'url' => ['/site-link/index'],],
                                 //['label' => 'Home', 'icon' => 'angle-right', 'url' => ['/theme-detail/home'],],
                                 //['label' => 'Term', 'icon' => 'angle-right', 'url' => ['/theme-detail/term'],],
                                 //['label' => 'About', 'icon' => 'angle-right', 'url' => ['/theme-detail/about'],],
@@ -242,7 +237,7 @@
                                 ['label' => 'Gii', 'icon' => 'angle-right', 'url' => ['/gii']],
                                 //['label' => 'Debug', 'icon' => 'angle-right', 'url' => ['/debug']],
                                 //['label' => 'Counter', 'icon' => 'angle-right', 'url' => ['/counter/index']],
-                                ['label' => 'Lookup', 'icon' => 'angle-right', 'url' => ['/lookup/index']],
+                                //['label' => 'Lookup', 'icon' => 'angle-right', 'url' => ['/lookup/index']],
                                 //['label' => 'Import', 'icon' => 'angle-right', 'url' => ['/import-data/index']],
                             ],
                             'visible' => Yii::$app->user->identity->isAdmin

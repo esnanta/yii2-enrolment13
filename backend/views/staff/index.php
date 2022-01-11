@@ -45,7 +45,22 @@ $this->params['breadcrumbs'][] = $this->title;
             'identity_number',
             'phone_number',
             'address:ntext', 
-
+            [
+                'attribute'=>'active_status', 
+                'label'=>'Status',
+                'vAlign'=>'middle',
+                'width'=>'180px',
+                'value'=>function ($model, $key, $index, $widget) { 
+                    return ($model->active_status!=null) ? $model->getOneActiveStatus($model->active_status):'';
+                },
+                'filterType'=>GridView::FILTER_SELECT2,
+                'filter'=>$activeStatusList, 
+                'filterWidgetOptions'=>[
+                    'pluginOptions'=>['allowClear'=>true],
+                ],
+                'filterInputOptions'=>['placeholder'=>''],
+                'format'=>'raw'
+            ],
             [
                 'class' => 'common\widgets\ActionColumn',
                 'contentOptions' => ['style' => 'white-space:nowrap;'],
@@ -66,7 +81,11 @@ $this->params['breadcrumbs'][] = $this->title;
         'responsive' => true,
         'hover' => true,
         'condensed' => true,
-        'floatHeader' => true,
+        'floatHeader' => false,
+                        
+        'bordered' => true,
+        'striped' => false,
+        'responsiveWrap' => false,
 
         'panel' => [
             'heading' => '<h3 class="panel-title"><i class="glyphicon glyphicon-th-list"></i> '.Html::encode($this->title).' </h3>',

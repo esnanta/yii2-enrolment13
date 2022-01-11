@@ -20,9 +20,9 @@ use common\helper\Helper;
  */
 class StaffController extends Controller
 {
-    
+
     public static $pathTmpCrop='/uploads/tmp';
-    
+
     public function behaviors()
     {
         return [
@@ -39,22 +39,22 @@ class StaffController extends Controller
     {
         $directory = str_replace('frontend', 'backend', Yii::getAlias('@webroot')) . self::$pathTmpCrop;
         if (!is_dir($directory)) {
-            FileHelper::createDirectory($directory, $mode = 0777);      
+            FileHelper::createDirectory($directory, $mode = 0777);
         }
-        
+
         return [
             'avatar' => [
-                'class' => 'developit\jcrop\actions\Upload',
+                'class' => 'budyaga\cropper\actions\UploadAction',
                 'url' => Yii::$app->urlManager->baseUrl.self::$pathTmpCrop,
-                'path' => Yii::getAlias('@webroot').self::$pathTmpCrop,
-                'name' => Yii::$app->security->generateRandomString(),   
+                'path' => str_replace('frontend', 'backend', Yii::getAlias('@webroot')).self::$pathTmpCrop,
+                //'name' => Yii::$app->security->generateRandomString(),
                 'width'=> '400',
-                'height'=> '400' ,    
-                'maxSize'=> 4097152,          
+                'height'=> '400' ,
+                'maxSize'=> 4097152,
             ]
         ];
-    }        
-    
+    }
+
     /**
      * Lists all Staff models.
      * @return mixed
@@ -67,20 +67,20 @@ class StaffController extends Controller
             $employmentList     = ArrayHelper::map(Employment::find()->asArray()->all(), 'id','title');
             $ganderList         = Staff::getArrayGenderStatus();
             $activeStatusList   = Staff::getArrayActiveStatus();
-            
+
             return $this->render('index', [
                 'dataProvider'      => $dataProvider,
                 'searchModel'       => $searchModel,
                 'employmentList'    => $employmentList,
                 'ganderList'        => $ganderList,
                 'activeStatusList'  => $activeStatusList
-            ]);            
+            ]);
         }
         else{
             Yii::$app->getSession()->setFlash('danger', ['message' => Yii::t('app', Helper::getAccessDenied())]);
             throw new ForbiddenHttpException;
-        }  
-        
+        }
+
     }
 
     /**
@@ -88,10 +88,10 @@ class StaffController extends Controller
      * @param integer $id
      * @return mixed
      */
-    public function actionView($id)
+    public function actionView($id, $title=null)
     {
         if(Yii::$app->user->can('view-staff')){
-            
+
             $model              = $this->findModel($id);
             $employmentList     = ArrayHelper::map(Employment::find()->asArray()->all(), 'id','title');
             $genderStatusList   = Staff::getArrayGenderStatus();
@@ -103,7 +103,7 @@ class StaffController extends Controller
                 } else {
                     // error in saving model
                 }
-            }    
+            }
             else {
                 return $this->render('view', [
                     'model'             => $model,
@@ -111,13 +111,13 @@ class StaffController extends Controller
                     'genderStatusList'  => $genderStatusList,
                     'activeStatusList'  => $activeStatusList
                 ]);
-            }           
+            }
         }
         else{
             Yii::$app->getSession()->setFlash('danger', ['message' => Yii::t('app', Helper::getAccessDenied())]);
             throw new ForbiddenHttpException;
-        } 
-                     
+        }
+
     }
 
     /**
@@ -143,13 +143,13 @@ class StaffController extends Controller
                 'model'             => $model,
                 'employmentList'    => $employmentList,
                 'genderStatusList'  => $genderStatusList
-            ]);            
+            ]);
         }
         else{
             Yii::$app->getSession()->setFlash('danger', ['message' => Yii::t('app', Helper::getAccessDenied())]);
             throw new ForbiddenHttpException;
-        } 
-          
+        }
+
     }
 
     /**
@@ -169,28 +169,28 @@ class StaffController extends Controller
 
                 $urlTmpCrop = Yii::$app->urlManager->baseUrl.self::$pathTmpCrop;
                 $model->file_name = str_replace($urlTmpCrop, '', $model->file_name);
-                $model->file_name = substr($model->file_name, 0, strpos($model->file_name, "?"));    
-                
+                $model->file_name = str_replace('/', '', $model->file_name);  
+
                 if ($model->save()) {
                     //DELETE FILE LAMA
-                    file_exists($oldFile) ? unlink($oldFile) : '' ;
+                    file_exists($urlTmpCrop.'/'.$model->file_name) ? unlink($urlTmpCrop.'/'.$model->file_name) : '' ;
                     //PINDAHIN DATA DARI TMP KE DIREKTORI MODEL
-                    rename(Yii::getAlias('@webroot').self::$pathTmpCrop.$model->file_name, $model->getImageFile());
-                    return $this->redirect(['view', 'id'=>$model->id]);
+                    rename(str_replace('frontend', 'backend', Yii::getAlias('@webroot')).self::$pathTmpCrop.'/'.$model->file_name, $model->getImageFile());
+                    return $this->redirect(['view', 'id'=>$model->id, 'title'=>$model->title]);
                 }
-                
+
                 else {
                     // error in saving model
                 }
             }
             return $this->render('update', [
                 'model'=>$model,
-            ]);            
+            ]);
         }
         else{
             Yii::$app->getSession()->setFlash('danger', ['message' => Yii::t('app', Helper::getAccessDenied())]);
             throw new ForbiddenHttpException;
-        }          
+        }
     }
 
     /**
@@ -204,12 +204,12 @@ class StaffController extends Controller
         if(Yii::$app->user->can('delete-staff')){
             $this->findModel($id)->delete();
 
-            return $this->redirect(['index']);            
+            return $this->redirect(['index']);
         }
         else{
             Yii::$app->getSession()->setFlash('danger', ['message' => Yii::t('app', Helper::getAccessDenied())]);
             throw new ForbiddenHttpException;
-        }    
+        }
     }
 
     /**

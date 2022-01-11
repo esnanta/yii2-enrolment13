@@ -20,7 +20,6 @@ class Staff extends BaseStaff
     const ACTIVE_STATUS_YES     = 1;
     const ACTIVE_STATUS_NO      = 2;
     
-    public $image;
     public static $path='/uploads/staff';    
       
     /**
@@ -29,9 +28,10 @@ class Staff extends BaseStaff
     public function rules()
     {
         return [
-            //TAMBAHAN
-            [['image'], 'file', 'extensions'=>'jpg, gif, png, jpeg','maxSize' => (500 * 1024), 'tooBig' => 'Limit is 500KB'],                        
-            
+            //TIDAK PERLU TAMBAHAN
+            //PENGATURAN FILE MENYEBABKAN ERROR UNTUK KASUS CROPPING
+            //[['file_name'], 'file', 'extensions'=>'jpg, gif, png, jpeg','maxSize' => (1024 * 1024 * 1), 'tooBig' => 'Limit is 1Mb'],
+
             [['employment_id', 'gender_status', 'active_status', 'created_at', 'updated_at', 'created_by', 'updated_by', 'is_deleted', 'deleted_at', 'deleted_by', 'verlock'], 'integer'],
             [['address', 'description'], 'string'],
             [['title', 'identity_number', 'email', 'google_plus', 'instagram', 'facebook', 'twitter'], 'string', 'max' => 100],
@@ -192,7 +192,7 @@ class Staff extends BaseStaff
         // get the uploaded file instance. for multiple file uploads
         // the following data will return an array (you may need to use
         // getInstances method)
-        $image = UploadedFile::getInstance($this, 'image');
+        $image = UploadedFile::getInstance($this, 'file_name');
 
         // if no image was uploaded abort the upload
         if (empty($image)) {

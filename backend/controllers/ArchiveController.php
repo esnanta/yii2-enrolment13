@@ -7,10 +7,17 @@ use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\web\ForbiddenHttpException;
 use yii\filters\VerbFilter;
+use yii\helpers\ArrayHelper;
+
+use common\helper\ReportCloud;
+use common\helper\Helper;
 
 use backend\models\Archive;
+use backend\models\ArchiveCategory;
 use backend\models\ArchiveSearch;
-use common\helper\Helper;
+use backend\models\ArchiveReport;
+
+use Box\Spout\Writer\Common\Creator\WriterEntityFactory;
 
 /**
  * ArchiveController implements the CRUD actions for Archive model.
@@ -29,8 +36,8 @@ class ArchiveController extends Controller
         ];
     }
 
-    public function actionDownload($id,$title=null) 
-    { 
+    public function actionDownload($id,$title=null)
+    {
         $model  = $this->findModel($id);
         $path   = $model->getAssetFile();
         if (!empty($path)) {
@@ -38,8 +45,8 @@ class ArchiveController extends Controller
         } else {
             throw new NotFoundHttpException("can't find {$model->title} file");
         }
-    }     
-    
+    }
+
     /**
      * Lists all Archive models.
      * @return mixed
@@ -47,18 +54,23 @@ class ArchiveController extends Controller
     public function actionIndex()
     {
         if(Yii::$app->user->can('index-archive')){
-            $searchModel = new ArchiveSearch;
-            $dataProvider = $searchModel->search(Yii::$app->request->getQueryParams());
+            $searchModel            = new ArchiveSearch;
+            $dataProvider           = $searchModel->search(Yii::$app->request->getQueryParams());
+
+            $archiveCategoryList    = ArrayHelper::map(ArchiveCategory::find()->asArray()->all(), 'id','title');
+            $isVisibleList          = Archive::getArrayIsVisible();
 
             return $this->render('index', [
                 'dataProvider' => $dataProvider,
                 'searchModel' => $searchModel,
-            ]);           
+                'archiveCategoryList'=>$archiveCategoryList,
+                'isVisibleList' => $isVisibleList,
+            ]);
         }
         else{
-            Yii::$app->getSession()->setFlash('danger', ['message' => Yii::t('app', Helper::getAccessDenied())]);
-            throw new ForbiddenHttpException;
-        }         
+            Yii::$app->getSession()->setFlash(Yii::$app->params['LabelMessage'], ['message' => Yii::t('app', Helper::getLoginInfo())]);
+            throw new ForbiddenHttpException(Yii::t('app', Helper::getAccessDenied()));
+        }
     }
 
     /**
@@ -69,8 +81,9 @@ class ArchiveController extends Controller
     public function actionView($id)
     {
         if(Yii::$app->user->can('view-archive')){
-            $model = $this->findModel($id);
-
+            $model                  = $this->findModel($id);
+            $archiveCategoryList    = ArrayHelper::map(ArchiveCategory::find()->asArray()->all(), 'id','title');
+            $isVisibleList          = Archive::getArrayIsVisible();
 
             $oldFile = $model->getAssetFile();
             $oldAvatar = $model->file_name;
@@ -97,18 +110,20 @@ class ArchiveController extends Controller
                 } else {
                     // error in saving model
                 }
-            }        
+            }
             else {
                 return $this->render('view', [
                     'model' => $model,
+                    'archiveCategoryList'=>$archiveCategoryList,
+                    'isVisibleList' => $isVisibleList,
                 ]);
-            }            
+            }
         }
         else{
-            Yii::$app->getSession()->setFlash('danger', ['message' => Yii::t('app', Helper::getAccessDenied())]);
-            throw new ForbiddenHttpException;
-        }         
-                    
+            Yii::$app->getSession()->setFlash(Yii::$app->params['LabelMessage'], ['message' => Yii::t('app', Helper::getLoginInfo())]);
+            throw new ForbiddenHttpException(Yii::t('app', Helper::getAccessDenied()));
+        }
+
     }
 
     /**
@@ -119,12 +134,17 @@ class ArchiveController extends Controller
     public function actionCreate()
     {
         if(Yii::$app->user->can('create-archive')){
-            $model = new Archive;
+            $model                  = new Archive;
+            $model->date_issued     = time();
+            $model->is_visible      = Archive::IS_VISIBLE_PRIVATE;
+            
+            $archiveCategoryList    = ArrayHelper::map(ArchiveCategory::find()->asArray()->all(), 'id','title');
+            $isVisibleList          = Archive::getArrayIsVisible();
 
             try {
                 if ($model->load(Yii::$app->request->post())) {
                     // process uploaded asset file instance
-                    $asset = $model->uploadAsset();    
+                    $asset = $model->uploadAsset();
 
                     if ($model->save()) {
                         // upload only if valid uploaded file instance found
@@ -138,18 +158,20 @@ class ArchiveController extends Controller
                     }
                 }
                 return $this->render('create', [
-                    'model'=>$model,
-                ]);              
-            } 
+                    'model' => $model,
+                    'archiveCategoryList'=>$archiveCategoryList,
+                    'isVisibleList' => $isVisibleList,
+                ]);
+            }
             catch (StaleObjectException $e) {
                 throw new StaleObjectException('The object being updated is outdated.');
-            }           
+            }
         }
         else{
-            Yii::$app->getSession()->setFlash('danger', ['message' => Yii::t('app', Helper::getAccessDenied())]);
-            throw new ForbiddenHttpException;
-        }          
-            
+            Yii::$app->getSession()->setFlash(Yii::$app->params['LabelMessage'], ['message' => Yii::t('app', Helper::getLoginInfo())]);
+            throw new ForbiddenHttpException(Yii::t('app', Helper::getAccessDenied()));
+        }
+
     }
 
     /**
@@ -161,11 +183,13 @@ class ArchiveController extends Controller
     public function actionUpdate($id)
     {
         if(Yii::$app->user->can('update-archive')){
-            $model = $this->findModel($id);
+            $model                  = $this->findModel($id);
+            $archiveCategoryList    = ArrayHelper::map(ArchiveCategory::find()->asArray()->all(), 'id','title');
+            $isVisibleList          = Archive::getArrayIsVisible();
 
-            $oldFile = $model->getAssetFile();
-            $oldAvatar = $model->file_name;
-            $oldFileName = $model->title;
+            $oldFile            = $model->getAssetFile();
+            $oldAvatar          = $model->file_name;
+            $oldFileName        = $model->title;
 
             try {
                 if ($model->load(Yii::$app->request->post())) {
@@ -192,18 +216,20 @@ class ArchiveController extends Controller
                 }
                 return $this->render('update', [
                     'model'=>$model,
+                    'archiveCategoryList'=>$archiveCategoryList,
+                    'isVisibleList' => $isVisibleList,
                 ]);
-            } 
+            }
             catch (StaleObjectException $e) {
                 throw new StaleObjectException('The object being updated is outdated.');
-            }            
+            }
         }
         else{
-            Yii::$app->getSession()->setFlash('danger', ['message' => Yii::t('app', Helper::getAccessDenied())]);
-            throw new ForbiddenHttpException;
-        }          
-            
-                    
+            Yii::$app->getSession()->setFlash(Yii::$app->params['LabelMessage'], ['message' => Yii::t('app', Helper::getLoginInfo())]);
+            throw new ForbiddenHttpException(Yii::t('app', Helper::getAccessDenied()));
+        }
+
+
     }
 
     /**
@@ -217,21 +243,21 @@ class ArchiveController extends Controller
         if(Yii::$app->user->can('delete-archive')){
             $model = $this->findModel($id);
 
-            // validate deletion and on failure process any exception 
-            // e.g. display an error message 
+            // validate deletion and on failure process any exception
+            // e.g. display an error message
             if ($model->delete()) {
                 if (!$model->deleteAsset()) {
                     Yii::$app->session->setFlash('error', 'Error deleting file');
                 }
             }
 
-            return $this->redirect(['index']);           
+            return $this->redirect(['index']);
         }
         else{
-            Yii::$app->getSession()->setFlash('danger', ['message' => Yii::t('app', Helper::getAccessDenied())]);
-            throw new ForbiddenHttpException;
-        }         
-       
+            Yii::$app->getSession()->setFlash(Yii::$app->params['LabelMessage'], ['message' => Yii::t('app', Helper::getLoginInfo())]);
+            throw new ForbiddenHttpException(Yii::t('app', Helper::getAccessDenied()));
+        }
+
     }
 
     /**
@@ -248,5 +274,92 @@ class ArchiveController extends Controller
         } else {
             throw new NotFoundHttpException('The requested page does not exist.');
         }
+    }
+    
+    public function actionReport()
+    {
+        if(Yii::$app->user->can('report-archive')){
+            $model                  = new ArchiveReport;
+            $archiveCategoryList    = ArrayHelper::map(ArchiveCategory::find()->asArray()->all(), 'id','title');
+            $dateAttributeList      = ['date_issued'=>'Date Issued'];
+
+            if ($model->load(Yii::$app->request->post())) {
+
+                $formatter      = \Yii::$app->formatter;
+                $title          = 'Arsip ';
+                $filename       = $title.' '.Yii::$app->formatter->asDate(time(),'d-MM-Y');
+                $dateFirst      = $model->date_first;
+                $dateLast       = $model->date_last;
+                $query          = Archive::find()->where(['between', $model->option_date, $model->date_first, $model->date_last]);
+
+                if(!empty($model->archive_category_id)){
+                    $query->andWhere(['archive_category_id'=>$model->archive_category_id]);
+                }
+
+                $countRecords   = $query->count();
+
+                $headerStyle    = ReportCloud::getHeaderStyle();
+                $rowStyle       = ReportCloud::getRowStyle();
+
+                $writer = ReportCloud::getWriterFactory();
+                $writer->openToBrowser($filename.ReportCloud::getFileExtension());
+                $writer->getCurrentSheet();
+                $writer->setDefaultRowStyle($rowStyle);
+
+                $rangeDate          = Yii::$app->formatter->asDate($dateFirst,'d-MM-Y').' - '.Yii::$app->formatter->asDate($dateLast,'d-MM-Y');
+                $rowEmpty           = WriterEntityFactory::createRowFromArray(['']);
+                $rowTitle           = WriterEntityFactory::createRowFromArray([$title.' ('.$rangeDate.')']);
+                $rowTanggalPrint    = WriterEntityFactory::createRowFromArray(['Tanggal Print ','',Yii::$app->formatter->asDate(time(),'dd/MM/yy HH:mm:ss')]);
+
+                $writer->addRows([$rowTitle,$rowTanggalPrint]);
+
+                $rowTotalRecords    = WriterEntityFactory::createRowFromArray(['Total Records','',$formatter->asDecimal($countRecords)]);
+                $rowTableTitle      = WriterEntityFactory::createRowFromArray([
+                                        'No','Judul','Tanggal',
+                                        'Kategori','Akses',
+                                        'Aset','Deskripsi'], $headerStyle);
+
+                $writer->addRows([$rowTotalRecords,$rowEmpty,$rowTableTitle]);
+
+
+                $plunck_data    = [];
+                $dataEachLimit  = Yii::$app->params['Data_Each_Limit'];
+                foreach ($query->each($dataEachLimit) as $i => $recordModel) {
+
+                    //$MODEL ADALAH FORM
+                    //$RECORMODEL ADALAH DATANYA
+                    $categoryTitle      = $recordModel->archiveCategory->title;
+                    $isVisible          = strip_tags($recordModel->getOneIsVisible($recordModel->is_visible));
+
+                    $cellValues = [
+                        ($i+1),
+                        $recordModel->title,
+                        Yii::$app->formatter->format($recordModel->date_issued, 'date'),
+                        $categoryTitle,
+                        $isVisible,
+                        $recordModel->file_name,
+                        strip_tags($recordModel->description),
+                    ];
+
+                    $rowDetailCell  = WriterEntityFactory::createRowFromArray($cellValues);
+                    $plunck_data[]  = $rowDetailCell;
+                }
+
+                //PLUNCK ROW SUDAH DALAM BENTUK ARRAY, SO REMOVE []
+                $writer->addRows($plunck_data);
+                $writer->close();
+            }
+            else {
+                return $this->render('_form_report', [
+                    'model' => $model,
+                    'archiveCategoryList' => $archiveCategoryList,
+                    'dateAttributeList' => $dateAttributeList
+                ]);
+            }
+        }
+        else{
+            Yii::$app->getSession()->setFlash(Yii::$app->params['LabelMessage'], ['message' => Yii::t('app', Helper::getLoginInfo())]);
+            throw new ForbiddenHttpException(Yii::t('app', Helper::getAccessDenied()));
+        } 
     }
 }

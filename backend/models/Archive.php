@@ -16,36 +16,116 @@ use \backend\models\base\Archive as BaseArchive;
  */
 class Archive extends BaseArchive
 {
-    
+
     public $asset;
-    
+
     //HANYA UNTUK INFO DI VIEW BACKEND
     public $file;
     public $url;
     //END HANYA UNTUK INFO DI VIEW BACKEND
-    
+
     public static $path='/uploads/archive';
+
+    const IS_VISIBLE_PRIVATE            = 1;
+    const IS_VISIBLE_PUBLIC             = 2;
+
     /**
      * @inheritdoc
      */
     public function rules()
     {
         return [
-            
+
             //TAMBAHAN
-            [['asset'], 'file', 'maxSize' => (5000 * 1024), 'tooBig' => 'Limit is 5MB'],            
-                        
-            
-            [['size', 'download_counter', 'created_at', 'updated_at', 'created_by', 'updated_by', 'is_deleted', 'deleted_at', 'deleted_by', 'verlock'], 'integer'],
+            [['is_visible','archive_category_id'], 'required'],
+            [['asset'], 'file', 'maxSize' => (1024 * 1024 * 5), 'tooBig' => 'Limit is 5MB'],
+
+            [['is_visible', 'archive_category_id', 'date_issued', 'size', 'view_counter', 'download_counter', 'created_at', 'updated_at', 'created_by', 'updated_by', 'is_deleted', 'deleted_at', 'deleted_by', 'verlock'], 'integer'],
             [['description'], 'string'],
             [['title', 'file_name'], 'string', 'max' => 200],
             [['archive_url'], 'string', 'max' => 500],
             [['mime_type'], 'string', 'max' => 100],
-            [['verlock', 'is_deleted'], 'default', 'value' => '0'],
-            [['verlock'], 'mootensai\components\OptimisticLockValidator']            
+            [['verlock'], 'default', 'value' => '0'],
+            [['verlock'], 'mootensai\components\OptimisticLockValidator']
         ];
     }
-	
+
+
+    public function attributeLabels()
+    {
+        return [
+            'id'                    => 'ID',
+            'is_visible'            => Yii::$app->params['Attribute_IsVisible'],
+            'archive_category_id'   => Yii::$app->params['Attribute_Category'],
+            'title'                 => Yii::$app->params['Attribute_Title'],
+            'date_issued'           => Yii::$app->params['Attribute_DateIssued'],
+            'file_name'             => Yii::$app->params['Attribute_FileName'],
+            'archive_url'           => Yii::$app->params['Attribute_Url'],
+            'size'                  => 'Size',
+            'mime_type'             => 'Mime',
+            'view_counter'          => Yii::$app->params['Attribute_ViewCounter'],
+            'download_counter'      => Yii::$app->params['Attribute_DownloadCounter'],
+            'description'           => Yii::$app->params['Attribute_Description'],
+            'created_at'            => Yii::$app->params['Attribute_CreatedAt'],
+            'updated_at'            => Yii::$app->params['Attribute_UpdatedAt'],
+            'created_by'            => Yii::$app->params['Attribute_CreatedBy'],
+            'updated_by'            => Yii::$app->params['Attribute_UpdatedBy'],
+
+            'is_deleted'            => 'Deleted',
+            'deleted_at'            => Yii::$app->params['Attribute_DeletedAt'],
+            'deleted_by'            => Yii::$app->params['Attribute_DeletedBy'],
+
+            'verlock'               => 'Verlock',
+        ];
+    }
+
+    public function beforeSave($insert) {
+        if (!parent::beforeSave($insert)) {
+            return false;
+        }
+
+        if ($this->isNewRecord) {
+            $this->download_counter     = 0;
+            $this->view_counter         = 0;
+        }
+
+        return true;
+    }
+
+    public static function getArrayIsVisible()
+    {
+        return [
+            //MASTER
+            self::IS_VISIBLE_PRIVATE => 'Private',
+            self::IS_VISIBLE_PUBLIC  => 'Public',
+        ];
+    }
+
+    public static function getOneIsVisible($_module = null)
+    {
+        if($_module)
+        {
+            $arrayModule = self::getArrayIsVisible();
+            $returnValue = 'NULL';
+
+            switch ($_module) {
+                case ($_module == self::IS_VISIBLE_PRIVATE):
+                    $returnValue = '<span class="label label-danger">'.$arrayModule[$_module].'</span>';
+                    break;
+                case ($_module == self::IS_VISIBLE_PUBLIC):
+                    $returnValue = '<span class="label label-primary">'.$arrayModule[$_module].'</span>';
+                    break;
+                default:
+                    $returnValue = '<span class="label label-default">'.$arrayModule[$_module].'</span>';
+            }
+
+            return $returnValue;
+
+        }
+        else
+            return;
+    }
+
     public function downloadFile($path) {
         if (!empty($path)) {
             //header("Content-type:application/pdf"); //for pdf file
@@ -55,38 +135,38 @@ class Archive extends BaseArchive
             header('Content-Disposition: attachment; filename="' . basename($path) . '"');
             header('Content-Length: ' . filesize($path));
             readfile($path);
-            
+
             $this->download_counter = $this->download_counter+1;
             $this->save();
-                    
+
             Yii::app()->end();
         }
-    }    
-    
+    }
+
     /**
-     * fetch stored asset file name with complete path 
+     * fetch stored asset file name with complete path
      * @return string
      */
-    public function getAssetFile() 
+    public function getAssetFile()
     {
-        $directory = Yii::getAlias('@webroot') . self::$path;
+        $directory  = str_replace('frontend', 'backend', Yii::getAlias('@webroot')) . self::$path;
         if (!is_dir($directory)) {
-            FileHelper::createDirectory($directory, $mode = 0777);      
+            FileHelper::createDirectory($directory, $mode = 0777);
         }
         return (!empty($this->file_name)) ? $directory.'/'. $this->file_name : null;
-    }   
-    
+    }
+
     /**
      * fetch stored asset url
      * @return string
      */
-    public function getAssetUrl() 
+    public function getAssetUrl()
     {
         // return a default asset placeholder if your source avatar is not found
         $file_name = isset($this->file_name) ? $this->file_name : 'default_user.jpg';
         return Yii::$app->urlManager->baseUrl .self::$path.'/'. $file_name;
-    }    
-    
+    }
+
     /**
     * Process upload of asset
     *
@@ -107,17 +187,17 @@ class Archive extends BaseArchive
         if($this->title==''){
             $this->title = $asset->name;
         }
-        
+
         // generate a unique file name
         //$ext = end((explode(".", $asset->name)));
         $tmp = explode('.', $asset->name);
-        $ext = end($tmp);          
+        $ext = end($tmp);
         $this->file_name = Yii::$app->security->generateRandomString().".{$ext}";
 
         // the uploaded asset instance
         return $asset;
-    }    
-    
+    }
+
     /**
     * Process deletion of asset
     *
@@ -141,15 +221,15 @@ class Archive extends BaseArchive
         $this->title = null;
 
         return true;
-    }    
-    
+    }
+
     /**
      *
      */
     public function getUrl()
     {
         return Yii::$app->getUrlManager()->createUrl(['archive/view', 'id' => $this->id, 'title' => $this->title]);
-    } 
+    }
 
     public function behaviors() {
         return [
@@ -166,6 +246,6 @@ class Archive extends BaseArchive
                 ],
             ],
         ];
-    }  
-    
+    }
+
 }

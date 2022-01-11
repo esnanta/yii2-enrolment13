@@ -95,8 +95,12 @@ $create = Html::a('<i class="glyphicon glyphicon-plus"></i>', ['create'], ['clas
         'responsive' => true,
         'hover' => true,
         'condensed' => true,
-        'floatHeader' => true,
-
+        'floatHeader' => false,
+                        
+        'bordered' => true,
+        'striped' => false,
+        'responsiveWrap' => false,
+                        
         'panel' => [
             'heading' => '<h3 class="panel-title"><i class="glyphicon glyphicon-th-list"></i> '.Html::encode("Theme Detail").' </h3>',
             'type' => 'primary',

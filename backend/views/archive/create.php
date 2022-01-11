@@ -18,7 +18,8 @@ $this->params['breadcrumbs'][] = $this->title;
         <div class="panel-title">
             Please fill out the form below
             <div class="pull-right">
-                Archive            </div>            
+                <?= Html::encode($this->title) ?>            
+            </div>            
         </div>
     </div>
     <div class="panel-body">
@@ -27,6 +28,8 @@ $this->params['breadcrumbs'][] = $this->title;
 
             <?= $this->render('_form', [
                 'model' => $model,
+                'archiveCategoryList' => $archiveCategoryList,
+                'isVisibleList' => $isVisibleList,
             ]) 
             ?>
 

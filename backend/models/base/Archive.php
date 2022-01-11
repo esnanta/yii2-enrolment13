@@ -10,11 +10,15 @@ use yii\behaviors\BlameableBehavior;
  * This is the base model class for table "tx_archive".
  *
  * @property integer $id
+ * @property integer $is_visible
+ * @property integer $archive_category_id
  * @property string $title
+ * @property integer $date_issued
  * @property string $file_name
  * @property string $archive_url
  * @property integer $size
  * @property string $mime_type
+ * @property integer $view_counter
  * @property integer $download_counter
  * @property string $description
  * @property integer $created_at
@@ -25,6 +29,8 @@ use yii\behaviors\BlameableBehavior;
  * @property integer $deleted_at
  * @property integer $deleted_by
  * @property integer $verlock
+ *
+ * @property \backend\models\ArchiveCategory $archiveCategory
  */
 class Archive extends \yii\db\ActiveRecord
 {
@@ -52,7 +58,7 @@ class Archive extends \yii\db\ActiveRecord
     public function relationNames()
     {
         return [
-            ''
+            'archiveCategory'
         ];
     }
 
@@ -62,7 +68,7 @@ class Archive extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['size', 'download_counter', 'created_at', 'updated_at', 'created_by', 'updated_by', 'is_deleted', 'deleted_at', 'deleted_by', 'verlock'], 'integer'],
+            [['is_visible', 'archive_category_id', 'date_issued', 'size', 'view_counter', 'download_counter', 'created_at', 'updated_at', 'created_by', 'updated_by', 'is_deleted', 'deleted_at', 'deleted_by', 'verlock'], 'integer'],
             [['description'], 'string'],
             [['title', 'file_name'], 'string', 'max' => 200],
             [['archive_url'], 'string', 'max' => 500],
@@ -98,18 +104,30 @@ class Archive extends \yii\db\ActiveRecord
     {
         return [
             'id' => 'ID',
+            'is_visible' => 'Is Visible',
+            'archive_category_id' => 'Archive Category ID',
             'title' => 'Title',
+            'date_issued' => 'Date Issued',
             'file_name' => 'File Name',
             'archive_url' => 'Archive Url',
             'size' => 'Size',
             'mime_type' => 'Mime Type',
+            'view_counter' => 'View Counter',
             'download_counter' => 'Download Counter',
             'description' => 'Description',
             'is_deleted' => 'Is Deleted',
             'verlock' => 'Verlock',
         ];
     }
-
+    
+    /**
+     * @return \yii\db\ActiveQuery
+     */
+    public function getArchiveCategory()
+    {
+        return $this->hasOne(\backend\models\ArchiveCategory::className(), ['id' => 'archive_category_id']);
+    }
+    
     /**
      * @inheritdoc
      * @return array mixed

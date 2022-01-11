@@ -12,6 +12,9 @@ use yii\widgets\Pjax;
 
 $this->title = 'Archives';
 $this->params['breadcrumbs'][] = $this->title;
+
+$create = Html::a('<i class="glyphicon glyphicon-plus"></i> Add', ['create'], ['class' => 'btn btn-success']);
+$report = Html::a('<i class="glyphicon glyphicon-list-alt"></i> Report', ['report'], ['class' => 'btn btn-primary']);
 ?>
 <div class="archive-index">
 
@@ -28,12 +31,62 @@ $this->params['breadcrumbs'][] = $this->title;
             ['class' => 'yii\grid\SerialColumn'],
 
             'title',
-            'description:ntext', 
-            'download_counter',
+            [
+                'attribute' => 'date_issued_range',
+                'header' => 'Issued',
+                'value'=>'date_issued',
+                'format'=>'date',
+                'options' => [
+                    'format' => 'd-m-Y',
+                ],
+                'filterType' => GridView::FILTER_DATE_RANGE,
+                'filterWidgetOptions' => ([
+                    'attribute' => 'date_issued_range',
+                    'presetDropdown' => false,
+                    'convertFormat' => true,
+                    'pluginOptions'=>[
+                        'locale'=>['format' => 'd-m-Y'],
+                    ]
+                ])
+            ],
+            [
+                'attribute'=>'archive_category_id',
+                'vAlign'=>'middle',
+                'width'=>'120px',
+                'value'=>function ($model, $key, $index, $widget) {
+                    return ($model->archive_category_id!=null) ? $model->archiveCategory->title:'';
+                },
+                'filterType'=>GridView::FILTER_SELECT2,
+                'filter'=>$archiveCategoryList,
+                'filterWidgetOptions'=>[
+                    'pluginOptions'=>['allowClear'=>true],
+                ],
+                'filterInputOptions'=>['placeholder'=>''],
+                'format'=>'raw'
+            ],
+            [
+                'attribute'=>'is_visible',
+                'vAlign'=>'middle',
+                'width'=>'120px',
+                'value'=>function ($model, $key, $index, $widget) {
+                    return ($model->is_visible!=null) ? $model->getOneIsVisible($model->is_visible):'';
+                },
+                'filterType'=>GridView::FILTER_SELECT2,
+                'filter'=>$isVisibleList,
+                'filterWidgetOptions'=>[
+                    'pluginOptions'=>['allowClear'=>true],
+                ],
+                'filterInputOptions'=>['placeholder'=>''],
+                'format'=>'raw'
+            ],
+            [
+                'attribute'=>'description',
+                'format'=>'html',
+            ],
             [
                 'class' => 'common\widgets\ActionColumn',
                 'contentOptions' => ['style' => 'white-space:nowrap;'],
-                'template'=>'{update} {view}',                
+                'template'=>'{update} {view}',
                 'buttons' => [
                     'update' => function ($url, $model) {
                         return Html::a('<span class="glyphicon glyphicon-pencil"></span>',
@@ -50,12 +103,16 @@ $this->params['breadcrumbs'][] = $this->title;
         'responsive' => true,
         'hover' => true,
         'condensed' => true,
-        'floatHeader' => true,
+        'floatHeader' => false,
+
+        'bordered' => true,
+        'striped' => false,
+        'responsiveWrap' => false,
 
         'panel' => [
             'heading' => '<h3 class="panel-title"><i class="glyphicon glyphicon-th-list"></i> '.Html::encode($this->title).' </h3>',
             'type' => 'info',
-            'before' => Html::a('<i class="glyphicon glyphicon-plus"></i> Add', ['create'], ['class' => 'btn btn-success']),
+            'before' => $create.' '.$report,
             'after' => Html::a('<i class="glyphicon glyphicon-repeat"></i> Reset List', ['index'], ['class' => 'btn btn-info']),
             'showFooter' => false
         ],

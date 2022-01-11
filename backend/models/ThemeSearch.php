@@ -28,7 +28,9 @@ class ThemeSearch extends Theme
 
     public function search($params)
     {
-        $query = Theme::find()->orderBy(['created_at'=>SORT_ASC]);
+        $query = Theme::find()
+                ->where(['title'=>Yii::$app->params['Theme_Global']])
+                ->orWhere(['title'=>Yii::$app->params['Theme_Active']]);
         
         $dataProvider = new ActiveDataProvider([
             'query' => $query,

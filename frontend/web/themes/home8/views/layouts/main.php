@@ -18,6 +18,10 @@ use backend\models\PageType as PageType;
 use common\helper\CacheCloud;
 use common\widgets\Alert;
 
+$this->registerMetaTag(Yii::$app->params['meta_author'], 'meta_author');
+$this->registerMetaTag(Yii::$app->params['meta_description'], 'meta_description');
+$this->registerMetaTag(Yii::$app->params['meta_keywords'], 'meta_keywords');
+
 $this->registerMetaTag(Yii::$app->params['og_title'], 'og_title');
 $this->registerMetaTag(Yii::$app->params['og_description'], 'og_description');
 $this->registerMetaTag(Yii::$app->params['og_type'], 'og_type');
@@ -76,12 +80,14 @@ else{
 <html lang="<?= Yii::$app->language ?>" xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
 <head>
     <meta http-equiv="Content-Type" content="text/html">
-    <meta name="robots" content="follow"/>
+    <meta name="robots" content="follow" />
     <meta charset="<?= Yii::$app->charset ?>">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    <meta name="description" content="<?=$description->content?>">
-    <meta name="keywords" content="<?=$keyword->content?>">
-    <meta name="author" content="nanta es | www.escyber.com"/>
+    <?php
+        Yii::$app->params['meta_author']['content']         = 'nanta es | www.escyber.com';
+        Yii::$app->params['meta_description']['content']    = strip_tags($description->content);
+        Yii::$app->params['meta_keywords']['content']       = strip_tags($keyword->content);
+    ?>
 
     <?= Html::csrfMetaTags() ?>
     <title><?= Html::encode($this->title) ?></title>
