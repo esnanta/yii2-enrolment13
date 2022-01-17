@@ -1,5 +1,5 @@
 <?php
-
+use yii\helpers\Html;
 use kartik\detail\DetailView;
 use kartik\datecontrol\DateControl;
 use kartik\widgets\FileInput;
@@ -12,6 +12,17 @@ use kartik\select2\Select2;
 $this->title = $model->record_number.' - '.$model->title;
 $this->params['breadcrumbs'][] = ['label' => 'Applicants', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
+
+$finalIcon      = ($model->final_status== backend\models\Applicant::FINAL_STATUS_NO) ? '<i class="fa fa-check"></i> Finalisasi':'<i class="fa fa-remove"></i> Batalkan';
+$finalText      = ($model->final_status==backend\models\Applicant::FINAL_STATUS_NO) ? 'Final':'Batal';
+$finalButton    = ($model->final_status==backend\models\Applicant::FINAL_STATUS_NO) ? 'btn btn-sm btn-success pull-right':'btn btn-sm btn-danger pull-right';
+
+$finalCancelButton = Html::a($finalIcon,
+                            Yii::$app->urlManager->createUrl(['applicant/finalize', 'id' => $model->id]),
+                            [
+                                'title' => Yii::t('yii', $finalText),
+                                'class'=> $finalButton,
+                            ]);
 ?>
 <div class="applicant-view">
     <div class="nav-tabs-custom">
@@ -75,7 +86,7 @@ $this->params['breadcrumbs'][] = $this->title;
                                 [
                                     'attribute'=>'final_status',
                                     'format'=>'html',
-                                    'value'=>(!empty($model->final_status)) ? $model->getOneFinalStatus($model->final_status):'-',
+                                    'value'=>(!empty($model->final_status)) ? $model->getOneFinalStatus($model->final_status).$finalCancelButton:'-',
                                     'type'=>DetailView::INPUT_SELECT2,
                                     'options' => ['id' => 'final_status', 'prompt' => '', 'disabled'=>false],
                                     'items' => $finalStatusList,
@@ -446,7 +457,7 @@ $this->params['breadcrumbs'][] = $this->title;
                     'enableEditMode' => true,
                 ]) ?>                
             </div>
-            <div class="tab-pane active" id="tab_2">
+            <div class="tab-pane" id="tab_2">
                 <?=$this->render('view_applicant_almamater',[
                     'model'                 => $almamaterModel,
                     'educationalStageList'  => $educationalStageList,
@@ -457,7 +468,7 @@ $this->params['breadcrumbs'][] = $this->title;
                 ])
                 ?>
             </div>
-            <div class="tab-pane active" id="tab_3">
+            <div class="tab-pane" id="tab_3">
                 <?php
                 if(!empty($fatherModel)){
                     echo $this->render('view_applicant_family',[
@@ -476,7 +487,7 @@ $this->params['breadcrumbs'][] = $this->title;
                 }
                 ?>
             </div>
-            <div class="tab-pane active" id="tab_4">
+            <div class="tab-pane" id="tab_4">
                 <?php
                 if(!empty($motherModel)){
                     echo $this->render('view_applicant_family',[
@@ -495,7 +506,7 @@ $this->params['breadcrumbs'][] = $this->title;
                 }
                 ?>
             </div>
-            <div class="tab-pane active" id="tab_5">
+            <div class="tab-pane" id="tab_5">
                 <?php
                 if(!empty($guardianModel)){
                     echo $this->render('view_applicant_family',[
@@ -514,12 +525,22 @@ $this->params['breadcrumbs'][] = $this->title;
                 }
                 ?>
             </div>
-            <div class="tab-pane active" id="tab_6">
+            <div class="tab-pane" id="tab_6">
                 <?=$this->render('view_applicant_grade',[
                     'searchModel'            => $gradeSearchModel,
                     'dataProvider'          => $gradeDataProvider,
                     'semesterList'=>$semesterList,
                     'courseList'=>$courseList,
+                    'editMode'=>true
+
+                ])
+                ?>
+            </div>
+            <div class="tab-pane" id="tab_7">
+                <?=$this->render('view_applicant_document',[
+                    'searchModel' => $documentSearchModel,
+                    'dataProvider' => $documentDataProvider,
+                    'documentStatusList'=>$documentStatusList,
                     'editMode'=>true
 
                 ])

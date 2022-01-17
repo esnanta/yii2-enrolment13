@@ -53,8 +53,8 @@ class ApplicantDocument extends BaseApplicantDocument
     {
         return [
             //MASTER
-            self::DOCUMENT_TYPE_NO     => 'Belum',
-            self::DOCUMENT_TYPE_YES    => 'Oke', 
+            self::DOCUMENT_TYPE_NO     => 'Kosong',
+            self::DOCUMENT_TYPE_YES    => 'Ada', 
         ];
     }    
     

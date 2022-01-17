@@ -11,6 +11,8 @@ use kartik\widgets\FileInput;
 $this->title = $model->title.' - '.$model->applicant->title;
 $this->params['breadcrumbs'][] = ['label' => 'Applicant Documents', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
+
+$backToBio = Html::a('Kembali ke biodata <i class="glyphicon glyphicon-user"></i>', ['/applicant/view','id'=>$model->applicant_id,'title'=>$model->applicant->title], ['class' => 'pull-right detail-button','style'=>'padding:0 5px']);
 ?>
 <div class="applicant-document-view">
 
@@ -20,7 +22,7 @@ $this->params['breadcrumbs'][] = $this->title;
         'hover' => true,
         'mode' => Yii::$app->request->get('edit') == 't' ? DetailView::MODE_EDIT : DetailView::MODE_VIEW,
         'panel' => [
-            'heading' => $this->title,
+            'heading' => $this->title.$backToBio,
             'type' => DetailView::TYPE_INFO,
         ],
         'attributes' => [
@@ -55,8 +57,8 @@ $this->params['breadcrumbs'][] = $this->title;
                 'attribute'=>'document_status', 
                 'format'=>'html',
                 'value'=> (empty($model->document_status)) ? '-' : $model->getOneModule($model->document_status),
-                'type'=>DetailView::INPUT_DROPDOWN_LIST, 
-                'options' => ['id' => 'document_status', 'prompt' => '', 'disabled'=>false],
+                'type'=>DetailView::INPUT_HIDDEN, //DetailView::INPUT_DROPDOWN_LIST, 
+                'options' => ['id' => 'document_status', 'prompt' => '', 'disabled'=>true],
                 'items' => $documentStatusList,
                 'widgetOptions'=>[
                     'data'=>$documentStatusList,

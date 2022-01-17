@@ -14,6 +14,7 @@ use backend\models\ApplicantFamily;
 use backend\models\ApplicantGrade;
 use backend\models\ApplicantGradeSearch;
 use backend\models\ApplicantDocument;
+use backend\models\ApplicantDocumentSearch;
 use backend\models\ApplicantStanding;
 
 use backend\models\Course;
@@ -95,11 +96,14 @@ class ApplicantController extends Controller
 
                     if($finalStatus==Applicant::FINAL_STATUS_NO){
                         $finalStatus=Applicant::FINAL_STATUS_YES;
+                        $model->date_final = time();
                     }else{
                         $finalStatus=Applicant::FINAL_STATUS_NO;
+                        $model->date_final = null;
                     }      
 
                     $model->final_status    = $finalStatus;
+                    
                     $model->save();
                     $transaction->commit();
                     Yii::$app->getSession()->setFlash('success', ['message' => Yii::t('app', 'Data '.'['.$model->record_number.'] '. $model->title.' '.strip_tags($model->getOneFinalStatus($model->final_status)).' Finalisasi')]);
@@ -117,13 +121,15 @@ class ApplicantController extends Controller
             $finalStatusList        = Applicant::getArrayFinalStatus();
             $approvalStatusList     = Applicant::getArrayApprovalStatus();
 
-            return $this->render('finalize', [
-                'dataProvider' => $dataProvider,
-                'searchModel' => $searchModel,
-                'userList' => $userList,
-                'finalStatusList' => $finalStatusList,
-                'approvalStatusList' => $approvalStatusList
-            ]);
+            return $this->redirect(['view', 'id'=>$model->id]);
+            
+//            return $this->render('finalize', [
+//                'dataProvider' => $dataProvider,
+//                'searchModel' => $searchModel,
+//                'userList' => $userList,
+//                'finalStatusList' => $finalStatusList,
+//                'approvalStatusList' => $approvalStatusList
+//            ]);
 
         }
         else{
@@ -300,6 +306,19 @@ class ApplicantController extends Controller
                 $semesterList  = ArrayHelper::map(Semester::find()->asArray()->all(), 'id','title');
                 $courseList  = ArrayHelper::map(Course::find()->asArray()->all(), 'id','title');
                 
+                //END GRADE VARIABEL 
+                
+                /*
+                 * DOCUMENT VARIABEL   
+                 */
+                
+                $documentSearchModel = new ApplicantDocumentSearch;
+                $documentDataProvider = $documentSearchModel->search(Yii::$app->request->getQueryParams());
+                $documentDataProvider->query->andWhere(['applicant_id'=> $model->id])->orderBy(['document_status'=>SORT_DESC]);
+                $documentStatusList = ApplicantDocument::getArrayModule();
+                //END DOCUMENT VARIABEL 
+                
+                
                 return $this->render('view', [
                     //BIODATA TAB
                     'model'                 => $model,
@@ -337,6 +356,11 @@ class ApplicantController extends Controller
                     'gradeDataProvider'=>$gradeDataProvider,
                     'semesterList'=>$semesterList,
                     'courseList'=>$courseList,
+                    
+                    //DOCUMENT
+                    'documentSearchModel'=>$documentSearchModel,
+                    'documentDataProvider'=>$documentDataProvider,
+                    'documentStatusList'=>$documentStatusList,
                 ]);
             }             
         }

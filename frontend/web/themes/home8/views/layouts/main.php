@@ -22,11 +22,15 @@ $this->registerMetaTag(Yii::$app->params['meta_author'], 'meta_author');
 $this->registerMetaTag(Yii::$app->params['meta_description'], 'meta_description');
 $this->registerMetaTag(Yii::$app->params['meta_keywords'], 'meta_keywords');
 
+$this->registerMetaTag(Yii::$app->params['og_site_name'], 'og_site_name');
 $this->registerMetaTag(Yii::$app->params['og_title'], 'og_title');
 $this->registerMetaTag(Yii::$app->params['og_description'], 'og_description');
 $this->registerMetaTag(Yii::$app->params['og_type'], 'og_type');
 $this->registerMetaTag(Yii::$app->params['og_url'], 'og_url');
 $this->registerMetaTag(Yii::$app->params['og_image'], 'og_image');
+$this->registerMetaTag(Yii::$app->params['og_width'], 'og_width');
+$this->registerMetaTag(Yii::$app->params['og_height'], 'og_height');
+$this->registerMetaTag(Yii::$app->params['og_updated_time'], 'og_updated_time');
 
 $this->registerMetaTag(Yii::$app->params['twitter_title'], 'twitter_title');
 $this->registerMetaTag(Yii::$app->params['twitter_description'], 'twitter_description');
@@ -87,6 +91,8 @@ else{
         Yii::$app->params['meta_author']['content']         = 'nanta es | www.escyber.com';
         Yii::$app->params['meta_description']['content']    = strip_tags($description->content);
         Yii::$app->params['meta_keywords']['content']       = strip_tags($keyword->content);
+
+        Yii::$app->params['og_site_name']['content']        = Yii::$app->name;
     ?>
 
     <?= Html::csrfMetaTags() ?>

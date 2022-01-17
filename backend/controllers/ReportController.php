@@ -4,7 +4,7 @@ namespace backend\controllers;
 
 use Yii;
 use yii\web\Controller;
-use yii\helpers\ArrayHelper; 
+use yii\helpers\ArrayHelper;
 
 use backend\models\Applicant;
 use backend\models\ApplicantAlmamater;
@@ -29,84 +29,87 @@ class ReportController extends Controller
         $model              = new ReportApplicant;
         $dataListAsc        = ArrayHelper::map(Applicant::find()->orderBy(['record_number'=>SORT_ASC])->asArray()->all(), 'record_number','record_number');
         //$dataListDesc       = ArrayHelper::map(Applicant::find()->orderBy(['record_number'=>SORT_DESC])->asArray()->all(), 'record_number','record_number');
-       
-        $finalStatusList    = Applicant::getArrayFinalStatus();        
-        $approvalStatusList = Applicant::getArrayApprovalStatus(); 
-        $genderStatusList   = Applicant::getArrayGenderStatus(); 
-        
+
+        $finalStatusList    = Applicant::getArrayFinalStatus();
+        $approvalStatusList = Applicant::getArrayApprovalStatus();
+        $genderStatusList   = Applicant::getArrayGenderStatus();
+
         $dataEachLimit      = Yii::$app->params['Data_Each_Limit'];
-        
-        $lookupTypeFather   = ApplicantFamily::FAMILY_TYPE_FATHER; 
-        $lookupTypeMother   = ApplicantFamily::FAMILY_TYPE_MOTHER; 
-        $lookupTypeGuardian = ApplicantFamily::FAMILY_TYPE_GUARDIAN;                             
+
+        $lookupTypeFather   = ApplicantFamily::FAMILY_TYPE_FATHER;
+        $lookupTypeMother   = ApplicantFamily::FAMILY_TYPE_MOTHER;
+        $lookupTypeGuardian = ApplicantFamily::FAMILY_TYPE_GUARDIAN;
 
         if ($model->load(Yii::$app->request->post())) {
-            
+
             $formatter      = \Yii::$app->formatter;
-            $filename       = 'APPLICANT '.Yii::$app->formatter->asDate(time(),'dd-MM-yy');            
+            $filename       = 'APPLICANT '.Yii::$app->formatter->asDate(time(),'dd-MM-yy');
             $query          = Applicant::find()->where(['between', 'record_number', $model->data_first, $model->data_last])
                                 ->andWhere(['<>','title','']);
-                    
+
             if(!empty($model->final_status)){
                 $query->andWhere(['final_status'=>$model->final_status]);
-            }            
-            
+            }
+
             if(!empty($model->approval_status)){
                 $query->andWhere(['approval_status'=>$model->approval_status]);
-            }               
-            
+            }
+
             if(!empty($model->gender_status)){
                 $query->andWhere(['gender_status'=>$model->gender_status]);
-            }                
-            
-            $countRecords   = $query->count(); 
-            
+            }
+
+            $countRecords   = $query->count();
+
             $headerStyle    = ReportCloud::getHeaderStyle();
-            $rowStyle       = ReportCloud::getRowStyle();        
-            
+            $rowStyle       = ReportCloud::getRowStyle();
+
             $writer = ReportCloud::getWriterFactory();
             $writer->openToBrowser($filename.ReportCloud::getFileExtension());
             $writer->getCurrentSheet();
             $writer->setDefaultRowStyle($rowStyle);
-            
+
             $rowEmpty           = WriterEntityFactory::createRowFromArray(['']);
             $rowTitle           = WriterEntityFactory::createRowFromArray(['PSB 2020-2021']);
             $rowTanggalPrint    = WriterEntityFactory::createRowFromArray(['Tanggal Print '.Yii::$app->formatter->asDate(time(),'dd/MM/yy HH:mm:ss')]);
-            $writer->addRows([$rowTitle,$rowTanggalPrint,$rowEmpty]);            
-            
+            $writer->addRows([$rowTitle,$rowTanggalPrint,$rowEmpty]);
+
             $rowTotalRecords    = WriterEntityFactory::createRowFromArray(['Total Records','',$formatter->asDecimal($countRecords)]);
             $writer->addRows([$rowTotalRecords,$rowEmpty]);
-            
+
             $rowTableHeader     = WriterEntityFactory::createRowFromArray([
                 /*00*/'No',
-                /*01-08*/'No Peserta', 'Issued', 'Nama', 'Panggilan','NIK', 'JK','Alamat', 'Telpon', 'Email', 
-                /*09-13*/'Asal Sekolah','NPSN', 'NISN', 'NIS', 'Tingkat', 'Status','Lama Belajar','Telpon Sekolah',
-                /*14-18*/'Nama Ayah', 'Telpon Ayah', 'Pendidikan', 'Pekerjaan', 'Pendapatan', 
-                /*19-23*/'Nama Ibu', 'Telpon Ibu', 'Pendidikan', 'Pekerjaan', 'Pendapatan',
-                /*24-28*/'Nama Wali', 'Telpon Wali', 'Pendidikan', 'Pekerjaan', 'Pendapatan',
-                /*29-31*/'Rata-rata', 'Finalisasi', 'Tgl Finalisasi', 'Approval','Tgl Approval'
-            ], $headerStyle);            
-            
+                /*01-09*/'No Peserta', 'Issued', 'Nama', 'Panggilan','NIK', 'No Akte','JK','Alamat', 'Telpon', 'Email',
+                /*10-17*/'Asal Sekolah','NPSN', 'NISN', 'NIS', 'Tingkat', 'Status','Lama Belajar','Telpon Sekolah',
+                /*18-22*/'Nama Ayah', 'Telpon Ayah', 'Pendidikan', 'Pekerjaan', 'Pendapatan',
+                /*23-27*/'Nama Ibu', 'Telpon Ibu', 'Pendidikan', 'Pekerjaan', 'Pendapatan',
+                /*28-32*/'Nama Wali', 'Telpon Wali', 'Pendidikan', 'Pekerjaan', 'Pendapatan',
+                /*33-38*/'Darah', 'Tinggi', 'Berat', 'Anak Ke','Jumlah Saudara','Jumlah Tanggungan',
+                /*39-43*/'Rata-rata', 'Finalisasi', 'Tgl Finalisasi', 'Approval','Tgl Approval',
+
+            ], $headerStyle);
+
             $writer->addRows([$rowTableHeader]);
-            
+
             $plunck_data = [];
             foreach ($query->each($dataEachLimit) as $i => $recordModel) {
-                
+
                 $address    = $recordModel->address_street.', '.$recordModel->address_village.', '
                                 .$recordModel->address_sub_district.', '.$recordModel->address_city.', '.$recordModel->address_province;
-                
-                $applicantAlmamater = ApplicantAlmamater::find()->where(['applicant_id'=>$recordModel->id])->one();                                            
-                $applicantFather    = ApplicantFamily::find()->where(['applicant_id'=>$recordModel->id,'family_type'=>$lookupTypeFather])->one();                
+
+                $applicantAlmamater = ApplicantAlmamater::find()->where(['applicant_id'=>$recordModel->id])->one();
+                $applicantFather    = ApplicantFamily::find()->where(['applicant_id'=>$recordModel->id,'family_type'=>$lookupTypeFather])->one();
                 $applicantMother    = ApplicantFamily::find()->where(['applicant_id'=>$recordModel->id,'family_type'=>$lookupTypeMother])->one();
                 $applicantGuardian  = ApplicantFamily::find()->where(['applicant_id'=>$recordModel->id,'family_type'=>$lookupTypeGuardian])->one();
-                
+
                 $cellValues = [
-                    ($i+1), 
+                    ($i+1),
                     $recordModel->record_number,
                     Yii::$app->formatter->format($recordModel->created_at, 'date'),
                     $recordModel->title,
                     $recordModel->nick_name,
                     $recordModel->identity_number,
+                    $recordModel->birth_certificate_number,
                     strip_tags($recordModel->getOneGenderStatus($recordModel->gender_status)),
                     $address,
                     $recordModel->phone_number,
@@ -137,27 +140,34 @@ class ReportController extends Controller
                     (!empty($applicantGuardian->phone_number)) ? $applicantGuardian->phone_number : '-',
                     (!empty($applicantGuardian->educational_stage_id)) ? $applicantGuardian->educationalStage->title : '-',
                     (!empty($applicantGuardian->occupation_id)) ? $applicantGuardian->occupation->title : '-',
-                    (!empty($applicantGuardian->income_id)) ? $applicantGuardian->income->title : '-',    
+                    (!empty($applicantGuardian->income_id)) ? $applicantGuardian->income->title : '-',
+                    ////////////////////////////////////////////////////////////////
+                    (!empty($recordModel->blood_type)) ? $recordModel->blood_type : '-',
+                    (!empty($recordModel->height)) ? $recordModel->height : '-',
+                    (!empty($recordModel->weight)) ? $recordModel->weight : '-',
+                    (!empty($recordModel->birth_order)) ? $recordModel->birth_order : '-',
+                    (!empty($recordModel->number_of_sibling)) ? $recordModel->number_of_sibling : '-',
+                    (!empty($recordModel->number_of_dependent)) ? $recordModel->number_of_dependent : '-',
                     ////////////////////////////////////////////////////////////////
                     $recordModel->sumAverage(),
                     strip_tags($recordModel->getOneFinalStatus($recordModel->final_status)),
                     (!empty($recordModel->date_final)) ? Yii::$app->formatter->format($recordModel->date_final, 'date') : '-',
                     strip_tags($recordModel->getOneApprovalStatus($recordModel->approval_status)),
-                    (!empty($recordModel->date_approval)) ? Yii::$app->formatter->format($recordModel->date_approval, 'date') : '-',                    
-                    
-                ];                
-                
+                    (!empty($recordModel->date_approval)) ? Yii::$app->formatter->format($recordModel->date_approval, 'date') : '-',
+
+                ];
+
                 $rowDetailCell  = WriterEntityFactory::createRowFromArray($cellValues);
                 $plunck_data[]  = $rowDetailCell;
-               
+
             }
 
-            
-            $writer->addRows($plunck_data); 
+
+            $writer->addRows($plunck_data);
             $writer->addRows([$rowEmpty]);
-            $writer->close();        
-            
-        } 
+            $writer->close();
+
+        }
         else {
             return $this->render('_form_applicant', [
                 'model'                 => $model,
@@ -167,10 +177,10 @@ class ReportController extends Controller
                 'approvalStatusList'    => $approvalStatusList,
                 'genderStatusList'      => $genderStatusList,
             ]);
-        }        
-        
-    }    
+        }
 
-   
+    }
+
+
 }
 

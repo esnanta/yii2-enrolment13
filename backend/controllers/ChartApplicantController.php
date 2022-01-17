@@ -15,8 +15,8 @@ class ChartApplicantController extends Controller
 
     private $yearMonthList=[
         '2019-03'=>'Mar 2019',
-        '2020-02'=>'Feb 2020',
-        '2020-03'=>'Mar 2020',
+        '2021-02'=>'Feb 2021',
+        '2021-03'=>'Mar 2021',
     ];
 
     private $dayList =[

@@ -20,33 +20,39 @@ $unset = '#NA';
     Yii::$app->params['meta_keywords']['content']           = $model->tags;
     
 //FACEBOOK
+    Yii::$app->params['og_site_name']['content']    = Yii::$app->name;
     Yii::$app->params['og_title']['content']        = $model->title;
     Yii::$app->params['og_description']['content']  = $model->description;
     Yii::$app->params['og_type']['content']         = 'website';
-    Yii::$app->params['og_image']['content']        = $model->getCover($model->content);
+    Yii::$app->params['og_image']['content']        = 'https://'.Yii::$app->request->serverName.$model->getCover($model->content);
     Yii::$app->params['og_url']['content']          = 'https://'. Yii::$app->request->serverName.
         Yii::$app->getUrlManager()->createUrl(['blog/view', 'id' => $model->id, 'title' => $model->title
     ]);
-    
-//TWITTER    
+    Yii::$app->params['og_updated_time']['content'] = $model->updated_at;
+
+//TWITTER
     Yii::$app->params['twitter_title']['content']        = $model->title;
     Yii::$app->params['twitter_description']['content']  = $model->description;
-    Yii::$app->params['twitter_card']['content']         = 'summary_large_image';
-    Yii::$app->params['twitter_image']['content']        = $model->getCover($model->content);    
-//    Yii::$app->params['twitter_url']['content']          = 'https://'. Yii::$app->request->serverName.
-//        Yii::$app->getUrlManager()->createUrl(['blog/view', 'id' => $model->id, 'title' => $model->title
-//    ]);
-    
-//GOOGLE PLUS    
+    Yii::$app->params['twitter_card']['content']         = 'summary_large_image';//summary_large_image
+    Yii::$app->params['twitter_image']['content']        = 'https://'.Yii::$app->request->serverName.$model->getCover($model->content);
+    Yii::$app->params['twitter_url']['content']          = 'https://'. Yii::$app->request->serverName.
+        Yii::$app->getUrlManager()->createUrl(['blog/view', 'id' => $model->id, 'title' => $model->title
+    ]);
+
+//GOOGLE PLUS
     Yii::$app->params['googleplus_name']['content']        = $model->title;
     Yii::$app->params['googleplus_description']['content'] = $model->description;
-    Yii::$app->params['googleplus_image']['content']       = $model->getCover($model->content);   
+    Yii::$app->params['googleplus_image']['content']       = 'https://'.Yii::$app->request->serverName.$model->getCover($model->content);
 ?>
 
 <?php
     $model->content = $model->configureContentImage();
     $model->content = $model->configureContentTable();
 ?>
+
+<span itemprop="image" itemscope itemtype="image/jpeg"> 
+    <link itemprop="url" href=<?='https://'.Yii::$app->request->serverName.$model->getCover($model->content);?>> 
+</span>
 
 <!--Blog Post-->
 <div class="blog margin-bottom-40">
