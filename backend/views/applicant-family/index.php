@@ -122,7 +122,11 @@ $this->params['breadcrumbs'][] = $this->title;
         'responsive' => true,
         'hover' => true,
         'condensed' => true,
-        'floatHeader' => true,
+        'floatHeader' => false,
+                        
+        'bordered' => true,
+        'striped' => false,
+        'responsiveWrap' => false,
 
         'panel' => [
             'heading' => '<h3 class="panel-title"><i class="glyphicon glyphicon-th-list"></i> '.Html::encode($this->title).' </h3>',

@@ -54,7 +54,8 @@ $printKartuDisplay   = ($finalStatus == Applicant::FINAL_STATUS_YES) ?
                 <li style="padding-bottom:5px">Diharapkan setiap peserta mengisi data sehingga progress indikator mencapai sempurna.</li>
                 <li style="padding-bottom:5px">Klik tombol <span class="u-label g-bg-primary g-rounded-3 g-mr-10">Finalisasi</span> setelah menyelesaikan seluruh proses pengisian data.</li>
                 <li style="padding-bottom:5px">Tombol <span class="u-label g-bg-green g-rounded-3 g-mr-10">Print</span> bisa diakses setelah finalisasi data.</li>
-                <li style="padding-bottom:5px">Web Admin : <strong>Syahrul Hamdi, S.Pd (085 358 836836)</strong> - <strong>Nanta Es (081 804 292926)</strong></li>
+<!--                <li style="padding-bottom:5px">Web Admin : <strong>Syahrul Hamdi, S.Pd (085 358 836836)</strong> - <strong>Nanta Es (081 804 292926)</strong></li>-->
+                <li style="padding-bottom:5px">Web Admin : Nanta Es (081 804 292926)</strong></li>
             </ol>
 
         </div>

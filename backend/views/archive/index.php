@@ -104,7 +104,7 @@ $report = Html::a('<i class="glyphicon glyphicon-list-alt"></i> Report', ['repor
         'hover' => true,
         'condensed' => true,
         'floatHeader' => false,
-
+                        
         'bordered' => true,
         'striped' => false,
         'responsiveWrap' => false,

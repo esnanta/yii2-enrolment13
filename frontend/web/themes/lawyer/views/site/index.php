@@ -109,7 +109,7 @@ $this->title = Yii::$app->name;
                      data-splitout="none"
                      data-responsive_offset="on">
                     
-                    <?=$promoText1->content;?>
+                    <span class="g-bg-black-opacity-0_6 g-px-5"><?=$promoText1->content;?></span>
                     
                 </div>
 
@@ -425,7 +425,7 @@ $this->title = Yii::$app->name;
                         </h2>
                         <address class="g-bg-no-repeat g-font-size-12 mb-0">
                             
-                            <div class="d-flex g-mb-10">
+<!--                            <div class="d-flex g-mb-10">
                                 <div class="g-mr-10">
                                     <span class="u-icon-v1 u-icon-size--xs">
                                         <i class="align-middle g-font-size-default mr-1 icon-education-029 u-line-icon-pro"></i>
@@ -434,7 +434,7 @@ $this->title = Yii::$app->name;
                                 <p class="g-font-size-default g-mb-20">
                                     Syahrul Hamdi, S. Pd (0853 5883 6836)
                                 </p>
-                            </div>  
+                            </div>  -->
                             
                             <div class="d-flex g-mb-10">
                                 <div class="g-mr-10">

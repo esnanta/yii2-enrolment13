@@ -114,7 +114,7 @@
                                         ['label' => 'Pekerjaan', 'icon' => 'angle-right', 'url' => ['/occupation/index'],],
                                         ['label' => 'Pendapatan', 'icon' => 'angle-right', 'url' => ['/income/index'],],
                                         ['label' => 'Agama', 'icon' => 'angle-right', 'url' => ['/religion/index'],],
-                                        ['label' => 'Kediaman', 'icon' => 'angle-right', 'url' => ['/residence/index'],],
+                                        ['label' => 'Rumah', 'icon' => 'angle-right', 'url' => ['/residence/index'],],
                                         ['label' => 'Transportasi', 'icon' => 'angle-right', 'url' => ['/transportation/index'],],
 
                                     ]
@@ -129,7 +129,7 @@
                                         ['label' => 'Keluarga', 'icon' => 'angle-right', 'url' => ['/applicant-family/index'],'visible' => Yii::$app->params['Feat-Applicant-Family']],
                                         ['label' => 'Nilai', 'icon' => 'angle-right', 'url' => ['/applicant-grade/index'],'visible' => Yii::$app->params['Feat-Applicant-Grade']],
                                         ['label' => 'Dokumen', 'icon' => 'angle-right', 'url' => ['/applicant-document/index'],'visible' => Yii::$app->params['Feat-Applicant-Document']],
-                                        ['label' => 'Finalisasi', 'icon' => 'angle-right', 'url' => ['/applicant/finalize'],'visible' => Yii::$app->params['Feat-Applicant']],
+                                        //['label' => 'Finalisasi', 'icon' => 'angle-right', 'url' => ['/applicant/finalize'],'visible' => Yii::$app->params['Feat-Applicant']],
                                         ['label' => 'Approval', 'icon' => 'angle-right', 'url' => ['/applicant/approval'],'visible' => Yii::$app->params['Feat-Applicant']],
                                     ]
                                 ],

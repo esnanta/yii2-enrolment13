@@ -1,5 +1,6 @@
 <?php
 use common\widgets\lawyer\RecentBlogs;
+use common\widgets\lawyer\LinkCloud;
 use common\widgets\lawyer\TagCloud;
 
 /* 
@@ -35,6 +36,22 @@ $this->beginContent('@app/views/layouts/main.php');
                         <?=
                         RecentBlogs::widget([
                             'title' => 'Recent Blog',
+                            'maxData' => 5,
+                        ]) 
+                        ?>                                  
+
+                    </div>
+                    <!-- End Publications -->
+                    
+                    <hr class="g-brd-gray-light-v4 g-mt-50 mb-0">
+                    
+                    <!-- Publications -->
+                    <div class="g-mb-50">
+                        <h3 class="h5 g-color-black g-font-weight-600 mb-4">Site Links</h3>
+
+                        <?=
+                            LinkCloud::widget([
+                            'title' => 'All Links',
                             'maxData' => 5,
                         ]) 
                         ?>                                  

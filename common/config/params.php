@@ -35,7 +35,7 @@ return [
     'Feat-Applicant-Document'   => true,
     'Feat-Applicant-Print'      => true,
     'Register_Date_Start'       => '2021-03-08 08:00:00',
-    'Register_Date_Due'         => '2021-09-22 23:59:59',
+    'Register_Date_Due'         => '2024-09-22 23:59:59',
 
 /*
  * MAILING FEATURE

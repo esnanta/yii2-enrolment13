@@ -10,6 +10,31 @@ use backend\models\Blog;
 use backend\models\ThemeDetail;
 use frontend\assets\LawyerAsset;
 
+
+$this->registerMetaTag(Yii::$app->params['meta_author'], 'meta_author');
+$this->registerMetaTag(Yii::$app->params['meta_description'], 'meta_description');
+$this->registerMetaTag(Yii::$app->params['meta_keywords'], 'meta_keywords');
+
+$this->registerMetaTag(Yii::$app->params['og_site_name'], 'og_site_name');
+$this->registerMetaTag(Yii::$app->params['og_title'], 'og_title');
+$this->registerMetaTag(Yii::$app->params['og_description'], 'og_description');
+$this->registerMetaTag(Yii::$app->params['og_type'], 'og_type');
+$this->registerMetaTag(Yii::$app->params['og_url'], 'og_url');
+$this->registerMetaTag(Yii::$app->params['og_image'], 'og_image');
+$this->registerMetaTag(Yii::$app->params['og_width'], 'og_width');
+$this->registerMetaTag(Yii::$app->params['og_height'], 'og_height');
+$this->registerMetaTag(Yii::$app->params['og_updated_time'], 'og_updated_time');
+
+$this->registerMetaTag(Yii::$app->params['twitter_title'], 'twitter_title');
+$this->registerMetaTag(Yii::$app->params['twitter_description'], 'twitter_description');
+$this->registerMetaTag(Yii::$app->params['twitter_card'], 'twitter_card');
+$this->registerMetaTag(Yii::$app->params['twitter_url'], 'twitter_url');
+$this->registerMetaTag(Yii::$app->params['twitter_image'], 'twitter_image');
+
+$this->registerMetaTag(Yii::$app->params['googleplus_name'], 'googleplus_name');
+$this->registerMetaTag(Yii::$app->params['googleplus_description'], 'googleplus_description');
+$this->registerMetaTag(Yii::$app->params['googleplus_image'], 'googleplus_image');
+
 $footerLinks    = ThemeDetail::getByToken(Yii::$app->params['ContentToken_Links']);
 $description    = ThemeDetail::getByToken(Yii::$app->params['ContentToken_Description']);
 $keyword        = ThemeDetail::getByToken(Yii::$app->params['ContentToken_Keyword']);
@@ -46,13 +71,17 @@ LawyerAsset::register($this);
 <html lang="<?= Yii::$app->language ?>">
 
 <head>
+    <meta http-equiv="Content-Type" content="text/html">
+    <meta name="robots" content="follow" />
     <meta charset="<?= Yii::$app->charset ?>">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <?php
+        Yii::$app->params['meta_author']['content']         = 'nanta es | www.escyber.com';
+        Yii::$app->params['meta_description']['content']    = strip_tags($description->content);
+        Yii::$app->params['meta_keywords']['content']       = strip_tags($keyword->content);
 
-    <meta name="description" content="<?=$description->content?>">
-    <meta name="keywords" content="<?=$keyword->content?>">
-    <meta name="author" content="nanta es | www.escyber.com" />
+        Yii::$app->params['og_site_name']['content']        = Yii::$app->name;
+    ?>
 
     <?= Html::csrfMetaTags() ?>
     <title><?= Html::encode($this->title) ?></title>

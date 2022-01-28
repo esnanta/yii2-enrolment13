@@ -274,8 +274,10 @@ class Applicant extends BaseApplicant
         //$ext = end((explode(".", $image->name)));
         $tmp = explode('.', $image->name);
         $ext = end($tmp);
-        $this->file_name = Yii::$app->security->generateRandomString().".{$ext}";
-
+        
+        //$this->file_name = Yii::$app->security->generateRandomString().".{$ext}";
+        $this->file_name = $this->record_number.".{$ext}";
+        
         // the uploaded image instance
         return $image;
     }
