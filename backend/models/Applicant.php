@@ -60,11 +60,11 @@ class Applicant extends BaseApplicant
             //TAMBAHAN
             [['image'], 'file', 'extensions' => 'jpg, gif, png, jpeg', 'maxSize' => (1024 * 1024), 'tooBig' => 'Limit is 1Mb'],
 
-            [['user_id', 'gender_status', 'date_birth', 'religion_id', 'citizenship_status', 'blood_type', 'height', 'weight', 'number_of_sibling', 'number_of_dependent', 'number_of_step_sibling', 'birth_order', 'child_status', 'final_status', 'date_final', 'approval_status', 'date_approval', 'approved_by', 'created_at', 'updated_at', 'created_by', 'updated_by', 'verlock'], 'integer'],
+            [['user_id', 'gender_status', 'date_birth', 'religion_id', 'citizenship_status', 'blood_type', 'height', 'weight', 'head_circle', 'number_of_sibling', 'number_of_dependent', 'number_of_step_sibling', 'birth_order', 'child_status', 'final_status', 'date_final', 'approval_status', 'date_approval', 'approved_by', 'created_at', 'updated_at', 'created_by', 'updated_by', 'verlock'], 'integer'],
             [['hobby', 'illness', 'disability', 'description'], 'string'],
             [['record_number'], 'string', 'max' => 15],
-            [['identity_number', 'birth_place', 'address_street', 'address_village', 'address_sub_district', 'address_city', 'address_province', 'phone_number'], 'string', 'max' => 50],
-            [['birth_certificate_number', 'title', 'nick_name', 'email', 'native_language', 'file_name'], 'string', 'max' => 100],
+            [['family_card_number', 'identity_number', 'birth_certificate_number', 'birth_place', 'address_street', 'address_village', 'address_sub_district', 'address_city', 'address_province', 'phone_number'], 'string', 'max' => 50],
+            [['title', 'nick_name', 'email', 'native_language', 'file_name'], 'string', 'max' => 100],
             [['verlock'], 'default', 'value' => '0'],
             [['verlock'], 'mootensai\components\OptimisticLockValidator']
         ];
@@ -175,8 +175,10 @@ class Applicant extends BaseApplicant
             'id'                        => 'ID',
             'user_id'                   => Yii::$app->params['Attribute_User'],
             'record_number'             => Yii::$app->params['Attribute_RecordNumber'],
-            'birth_certificate_number'  => Yii::$app->params['Attribute_BirthCertificateNumber'],
+            'family_card_number'        => Yii::$app->params['Attribute_FamilyCardNumber'],
             'identity_number'           => Yii::$app->params['Attribute_IdentityNumber'],
+            'birth_certificate_number'  => Yii::$app->params['Attribute_BirthCertificateNumber'],
+            
             'title'                     => Yii::$app->params['Attribute_Title'],
             'nick_name'                 => Yii::$app->params['Attribute_NickName'],
             'email'                     => Yii::$app->params['Attribute_Email'],
@@ -203,6 +205,7 @@ class Applicant extends BaseApplicant
 
             'height'                    => Yii::$app->params['Attribute_Height'],
             'weight'                    => Yii::$app->params['Attribute_Weight'],
+            'head_circle'               => Yii::$app->params['Attribute_HeadCircle'],
             'illness'                   => Yii::$app->params['Attribute_Illness'],
             'disability'                => Yii::$app->params['Attribute_Disability'],
             'file_name'                 => Yii::$app->params['Attribute_FileName'],

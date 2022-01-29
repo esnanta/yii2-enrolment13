@@ -246,6 +246,7 @@ return [
     'Attribute_ExaminationSerialNumber' => 'No SKHUN',
     'Attribute_ExaminationCardNumber'   => 'No Peserta UN',
 
+    'Attribute_FamilyCardNumber'        => 'No. KK',
     'Attribute_FileName'                => 'File',
     'Attribute_Feature'                 => 'Feature',
     'Attribute_FinalStatus'             => 'Finalisasi',
@@ -254,6 +255,7 @@ return [
     'Attribute_Grade'                   => 'Nilai',
 
     'Attribute_Height'                  => 'Tinggi (cm)',
+    'Attribute_HeadCircle'              => 'Lingkar Kepala (cm)',
     'Attribute_Hobby'                   => 'Hobi',
 
     'Attribute_IdentityNumber'          => 'NIK',

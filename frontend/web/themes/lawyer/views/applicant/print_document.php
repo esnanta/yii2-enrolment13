@@ -11,7 +11,7 @@ use yii\helpers\Html;
     <div class="col-xs-6" style="text-align: center">
         <h3>Berkas Pendaftaran Siswa Baru<br>
         SMA Negeri Modal Bangsa Arun<br>
-        Tahun Ajaran 2021/2022</h3>
+        Tahun Ajaran 2022/2023</h3>
     </div>
     <div class="col-xs-3">
         <?= Html::img(str_replace('frontend', 'backend', $logoRight->getImageUrl()), ['class'=>'img-responsive pull pull-right','style'=>'width:100px;height:120px'])?> 

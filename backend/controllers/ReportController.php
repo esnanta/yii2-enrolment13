@@ -70,7 +70,7 @@ class ReportController extends Controller
             $writer->setDefaultRowStyle($rowStyle);
 
             $rowEmpty           = WriterEntityFactory::createRowFromArray(['']);
-            $rowTitle           = WriterEntityFactory::createRowFromArray(['PSB 2020-2021']);
+            $rowTitle           = WriterEntityFactory::createRowFromArray(['PSB 2022-2023']);
             $rowTanggalPrint    = WriterEntityFactory::createRowFromArray(['Tanggal Print '.Yii::$app->formatter->asDate(time(),'dd/MM/yy HH:mm:ss')]);
             $writer->addRows([$rowTitle,$rowTanggalPrint,$rowEmpty]);
 
@@ -79,12 +79,12 @@ class ReportController extends Controller
 
             $rowTableHeader     = WriterEntityFactory::createRowFromArray([
                 /*00*/'No',
-                /*01-09*/'No Peserta', 'Issued', 'Nama', 'Panggilan','NIK', 'No Akte','JK','Alamat', 'Telpon', 'Email',
+                /*01-09*/'No Peserta', 'Issued', 'Nama', 'Panggilan','No KK','NIK', 'No Akte','JK','Alamat', 'Telpon', 'Email',
                 /*10-17*/'Asal Sekolah','NPSN', 'NISN', 'NIS', 'Tingkat', 'Status','Lama Belajar','Telpon Sekolah',
                 /*18-22*/'Nama Ayah', 'Telpon Ayah', 'Pendidikan', 'Pekerjaan', 'Pendapatan',
                 /*23-27*/'Nama Ibu', 'Telpon Ibu', 'Pendidikan', 'Pekerjaan', 'Pendapatan',
                 /*28-32*/'Nama Wali', 'Telpon Wali', 'Pendidikan', 'Pekerjaan', 'Pendapatan',
-                /*33-38*/'Darah', 'Tinggi', 'Berat', 'Anak Ke','Jumlah Saudara','Jumlah Tanggungan',
+                /*33-38*/'Darah', 'Tinggi', 'Berat', 'Lingkar Kepala','Anak Ke','Jumlah Saudara','Jumlah Tanggungan',
                 /*39-43*/'Rata-rata', 'Finalisasi', 'Tgl Finalisasi', 'Approval','Tgl Approval',
 
             ], $headerStyle);
@@ -108,6 +108,7 @@ class ReportController extends Controller
                     Yii::$app->formatter->format($recordModel->created_at, 'date'),
                     $recordModel->title,
                     $recordModel->nick_name,
+                    $recordModel->family_card_number,
                     $recordModel->identity_number,
                     $recordModel->birth_certificate_number,
                     strip_tags($recordModel->getOneGenderStatus($recordModel->gender_status)),
@@ -145,6 +146,7 @@ class ReportController extends Controller
                     (!empty($recordModel->blood_type)) ? $recordModel->blood_type : '-',
                     (!empty($recordModel->height)) ? $recordModel->height : '-',
                     (!empty($recordModel->weight)) ? $recordModel->weight : '-',
+                    (!empty($recordModel->head_circle)) ? $recordModel->head_circle : '-',
                     (!empty($recordModel->birth_order)) ? $recordModel->birth_order : '-',
                     (!empty($recordModel->number_of_sibling)) ? $recordModel->number_of_sibling : '-',
                     (!empty($recordModel->number_of_dependent)) ? $recordModel->number_of_dependent : '-',

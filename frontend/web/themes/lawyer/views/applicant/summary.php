@@ -81,28 +81,31 @@ $printKartuDisplay   = ($finalStatus == Applicant::FINAL_STATUS_YES) ?
                     if(Yii::$app->params['Feat-Applicant']){
 
                         $fieldFilled     = 0;              
-                        $totalField     = 20;
+                        $totalField     = 22;
 
-                        /*01*/(!empty($applicant->identity_number)) ? ($fieldFilled+=1) : ($fieldFilled+0);
-                        /*02*/(!empty($applicant->title)) ? ($fieldFilled+=1) : ($fieldFilled+0);
-                        /*03*/(!empty($applicant->gender_status)) ? ($fieldFilled+=1) : ($fieldFilled+0);
-                        /*04*/(!empty($applicant->birth_place)) ? ($fieldFilled+=1) : ($fieldFilled+0);
-                        /*05*/(!empty($applicant->date_birth)) ? ($fieldFilled+=1) : ($fieldFilled+0);
-                        /*06*/(!empty($applicant->religion_id)) ? ($fieldFilled+=1) : ($fieldFilled+0);
-                        /*07*/(!empty($applicant->citizenship_status)) ? ($fieldFilled+=1) : ($fieldFilled+0);
-                        /*08*/(!empty($applicant->address_street)) ? ($fieldFilled+=1) : ($fieldFilled+0);
-                        /*09*/(!empty($applicant->address_village)) ? ($fieldFilled+=1) : ($fieldFilled+0);
-                        /*10*/(!empty($applicant->address_sub_district)) ? ($fieldFilled+=1) : ($fieldFilled+0);
-                        /*11*/(!empty($applicant->address_city)) ? ($fieldFilled+=1) : ($fieldFilled+0);
-                        /*12*/(!empty($applicant->address_province)) ? ($fieldFilled+=1) : ($fieldFilled+0);
-                        /*13*/(!empty($applicant->phone_number)) ? ($fieldFilled+=1) : ($fieldFilled+0);
-                        /*14*/(!empty($applicant->hobby)) ? ($fieldFilled+=1) : ($fieldFilled+0);
-                        /*15*/(!empty($applicant->blood_type)) ? ($fieldFilled+=1) : ($fieldFilled+0);
-                        /*16*/(!empty($applicant->height)) ? ($fieldFilled+=1) : ($fieldFilled+0);
-                        /*17*/(!empty($applicant->weight)) ? ($fieldFilled+=1) : ($fieldFilled+0);
-                        /*18*/(!empty($applicant->illness)) ? ($fieldFilled+=1) : ($fieldFilled+0);
-                        /*19*/(!empty($applicant->disability)) ? ($fieldFilled+=1) : ($fieldFilled+0);
-                        /*20*/(!empty($applicant->description)) ? ($fieldFilled+=1) : ($fieldFilled+0);
+                        /*01*/(!empty($applicant->family_card_number)) ? ($fieldFilled+=1) : ($fieldFilled+0);
+                        /*02*/(!empty($applicant->identity_number)) ? ($fieldFilled+=1) : ($fieldFilled+0);
+                        /*03*/(!empty($applicant->birth_certificate_number)) ? ($fieldFilled+=1) : ($fieldFilled+0);
+                        /*04*/(!empty($applicant->title)) ? ($fieldFilled+=1) : ($fieldFilled+0);
+                        /*05*/(!empty($applicant->gender_status)) ? ($fieldFilled+=1) : ($fieldFilled+0);
+                        /*06*/(!empty($applicant->birth_place)) ? ($fieldFilled+=1) : ($fieldFilled+0);
+                        /*07*/(!empty($applicant->date_birth)) ? ($fieldFilled+=1) : ($fieldFilled+0);
+                        /*08*/(!empty($applicant->religion_id)) ? ($fieldFilled+=1) : ($fieldFilled+0);
+                        /*09*/(!empty($applicant->citizenship_status)) ? ($fieldFilled+=1) : ($fieldFilled+0);
+                        /*10*/(!empty($applicant->address_street)) ? ($fieldFilled+=1) : ($fieldFilled+0);
+                        /*11*/(!empty($applicant->address_village)) ? ($fieldFilled+=1) : ($fieldFilled+0);
+                        /*12*/(!empty($applicant->address_sub_district)) ? ($fieldFilled+=1) : ($fieldFilled+0);
+                        /*13*/(!empty($applicant->address_city)) ? ($fieldFilled+=1) : ($fieldFilled+0);
+                        /*14*/(!empty($applicant->address_province)) ? ($fieldFilled+=1) : ($fieldFilled+0);
+                        /*15*/(!empty($applicant->phone_number)) ? ($fieldFilled+=1) : ($fieldFilled+0);
+                        /*16*/(!empty($applicant->hobby)) ? ($fieldFilled+=1) : ($fieldFilled+0);
+                        /*17*/(!empty($applicant->blood_type)) ? ($fieldFilled+=1) : ($fieldFilled+0);
+                        /*18*/(!empty($applicant->height)) ? ($fieldFilled+=1) : ($fieldFilled+0);
+                        /*19*/(!empty($applicant->weight)) ? ($fieldFilled+=1) : ($fieldFilled+0);
+                        /*20*/(!empty($applicant->head_circle)) ? ($fieldFilled+=1) : ($fieldFilled+0);
+                        /*21*/(!empty($applicant->illness)) ? ($fieldFilled+=1) : ($fieldFilled+0);
+                        /*22*/(!empty($applicant->disability)) ? ($fieldFilled+=1) : ($fieldFilled+0);
+                        /*23*///(!empty($applicant->description)) ? ($fieldFilled+=1) : ($fieldFilled+0);
 
                         $percentValue = ($fieldFilled == 0) ? 0 :ceil((($fieldFilled/$totalField)*100));
                 ?>

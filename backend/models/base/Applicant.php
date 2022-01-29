@@ -12,6 +12,7 @@ use yii\behaviors\BlameableBehavior;
  * @property integer $id
  * @property integer $user_id
  * @property string $record_number
+ * @property string $family_card_number
  * @property string $identity_number
  * @property string $birth_certificate_number
  * @property string $title
@@ -32,6 +33,7 @@ use yii\behaviors\BlameableBehavior;
  * @property integer $blood_type
  * @property integer $height
  * @property integer $weight
+ * @property integer $head_circle
  * @property integer $number_of_sibling
  * @property integer $number_of_dependent
  * @property integer $number_of_step_sibling
@@ -103,11 +105,11 @@ class Applicant extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['user_id', 'gender_status', 'date_birth', 'religion_id', 'citizenship_status', 'blood_type', 'height', 'weight', 'number_of_sibling', 'number_of_dependent', 'number_of_step_sibling', 'birth_order', 'child_status', 'final_status', 'date_final', 'approval_status', 'date_approval', 'approved_by', 'created_at', 'updated_at', 'created_by', 'updated_by', 'verlock'], 'integer'],
+            [['user_id', 'gender_status', 'date_birth', 'religion_id', 'citizenship_status', 'blood_type', 'height', 'weight', 'head_circle', 'number_of_sibling', 'number_of_dependent', 'number_of_step_sibling', 'birth_order', 'child_status', 'final_status', 'date_final', 'approval_status', 'date_approval', 'approved_by', 'created_at', 'updated_at', 'created_by', 'updated_by', 'verlock'], 'integer'],
             [['hobby', 'illness', 'disability', 'description'], 'string'],
             [['record_number'], 'string', 'max' => 15],
-            [['identity_number', 'birth_place', 'address_street', 'address_village', 'address_sub_district', 'address_city', 'address_province', 'phone_number'], 'string', 'max' => 50],
-            [['birth_certificate_number', 'title', 'nick_name', 'email', 'native_language', 'file_name'], 'string', 'max' => 100],
+            [['family_card_number', 'identity_number', 'birth_certificate_number', 'birth_place', 'address_street', 'address_village', 'address_sub_district', 'address_city', 'address_province', 'phone_number'], 'string', 'max' => 50],
+            [['title', 'nick_name', 'email', 'native_language', 'file_name'], 'string', 'max' => 100],
             [['verlock'], 'default', 'value' => '0'],
             [['verlock'], 'mootensai\components\OptimisticLockValidator']
         ];
@@ -141,6 +143,7 @@ class Applicant extends \yii\db\ActiveRecord
             'id' => 'ID',
             'user_id' => 'User ID',
             'record_number' => 'Record Number',
+            'family_card_number' => 'Family Card Number',
             'identity_number' => 'Identity Number',
             'birth_certificate_number' => 'Birth Certificate Number',
             'title' => 'Title',
@@ -161,6 +164,7 @@ class Applicant extends \yii\db\ActiveRecord
             'blood_type' => 'Blood Type',
             'height' => 'Height',
             'weight' => 'Weight',
+            'head_circle' => 'Head Circle',
             'number_of_sibling' => 'Number Of Sibling',
             'number_of_dependent' => 'Number Of Dependent',
             'number_of_step_sibling' => 'Number Of Step Sibling',

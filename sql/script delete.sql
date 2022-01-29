@@ -24,3 +24,7 @@ ALTER TABLE tx_applicant_almamater AUTO_INCREMENT = 0;
 
 DELETE FROM tx_applicant;
 ALTER TABLE tx_applicant AUTO_INCREMENT = 0;
+
+
+DELETE FROM tx_user WHERE id <> 1;
+ALTER TABLE tx_applicant AUTO_INCREMENT = 2;

@@ -44,18 +44,7 @@ $editText = ($editMode==true) ? '<strong class="hidden-print">Edit</strong>':'Fi
                 'label'=>'1: Biodata',
                 'rowOptions'=>['class'=>'default']
             ],
-            [
-                'attribute'=>'user_id', 
-                'format'=>'html',
-                'value'=> (!empty($model->user_id)) ? $model->user->email:'-',
-                'type'=>DetailView::INPUT_DROPDOWN_LIST, 
-                'options' => ['id' => 'user_id', 'prompt' => '', 'disabled'=>true],
-                'items' => $userList,
-                'widgetOptions'=>[
-                    'data'=>$userList,
-                ],
-                'valueColOptions'=>['class'=>'pull-left','style'=>'width:38%']
-            ],
+
             [
                 'columns' => [
                     [
@@ -64,8 +53,15 @@ $editText = ($editMode==true) ? '<strong class="hidden-print">Edit</strong>':'Fi
                         'valueColOptions'=>['style'=>'width:30%']
                     ],
                     [
-                        'attribute' => 'nick_name',
-                        'type'=>DetailView::INPUT_TEXT,
+                        'attribute'=>'user_id', 
+                        'format'=>'html',
+                        'value'=> (!empty($model->user_id)) ? $model->user->email:'-',
+                        'type'=>DetailView::INPUT_DROPDOWN_LIST, 
+                        'options' => ['id' => 'user_id', 'prompt' => '', 'disabled'=>true],
+                        'items' => $userList,
+                        'widgetOptions'=>[
+                            'data'=>$userList,
+                        ],
                         'valueColOptions'=>['style'=>'width:30%']
                     ],
                 ],
@@ -74,7 +70,7 @@ $editText = ($editMode==true) ? '<strong class="hidden-print">Edit</strong>':'Fi
             [
                 'columns' => [
                     [
-                        'attribute' => 'identity_number',
+                        'attribute' => 'nick_name',
                         'type'=>DetailView::INPUT_TEXT,
                         'valueColOptions'=>['style'=>'width:30%']
                     ],
@@ -86,6 +82,22 @@ $editText = ($editMode==true) ? '<strong class="hidden-print">Edit</strong>':'Fi
                 ],
             ],
 
+            [
+                'columns' => [
+                    [
+                        'attribute' => 'family_card_number',
+                        'type'=>DetailView::INPUT_TEXT,
+                        'valueColOptions'=>['style'=>'width:30%']
+                    ],
+                    [
+                        'attribute' => 'identity_number',
+                        'type'=>DetailView::INPUT_TEXT,
+                        'valueColOptions'=>['style'=>'width:30%']
+                    ],
+                ],
+            ],
+            
+            
             [
                 'columns' => [
                     [
@@ -102,16 +114,7 @@ $editText = ($editMode==true) ? '<strong class="hidden-print">Edit</strong>':'Fi
                             'type'=>DateControl::FORMAT_DATE,
                         ],
                         'valueColOptions'=>['style'=>'width:30%']
-                    ],
-//                    [
-//                        'attribute'=>'date_birth', 
-//                        'format'=>['date', 'php:d-m-Y'],
-//                        'type'=>DetailView::INPUT_WIDGET, // setup custom widget
-//                        'widgetOptions'=>[
-//                            'class'=>DateControl::classname(),
-//                            'type'=>DateControl::FORMAT_DATE
-//                        ]
-//                    ],              
+                    ],             
                 ],
             ],
             [
@@ -189,7 +192,11 @@ $editText = ($editMode==true) ? '<strong class="hidden-print">Edit</strong>':'Fi
                     ],
                 ],
             ],
-
+            [
+                'attribute' => 'head_circle',
+                'type'=>DetailView::INPUT_TEXT,
+                'valueColOptions'=>['class'=>'pull-left','style'=>'width:38%']
+            ],
             [
                 'group'=>true,
                 'label'=>'2: Alamat',

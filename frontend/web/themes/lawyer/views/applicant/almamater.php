@@ -206,8 +206,13 @@ $editText = ($editMode==true) ? '<strong class="hidden-print">Edit</strong>':'Fi
                 'columns' => [
                     [
                         'attribute'=>'address_province', 
-                        'valueColOptions'=>['class'=>'pull-left','style'=>'width:38%']
-                    ],                                  
+                        'valueColOptions'=>['style'=>'width:30%']
+                    ],   
+                    [
+                        'attribute' => 'phone_number',
+                        'type'=>DetailView::INPUT_TEXT, 
+                        'valueColOptions'=>['style'=>'width:30%']
+                    ], 
                 ],
             ],
             
@@ -258,12 +263,7 @@ $editText = ($editMode==true) ? '<strong class="hidden-print">Edit</strong>':'Fi
                 'group'=>true,
                 'label'=>'6 : Deskripsi',
                 'rowOptions'=>['class'=>'default']
-            ],   
-            [
-                'attribute' => 'phone_number',
-                'type'=>DetailView::INPUT_TEXT, 
-                //'valueColOptions'=>['style'=>'width:30%']
-            ],                     
+            ],                       
             [
                 'attribute' => 'description',
                 'format'=>'html',

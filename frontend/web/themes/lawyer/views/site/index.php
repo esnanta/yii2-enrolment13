@@ -34,13 +34,41 @@ $teamHeader             = ThemeDetail::findOne(['token'=>'207']);
 $teamProfile1           = ThemeDetail::findOne(['token'=>'208']);
 $teamProfile2           = ThemeDetail::findOne(['token'=>'209']);
 $teamProfile3           = ThemeDetail::findOne(['token'=>'210']);
+
+$imgCard                = $aboutText2->getImageUrl();
+$updatedTimeMeta        = $aboutText2->updated_at;
 ?>
 
 <?php
-/* @var $this yii\web\View */
-$this->title = Yii::$app->name;
-?>
+    $this->title = Yii::$app->name;
 
+    Yii::$app->params['meta_author']['content']             = 'nanta es | www.escyber.com';
+    Yii::$app->params['meta_description']['content']        = $description->content;
+    Yii::$app->params['meta_keywords']['content']           = $keyword->content;
+    
+//FACEBOOK
+    Yii::$app->params['og_site_name']['content']    = Yii::$app->name;
+    Yii::$app->params['og_title']['content']        = Yii::$app->name;
+    Yii::$app->params['og_description']['content']  = $description->content;
+    Yii::$app->params['og_type']['content']         = 'website';
+    Yii::$app->params['og_image']['content']        = 'https://'.Yii::$app->request->serverName.$imgCard;
+    Yii::$app->params['og_url']['content']          = 'https://'. Yii::$app->request->serverName.
+        Yii::$app->getUrlManager()->createUrl(['site/index']);
+    Yii::$app->params['og_updated_time']['content'] = $updatedTimeMeta;
+
+//TWITTER
+    Yii::$app->params['twitter_title']['content']        = Yii::$app->name;
+    Yii::$app->params['twitter_description']['content']  = $description->content;
+    Yii::$app->params['twitter_card']['content']         = 'summary_large_image';//summary_large_image
+    Yii::$app->params['twitter_image']['content']        = 'https://'.Yii::$app->request->serverName.$imgCard;
+    Yii::$app->params['twitter_url']['content']          = 'https://'. Yii::$app->request->serverName.
+        Yii::$app->getUrlManager()->createUrl(['site/index']);
+
+//GOOGLE PLUS
+    Yii::$app->params['googleplus_name']['content']        = Yii::$app->name;
+    Yii::$app->params['googleplus_description']['content'] = $description->content;
+    Yii::$app->params['googleplus_image']['content']       = 'https://'.Yii::$app->request->serverName.$imgCard;
+?>
 
 
 

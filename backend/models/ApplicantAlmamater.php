@@ -161,7 +161,7 @@ class ApplicantAlmamater extends BaseApplicantAlmamater
             'educational_stage_id'              => Yii::$app->params['Attribute_EducationalStage'],
             'school_status'                     => Yii::$app->params['Attribute_Status'],
             'date_graduation'                   => Yii::$app->params['Attribute_DateGraduation'],
-            'phone_number'                      => Yii::$app->params['Attribute_PhoneNumber'].' (Kasek)',
+            'phone_number'                      => Yii::$app->params['Attribute_PhoneNumber'],
             'study_time_length'                 => Yii::$app->params['Attribute_StudyTimeLength'],
             'tuition_payer'                     => Yii::$app->params['Attribute_TuitionPayer'],
             'certificate_serial_number'         => Yii::$app->params['Attribute_CertificateSerialNumber'],
