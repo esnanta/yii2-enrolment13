@@ -99,10 +99,12 @@ $this->title = Yii::t('user', 'Login');
             
             <div class="col-md-6 col-lg-5 flex-md-unordered align-self-center g-mb-10">
                 <div class="u-shadow-v21 g-bg-white rounded g-pa-50">
-                    <header class="text-center mb-2">
-                        <h2 class="h2 g-color-black g-font-weight-600">
-                            <?= Html::encode($this->title) ?>
-                        </h2>
+                    <header class="text-center mb-4">
+                        <span class="u-label g-bg-blue g-rounded-20 g-px-15 g-mr-10 g-mb-15">
+                            <h2 class="h2 g-color-black g-font-weight-600">
+                                <span style="color:white"><?= Html::encode($this->title) ?></span>
+                            </h2>
+                        </span>
                     </header>
 
                     <?php $form = ActiveForm::begin([
@@ -181,7 +183,7 @@ $this->title = Yii::t('user', 'Login');
                         <div class="mb-4">
 
                             <?= Html::submitButton(
-                                Yii::t('user', 'Login'),
+                                Yii::t('user', 'Sign In'),
                                 ['class' => 'btn btn-md btn-block u-btn-blue g-rounded-50 g-py-13', 'tabindex' => '4']
                             ) ?>
 

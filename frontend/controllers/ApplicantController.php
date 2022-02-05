@@ -681,10 +681,9 @@ class ApplicantController extends Controller
         $applicantFather        = ApplicantFamily::find()->where(['applicant_id'=>$applicant->id,'family_type'=>ApplicantFamily::FAMILY_TYPE_FATHER])->one();
         $applicantMother        = ApplicantFamily::find()->where(['applicant_id'=>$applicant->id,'family_type'=>ApplicantFamily::FAMILY_TYPE_MOTHER])->one();
         $applicantGuardian      = ApplicantFamily::find()->where(['applicant_id'=>$applicant->id,'family_type'=>ApplicantFamily::FAMILY_TYPE_GUARDIAN])->one();
-
+        $applicantDocuments     = ApplicantDocument::find()->where(['applicant_id'=>$applicant->id])->all();
         
         $courses                = Course::find()->orderBy(['id'=>SORT_ASC])->all();
-        $documents              = Document::find()->orderBy(['sequence'=>SORT_ASC])->all();
         $semesters              = Semester::find()->orderBy(['id'=>SORT_ASC])->all();
 
         $userList               = ArrayHelper::map(User::find()->asArray()->where(['id'=>$applicant->user_id])->all(), 'id', 'email');
@@ -715,10 +714,10 @@ class ApplicantController extends Controller
             'applicantFather'       => $applicantFather,
             'applicantMother'       => $applicantMother,
             'applicantGuardian'     => $applicantGuardian,
-
+            'applicantDocuments'    => $applicantDocuments,
+                
             'courses'               => $courses,
             'semesters'             => $semesters,
-            'documents'            => $documents,
             
             'userList'              => $userList,
             'religionList'          => $religionList,

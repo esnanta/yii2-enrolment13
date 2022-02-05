@@ -14,7 +14,7 @@ MySQL - 10.4.22-MariaDB : Database - zttrhcuc_psb
 /*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
 CREATE DATABASE /*!32312 IF NOT EXISTS*/`zttrhcuc_psb` /*!40100 DEFAULT CHARACTER SET utf8mb4 */;
 
-USE `zttrhcuc_psb`;
+/*USE `zttrhcuc_psb`;*/
 
 /*Table structure for table `tx_academic_year` */
 

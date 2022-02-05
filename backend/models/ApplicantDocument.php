@@ -38,7 +38,7 @@ class ApplicantDocument extends BaseApplicantDocument
         return [
                 
             //TAMBAHAN
-            [['asset'], 'file', 'maxSize' => (1024 * 1024), 'tooBig' => 'Limit is 700 KB'],                    
+            [['asset'], 'file', 'extensions'=>'pdf', 'maxSize' => (1024 * 1024 * 1), 'tooBig' => 'Limit is 1 Mb'],                    
                 
             [['applicant_id', 'document_id', 'quantity', 'document_status', 'created_at', 'updated_at', 'created_by', 'updated_by', 'verlock'], 'integer'],
             [['description'], 'string'],
@@ -200,9 +200,14 @@ class ApplicantDocument extends BaseApplicantDocument
         
         // generate a unique file name
         //$ext = end((explode(".", $asset->name)));
-        $tmp = explode('.', $asset->name);
-        $ext = end($tmp);          
-        $this->file_name = Yii::$app->security->generateRandomString().".{$ext}";
+        $replaceSpace       = str_replace(' ','_', $this->title);
+        $replaceSlash       = str_replace('/','_', $replaceSpace);
+        $replaceComma       = str_replace(',','_', $replaceSlash);
+        $replaceDot         = str_replace('.','_', $replaceComma);
+        $title              = $replaceDot;
+        $tmp                = explode('.', $asset->name);
+        $ext                = end($tmp);          
+        $this->file_name    = $this->applicant->record_number.'_'.$title.".{$ext}";
 
         // the uploaded asset instance
         return $asset;

@@ -22,8 +22,9 @@ class ApplicantAlmamater extends BaseApplicantAlmamater
     
     const TUITION_PAYER_FATHER              = 1; 
     const TUITION_PAYER_MOTHER              = 2; 
-    const TUITION_PAYER_GUARDIAN            = 3; 
-    const TUITION_PAYER_SELF                = 4;     
+    const TUITION_PAYER_FATHER_MOTHER       = 3; 
+    const TUITION_PAYER_GUARDIAN            = 4; 
+    const TUITION_PAYER_SELF                = 5;     
     
     /**
      * @inheritdoc
@@ -50,10 +51,11 @@ class ApplicantAlmamater extends BaseApplicantAlmamater
     {
         return [
             //MASTER
-            self::TUITION_PAYER_FATHER      => 'Ayah',
-            self::TUITION_PAYER_MOTHER      => 'Ibu', 
-            self::TUITION_PAYER_GUARDIAN    => 'Wali', 
-            self::TUITION_PAYER_SELF        => 'Mandiri', 
+            self::TUITION_PAYER_FATHER          => 'Ayah',
+            self::TUITION_PAYER_MOTHER          => 'Ibu', 
+            self::TUITION_PAYER_FATHER_MOTHER   => 'Ayah Ibu', 
+            self::TUITION_PAYER_GUARDIAN        => 'Wali', 
+            self::TUITION_PAYER_SELF            => 'Mandiri', 
         ];
     }    
     
@@ -66,11 +68,14 @@ class ApplicantAlmamater extends BaseApplicantAlmamater
             
             switch ($_module) {
                 case ($_module == self::TUITION_PAYER_FATHER):
-                    $returnValue = '<span class="label label-primary">'.$arrayModule[$_module].'</span>';
+                    $returnValue = '<span class="label label-success">'.$arrayModule[$_module].'</span>';
                     break; 
                 case ($_module == self::TUITION_PAYER_MOTHER):
                     $returnValue = '<span class="label label-success">'.$arrayModule[$_module].'</span>';
-                    break;    
+                    break;   
+                case ($_module == self::TUITION_PAYER_FATHER_MOTHER):
+                    $returnValue = '<span class="label label-primary">'.$arrayModule[$_module].'</span>';
+                    break;
                 case ($_module == self::TUITION_PAYER_GUARDIAN):
                     $returnValue = '<span class="label label-warning">'.$arrayModule[$_module].'</span>';
                     break;   

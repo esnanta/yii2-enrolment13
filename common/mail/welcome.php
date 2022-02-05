@@ -32,7 +32,7 @@ use yii\helpers\Html;
 
 <?php if ($token !== null): ?>
     <p style="font-family: 'Helvetica Neue', 'Helvetica', Helvetica, Arial, sans-serif; font-size: 14px; line-height: 1.6; font-weight: normal; margin: 0 0 10px; padding: 0;">
-        <?= Yii::t('user', 'Untuk bisa menyelesaikan proses pendaftaran, silahkan klik link berikut : ') ?>
+        <?= Yii::t('user', 'Klik link berikut untuk mengaktifkan akun dan menyelesaikan proses pendaftaran : ') ?>
     </p>
     <p style="font-family: 'Helvetica Neue', 'Helvetica', Helvetica, Arial, sans-serif; font-size: 14px; line-height: 1.6; font-weight: normal; margin: 0 0 10px; padding: 0;">
         <?= Html::a(Html::encode($token->url), $token->url); ?>
@@ -47,7 +47,7 @@ use yii\helpers\Html;
 </p>
 
 <p style="font-family: 'Helvetica Neue', 'Helvetica', Helvetica, Arial, sans-serif; font-size: 14px; line-height: 1.6; font-weight: normal; margin: 0 0 10px; padding: 0;">
-    <?= Yii::t('user', 'Jika ada pertanyaan, silahkan menghubungi narahubung yang tertera di web.') ?>
+    <?= Yii::t('user', 'Jika ada pertanyaan atau kesulitan, sila menghubungi narahubung di website atau admin di 081804292926.') ?>
 </p>
 
 <p style="font-family: 'Helvetica Neue', 'Helvetica', Helvetica, Arial, sans-serif; font-size: 14px; line-height: 1.6; font-weight: normal; margin: 0 0 10px; padding: 0;">

@@ -47,31 +47,37 @@ return [
             ],
         ],        
         
-        'mailer' => [
-            'class' => 'yii\swiftmailer\Mailer',
-            'viewPath' => '@common/mail',
-            // send all mails to a file by default. You have to set
-            // 'useFileTransport' to false and configure a transport
-            // for the mailer to send real emails.
-            'useFileTransport' => true,
-            ],
-        
-//CHECK MAILER IN MAIN.PHP
 //        'mailer' => [
 //            'class' => 'yii\swiftmailer\Mailer',
-//            'viewPath' => '@app/mailer',
-//            'useFileTransport' => false,
-//            'transport' => [
-//                'class' => 'Swift_SmtpTransport',
-//                //'host' => 'smtp.gmail.com', // your host, here using fake email server (https://mailtrap.io/). You can use gmail: 'host' => 'smtp.gmail.com'
-//                'host' => 'mail.smanmba.sch.id', // your host, here using fake email server (https://mailtrap.io/). You can use gmail: 'host' => 'smtp.gmail.com'
-//                'username' => 'no-reply@smanmba.sch.id',
-//                'password' => 'noreply3a21',
-//                'port' => '587',
-//                'encryption' => 'tls',
+//            'viewPath' => '@common/mail',
+//            // send all mails to a file by default. You have to set
+//            // 'useFileTransport' to false and configure a transport
+//            // for the mailer to send real emails.
+//            'useFileTransport' => true,
 //            ],
-//        ],         
         
+//CHECK MAILER IN MAIN.PHP
+        'mailer' => [
+            'class' => 'yii\swiftmailer\Mailer',
+            'viewPath' => '@app/mailer',
+            'useFileTransport' => false,
+            'transport' => [
+                'class' => 'Swift_SmtpTransport',
+                //'host' => 'smtp.gmail.com', // your host, here using fake email server (https://mailtrap.io/). You can use gmail: 'host' => 'smtp.gmail.com'
+                'host' => 'mawar.ardetamedia.net', // your host, here using fake email server (https://mailtrap.io/). You can use gmail: 'host' => 'smtp.gmail.com'
+                'username' => 'no-reply@smanmba.sch.id',
+                'password' => 'noreply3a21',
+                'port' => '587',
+                'encryption' => 'tls',
+                'streamOptions' => [
+                    'tls' => [
+                        'allow_self_signed' => true,
+                        'verify_peer' => false,
+                        'verify_peer_name' => false,
+                    ],
+                ]
+            ],
+        ],          
         
     ],
 

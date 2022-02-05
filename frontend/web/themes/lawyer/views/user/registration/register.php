@@ -105,9 +105,11 @@ $dateStartFormatted = Yii::$app->formatter->format($dateStart, 'date');
                 <div class="u-shadow-v21 g-bg-white rounded g-pa-50">
                     <div class="mb-5">
                         <header class="text-center mb-4">
-                            <h2 class="h2 g-color-black g-font-weight-600">
-                                <?= Html::encode($this->title) ?>
-                            </h2>
+                            <span class="u-label g-bg-primary g-rounded-20 g-px-15 g-mr-10 g-mb-15">
+                                <h2 class="h2 g-color-black g-font-weight-600">
+                                    <span style="color:white"><?= Html::encode($this->title) ?></span>
+                                </h2>
+                            </span>
                         </header>
                     </div>
 

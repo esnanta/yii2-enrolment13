@@ -48,7 +48,8 @@ $editText = ($editMode==true) ? '<strong class="hidden-print">Edit</strong>':'Fi
                         'value'=>(!empty($model->file_name)) ?
                                         Html::a('DOWNLOAD', ['applicant/download','id'=>$model->id,'title'=>$model->title],['class'=>'btn-u btn-u-md btn-u-dark'])
                                         :'-',
-                        'type'=>DetailView::INPUT_HIDDEN,
+                        'options' => ['prompt' => '', 'disabled'=>true],
+                        'type'=>DetailView::INPUT_TEXT,
                         'valueColOptions'=>['style'=>'width:30%']
                     ],
                 ],

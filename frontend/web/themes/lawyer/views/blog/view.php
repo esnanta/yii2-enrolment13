@@ -1,6 +1,6 @@
 <?php
 
-namespace frontend\themes\unify263\views\blog\view;
+namespace frontend\web\themes\lawyer\views\blog;
 
 use Yii;
 use yii\helpers\Html;
@@ -24,7 +24,7 @@ $model->content = $model->configureContentTable();
 $unset = '#NA';
 
 
-$model->content = str_replace('&nbsp;', '', $model->content);
+$model->content = str_replace('&nbsp;', ' ', $model->content);
 
 
 $dom = new DOMDocument();
@@ -32,10 +32,26 @@ libxml_use_internal_errors(true);
 $dom->loadHTML($model->content);
 $xpath = new DOMXPath($dom);
 
+//BUANG SEMUA STYLE
+//$nodes = $xpath->query("//*[@style]");
+//foreach ($nodes as $node) {
+//  $node->removeAttribute('style');
+//}
+
 foreach ($xpath->query("//p") as $node) {
-    $node->setAttribute("class", "g-color-gray-dark-v2");
+    $node->setAttribute("class", "g-color-gray-dark-v2 text-justify");
 }
-$newContent = $dom->saveHtml();
+
+foreach ($xpath->query("//blockquote") as $node) {
+    $node->setAttribute("class", "blockquote g-brd-left g-brd-2 g-brd-gray-light-v4 g-brd-primary--hover text-uppercase g-font-size-22 g-transition-0_2 g-pl-20 g-mb-30");
+}
+
+foreach ($xpath->query("//img") as $node) {
+    $node->setAttribute("style", "");
+    $node->setAttribute("class", "img-fluid");
+}
+
+$newContent = str_replace('%09', '', $dom->saveHtml());
 ?>
 
 <?php
@@ -68,6 +84,10 @@ $newContent = $dom->saveHtml();
     Yii::$app->params['googleplus_description']['content'] = $model->description;
     Yii::$app->params['googleplus_image']['content']       = 'https://'.Yii::$app->request->serverName.$model->getCover($model->content);
 ?>
+
+<span itemprop="image" itemscope itemtype="image/jpeg"> 
+    <link itemprop="url" href=<?='https://'.Yii::$app->request->serverName.$model->getCover($model->content);?>> 
+</span>
 
 <article class="g-mb-60">
     <header class="g-mb-30">

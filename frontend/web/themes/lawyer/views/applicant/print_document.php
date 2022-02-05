@@ -32,7 +32,7 @@ use yii\helpers\Html;
     <div class="col-xs-6">
         <div class="" style="padding:10px">
             <h4>
-                Reg : <?=$applicant->record_number;?> - <?=$applicant->title;?>
+                <?=$applicant->record_number;?> - <?=$applicant->title;?>
             </h4>
             <div class="row">
                 <div class="col-md-12 col-xs-12">
@@ -64,9 +64,15 @@ use yii\helpers\Html;
                         <td>Dokumen</td>
                         <td>
                             <?php 
-                                foreach ($documents as $documentModel) {
+                                foreach ($applicantDocuments as $documentModel) {
+                                    if($documentModel->document_status==backend\models\ApplicantDocument::DOCUMENT_TYPE_YES){
+                                        echo '<i class="fa fa-check-square-o"></i> '.$documentModel->title.'<br>';
+                                    }
+                                    else{
+                                        echo '<i class="fa fa-square-o"></i> '.$documentModel->title.'<br>';
+                                    }
                             ?>
-                            <?= '<i class="fa fa-square-o"></i> ('.$documentModel->quantity.') '.$documentModel->title.'<br>';?>
+                            
                             <?php
                                 }
                             ?>

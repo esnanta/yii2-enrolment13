@@ -17,7 +17,8 @@ use kartik\widgets\ActiveForm;
         <div class="row">
             <div class="col-xs-12">
                 <i class="fa fa-info-circle"></i> Mohon diisi sesuai dengan dokumen yang sah/berlaku.<br>
-                <i class="fa fa-info-circle"></i> Gunakan tanda baca <span class="text-danger label label-danger">TITIK</span> sebagai pemisah bilangan desimal.
+                <i class="fa fa-info-circle"></i> Gunakan tanda baca <span class="text-danger label label-danger">TITIK</span> sebagai pemisah bilangan desimal.<br>
+                <i class="fa fa-info-circle"></i> Bagi siswa dari Madrasah, nilai Pendidikan Agama ditambahkan dan dibagi sejumlah pelajaran agama.<br>
             </div>
         </div>
     </div>

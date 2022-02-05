@@ -403,12 +403,13 @@ $printKartuDisplay   = ($finalStatus == Applicant::FINAL_STATUS_YES) ?
                             <h6 class="g-mb-10"><?= Html::a('<i class="fa fa-angle-right "></i> Data Sertifikat ', ['applicant/document','id'=>$documentModel->id,'title'=>$documentModel->title]);?>
                                 <span class="float-right g-ml-10">
                                     <?php
-                                        if(100-$percentValue==0){
-                                            echo '<span class="u-label g-bg-cyan g-rounded-3"><i class="fa fa-check"></i></span>';
-                                        }
-                                        else{
-                                            echo '<span class="u-label g-bg-orange g-rounded-3">Belum diisi ' .(100-$percentValue).'%. Harap dilengkapi.</span>';
-                                        }
+                                        echo '<span class="u-label g-bg-cyan g-rounded-3"><i class="fa fa-check"></i></span>';
+//                                        if(100-$percentValue==0){
+//                                            //echo '<span class="u-label g-bg-cyan g-rounded-3"><i class="fa fa-check"></i></span>';
+//                                        }
+//                                        else{
+//                                            //echo '<span class="u-label g-bg-orange g-rounded-3">Belum diisi ' .(100-$percentValue).'%. Harap dilengkapi.</span>';
+//                                        }
                                     ?>
                                 </span>
                             </h6>
