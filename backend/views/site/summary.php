@@ -108,12 +108,12 @@ $this->title = 'Dashboard';
                         'datasets' => [
                             [
                                 'label' => "Grafik Daftar",
-                                'backgroundColor' => "rgba(179,181,198,0.2)",
-                                'borderColor' => "rgba(179,181,198,1)",
-                                'pointBackgroundColor' => "rgba(179,181,198,1)",
+                                'backgroundColor' => "rgba(255, 99, 71,0.2)",
+                                'borderColor' => "rgba(255, 99, 71,1)",
+                                'pointBackgroundColor' => "rgba(255, 99, 71,1)",
                                 'pointBorderColor' => "#fff",
                                 'pointHoverBackgroundColor' => "#fff",
-                                'pointHoverBorderColor' => "rgba(179,181,198,1)",
+                                'pointHoverBorderColor' => "rgba(255, 99, 71,1)",
                                 'data' => $datasetDaily
                             ],
                             [
@@ -163,9 +163,9 @@ $this->title = 'Dashboard';
                         ?>
                                 <tr>
                                     <td>
-                                        <?php echo $value.'-2021'; // JAN ?>                            
+                                        <?php echo $value.'-2022'; // JAN ?>                            
                                     </td>
-                                    <td><span class="label label-default"><?= $datasetDaily[($i)];?></span></td>
+                                    <td><span class="label label-danger"><?= $datasetDaily[($i)];?></span></td>
                                     <td><span class="label label-success"><?= $datasetFinal[($i)];?></span></td>
                                 </tr>                
                         <?php

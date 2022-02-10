@@ -25,7 +25,7 @@ class SiteController extends Controller
 {
     
     private $yearList=[
-        '2021'=>'2021',
+        '2022'=>'2022',
     ];    
     
     private $dateList = [];  
@@ -124,8 +124,10 @@ class SiteController extends Controller
         
         $model->option_year = $currYear;
         
-        $dateStart      = strtotime(Yii::$app->params['Register_Date_Start']);
-        $dateEnd        = strtotime(Yii::$app->params['Register_Date_Due']);
+        //SUPAYA GRAFIK LANGSUNG MUNCUL SELAMA HARI PERTAMA DAFTAR
+        //DATESTART -1 DAYS
+        $dateStart      = strtotime(Yii::$app->params['Register_Date_Start'] . " -1 days");
+        $dateEnd        = strtotime(Yii::$app->params['Register_Date_Due'] . " +1 days");
         
         $datediff       = $dateEnd - $dateStart;
         $formatDateDiff = round($datediff / (60 * 60 * 24));
