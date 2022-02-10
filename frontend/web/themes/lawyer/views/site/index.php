@@ -189,7 +189,16 @@ $updatedTimeMeta        = $aboutText2->updated_at;
                      ]'
                      data-responsive_offset="on"
                      data-responsive="off">
-                    <?=$this->title;?>
+
+                    <?php
+                        if(Yii::$app->user->getIsGuest()){
+                            echo Html::a('Daftar Akun', Yii::$app->getUrlManager()->createUrl(['user/register']),['style'=>'color:white']);
+                        }
+                        else{
+                            echo Html::a('Welcome '.Yii::$app->user->identity->username, Yii::$app->getUrlManager()->createUrl(['applicant/summary', 'title'=>Yii::$app->user->identity->username]),['style'=>'color:white']);
+                        }
+                    ?>
+                    
                 </div>
             </li>
         </ul>
