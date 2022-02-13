@@ -5,15 +5,15 @@ use yii\helpers\Html;
 
 <!--Invoice Header-->
 <div class="row justify-content-between">
-    <div class="col-xs-3">
+    <div class="col-xs-2">
         <?= Html::img(str_replace('frontend', 'backend', $logoLeft->getImageUrl()), ['class'=>'img-responsive pull pull-left','style'=>'width:100px;height:120px'])?> 
     </div>
-    <div class="col-xs-6" style="text-align: center">
+    <div class="col-xs-8" style="text-align: center">
         <h3>Berkas Pendaftaran Siswa Baru<br>
         SMA Negeri Modal Bangsa Arun<br>
         Tahun Ajaran 2022/2023</h3>
     </div>
-    <div class="col-xs-3">
+    <div class="col-xs-2">
         <?= Html::img(str_replace('frontend', 'backend', $logoRight->getImageUrl()), ['class'=>'img-responsive pull pull-right','style'=>'width:100px;height:120px'])?> 
     </div> 
 </div>
@@ -25,39 +25,39 @@ use yii\helpers\Html;
 <!--Invoice Detials-->
 <div class="row justify-content-between">
     <div class="col-xs-3">
-        <div class="tag-box tag-box-v3" style="padding:10px">
-            <?= Html::img(str_replace('frontend', 'backend', $applicant->getImageUrl()), ['class'=>'img-responsive','style'=>'width:200px;height:250px'])?> 
+        <div class="tag-box tag-box-v3" style="padding-left:10px;padding-bottom:5px; padding-right:10px">
+            <?= Html::img(str_replace('frontend', 'backend', $applicant->getImageUrl()), ['class'=>'img-responsive','style'=>'width:150px;height:200px'])?> 
         </div>
     </div>
     <div class="col-xs-6">
-        <div class="" style="padding:10px">
-            <h4>
-                <?=$applicant->record_number;?> - <?=$applicant->title;?>
-            </h4>
-            <div class="row">
-                <div class="col-md-12 col-xs-12">
-                    <table class="table table-striped" style="margin-bottom:0px">
-                        <tbody>
-                            <tr>
-                                <td style="width: 50px">NISN</td>
-                                <td>: <?= $applicantAlmamater->national_registration_number;?></td>
-                            </tr>   
-                            <tr>
-                                <td>Sekolah Asal</td>
-                                <td>: <?= $applicantAlmamater->title;?></td>
-                            </tr>   
-                            <tr>
-                                <td>Rata-rata</td>
-                                <td>: <?= Yii::$app->formatter->asDecimal($applicant->sumAverage());?></td>
-                            </tr>     
-                        </tbody>
-                    </table>                      
-                </div>
-            </div>             
-        </div>
+
+        <h5>
+            <?=$applicant->record_number;?> - <?=$applicant->title;?>
+        </h5>
+        <div class="row">
+            <div class="col-md-12 col-xs-12">
+                <table class="table table-striped" style="margin-bottom:0px">
+                    <tbody>
+                        <tr>
+                            <td>NISN</td>
+                            <td>: <?= $applicantAlmamater->national_registration_number;?></td>
+                        </tr>   
+                        <tr>
+                            <td>Sekolah Asal</td>
+                            <td>: <?= $applicantAlmamater->title;?></td>
+                        </tr>   
+                        <tr>
+                            <td>Rata-rata</td>
+                            <td>: <?= Yii::$app->formatter->asDecimal($applicant->sumAverage());?></td>
+                        </tr>     
+                    </tbody>
+                </table>                      
+            </div>
+        </div>             
+  
     </div>
     <div class="col-xs-3">
-        <div class="tag-box tag-box-v3" style="padding:0px">
+        <div class="tag-box tag-box-v3" style="padding-left:10px">
             <table class="table table-striped" style="margin-bottom:0px">
                 <tbody>
                     <tr>
@@ -97,7 +97,9 @@ use yii\helpers\Html;
 ]) 
 ?>
 
-<br>
+<br> 
+<hr class="devider devider-db">
+<br> 
 
 <?php if(!empty($applicantAlmamater)){ ?>    
     
@@ -126,7 +128,9 @@ use yii\helpers\Html;
     }
 ?>
         
-<br>
+<br> 
+<hr class="devider devider-db">
+<br> 
     
 <?php if(!empty($applicant->applicantGrades)){ ?>        
     <div class="panel panel-info">
@@ -182,10 +186,9 @@ use yii\helpers\Html;
     }
 ?>
     
-<br>
-<br>
-<br>
-<div class="page-break-before"></div>
+<br> 
+<hr class="devider devider-db">
+<br> 
 
 <?php if(!empty($applicantFather)){ ?>    
 
@@ -213,7 +216,9 @@ use yii\helpers\Html;
     }
 ?>
         
-<br>
+<br> 
+<hr class="devider devider-db">
+<br> 
 
 <?php if(!empty($applicantMother)){ ?>        
 
@@ -241,12 +246,7 @@ use yii\helpers\Html;
     }
 ?>
 <br> 
-<br>    
-<br> 
-<br> 
-<br> 
-<br> 
-<br> 
+<hr class="devider devider-db">
 <br> 
 <?php if(!empty($applicantGuardian)){ ?>
 

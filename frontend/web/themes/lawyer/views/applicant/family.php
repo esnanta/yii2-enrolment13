@@ -30,14 +30,10 @@ $editText = ($editMode==true) ? '<strong class="hidden-print">Edit</strong>':'Fi
                 'group'=>true,
                 'label' => '<i class="fa fa-info-circle"></i> Mohon diisi sesuai dengan dokumen yang sah/berlaku.<br>'
                 . '<i class="fa fa-info-circle"></i> Mohon diperhatikan penggunaan huruf besar dan kecil sesuai Ejaan Bahasa Indonesia.',
-                'rowOptions'=>['class'=>'default']
+                'rowOptions'=>['class'=>'default'],
+                'visible'=> ($editText==true) ? false:true
             ],       
-            
-            [
-                'group'=>true,
-                'label'=>'',
-                'rowOptions'=>['class'=>'default']
-            ],               
+                       
             [
                 'group'=>true,
                 'label'=>'1: Biodata '.$model->getOneModule($model->family_type),

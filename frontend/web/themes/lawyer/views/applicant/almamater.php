@@ -31,7 +31,8 @@ $editText = ($editMode==true) ? '<strong class="hidden-print">Edit</strong>':'Fi
                 'group'=>true,
                 'label' => '<i class="fa fa-info-circle"></i> Mohon diisi sesuai dengan dokumen yang sah/berlaku.<br>'
                 . '<i class="fa fa-info-circle"></i> Mohon diperhatikan penggunaan huruf besar dan kecil sesuai Ejaan Bahasa Indonesia.',
-                'rowOptions'=>['class'=>'default']
+                'rowOptions'=>['class'=>'default'],
+                'visible'=> ($editText==true) ? false:true
             ],          
             
             [
@@ -139,40 +140,40 @@ $editText = ($editMode==true) ? '<strong class="hidden-print">Edit</strong>':'Fi
                     'valueColOptions'=>['class'=>'pull-left','style'=>'width:38%'] 
                 ],
             
+//            [
+//                'group'=>true,
+//                'label'=>'3. Kelulusan',
+//                'rowOptions'=>['class'=>'default']
+//            ], 
+//            
+//            [
+//                'columns' => [
+//                    [
+//                        'attribute'=>'certificate_serial_number',
+//                        'options' => ['disabled'=>true],
+//                        'valueColOptions'=>['style'=>'width:30%']
+//                    ],  
+//                    [
+//                        'attribute'=>'examination_serial_number', 
+//                        'options' => ['disabled'=>true],
+//                        'valueColOptions'=>['style'=>'width:30%']
+//                    ],                                 
+//                ],
+//            ],     
+//            
+//            [
+//                'columns' => [
+//                    [
+//                        'attribute'=>'examination_card_number', 
+//                        'options' => ['disabled'=>true],
+//                        'valueColOptions'=>['class'=>'pull-left','style'=>'width:38%']
+//                    ],                                 
+//                ],
+//            ],
+            
             [
                 'group'=>true,
-                'label'=>'3. Kelulusan',
-                'rowOptions'=>['class'=>'default']
-            ], 
-            
-            [
-                'columns' => [
-                    [
-                        'attribute'=>'certificate_serial_number',
-                        'options' => ['disabled'=>true],
-                        'valueColOptions'=>['style'=>'width:30%']
-                    ],  
-                    [
-                        'attribute'=>'examination_serial_number', 
-                        'options' => ['disabled'=>true],
-                        'valueColOptions'=>['style'=>'width:30%']
-                    ],                                 
-                ],
-            ],     
-            
-            [
-                'columns' => [
-                    [
-                        'attribute'=>'examination_card_number', 
-                        'options' => ['disabled'=>true],
-                        'valueColOptions'=>['class'=>'pull-left','style'=>'width:38%']
-                    ],                                 
-                ],
-            ],
-            
-            [
-                'group'=>true,
-                'label'=>'4 : Alamat Sekolah',
+                'label'=>'3 : Alamat Sekolah',
                 'rowOptions'=>['class'=>'default']
             ], 
 
@@ -218,7 +219,7 @@ $editText = ($editMode==true) ? '<strong class="hidden-print">Edit</strong>':'Fi
             
             [
                 'group'=>true,
-                'label'=>'5 : Rumah Ke Sekolah',
+                'label'=>'4 : Rumah Ke Sekolah',
                 'rowOptions'=>['class'=>'default']
             ],             
             
@@ -259,17 +260,17 @@ $editText = ($editMode==true) ? '<strong class="hidden-print">Edit</strong>':'Fi
                 ],
             ],             
 
-            [
-                'group'=>true,
-                'label'=>'6 : Deskripsi',
-                'rowOptions'=>['class'=>'default']
-            ],                       
-            [
-                'attribute' => 'description',
-                'format'=>'html',
-                'type'=>DetailView::INPUT_TEXTAREA, 
-                //'valueColOptions'=>['style'=>'width:30%']
-            ],               
+//            [
+//                'group'=>true,
+//                'label'=>'6 : Deskripsi',
+//                'rowOptions'=>['class'=>'default']
+//            ],                       
+//            [
+//                'attribute' => 'description',
+//                'format'=>'html',
+//                'type'=>DetailView::INPUT_TEXTAREA, 
+//                //'valueColOptions'=>['style'=>'width:30%']
+//            ],               
  
         ],
         'deleteOptions' => [

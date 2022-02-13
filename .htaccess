@@ -1,3 +1,5 @@
+#php_value date.timezone 'Asia/Jakarta'
+
 # ----------------------------------------------------------------------
 # Adds some security for the Apache server configuration for use with
 # https://github.com/kartik-v/yii2-app-practical-b template.

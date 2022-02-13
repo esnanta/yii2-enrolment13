@@ -52,10 +52,15 @@ $updateButton   = ($editMode == true) ?
                 },                
             ],                         
         ],
+                        
         'responsive' => true,
         'hover' => true,
         'condensed' => true,
-        'floatHeader' => true,
+        'floatHeader' => false,
+
+        'bordered' => true,
+        'striped' => false,
+        'responsiveWrap' => false,
 
         'panel' => [
             'heading' => '<h3 class="panel-title"><i class="glyphicon glyphicon-th-list"></i> '.'<span style="color:white">'.$this->title.'</span>'.'</h3>',

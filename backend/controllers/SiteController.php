@@ -124,14 +124,17 @@ class SiteController extends Controller
         
         $model->option_year = $currYear;
         
-        //SUPAYA GRAFIK LANGSUNG MUNCUL SELAMA HARI PERTAMA DAFTAR
-        //DATESTART -1 DAYS
-        $dateStart      = strtotime(Yii::$app->params['Register_Date_Start'] . " -1 days");
-        $dateEnd        = strtotime(Yii::$app->params['Register_Date_Due'] . " +1 days");
+        $dateStart      = strtotime(Yii::$app->params['Register_Date_Start']." -2 days");
+        $dateEnd        = strtotime(Yii::$app->params['Register_Date_Due']." +2 days");
+
+        $datediff       = abs($dateEnd-$dateStart) ;
         
-        $datediff       = $dateEnd - $dateStart;
-        $formatDateDiff = round($datediff / (60 * 60 * 24));
+        $years          = floor($datediff / (365 * 60 * 60 * 24));
+        $months         = floor(($datediff - $years * 365 * 60 * 60 * 24) / (30 * 60 * 60 * 24));
+        $days           = floor(($datediff - $years * 365 * 60 * 60 * 24 - $months * 30 * 60 * 60 *24) / (60 * 60 * 24));
         
+        $formatDateDiff = $days;
+
         $this->dateList[]   = date('d-m', strtotime("+0 day", $dateStart)) ;
         $yearMonth          = date('Y-m', strtotime("+1 day", $dateStart));
         $day                = date('d', strtotime("+1 day", $dateStart));
