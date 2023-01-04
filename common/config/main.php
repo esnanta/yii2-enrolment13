@@ -30,6 +30,13 @@ return [
             'defaultRoles' => ['guest'],
         ],  
         
+//        'authManager' => [
+//            'class' => 'yii\rbac\DbManager',
+//            'defaultRoles' => ['guest'], // your define roles
+//        ],  
+        
+        'rbac' => 'dektrium\rbac\RbacWebModule',
+        
         'authClientCollection' => [
             'class'   => \yii\authclient\Collection::className(),
             'clients' => [
@@ -168,7 +175,7 @@ return [
           
         ],       
             
-        'rbac' => 'dektrium\rbac\RbacWebModule',
+        
 
         //see https://github.com/warrence/yii2-kartikgii
         'gridview' => [
