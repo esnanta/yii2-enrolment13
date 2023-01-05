@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "b6f13e1e95dcf36a95972492d2f9f172",
+    "content-hash": "b7063a7e4cb3794de681aa100dccabac",
     "packages": [
         {
             "name": "2amigos/yii2-chartjs-widget",
@@ -520,7 +520,7 @@
             "version": "3.3.11",
             "source": {
                 "type": "git",
-                "url": "git@github.com:RobinHerbots/Inputmask.git",
+                "url": "https://github.com/RobinHerbots/Inputmask.git",
                 "reference": "5e670ad62f50c738388d4dcec78d2888505ad77b"
             },
             "dist": {
@@ -785,47 +785,6 @@
                 "source": "https://github.com/krivochenko/yii2-cropper/tree/2.0.22"
             },
             "time": "2021-02-22T10:20:13+00:00"
-        },
-        {
-            "name": "buttflattery/yii2-formwizard",
-            "version": "dev-master",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/buttflattery/yii2-formwizard.git",
-                "reference": "13a963c777a2e580698841526573fab49fc8a0b3"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/buttflattery/yii2-formwizard/zipball/13a963c777a2e580698841526573fab49fc8a0b3",
-                "reference": "13a963c777a2e580698841526573fab49fc8a0b3",
-                "shasum": ""
-            },
-            "require": {
-                "php": ">=5.4.0"
-            },
-            "default-branch": true,
-            "type": "yii2-extension",
-            "autoload": {
-                "psr-4": {
-                    "buttflattery\\formwizard\\": "//src"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "omer aslam",
-                    "email": "buttflattery@hotmail.com"
-                }
-            ],
-            "description": "A yii2 widget for form wizard, to create a multistep form.",
-            "support": {
-                "issues": "https://github.com/buttflattery/yii2-formwizard/issues",
-                "source": "https://github.com/buttflattery/yii2-formwizard/tree/master"
-            },
-            "time": "2021-07-31T10:08:21+00:00"
         },
         {
             "name": "cebe/markdown",
@@ -11811,11 +11770,10 @@
     "stability-flags": {
         "kartik-v/yii2-social": 20,
         "kartik-v/yii2-bootstrap4-dropdown": 20,
-        "ercling/yii2-pace": 20,
         "mootensai/yii2-enhanced-gii": 20,
+        "ercling/yii2-pace": 20,
         "warrence/yii2-kartikgii": 20,
-        "dektrium/yii2-rbac": 20,
-        "buttflattery/yii2-formwizard": 20
+        "dektrium/yii2-rbac": 20
     },
     "prefer-stable": false,
     "prefer-lowest": false,

@@ -20,6 +20,48 @@ return [
 
 
 /*
+ * MASTER FEATURE
+ */
+    'Feat-Archive'              => true,
+    'Feat-Album'                => false,
+    'Feat-Event'                => false,
+    'Feat-Subscriber'           => false,
+    'Feat-Quote'                => false,
+    'Feat-Page'                 => false,
+    
+    
+/*
+ * ENROLMENT FEATURE
+ */
+
+    'Enrolment-Enabled'         => true,
+    'Feat-Applicant'            => true,
+    'Feat-Applicant-Almamater'  => true,
+    'Feat-Applicant-Family'     => true,
+    'Feat-Applicant-Grade'      => true,
+    'Feat-Applicant-Document'   => true,
+    'Feat-Applicant-Print'      => true,
+    'Register_Date_Start'       => '2022-02-08 08:00:00',
+    'Register_Date_Due'         => '2023-09-25 23:59:59',
+
+/*
+ * MAILING FEATURE
+ */
+    
+    'Feat-Mailing'              => false,
+    
+    
+/*
+ * *****************************************************************************
+ */
+
+/*
+ * PRODUCT FEATURE
+ */
+
+    'Feat-Portfolio'            => false,
+
+/*
  * *****************************************************************************
  */
 
@@ -295,4 +337,5 @@ return [
     'Attribute_Village'                 => 'Desa',
 
     'Attribute_Weight'                  => 'Berat (kg)',
+
 ];

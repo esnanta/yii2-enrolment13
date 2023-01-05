@@ -30,36 +30,6 @@ return [
             'defaultRoles' => ['guest'],
         ],  
         
-//        'authManager' => [
-//            'class' => 'yii\rbac\DbManager',
-//            'defaultRoles' => ['guest'], // your define roles
-//        ],  
-        
-        'rbac' => 'dektrium\rbac\RbacWebModule',
-        
-        'authClientCollection' => [
-            'class'   => \yii\authclient\Collection::className(),
-            'clients' => [
-                'google' => [
-                    'class'         => 'dektrium\user\clients\Google',
-                    'clientId'      => '1077131366429-svrhth317br52lus9qhusod7k6s7qjk0.apps.googleusercontent.com',
-                    'clientSecret'  => 't6--0Nrs26s6FEyO7XLM64Hz',
-                    'returnUrl'     => 'https://www.escyber.com/main/site/index',
-                ],
-                
-                'twitter' => [
-                    'class'          => 'dektrium\user\clients\Twitter',
-                    'consumerKey'    => '1l7aZo4X7cUgBrYTbnCXqu3Xn',
-                    'consumerSecret' => 'lyD8j7Zilyf67YAD2jYSYNn9iniqyqS0EXVS95b82zJUKfeJWJ',
-                    'returnUrl'     => 'https://www.escyber.com/main/site/index',
-                    'attributeParams' => [
-                        'include_email' => 'true'
-                    ],
-                ],                
-                
-            ],
-        ],      
-        
         'mailer' => [
             'class' => 'yii\swiftmailer\Mailer',
             'viewPath' => '@app/mailer',
@@ -175,7 +145,7 @@ return [
           
         ],       
             
-        
+        'rbac' => 'dektrium\rbac\RbacWebModule',
 
         //see https://github.com/warrence/yii2-kartikgii
         'gridview' => [

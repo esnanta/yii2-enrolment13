@@ -64,7 +64,7 @@ EDIT JUGA THEME PARAM-LOCAL COMMON
                 'pathMap' => [
                     '@app/views' => '@app/web/themes/lawyer/views',
                     '@dektrium/user/views' => '@app/web/themes/lawyer/views/user'
-            ],
+                ],
                 'basePath' => '@app/web/themes/lawyer',
                 'baseUrl' => '@web/web/themes/lawyer',   
         ],

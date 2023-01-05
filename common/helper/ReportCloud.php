@@ -44,13 +44,13 @@ class ReportCloud {
     }
 
     public static function getWriterFactory(){
-        //return WriterEntityFactory::createODSWriter();
-        return WriterEntityFactory::createXLSXWriter();
+        return WriterEntityFactory::createODSWriter();
+//        return WriterEntityFactory::createXLSXWriter();
     }
     
     public static function getFileExtension(){
-        //return '.ods';
-        return '.xlsx';
+        return '.ods';
+//        return '.xlsx';
     }
 }
 
