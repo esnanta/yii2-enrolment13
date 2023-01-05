@@ -17,6 +17,8 @@ use yii\behaviors\BlameableBehavior;
  * @property string $content
  * @property integer $view_counter
  * @property string $description
+ * @property integer $is_open_registration
+ * @property integer $is_using_comingsoon
  * @property integer $created_at
  * @property integer $updated_at
  * @property integer $created_by
@@ -25,6 +27,12 @@ use yii\behaviors\BlameableBehavior;
  * @property integer $deleted_at
  * @property integer $deleted_by
  * @property integer $verlock
+ *
+ * @property \backend\models\Applicant[] $applicants
+ * @property \backend\models\ApplicantAlmamater[] $applicantAlmamaters
+ * @property \backend\models\ApplicantDocument[] $applicantDocuments
+ * @property \backend\models\ApplicantFamily[] $applicantFamilies
+ * @property \backend\models\ApplicantGrade[] $applicantGrades
  */
 class Event extends \yii\db\ActiveRecord
 {
@@ -52,7 +60,11 @@ class Event extends \yii\db\ActiveRecord
     public function relationNames()
     {
         return [
-            ''
+            'applicants',
+            'applicantAlmamaters',
+            'applicantDocuments',
+            'applicantFamilies',
+            'applicantGrades'
         ];
     }
 
@@ -65,6 +77,8 @@ class Event extends \yii\db\ActiveRecord
             [['date_start', 'date_end', 'view_counter', 'created_at', 'updated_at', 'created_by', 'updated_by', 'is_deleted', 'deleted_at', 'deleted_by', 'verlock'], 'integer'],
             [['location', 'content', 'description'], 'string'],
             [['title'], 'string', 'max' => 200],
+            [['is_open_registration'], 'string', 'max' => 1],
+            [['is_using_comingsoon'], 'string', 'max' => 4],
             [['verlock'], 'default', 'value' => '0'],
             [['verlock'], 'mootensai\components\OptimisticLockValidator']
         ];
@@ -103,11 +117,53 @@ class Event extends \yii\db\ActiveRecord
             'content' => 'Content',
             'view_counter' => 'View Counter',
             'description' => 'Description',
+            'is_open_registration' => 'Is Open Registration',
+            'is_using_comingsoon' => 'Is Using Comingsoon',
             'is_deleted' => 'Is Deleted',
             'verlock' => 'Verlock',
         ];
     }
-
+    
+    /**
+     * @return \yii\db\ActiveQuery
+     */
+    public function getApplicants()
+    {
+        return $this->hasMany(\backend\models\Applicant::className(), ['event_id' => 'id']);
+    }
+        
+    /**
+     * @return \yii\db\ActiveQuery
+     */
+    public function getApplicantAlmamaters()
+    {
+        return $this->hasMany(\backend\models\ApplicantAlmamater::className(), ['event_id' => 'id']);
+    }
+        
+    /**
+     * @return \yii\db\ActiveQuery
+     */
+    public function getApplicantDocuments()
+    {
+        return $this->hasMany(\backend\models\ApplicantDocument::className(), ['event_id' => 'id']);
+    }
+        
+    /**
+     * @return \yii\db\ActiveQuery
+     */
+    public function getApplicantFamilies()
+    {
+        return $this->hasMany(\backend\models\ApplicantFamily::className(), ['event_id' => 'id']);
+    }
+        
+    /**
+     * @return \yii\db\ActiveQuery
+     */
+    public function getApplicantGrades()
+    {
+        return $this->hasMany(\backend\models\ApplicantGrade::className(), ['event_id' => 'id']);
+    }
+    
     /**
      * @inheritdoc
      * @return array mixed
