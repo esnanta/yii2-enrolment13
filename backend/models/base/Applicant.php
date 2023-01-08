@@ -10,6 +10,7 @@ use yii\behaviors\BlameableBehavior;
  * This is the base model class for table "tx_applicant".
  *
  * @property integer $id
+ * @property integer $event_id
  * @property integer $user_id
  * @property string $record_number
  * @property string $family_card_number
@@ -55,13 +56,13 @@ use yii\behaviors\BlameableBehavior;
  * @property integer $updated_by
  * @property integer $verlock
  *
+ * @property \backend\models\Event $event
  * @property \backend\models\Religion $religion
  * @property \backend\models\User $user
  * @property \backend\models\ApplicantAlmamater[] $applicantAlmamaters
  * @property \backend\models\ApplicantDocument[] $applicantDocuments
  * @property \backend\models\ApplicantFamily[] $applicantFamilies
  * @property \backend\models\ApplicantGrade[] $applicantGrades
- * @property \backend\models\ApplicantStanding[] $applicantStandings
  */
 class Applicant extends \yii\db\ActiveRecord
 {
@@ -89,13 +90,13 @@ class Applicant extends \yii\db\ActiveRecord
     public function relationNames()
     {
         return [
+            'event',
             'religion',
             'user',
             'applicantAlmamaters',
             'applicantDocuments',
             'applicantFamilies',
-            'applicantGrades',
-            'applicantStandings'
+            'applicantGrades'
         ];
     }
 
@@ -105,7 +106,7 @@ class Applicant extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['user_id', 'gender_status', 'date_birth', 'religion_id', 'citizenship_status', 'blood_type', 'height', 'weight', 'head_circle', 'number_of_sibling', 'number_of_dependent', 'number_of_step_sibling', 'birth_order', 'child_status', 'final_status', 'date_final', 'approval_status', 'date_approval', 'approved_by', 'created_at', 'updated_at', 'created_by', 'updated_by', 'verlock'], 'integer'],
+            [['event_id', 'user_id', 'gender_status', 'date_birth', 'religion_id', 'citizenship_status', 'blood_type', 'height', 'weight', 'head_circle', 'number_of_sibling', 'number_of_dependent', 'number_of_step_sibling', 'birth_order', 'child_status', 'final_status', 'date_final', 'approval_status', 'date_approval', 'approved_by', 'created_at', 'updated_at', 'created_by', 'updated_by', 'verlock'], 'integer'],
             [['hobby', 'illness', 'disability', 'description'], 'string'],
             [['record_number'], 'string', 'max' => 15],
             [['family_card_number', 'identity_number', 'birth_certificate_number', 'birth_place', 'address_street', 'address_village', 'address_sub_district', 'address_city', 'address_province', 'phone_number'], 'string', 'max' => 50],
@@ -141,6 +142,7 @@ class Applicant extends \yii\db\ActiveRecord
     {
         return [
             'id' => 'ID',
+            'event_id' => 'Event ID',
             'user_id' => 'User ID',
             'record_number' => 'Record Number',
             'family_card_number' => 'Family Card Number',
@@ -187,6 +189,14 @@ class Applicant extends \yii\db\ActiveRecord
     /**
      * @return \yii\db\ActiveQuery
      */
+    public function getEvent()
+    {
+        return $this->hasOne(\backend\models\Event::className(), ['id' => 'event_id']);
+    }
+        
+    /**
+     * @return \yii\db\ActiveQuery
+     */
     public function getReligion()
     {
         return $this->hasOne(\backend\models\Religion::className(), ['id' => 'religion_id']);
@@ -230,14 +240,6 @@ class Applicant extends \yii\db\ActiveRecord
     public function getApplicantGrades()
     {
         return $this->hasMany(\backend\models\ApplicantGrade::className(), ['applicant_id' => 'id']);
-    }
-        
-    /**
-     * @return \yii\db\ActiveQuery
-     */
-    public function getApplicantStandings()
-    {
-        return $this->hasMany(\backend\models\ApplicantStanding::className(), ['applicant_id' => 'id']);
     }
     
     /**

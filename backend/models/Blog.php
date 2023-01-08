@@ -179,9 +179,6 @@ class Blog extends BaseBlog
     }    
     
     public function beforeSave($insert) {
-        if (!parent::beforeSave($insert)) {
-            return false;
-        }
 
         if ($this->isNewRecord) {
             $this->view_counter         = 0;
@@ -196,7 +193,7 @@ class Blog extends BaseBlog
         $this->date_issued              = Helper::setDateToNoon($this->date_issued);
         $this->month_period             = Helper::getMonthPeriod($this->date_issued);
         
-        return true;
+        return parent::beforeSave($insert);
     }
 
     /**

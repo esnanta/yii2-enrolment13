@@ -40,7 +40,7 @@ class ApplicantDocument extends BaseApplicantDocument
             //TAMBAHAN
             [['asset'], 'file', 'extensions'=>'pdf', 'maxSize' => (1024 * 1024 * 1), 'tooBig' => 'Limit is 1 Mb'],                    
                 
-            [['applicant_id', 'document_id', 'quantity', 'document_status', 'created_at', 'updated_at', 'created_by', 'updated_by', 'verlock'], 'integer'],
+            [['applicant_id', 'event_id', 'document_id', 'quantity', 'document_status', 'created_at', 'updated_at', 'created_by', 'updated_by', 'verlock'], 'integer'],
             [['description'], 'string'],
             [['title'], 'string', 'max' => 100],
             [['file_name'], 'string', 'max' => 200],                
@@ -90,6 +90,7 @@ class ApplicantDocument extends BaseApplicantDocument
         return [
             'id'                => 'ID',
             'applicant_id'      => Yii::$app->params['Attribute_Applicant'],
+            'event_id'          => Yii::$app->params['Attribute_Event'],
             'document_id'       => Yii::$app->params['Attribute_Document'],
             'title'             => Yii::$app->params['Attribute_Title'],
             'quantity'          => Yii::$app->params['Attribute_Quantity'],
@@ -105,9 +106,6 @@ class ApplicantDocument extends BaseApplicantDocument
     }
     
     public function beforeSave($insert) {
-        if (!parent::beforeSave($insert)) {
-            return false;
-        }
 
         if ($this->isNewRecord) {
             $this->document_status  = ApplicantDocument::DOCUMENT_TYPE_NO;
@@ -120,7 +118,7 @@ class ApplicantDocument extends BaseApplicantDocument
         //ATUR HURUF BESAR DI AWAL KATA-KATA
         $this->title    = ucwords($this->title);          
         
-        return true;
+        return parent::beforeSave($insert);
     }    
     
     public function downloadFile($path) {

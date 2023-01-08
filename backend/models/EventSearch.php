@@ -45,6 +45,8 @@ class EventSearch extends Event
         return [
             [['date_start', 'date_end', 'view_counter', 'created_at', 'updated_at', 'created_by', 'updated_by', 'is_deleted', 'deleted_at', 'deleted_by', 'verlock'], 'integer'],
             [['title', 'location', 'content','description'], 'safe'],
+            [['is_open_registration'], 'string', 'max' => 1],
+            [['is_using_comingsoon'], 'string', 'max' => 1],
             [['date_start_range', 'date_end_range'], 'match', 'pattern' => '/^.+\s\-\s.+$/'],
         ];
     }

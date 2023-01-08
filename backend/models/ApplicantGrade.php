@@ -22,7 +22,7 @@ class ApplicantGrade extends BaseApplicantGrade
         return [
             //[['applicant_id'], 'required'],                    
 
-            [['applicant_id', 'course_id', 'semester_id', 'created_at', 'updated_at', 'created_by', 'updated_by', 'verlock'], 'integer'],
+            [['applicant_id', 'event_id', 'course_id', 'semester_id', 'created_at', 'updated_at', 'created_by', 'updated_by', 'verlock'], 'integer'],
             [['grade'], 'number'],
             [['description'], 'string'],
             [['title'], 'string', 'max' => 100],
@@ -39,15 +39,16 @@ class ApplicantGrade extends BaseApplicantGrade
         return [
             'id'                => 'ID',
             'applicant_id'      => Yii::$app->params['Attribute_Applicant'],
+            'event_id'          => Yii::$app->params['Attribute_Event'],
             'course_id'         => Yii::$app->params['Attribute_Course'],
             'title'             => Yii::$app->params['Attribute_Title'],
             'semester_id'       => Yii::$app->params['Attribute_Semester'],
             'grade'             => Yii::$app->params['Attribute_Grade'],
             'description'       => Yii::$app->params['Attribute_Description'],
-            'created_at'       => Yii::$app->params['Attribute_CreatedAt'],
-            'updated_at'       => Yii::$app->params['Attribute_UpdatedAt'],
-            'created_by'         => Yii::$app->params['Attribute_CreatedBy'],
-            'updated_by'         => Yii::$app->params['Attribute_UpdatedBy'],
+            'created_at'        => Yii::$app->params['Attribute_CreatedAt'],
+            'updated_at'        => Yii::$app->params['Attribute_UpdatedAt'],
+            'created_by'        => Yii::$app->params['Attribute_CreatedBy'],
+            'updated_by'        => Yii::$app->params['Attribute_UpdatedBy'],
             'verlock'           => 'Verlock',
         ];
     }    

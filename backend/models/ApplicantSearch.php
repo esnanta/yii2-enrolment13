@@ -22,7 +22,7 @@ class ApplicantSearch extends Applicant
             //TAMBAHAN
             [['user_email'], 'safe'],    
             
-            [['user_id', 'gender_status', 'date_birth', 'religion_id', 'citizenship_status', 'blood_type', 'height', 'weight', 'child_status', 'final_status', 'date_final', 'approval_status', 'date_approval', 'approved_by', 'created_at', 'updated_at', 'created_by', 'updated_by', 'verlock'], 'integer'],
+            [['event_id','user_id', 'gender_status', 'date_birth', 'religion_id', 'citizenship_status', 'blood_type', 'height', 'weight', 'child_status', 'final_status', 'date_final', 'approval_status', 'date_approval', 'approved_by', 'created_at', 'updated_at', 'created_by', 'updated_by', 'verlock'], 'integer'],
             [['record_number', 'identity_number', 'birth_certificate_number', 'title','nick_name', 'birth_place', 'address_street', 'address_village', 'address_sub_district', 'address_city', 'address_province', 'phone_number', 'email', 'hobby', 'number_of_sibling', 'number_of_dependent', 'number_of_step_sibling', 'birth_order', 'native_language', 'illness', 'disability', 'file_name', 'description'], 'safe'],
         ];
     }
@@ -49,6 +49,7 @@ class ApplicantSearch extends Applicant
         $query->andFilterWhere([
             'tx_applicant.id' => $this->id,
             'tx_applicant.user_id' => $this->user_id,
+            'tx_applicant.event_id' => $this->event_id,
             'tx_applicant.gender_status' => $this->gender_status,
             'tx_applicant.date_birth' => $this->date_birth,
             'tx_applicant.religion_id' => $this->religion_id,

@@ -19,6 +19,12 @@ class Event extends BaseEvent
 {
     
     public static $path='/images';    
+    
+    const IS_OPEN_REGISTRATION_DISABLED     = 1;
+    const IS_OPEN_REGISTRATION_ENABLED      = 2;
+    
+    const IS_USING_COMINGSOON_DISABLED      = 1;
+    const IS_USING_COMINGSOON_ENABLED       = 2;
     /**
      * @inheritdoc
      */
@@ -29,19 +35,118 @@ class Event extends BaseEvent
             [['date_start', 'date_end', 'view_counter', 'created_at', 'updated_at', 'created_by', 'updated_by', 'is_deleted', 'deleted_at', 'deleted_by', 'verlock'], 'integer'],
             [['location', 'content', 'description'], 'string'],
             [['title'], 'string', 'max' => 200],
-            [['verlock', 'is_deleted'], 'default', 'value' => '0'],
+            [['is_open_registration', 'is_using_comingsoon'], 'string', 'max' => 4],
+            [['days_for_comingsoon'], 'integer', 'max' => 4],
+            [['verlock'], 'default', 'value' => '0'],
             [['verlock'], 'mootensai\components\OptimisticLockValidator']
         ]);
     }
     
     public function beforeSave($insert) {
-        if (!parent::beforeSave($insert)) {
-            return false;
-        }
 
         if ($this->isNewRecord) {
-            $this->view_counter         = 0;       
-        }   
+            $this->view_counter = 0;       
+        } 
+        
+        return parent::beforeSave($insert);
+    }
+    
+    /**
+     * @inheritdoc
+     */
+    public function attributeLabels()
+    {
+        return [
+            'id'                    => 'ID',
+            'title'                 => Yii::$app->params['Attribute_Title'],
+            'date_start'            => Yii::$app->params['Attribute_DateStart'],
+            'date_end'              => Yii::$app->params['Attribute_DateEnd'],
+            'location'              => Yii::$app->params['Attribute_Location'],
+            'content'               => Yii::$app->params['Attribute_Content'],
+            'view_counter'          => Yii::$app->params['Attribute_ViewCounter'],
+            'description'           => Yii::$app->params['Attribute_Description'],
+            
+            'is_open_registration'  => 'Registration',
+            'is_using_comingsoon'   => 'Comingsoon',
+            'days_for_comingsoon'   => 'Jml Hari Comingsoon',
+            'is_deleted'            => 'Deleted',
+            
+            'created_at'            => Yii::$app->params['Attribute_CreatedAt'],
+            'updated_at'            => Yii::$app->params['Attribute_UpdatedAt'],
+            'created_by'            => Yii::$app->params['Attribute_CreatedBy'],
+            'updated_by'            => Yii::$app->params['Attribute_UpdatedBy'],
+            'verlock'               => 'Verlock',
+        ];
+    }
+    
+    
+    public static function getArrayIsOpenRegistration()
+    {
+        return [
+            //MASTER
+            self::IS_OPEN_REGISTRATION_DISABLED => 'No',
+            self::IS_OPEN_REGISTRATION_ENABLED  => 'Yes',
+        ];
+    }
+    
+    public static function getArrayIsUsingComingsoon()
+    {
+        return [
+            //MASTER
+            self::IS_USING_COMINGSOON_DISABLED => 'No',
+            self::IS_USING_COMINGSOON_ENABLED  => 'Yes',
+        ];
+    }    
+    
+    
+    public static function getOneIsOpenRegistration($_module = null)
+    {
+        if($_module)
+        {
+            $arrayModule = self::getArrayIsOpenRegistration();
+            $returnValue = 'NULL';
+
+            switch ($_module) {
+                case ($_module == self::IS_OPEN_REGISTRATION_DISABLED):
+                    $returnValue = '<span class="label label-danger">'.$arrayModule[$_module].'</span>';
+                    break;
+                case ($_module == self::IS_OPEN_REGISTRATION_ENABLED):
+                    $returnValue = '<span class="label label-primary">'.$arrayModule[$_module].'</span>';
+                    break;
+                default:
+                    $returnValue = '<span class="label label-default">'.$arrayModule[$_module].'</span>';
+            }
+
+            return $returnValue;
+
+        }
+        else
+            return;
+    }
+    
+    public static function getOneIsUsingComingsoon($_module = null)
+    {
+        if($_module)
+        {
+            $arrayModule = self::getArrayIsUsingComingsoon();
+            $returnValue = 'NULL';
+
+            switch ($_module) {
+                case ($_module == self::IS_USING_COMINGSOON_DISABLED):
+                    $returnValue = '<span class="label label-danger">'.$arrayModule[$_module].'</span>';
+                    break;
+                case ($_module == self::IS_USING_COMINGSOON_ENABLED):
+                    $returnValue = '<span class="label label-primary">'.$arrayModule[$_module].'</span>';
+                    break;
+                default:
+                    $returnValue = '<span class="label label-default">'.$arrayModule[$_module].'</span>';
+            }
+
+            return $returnValue;
+
+        }
+        else
+            return;
     }
     
     /**

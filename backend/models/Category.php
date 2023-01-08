@@ -37,9 +37,6 @@ class Category extends BaseCategory
     }
 	
     public function beforeSave($insert) {
-        if (!parent::beforeSave($insert)) {
-            return false;
-        }
 
         if (empty($this->time_line)){
             $this->time_line = self::TIME_LINE_NO;
@@ -53,7 +50,7 @@ class Category extends BaseCategory
             }
         }        
 
-        return true;
+        return parent::beforeSave($insert);
     }    
     
     public static function getArrayTimeLine()

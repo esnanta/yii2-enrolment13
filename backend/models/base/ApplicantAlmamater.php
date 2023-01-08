@@ -11,6 +11,7 @@ use yii\behaviors\BlameableBehavior;
  *
  * @property integer $id
  * @property integer $applicant_id
+ * @property integer $event_id
  * @property string $title
  * @property string $national_school_principal_number
  * @property string $national_registration_number
@@ -41,6 +42,7 @@ use yii\behaviors\BlameableBehavior;
  *
  * @property \backend\models\Applicant $applicant
  * @property \backend\models\EducationalStage $educationalStage
+ * @property \backend\models\Event $event
  * @property \backend\models\Residence $residence
  * @property \backend\models\Transportation $transportation
  */
@@ -48,6 +50,20 @@ class ApplicantAlmamater extends \yii\db\ActiveRecord
 {
     use \mootensai\relation\RelationTrait;
 
+    private $_rt_softdelete;
+    private $_rt_softrestore;
+
+    public function __construct(){
+        parent::__construct();
+        $this->_rt_softdelete = [
+            'deleted_by' => \Yii::$app->user->id,
+            'deleted_at' => date('Y-m-d H:i:s'),
+        ];
+        $this->_rt_softrestore = [
+            'deleted_by' => 0,
+            'deleted_at' => date('Y-m-d H:i:s'),
+        ];
+    }
 
     /**
     * This function helps \mootensai\relation\RelationTrait runs faster
@@ -58,6 +74,7 @@ class ApplicantAlmamater extends \yii\db\ActiveRecord
         return [
             'applicant',
             'educationalStage',
+            'event',
             'residence',
             'transportation'
         ];
@@ -69,10 +86,10 @@ class ApplicantAlmamater extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['applicant_id', 'educational_stage_id', 'school_status', 'date_graduation', 'study_time_length', 'tuition_payer', 'residence_id', 'distance', 'transportation_id', 'created_at', 'updated_at', 'created_by', 'updated_by', 'verlock'], 'integer'],
+            [['applicant_id', 'event_id', 'educational_stage_id', 'school_status', 'date_graduation', 'study_time_length', 'tuition_payer', 'residence_id', 'distance', 'transportation_id', 'created_at', 'updated_at', 'created_by', 'updated_by', 'verlock'], 'integer'],
             [['address_street', 'address_village', 'address_sub_district', 'address_city', 'address_province', 'description'], 'string'],
             [['title', 'phone_number'], 'string', 'max' => 100],
-            [['national_school_principal_number','national_registration_number', 'school_registration_number'], 'string', 'max' => 20],
+            [['national_school_principal_number', 'national_registration_number', 'school_registration_number'], 'string', 'max' => 20],
             [['certificate_serial_number', 'examination_serial_number', 'examination_card_number'], 'string', 'max' => 15],
             [['verlock'], 'default', 'value' => '0'],
             [['verlock'], 'mootensai\components\OptimisticLockValidator']
@@ -106,6 +123,7 @@ class ApplicantAlmamater extends \yii\db\ActiveRecord
         return [
             'id' => 'ID',
             'applicant_id' => 'Applicant ID',
+            'event_id' => 'Event ID',
             'title' => 'Title',
             'national_school_principal_number' => 'National School Principal Number',
             'national_registration_number' => 'National Registration Number',
@@ -128,10 +146,6 @@ class ApplicantAlmamater extends \yii\db\ActiveRecord
             'distance' => 'Distance',
             'transportation_id' => 'Transportation ID',
             'description' => 'Description',
-            'created_at' => 'Create Time',
-            'updated_at' => 'Update Time',
-            'created_by' => 'Create By',
-            'updated_by' => 'Update By',
             'verlock' => 'Verlock',
         ];
     }
@@ -150,6 +164,14 @@ class ApplicantAlmamater extends \yii\db\ActiveRecord
     public function getEducationalStage()
     {
         return $this->hasOne(\backend\models\EducationalStage::className(), ['id' => 'educational_stage_id']);
+    }
+        
+    /**
+     * @return \yii\db\ActiveQuery
+     */
+    public function getEvent()
+    {
+        return $this->hasOne(\backend\models\Event::className(), ['id' => 'event_id']);
     }
         
     /**

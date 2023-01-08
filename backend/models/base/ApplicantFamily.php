@@ -11,6 +11,7 @@ use yii\behaviors\BlameableBehavior;
  *
  * @property integer $id
  * @property integer $applicant_id
+ * @property integer $event_id
  * @property integer $family_type
  * @property string $title
  * @property string $identity_number
@@ -36,6 +37,7 @@ use yii\behaviors\BlameableBehavior;
  *
  * @property \backend\models\Applicant $applicant
  * @property \backend\models\EducationalStage $educationalStage
+ * @property \backend\models\Event $event
  * @property \backend\models\Income $income
  * @property \backend\models\Occupation $occupation
  * @property \backend\models\Religion $religion
@@ -68,6 +70,7 @@ class ApplicantFamily extends \yii\db\ActiveRecord
         return [
             'applicant',
             'educationalStage',
+            'event',
             'income',
             'occupation',
             'religion'
@@ -80,7 +83,7 @@ class ApplicantFamily extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['applicant_id', 'family_type', 'date_birth', 'religion_id', 'educational_stage_id', 'occupation_id', 'income_id', 'citizenship_status', 'created_at', 'updated_at', 'created_by', 'updated_by', 'verlock'], 'integer'],
+            [['applicant_id', 'event_id', 'family_type', 'date_birth', 'religion_id', 'educational_stage_id', 'occupation_id', 'income_id', 'citizenship_status', 'created_at', 'updated_at', 'created_by', 'updated_by', 'verlock'], 'integer'],
             [['description'], 'string'],
             [['title', 'birth_place'], 'string', 'max' => 100],
             [['identity_number', 'phone_number', 'address_street', 'address_village', 'address_sub_district', 'address_city', 'address_province'], 'string', 'max' => 50],
@@ -116,6 +119,7 @@ class ApplicantFamily extends \yii\db\ActiveRecord
         return [
             'id' => 'ID',
             'applicant_id' => 'Applicant ID',
+            'event_id' => 'Event ID',
             'family_type' => 'Family Type',
             'title' => 'Title',
             'identity_number' => 'Identity Number',
@@ -151,6 +155,14 @@ class ApplicantFamily extends \yii\db\ActiveRecord
     public function getEducationalStage()
     {
         return $this->hasOne(\backend\models\EducationalStage::className(), ['id' => 'educational_stage_id']);
+    }
+        
+    /**
+     * @return \yii\db\ActiveQuery
+     */
+    public function getEvent()
+    {
+        return $this->hasOne(\backend\models\Event::className(), ['id' => 'event_id']);
     }
         
     /**

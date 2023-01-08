@@ -30,13 +30,11 @@ class ProductFeature extends BaseProductFeature
     }
 	
     public function beforeSave($insert) {
-        if (!parent::beforeSave($insert)) {
-            return false;
-        }
+
         
         $this->title     = $this->feature->title;
 
-        return true;
+        return parent::beforeSave($insert);
     }       
     
     /**

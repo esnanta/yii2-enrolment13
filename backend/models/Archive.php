@@ -80,16 +80,14 @@ class Archive extends BaseArchive
     }
 
     public function beforeSave($insert) {
-        if (!parent::beforeSave($insert)) {
-            return false;
-        }
+
 
         if ($this->isNewRecord) {
             $this->download_counter     = 0;
             $this->view_counter         = 0;
         }
 
-        return true;
+        return parent::beforeSave($insert);
     }
 
     public static function getArrayIsVisible()

@@ -2,7 +2,9 @@
   "ExpandedNodes": [
     "",
     "\\backend",
-    "\\backend\\config"
+    "\\backend\\config",
+    "\\backend\\models",
+    "\\common"
   ],
   "PreviewInSolutionExplorer": false
 }

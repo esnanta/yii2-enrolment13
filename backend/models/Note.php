@@ -31,14 +31,12 @@ class Note extends BaseNote
     }
     
     public function beforeSave($insert) {
-        if (!parent::beforeSave($insert)) {
-            return false;
-        }
+
 
         $this->date_issued  = Helper::setDateToNoon($this->date_issued);
         $this->date_due     = Helper::setDateToNoon($this->date_due);
         
-        return true;
+        return parent::beforeSave($insert);
     }          
     
     /**

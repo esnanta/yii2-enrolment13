@@ -23,7 +23,7 @@ class ApplicantDocumentSearch extends ApplicantDocument
             //TAMBAHAN
             [['applicant_record_number', 'applicant_title'], 'safe'],            
             
-            [['id', 'applicant_id', 'quantity', 'document_id', 'document_status', 'created_at', 'updated_at', 'created_by', 'updated_by', 'verlock'], 'integer'],
+            [['id', 'applicant_id', 'event_id', 'quantity', 'document_id', 'document_status', 'created_at', 'updated_at', 'created_by', 'updated_by', 'verlock'], 'integer'],
             [['title', 'file_name', 'description'], 'safe'],
         ];
     }
@@ -58,6 +58,7 @@ class ApplicantDocumentSearch extends ApplicantDocument
 
         $query->andFilterWhere([
             'tx_applicant_document.id' => $this->id,
+            'tx_applicant_document.event_id' => $this->event_id,
             'tx_applicant_document.applicant_id' => $this->applicant_id,
             'tx_applicant_document.quantity' => $this->quantity,
             'tx_applicant_document.document_id' => $this->document_id,

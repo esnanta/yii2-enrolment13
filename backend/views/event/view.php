@@ -1,6 +1,7 @@
 <?php
 use yii\helpers\Html;
 use kartik\detail\DetailView;
+use kartik\select2\Select2;
 use kartik\datecontrol\DateControl;
 use bajadev\ckeditor\CKEditor;
 /**
@@ -27,28 +28,79 @@ $create = Html::a('<i class="glyphicon glyphicon-plus"></i>', ['create'], ['clas
         ],
         'attributes' => [
             'title',
+            [       
+                'columns' => [
+                    [
+                        'attribute'=>'date_start', 
+                        'format'=>'date',
+                        'type'=>DetailView::INPUT_WIDGET,             
+                        'widgetOptions'=>[
+                            'class'=>DateControl::classname(),
+                            'type'=>DateControl::FORMAT_DATE,                
+                        ],  
+                        'valueColOptions'=>['style'=>'width:30%']
+                    ],  
+                    [
+                        'attribute'=>'date_end', 
+                        'format'=>'date',
+                        'type'=>DetailView::INPUT_WIDGET,             
+                        'widgetOptions'=>[
+                            'class'=>DateControl::classname(),
+                            'type'=>DateControl::FORMAT_DATE,  
+                        ],   
+                        'valueColOptions'=>['style'=>'width:30%']
+                    ],                                
+                ],
+            ],
+                            
+            [
+                'group'=>true,
+                'rowOptions'=>['class'=>'default']
+            ], 
+            [
+                'columns' => [
+                    [
+                        'attribute'=>'is_open_registration',
+                        'format'=>'html',
+                        'value'=>($model->is_open_registration!=null) ? $model->getOneIsOpenRegistration($model->is_open_registration):'',
+                        'type'=>DetailView::INPUT_SELECT2,
+                        'options' => ['id' => 'is_open_registration', 'prompt' => '', 'disabled'=>false],
+                        'items' => $isOpenRegistrationList,
+                        'widgetOptions'=>[
+                            'class'=> Select2::className(),
+                            'data'=>$isOpenRegistrationList,
+                        ],
+                        'valueColOptions'=>['style'=>'width:30%']
+                    ],   
+                    'location:ntext',
+                ],
+            ],
+               
             
             [
-                'attribute'=>'date_start', 
-                'format'=>'date',
-                'type'=>DetailView::INPUT_WIDGET,             
-                'widgetOptions'=>[
-                    'class'=>DateControl::classname(),
-                    'type'=>DateControl::FORMAT_DATE,                
-                ],            
-            ],  
-
-            [
-                'attribute'=>'date_end', 
-                'format'=>'date',
-                'type'=>DetailView::INPUT_WIDGET,             
-                'widgetOptions'=>[
-                    'class'=>DateControl::classname(),
-                    'type'=>DateControl::FORMAT_DATE,  
-                ],            
-            ],            
+                'columns' => [
+                    [
+                        'attribute'=>'is_using_comingsoon',
+                        'format'=>'html',
+                        'value'=>($model->is_using_comingsoon!=null) ? $model->getOneIsUsingComingsoon($model->is_using_comingsoon):'',
+                        'type'=>DetailView::INPUT_SELECT2,
+                        'options' => ['id' => 'is_using_comingsoon', 'prompt' => '', 'disabled'=>false],
+                        'items' => $isUsingComingsoonList,
+                        'widgetOptions'=>[
+                            'class'=> Select2::className(),
+                            'data'=>$isUsingComingsoonList,
+                        ],
+                        'valueColOptions'=>['style'=>'width:30%']
+                    ], 
+                    'days_for_comingsoon',
+                                                  
+                ],
+            ],
             
-            'location:ntext',
+            [
+                'group'=>true,
+                'rowOptions'=>['class'=>'default']
+            ], 
             
             [
                 'attribute'=>'content', 

@@ -11,6 +11,7 @@ use yii\behaviors\BlameableBehavior;
  *
  * @property integer $id
  * @property integer $applicant_id
+ * @property integer $event_id
  * @property integer $course_id
  * @property string $title
  * @property integer $semester_id
@@ -24,12 +25,27 @@ use yii\behaviors\BlameableBehavior;
  *
  * @property \backend\models\Applicant $applicant
  * @property \backend\models\Course $course
+ * @property \backend\models\Event $event
  * @property \backend\models\Semester $semester
  */
 class ApplicantGrade extends \yii\db\ActiveRecord
 {
     use \mootensai\relation\RelationTrait;
 
+    private $_rt_softdelete;
+    private $_rt_softrestore;
+
+    public function __construct(){
+        parent::__construct();
+        $this->_rt_softdelete = [
+            'deleted_by' => \Yii::$app->user->id,
+            'deleted_at' => date('Y-m-d H:i:s'),
+        ];
+        $this->_rt_softrestore = [
+            'deleted_by' => 0,
+            'deleted_at' => date('Y-m-d H:i:s'),
+        ];
+    }
 
     /**
     * This function helps \mootensai\relation\RelationTrait runs faster
@@ -40,6 +56,7 @@ class ApplicantGrade extends \yii\db\ActiveRecord
         return [
             'applicant',
             'course',
+            'event',
             'semester'
         ];
     }
@@ -50,7 +67,7 @@ class ApplicantGrade extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['applicant_id', 'course_id', 'semester_id', 'created_at', 'updated_at', 'created_by', 'updated_by', 'verlock'], 'integer'],
+            [['applicant_id', 'event_id', 'course_id', 'semester_id', 'created_at', 'updated_at', 'created_by', 'updated_by', 'verlock'], 'integer'],
             [['grade'], 'number'],
             [['description'], 'string'],
             [['title'], 'string', 'max' => 100],
@@ -86,15 +103,12 @@ class ApplicantGrade extends \yii\db\ActiveRecord
         return [
             'id' => 'ID',
             'applicant_id' => 'Applicant ID',
+            'event_id' => 'Event ID',
             'course_id' => 'Course ID',
             'title' => 'Title',
             'semester_id' => 'Semester ID',
             'grade' => 'Grade',
             'description' => 'Description',
-            'created_at' => 'Create Time',
-            'updated_at' => 'Update Time',
-            'created_by' => 'Create By',
-            'updated_by' => 'Update By',
             'verlock' => 'Verlock',
         ];
     }
@@ -118,6 +132,14 @@ class ApplicantGrade extends \yii\db\ActiveRecord
     /**
      * @return \yii\db\ActiveQuery
      */
+    public function getEvent()
+    {
+        return $this->hasOne(\backend\models\Event::className(), ['id' => 'event_id']);
+    }
+        
+    /**
+     * @return \yii\db\ActiveQuery
+     */
     public function getSemester()
     {
         return $this->hasOne(\backend\models\Semester::className(), ['id' => 'semester_id']);
@@ -134,6 +156,7 @@ class ApplicantGrade extends \yii\db\ActiveRecord
                 'class' => TimestampBehavior::className(),
                 'createdAtAttribute' => 'created_at',
                 'updatedAtAttribute' => 'updated_at',
+                'value' => new \yii\db\Expression('NOW()'),
             ],
             'blameable' => [
                 'class' => BlameableBehavior::className(),

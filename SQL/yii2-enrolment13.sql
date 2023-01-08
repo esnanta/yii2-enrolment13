@@ -1,6 +1,6 @@
 /*
-SQLyog Ultimate v13.1.1 (64 bit)
-MySQL - 10.4.14-MariaDB : Database - zttrhcuc_psb
+SQLyog Ultimate v12.5.1 (64 bit)
+MySQL - 10.4.22-MariaDB : Database - yii2-enrollment
 *********************************************************************
 */
 
@@ -12,31 +12,9 @@ MySQL - 10.4.14-MariaDB : Database - zttrhcuc_psb
 /*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
 /*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
 /*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
-CREATE DATABASE /*!32312 IF NOT EXISTS*/`zttrhcuc_psb` /*!40100 DEFAULT CHARACTER SET utf8mb4 */;
+CREATE DATABASE /*!32312 IF NOT EXISTS*/`yii2-enrollment` /*!40100 DEFAULT CHARACTER SET utf8mb4 */;
 
-USE `zttrhcuc_psb`;
-
-/*Table structure for table `tx_academic_year` */
-
-DROP TABLE IF EXISTS `tx_academic_year`;
-
-CREATE TABLE `tx_academic_year` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `title` varchar(10) DEFAULT NULL,
-  `sequence` int(11) DEFAULT NULL,
-  `description` tinytext DEFAULT NULL,
-  `created_at` int(11) DEFAULT NULL,
-  `updated_at` int(11) DEFAULT NULL,
-  `created_by` int(11) DEFAULT NULL,
-  `updated_by` int(11) DEFAULT NULL,
-  `verlock` bigint(20) DEFAULT NULL,
-  PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=latin1;
-
-/*Data for the table `tx_academic_year` */
-
-insert  into `tx_academic_year`(`id`,`title`,`sequence`,`description`,`created_at`,`updated_at`,`created_by`,`updated_by`,`verlock`) values 
-(1,'2019-2020',1,'Tahun Ajaran 2019 / 2020',1551288227,1551288227,1,1,0);
+USE `yii2-enrollment`;
 
 /*Table structure for table `tx_album` */
 
@@ -69,10 +47,12 @@ DROP TABLE IF EXISTS `tx_applicant`;
 
 CREATE TABLE `tx_applicant` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
+  `event_id` int(11) DEFAULT NULL,
   `user_id` int(11) DEFAULT NULL,
   `record_number` varchar(15) DEFAULT NULL,
+  `family_card_number` varchar(50) DEFAULT NULL COMMENT 'No KK',
   `identity_number` varchar(50) DEFAULT NULL COMMENT 'NIK',
-  `birth_certificate_number` varchar(100) DEFAULT NULL,
+  `birth_certificate_number` varchar(50) DEFAULT NULL COMMENT 'No Akte',
   `title` varchar(100) DEFAULT NULL,
   `nick_name` varchar(100) DEFAULT NULL,
   `gender_status` int(11) DEFAULT NULL,
@@ -91,6 +71,7 @@ CREATE TABLE `tx_applicant` (
   `blood_type` int(11) DEFAULT NULL,
   `height` int(11) DEFAULT NULL,
   `weight` int(11) DEFAULT NULL,
+  `head_circle` int(11) DEFAULT NULL,
   `number_of_sibling` int(4) DEFAULT NULL,
   `number_of_dependent` int(4) DEFAULT NULL,
   `number_of_step_sibling` int(4) DEFAULT NULL,
@@ -105,7 +86,7 @@ CREATE TABLE `tx_applicant` (
   `approval_status` int(11) DEFAULT NULL,
   `date_approval` int(11) DEFAULT NULL,
   `approved_by` int(11) DEFAULT NULL,
-  `description` tinytext DEFAULT NULL,
+  `description` text DEFAULT NULL,
   `created_at` int(11) DEFAULT NULL,
   `updated_at` int(11) DEFAULT NULL,
   `created_by` int(11) DEFAULT NULL,
@@ -118,15 +99,16 @@ CREATE TABLE `tx_applicant` (
   KEY `FK_tx_applicant_gender` (`gender_status`),
   KEY `FK_tx_applicant_blood_type` (`blood_type`),
   KEY `FK_tx_applicant_child_status` (`child_status`),
+  KEY `FK_tx_applicant_event` (`event_id`),
+  CONSTRAINT `FK_tx_applicant_event` FOREIGN KEY (`event_id`) REFERENCES `tx_event` (`id`),
   CONSTRAINT `FK_tx_applicant_religion` FOREIGN KEY (`religion_id`) REFERENCES `tx_religion` (`id`),
   CONSTRAINT `FK_tx_applicant_user` FOREIGN KEY (`user_id`) REFERENCES `tx_user` (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=latin1;
 
 /*Data for the table `tx_applicant` */
 
-insert  into `tx_applicant`(`id`,`user_id`,`record_number`,`identity_number`,`birth_certificate_number`,`title`,`nick_name`,`gender_status`,`birth_place`,`date_birth`,`religion_id`,`citizenship_status`,`address_street`,`address_village`,`address_sub_district`,`address_city`,`address_province`,`phone_number`,`email`,`hobby`,`blood_type`,`height`,`weight`,`number_of_sibling`,`number_of_dependent`,`number_of_step_sibling`,`birth_order`,`child_status`,`native_language`,`illness`,`disability`,`file_name`,`final_status`,`date_final`,`approval_status`,`date_approval`,`approved_by`,`description`,`created_at`,`updated_at`,`created_by`,`updated_by`,`verlock`) values 
-(1,6,'SNA2100001','','','Oke Deh','Oke',1,'Lhokseumawe',18000,1,1,'','','','','','','test@123.com','',1,NULL,NULL,NULL,NULL,NULL,NULL,1,'','','','EF_uqF_h-2E5Nq5SQshbxhUriojuRIpo.jpeg',1,1612289028,1,NULL,NULL,'',1612195157,1612540629,NULL,6,7),
-(2,7,'SNA2100002','','','Yayayaya','',1,'',18000,6,1,'','','','','','','oke@test.com','',1,56,45,NULL,NULL,NULL,NULL,NULL,'','','','Ud-tizr0JPeQYYOlBuciFKg2biTELwcp.jpg',1,1612627323,1,NULL,NULL,'',1612604836,1612627323,NULL,7,7);
+insert  into `tx_applicant`(`id`,`event_id`,`user_id`,`record_number`,`family_card_number`,`identity_number`,`birth_certificate_number`,`title`,`nick_name`,`gender_status`,`birth_place`,`date_birth`,`religion_id`,`citizenship_status`,`address_street`,`address_village`,`address_sub_district`,`address_city`,`address_province`,`phone_number`,`email`,`hobby`,`blood_type`,`height`,`weight`,`head_circle`,`number_of_sibling`,`number_of_dependent`,`number_of_step_sibling`,`birth_order`,`child_status`,`native_language`,`illness`,`disability`,`file_name`,`final_status`,`date_final`,`approval_status`,`date_approval`,`approved_by`,`description`,`created_at`,`updated_at`,`created_by`,`updated_by`,`verlock`) values 
+(2,NULL,338,'MBA2200002',NULL,NULL,NULL,'','',NULL,'',1643518800,NULL,NULL,'','','','','',NULL,'oke@test.com','',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'','','',NULL,1,NULL,1,NULL,NULL,NULL,1643476242,1643476242,NULL,NULL,0);
 
 /*Table structure for table `tx_applicant_almamater` */
 
@@ -135,6 +117,7 @@ DROP TABLE IF EXISTS `tx_applicant_almamater`;
 CREATE TABLE `tx_applicant_almamater` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `applicant_id` int(11) DEFAULT NULL,
+  `event_id` int(11) DEFAULT NULL,
   `title` varchar(100) DEFAULT NULL COMMENT 'almamater name',
   `national_school_principal_number` varchar(20) DEFAULT NULL COMMENT 'npsn',
   `national_registration_number` varchar(20) DEFAULT NULL COMMENT 'nisn',
@@ -168,17 +151,18 @@ CREATE TABLE `tx_applicant_almamater` (
   KEY `FK_tx_applicant_almamater_educational_stage` (`educational_stage_id`),
   KEY `FK_tx_applicant_almamater_transportation` (`transportation_id`),
   KEY `FK_tx_applicant_almamater_residence` (`residence_id`),
+  KEY `FK_tx_applicant_almamater_event` (`event_id`),
   CONSTRAINT `FK_tx_applicant_almamater` FOREIGN KEY (`applicant_id`) REFERENCES `tx_applicant` (`id`),
   CONSTRAINT `FK_tx_applicant_almamater_educational_stage` FOREIGN KEY (`educational_stage_id`) REFERENCES `tx_educational_stage` (`id`),
+  CONSTRAINT `FK_tx_applicant_almamater_event` FOREIGN KEY (`event_id`) REFERENCES `tx_event` (`id`),
   CONSTRAINT `FK_tx_applicant_almamater_residence` FOREIGN KEY (`residence_id`) REFERENCES `tx_residence` (`id`),
   CONSTRAINT `FK_tx_applicant_almamater_transportation` FOREIGN KEY (`transportation_id`) REFERENCES `tx_transportation` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=latin1;
 
 /*Data for the table `tx_applicant_almamater` */
 
-insert  into `tx_applicant_almamater`(`id`,`applicant_id`,`title`,`national_school_principal_number`,`national_registration_number`,`school_registration_number`,`educational_stage_id`,`school_status`,`phone_number`,`date_graduation`,`study_time_length`,`tuition_payer`,`certificate_serial_number`,`examination_serial_number`,`examination_card_number`,`address_street`,`address_village`,`address_sub_district`,`address_city`,`address_province`,`residence_id`,`distance`,`transportation_id`,`description`,`created_at`,`updated_at`,`created_by`,`updated_by`,`verlock`) values 
-(1,1,'',NULL,NULL,NULL,NULL,NULL,NULL,18000,NULL,NULL,NULL,NULL,NULL,'','','','','',NULL,NULL,NULL,NULL,1612195184,1612195184,NULL,NULL,0),
-(2,2,'',NULL,NULL,NULL,NULL,NULL,NULL,18000,NULL,NULL,NULL,NULL,NULL,'','','','','',NULL,NULL,NULL,NULL,1612604836,1612604836,NULL,NULL,0);
+insert  into `tx_applicant_almamater`(`id`,`applicant_id`,`event_id`,`title`,`national_school_principal_number`,`national_registration_number`,`school_registration_number`,`educational_stage_id`,`school_status`,`phone_number`,`date_graduation`,`study_time_length`,`tuition_payer`,`certificate_serial_number`,`examination_serial_number`,`examination_card_number`,`address_street`,`address_village`,`address_sub_district`,`address_city`,`address_province`,`residence_id`,`distance`,`transportation_id`,`description`,`created_at`,`updated_at`,`created_by`,`updated_by`,`verlock`) values 
+(1,2,NULL,'',NULL,NULL,NULL,NULL,NULL,NULL,1643518800,NULL,NULL,NULL,NULL,NULL,'','','','','',NULL,NULL,NULL,NULL,1643476242,1643476242,NULL,NULL,0);
 
 /*Table structure for table `tx_applicant_document` */
 
@@ -187,6 +171,7 @@ DROP TABLE IF EXISTS `tx_applicant_document`;
 CREATE TABLE `tx_applicant_document` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `applicant_id` int(11) DEFAULT NULL,
+  `event_id` int(11) DEFAULT NULL,
   `document_id` int(11) DEFAULT NULL,
   `title` varchar(100) DEFAULT NULL,
   `quantity` int(11) DEFAULT NULL,
@@ -201,16 +186,22 @@ CREATE TABLE `tx_applicant_document` (
   PRIMARY KEY (`id`),
   KEY `FK_tx_applicant_document_applicant` (`applicant_id`),
   KEY `FK_tx_applicant_document_document` (`document_id`),
-  KEY `FK_tx_applicant_document_lookup_status` (`document_status`),
+  KEY `FK_tx_applicant_document_event` (`event_id`),
+  KEY `FK_tx_applicant_document_status` (`document_status`),
   CONSTRAINT `FK_tx_applicant_document_applicant` FOREIGN KEY (`applicant_id`) REFERENCES `tx_applicant` (`id`),
-  CONSTRAINT `FK_tx_applicant_document_document` FOREIGN KEY (`document_id`) REFERENCES `tx_document` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=latin1;
+  CONSTRAINT `FK_tx_applicant_document_document` FOREIGN KEY (`document_id`) REFERENCES `tx_document` (`id`),
+  CONSTRAINT `FK_tx_applicant_document_event` FOREIGN KEY (`event_id`) REFERENCES `tx_event` (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=latin1;
 
 /*Data for the table `tx_applicant_document` */
 
-insert  into `tx_applicant_document`(`id`,`applicant_id`,`document_id`,`title`,`quantity`,`file_name`,`document_status`,`description`,`created_at`,`updated_at`,`created_by`,`updated_by`,`verlock`) values 
-(1,2,1,'Fotocopy Kartu Keluarga',0,NULL,1,NULL,1612608331,1612608331,7,7,0),
-(2,2,2,'Fotocopy Ijazah',0,NULL,1,NULL,1612608331,1612608331,7,7,0);
+insert  into `tx_applicant_document`(`id`,`applicant_id`,`event_id`,`document_id`,`title`,`quantity`,`file_name`,`document_status`,`description`,`created_at`,`updated_at`,`created_by`,`updated_by`,`verlock`) values 
+(1,2,NULL,6,'Olimpiade Penelitian Siswa Indonesia',1,NULL,1,'Tingkat Provinsi/Kab/Kota	',1643478999,1643478999,338,338,0),
+(2,2,NULL,1,'Juara 1,2,3 OSN/KSM',1,NULL,1,'Tingkat Provinsi/Kab/Kota',1643478999,1643478999,338,338,0),
+(3,2,NULL,2,'Juara 1,2,3 MTQ',1,NULL,1,'Tingkat Provinsi/Kab/Kota',1643478999,1643478999,338,338,0),
+(4,2,NULL,3,'Rangking 1 Kelas IX Semester V',1,NULL,1,'',1643478999,1643478999,338,338,0),
+(5,2,NULL,4,'Juara 1 FLS2N',1,NULL,1,'',1643478999,1643478999,338,338,0),
+(6,2,NULL,5,'Tahfiz 2 Jus',1,NULL,1,'',1643478999,1643478999,338,338,0);
 
 /*Table structure for table `tx_applicant_family` */
 
@@ -219,6 +210,7 @@ DROP TABLE IF EXISTS `tx_applicant_family`;
 CREATE TABLE `tx_applicant_family` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `applicant_id` int(11) DEFAULT NULL,
+  `event_id` int(11) DEFAULT NULL,
   `family_type` int(11) DEFAULT NULL,
   `title` varchar(100) DEFAULT NULL,
   `identity_number` varchar(50) DEFAULT NULL,
@@ -249,21 +241,21 @@ CREATE TABLE `tx_applicant_family` (
   KEY `FK_tx_applicant_family_occupation` (`occupation_id`),
   KEY `FK_tx_applicant_family_citizenship` (`citizenship_status`),
   KEY `FK_tx_applicant_family_educational_stage` (`educational_stage_id`),
+  KEY `FK_tx_applicant_family_event` (`event_id`),
   CONSTRAINT `FK_tx_applicant_family` FOREIGN KEY (`applicant_id`) REFERENCES `tx_applicant` (`id`),
   CONSTRAINT `FK_tx_applicant_family_educational_stage` FOREIGN KEY (`educational_stage_id`) REFERENCES `tx_educational_stage` (`id`),
+  CONSTRAINT `FK_tx_applicant_family_event` FOREIGN KEY (`event_id`) REFERENCES `tx_event` (`id`),
   CONSTRAINT `FK_tx_applicant_family_income` FOREIGN KEY (`income_id`) REFERENCES `tx_income` (`id`),
   CONSTRAINT `FK_tx_applicant_family_occupation` FOREIGN KEY (`occupation_id`) REFERENCES `tx_occupation` (`id`),
   CONSTRAINT `FK_tx_applicant_family_religion` FOREIGN KEY (`religion_id`) REFERENCES `tx_religion` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=latin1;
 
 /*Data for the table `tx_applicant_family` */
 
-insert  into `tx_applicant_family`(`id`,`applicant_id`,`family_type`,`title`,`identity_number`,`birth_place`,`date_birth`,`religion_id`,`educational_stage_id`,`occupation_id`,`income_id`,`phone_number`,`citizenship_status`,`address_street`,`address_village`,`address_sub_district`,`address_city`,`address_province`,`description`,`created_at`,`updated_at`,`created_by`,`updated_by`,`verlock`) values 
-(1,1,2,'',NULL,'',18000,NULL,NULL,NULL,NULL,NULL,NULL,'','','','','',NULL,1612281753,1612281753,6,6,0),
-(2,1,1,'Ooo','','',18000,1,6,8,5,'',1,'','','','','','',1612281768,1612546822,6,6,1),
-(3,1,3,'',NULL,'',18000,NULL,NULL,NULL,NULL,NULL,NULL,'','','','','',NULL,1612281771,1612281771,6,6,0),
-(4,2,1,'',NULL,'',18000,NULL,NULL,NULL,NULL,NULL,NULL,'','','','','',NULL,1612630061,1612630061,7,7,0),
-(5,2,2,'',NULL,'',18000,NULL,NULL,NULL,NULL,NULL,NULL,'','','','','',NULL,1612630084,1612630084,7,7,0);
+insert  into `tx_applicant_family`(`id`,`applicant_id`,`event_id`,`family_type`,`title`,`identity_number`,`birth_place`,`date_birth`,`religion_id`,`educational_stage_id`,`occupation_id`,`income_id`,`phone_number`,`citizenship_status`,`address_street`,`address_village`,`address_sub_district`,`address_city`,`address_province`,`description`,`created_at`,`updated_at`,`created_by`,`updated_by`,`verlock`) values 
+(1,2,NULL,1,'',NULL,'',1643518800,NULL,NULL,NULL,NULL,NULL,NULL,'','','','','',NULL,1643478924,1643478924,338,338,0),
+(2,2,NULL,2,'',NULL,'',1643518800,NULL,NULL,NULL,NULL,NULL,NULL,'','','','','',NULL,1643478954,1643478954,338,338,0),
+(3,2,NULL,3,'',NULL,'',1643518800,NULL,NULL,NULL,NULL,NULL,NULL,'','','','','',NULL,1643478961,1643478961,338,338,0);
 
 /*Table structure for table `tx_applicant_grade` */
 
@@ -272,6 +264,7 @@ DROP TABLE IF EXISTS `tx_applicant_grade`;
 CREATE TABLE `tx_applicant_grade` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `applicant_id` int(11) DEFAULT NULL,
+  `event_id` int(11) DEFAULT NULL,
   `course_id` int(11) DEFAULT NULL,
   `title` varchar(100) DEFAULT NULL,
   `semester_id` int(11) DEFAULT NULL,
@@ -286,56 +279,21 @@ CREATE TABLE `tx_applicant_grade` (
   KEY `FK_tx_applicant_grade_semester` (`semester_id`),
   KEY `FK_tx_applicant_grade_course` (`course_id`),
   KEY `FK_tx_applicant_grade_applicnat` (`applicant_id`),
+  KEY `FK_tx_applicant_grade_event` (`event_id`),
   CONSTRAINT `FK_tx_applicant_grade_applicnat` FOREIGN KEY (`applicant_id`) REFERENCES `tx_applicant` (`id`),
   CONSTRAINT `FK_tx_applicant_grade_course` FOREIGN KEY (`course_id`) REFERENCES `tx_course` (`id`),
+  CONSTRAINT `FK_tx_applicant_grade_event` FOREIGN KEY (`event_id`) REFERENCES `tx_event` (`id`),
   CONSTRAINT `FK_tx_applicant_grade_semester` FOREIGN KEY (`semester_id`) REFERENCES `tx_semester` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=16 DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=latin1;
 
 /*Data for the table `tx_applicant_grade` */
 
-insert  into `tx_applicant_grade`(`id`,`applicant_id`,`course_id`,`title`,`semester_id`,`grade`,`description`,`created_at`,`updated_at`,`created_by`,`updated_by`,`verlock`) values 
-(1,1,1,'Pendidikan Agama',1,84.77,NULL,1612282031,1612547244,6,6,7),
-(2,1,2,'Bahasa Indonesia',1,65.00,NULL,1612282031,1612547244,6,6,7),
-(3,1,3,'Bahasa Inggris',1,75.89,NULL,1612282031,1612547244,6,6,7),
-(4,1,4,'Matematika',1,80.00,NULL,1612282031,1612547244,6,6,7),
-(5,1,5,'IPA',1,94.00,NULL,1612282031,1612547244,6,6,7),
-(6,1,1,'Pendidikan Agama',2,0.00,NULL,1612282562,1612282562,6,6,0),
-(7,1,2,'Bahasa Indonesia',2,0.00,NULL,1612282562,1612282562,6,6,0),
-(8,1,3,'Bahasa Inggris',2,0.00,NULL,1612282562,1612282562,6,6,0),
-(9,1,4,'Matematika',2,0.00,NULL,1612282562,1612282562,6,6,0),
-(10,1,5,'IPA',2,0.00,NULL,1612282562,1612282562,6,6,0),
-(11,1,1,'Pendidikan Agama',3,0.00,NULL,1612282564,1612282564,6,6,0),
-(12,1,2,'Bahasa Indonesia',3,0.00,NULL,1612282564,1612282564,6,6,0),
-(13,1,3,'Bahasa Inggris',3,0.00,NULL,1612282564,1612282564,6,6,0),
-(14,1,4,'Matematika',3,0.00,NULL,1612282564,1612282564,6,6,0),
-(15,1,5,'IPA',3,0.00,NULL,1612282564,1612282564,6,6,0);
-
-/*Table structure for table `tx_applicant_standing` */
-
-DROP TABLE IF EXISTS `tx_applicant_standing`;
-
-CREATE TABLE `tx_applicant_standing` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `applicant_id` int(11) DEFAULT NULL,
-  `title` varchar(100) DEFAULT NULL,
-  `final_status` int(11) DEFAULT NULL,
-  `date_final` int(11) DEFAULT NULL,
-  `approval_status` int(11) DEFAULT NULL,
-  `date_approval` int(11) DEFAULT NULL,
-  `description` text DEFAULT NULL,
-  `created_at` int(11) DEFAULT NULL,
-  `updated_at` int(11) DEFAULT NULL,
-  `created_by` int(11) DEFAULT NULL,
-  `updated_by` int(11) DEFAULT NULL,
-  `verlock` bigint(20) DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  KEY `FK_tx_applicant_standing_applicant` (`applicant_id`),
-  KEY `FK_tx_applicant_standing_final` (`final_status`),
-  KEY `FK_tx_applicant_standing_approval` (`approval_status`),
-  CONSTRAINT `FK_tx_applicant_standing_applicant` FOREIGN KEY (`applicant_id`) REFERENCES `tx_applicant` (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1;
-
-/*Data for the table `tx_applicant_standing` */
+insert  into `tx_applicant_grade`(`id`,`applicant_id`,`event_id`,`course_id`,`title`,`semester_id`,`grade`,`description`,`created_at`,`updated_at`,`created_by`,`updated_by`,`verlock`) values 
+(1,2,NULL,1,'Pendidikan Agama',1,89.87,NULL,1643478970,1643478990,338,338,1),
+(2,2,NULL,2,'Bahasa Indonesia',1,0.00,NULL,1643478970,1643478990,338,338,2),
+(3,2,NULL,3,'Bahasa Inggris',1,0.00,NULL,1643478970,1643478990,338,338,2),
+(4,2,NULL,4,'Matematika',1,0.00,NULL,1643478970,1643478990,338,338,2),
+(5,2,NULL,5,'IPA',1,0.00,NULL,1643478970,1643478990,338,338,2);
 
 /*Table structure for table `tx_archive` */
 
@@ -343,11 +301,16 @@ DROP TABLE IF EXISTS `tx_archive`;
 
 CREATE TABLE `tx_archive` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
+  `is_visible` int(11) DEFAULT NULL,
+  `archive_type` int(11) DEFAULT NULL,
+  `archive_category_id` int(11) DEFAULT NULL,
   `title` varchar(200) DEFAULT NULL,
+  `date_issued` int(11) DEFAULT NULL,
   `file_name` varchar(200) DEFAULT NULL,
   `archive_url` varchar(500) DEFAULT NULL,
   `size` int(11) DEFAULT NULL,
   `mime_type` varchar(100) DEFAULT NULL,
+  `view_counter` int(11) DEFAULT NULL,
   `download_counter` int(11) DEFAULT NULL,
   `description` text DEFAULT NULL,
   `created_at` int(11) DEFAULT NULL,
@@ -358,10 +321,37 @@ CREATE TABLE `tx_archive` (
   `deleted_at` int(11) DEFAULT NULL,
   `deleted_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
-  PRIMARY KEY (`id`)
+  PRIMARY KEY (`id`),
+  KEY `FK_tx_archive_category` (`archive_category_id`),
+  CONSTRAINT `FK_tx_archive_category` FOREIGN KEY (`archive_category_id`) REFERENCES `tx_archive_category` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
 /*Data for the table `tx_archive` */
+
+/*Table structure for table `tx_archive_category` */
+
+DROP TABLE IF EXISTS `tx_archive_category`;
+
+CREATE TABLE `tx_archive_category` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `title` varchar(200) DEFAULT NULL,
+  `sequence` int(11) DEFAULT NULL,
+  `description` text DEFAULT NULL,
+  `created_at` int(11) DEFAULT NULL,
+  `updated_at` int(11) DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
+  `updated_by` int(11) DEFAULT NULL,
+  `is_deleted` int(11) DEFAULT NULL,
+  `deleted_at` int(11) DEFAULT NULL,
+  `deleted_by` int(11) DEFAULT NULL,
+  `verlock` bigint(20) DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4;
+
+/*Data for the table `tx_archive_category` */
+
+insert  into `tx_archive_category`(`id`,`title`,`sequence`,`description`,`created_at`,`updated_at`,`created_by`,`updated_by`,`is_deleted`,`deleted_at`,`deleted_by`,`verlock`) values 
+(1,'test',2,'-',1673156816,1673156846,1,1,NULL,NULL,NULL,1);
 
 /*Table structure for table `tx_area` */
 
@@ -401,9 +391,292 @@ CREATE TABLE `tx_auth_assignment` (
 
 insert  into `tx_auth_assignment`(`item_name`,`user_id`,`created_at`) values 
 ('admin','1',1525160867),
+('reguler','100',1615207953),
+('reguler','101',1615207972),
+('reguler','102',1615208383),
+('reguler','103',1615208961),
+('reguler','104',1615209367),
+('reguler','105',1615210696),
+('reguler','106',1615210800),
+('reguler','107',1615210978),
+('reguler','108',1615211361),
+('reguler','109',1615211833),
+('reguler','110',1615213265),
+('reguler','111',1615213353),
+('reguler','112',1615214193),
+('reguler','113',1615215258),
+('reguler','114',1615216405),
+('reguler','115',1615217154),
+('reguler','116',1615217935),
+('reguler','117',1615217970),
+('reguler','118',1615227754),
+('reguler','119',1615251664),
+('reguler','120',1615256566),
+('reguler','123',1615257783),
+('reguler','124',1615258126),
+('reguler','125',1615258395),
+('reguler','126',1615260218),
+('reguler','127',1615262164),
+('reguler','128',1615263128),
+('reguler','129',1615264724),
+('reguler','130',1615270734),
+('reguler','131',1615271184),
+('reguler','132',1615271301),
+('reguler','133',1615271900),
+('reguler','134',1615273037),
+('reguler','135',1615273044),
+('reguler','136',1615274769),
+('reguler','137',1615280272),
+('reguler','138',1615284533),
+('reguler','139',1615284818),
 ('reguler','14',1581095751),
-('reguler','6',1612195157),
-('reguler','7',1612604836);
+('reguler','140',1615284880),
+('reguler','141',1615287149),
+('reguler','142',1615287812),
+('reguler','143',1615290073),
+('reguler','144',1615291394),
+('reguler','145',1615291504),
+('reguler','146',1615291932),
+('reguler','147',1615293420),
+('reguler','148',1615295347),
+('reguler','149',1615295378),
+('reguler','150',1615296728),
+('reguler','151',1615297481),
+('reguler','152',1615300183),
+('reguler','153',1615304399),
+('reguler','154',1615308687),
+('reguler','155',1615309516),
+('reguler','156',1615330237),
+('reguler','157',1615339254),
+('reguler','158',1615345908),
+('reguler','159',1615345935),
+('reguler','161',1615347258),
+('reguler','162',1615351337),
+('reguler','163',1615353641),
+('reguler','164',1615353669),
+('reguler','165',1615353671),
+('reguler','166',1615353699),
+('reguler','167',1615353787),
+('reguler','168',1615354398),
+('reguler','169',1615358238),
+('reguler','170',1615372791),
+('reguler','171',1615373060),
+('reguler','172',1615375446),
+('reguler','173',1615375790),
+('reguler','174',1615380540),
+('reguler','175',1615383989),
+('reguler','176',1615384395),
+('reguler','177',1615384485),
+('reguler','178',1615387165),
+('reguler','179',1615395071),
+('reguler','180',1615418244),
+('reguler','181',1615423166),
+('reguler','182',1615426554),
+('reguler','184',1615428148),
+('reguler','185',1615428348),
+('reguler','186',1615429822),
+('reguler','187',1615433258),
+('reguler','188',1615446178),
+('reguler','189',1615448913),
+('reguler','190',1615465320),
+('reguler','191',1615466409),
+('reguler','192',1615472931),
+('reguler','193',1615473632),
+('reguler','195',1615476745),
+('reguler','196',1615477738),
+('reguler','197',1615480427),
+('reguler','198',1615513722),
+('reguler','199',1615516961),
+('reguler','200',1615517959),
+('reguler','201',1615518917),
+('reguler','202',1615525373),
+('reguler','203',1615558975),
+('reguler','204',1615568497),
+('reguler','205',1615594920),
+('reguler','206',1615629120),
+('reguler','208',1615640052),
+('reguler','209',1615640181),
+('reguler','210',1615681033),
+('reguler','211',1615685967),
+('reguler','212',1615686053),
+('reguler','213',1615687110),
+('reguler','214',1615706094),
+('reguler','215',1615709557),
+('reguler','216',1615719760),
+('reguler','217',1615724863),
+('reguler','218',1615735366),
+('reguler','219',1615740811),
+('reguler','220',1615775478),
+('reguler','221',1615782923),
+('reguler','222',1615783026),
+('reguler','223',1615783148),
+('reguler','224',1615783863),
+('reguler','225',1615790947),
+('reguler','226',1615792012),
+('reguler','227',1615798862),
+('reguler','228',1615807961),
+('reguler','229',1615811027),
+('reguler','231',1615813021),
+('reguler','232',1615819272),
+('reguler','233',1615819805),
+('reguler','234',1615859670),
+('reguler','237',1615863824),
+('reguler','238',1615867224),
+('reguler','239',1615868207),
+('reguler','240',1615868288),
+('reguler','242',1615868459),
+('reguler','243',1615868462),
+('reguler','246',1615876968),
+('reguler','247',1615898641),
+('reguler','248',1615902472),
+('reguler','249',1615942502),
+('reguler','250',1615946515),
+('reguler','251',1615947266),
+('reguler','252',1615948264),
+('reguler','253',1615948340),
+('reguler','254',1615950013),
+('reguler','255',1615950653),
+('reguler','256',1615951543),
+('reguler','257',1615952610),
+('reguler','258',1615958949),
+('reguler','260',1615959327),
+('reguler','261',1615961441),
+('reguler','262',1615963414),
+('reguler','264',1615983857),
+('reguler','265',1615984870),
+('reguler','267',1615988239),
+('reguler','268',1615991172),
+('reguler','269',1615991302),
+('reguler','270',1615991584),
+('reguler','271',1615992793),
+('reguler','272',1616036779),
+('reguler','273',1616046695),
+('reguler','274',1616047385),
+('reguler','275',1616054700),
+('reguler','276',1616060700),
+('reguler','277',1616061153),
+('reguler','278',1616070353),
+('reguler','280',1616078839),
+('reguler','281',1616083263),
+('reguler','282',1616120420),
+('reguler','283',1616121832),
+('reguler','284',1616130276),
+('reguler','285',1616130644),
+('reguler','286',1616131376),
+('reguler','287',1616132173),
+('reguler','288',1616133523),
+('reguler','289',1616152904),
+('reguler','291',1616157447),
+('reguler','292',1616158712),
+('reguler','293',1616158783),
+('reguler','294',1616158849),
+('reguler','296',1616162524),
+('reguler','297',1616170276),
+('reguler','298',1616200433),
+('reguler','299',1616200580),
+('reguler','300',1616201122),
+('reguler','301',1616203198),
+('reguler','302',1616205393),
+('reguler','303',1616205992),
+('reguler','304',1616207378),
+('reguler','305',1616209433),
+('reguler','306',1616210094),
+('reguler','307',1616221946),
+('reguler','309',1616224984),
+('reguler','310',1616225641),
+('reguler','311',1616226249),
+('reguler','312',1616241566),
+('reguler','313',1616247741),
+('reguler','314',1616252172),
+('reguler','315',1616263253),
+('reguler','316',1616295280),
+('reguler','317',1616296614),
+('reguler','318',1616310407),
+('reguler','319',1616320414),
+('reguler','320',1616331456),
+('reguler','321',1616333943),
+('reguler','323',1616349448),
+('reguler','324',1616349524),
+('reguler','325',1616369682),
+('reguler','326',1616381113),
+('reguler','327',1616384154),
+('reguler','328',1616384213),
+('reguler','329',1616392048),
+('reguler','33',1615163356),
+('reguler','330',1616394940),
+('reguler','331',1616730273),
+('reguler','333',1617595237),
+('reguler','334',1617596130),
+('reguler','335',1617596158),
+('reguler','336',1623118151),
+('reguler','337',1643216605),
+('reguler','338',1643476242),
+('reguler','34',1615164328),
+('reguler','35',1615165710),
+('reguler','36',1615167219),
+('reguler','37',1615168070),
+('reguler','38',1615168910),
+('reguler','39',1615169075),
+('reguler','40',1615169528),
+('reguler','41',1615169908),
+('reguler','42',1615170298),
+('reguler','43',1615170384),
+('reguler','44',1615170734),
+('reguler','45',1615170851),
+('reguler','46',1615171816),
+('reguler','47',1615172602),
+('reguler','48',1615173126),
+('reguler','49',1615173997),
+('reguler','50',1615174057),
+('reguler','51',1615175040),
+('reguler','52',1615176127),
+('reguler','53',1615177076),
+('reguler','54',1615177431),
+('reguler','55',1615178095),
+('reguler','56',1615178488),
+('reguler','57',1615178877),
+('reguler','58',1615179131),
+('reguler','59',1615179655),
+('reguler','60',1615179664),
+('reguler','61',1615179990),
+('reguler','62',1615180263),
+('reguler','63',1615181124),
+('reguler','64',1615182264),
+('reguler','65',1615183325),
+('reguler','66',1615185117),
+('reguler','67',1615186210),
+('reguler','68',1615187871),
+('reguler','69',1615187935),
+('reguler','70',1615188318),
+('reguler','71',1615188463),
+('reguler','72',1615188830),
+('reguler','73',1615189168),
+('reguler','74',1615191417),
+('reguler','75',1615193162),
+('reguler','76',1615195719),
+('reguler','77',1615196666),
+('reguler','78',1615198042),
+('reguler','79',1615198195),
+('reguler','80',1615198781),
+('reguler','81',1615200916),
+('reguler','82',1615202315),
+('reguler','83',1615202471),
+('reguler','84',1615203861),
+('reguler','85',1615203934),
+('reguler','86',1615204012),
+('reguler','87',1615204319),
+('reguler','88',1615204420),
+('reguler','89',1615205355),
+('reguler','90',1615206024),
+('reguler','91',1615206029),
+('reguler','92',1615206158),
+('reguler','93',1615206461),
+('reguler','94',1615207264),
+('reguler','95',1615207266),
+('reguler','96',1615207347),
+('reguler','97',1615207508),
+('reguler','98',1615207675),
+('reguler','99',1615207820);
 
 /*Table structure for table `tx_auth_item` */
 
@@ -1013,7 +1286,7 @@ CREATE TABLE `tx_author` (
 /*Data for the table `tx_author` */
 
 insert  into `tx_author`(`id`,`user_id`,`title`,`phone_number`,`email`,`google_plus`,`instagram`,`facebook`,`twitter`,`file_name`,`address`,`description`,`created_at`,`updated_at`,`created_by`,`updated_by`,`is_deleted`,`deleted_at`,`deleted_by`,`verlock`) values 
-(1,NULL,'Admin','','','','','','',NULL,'','',1611637710,1611637710,1,1,0,NULL,NULL,0);
+(1,NULL,'Nanta Es','','','','','','','605f0fac6903f.jpeg','','<p>Admin</p>\r\n',1611637710,1616842706,1,1,0,NULL,NULL,3);
 
 /*Table structure for table `tx_blog` */
 
@@ -1050,13 +1323,17 @@ CREATE TABLE `tx_blog` (
   KEY `FK_tx_blog_pinned` (`pinned_status`),
   CONSTRAINT `FK_tx_blog_author` FOREIGN KEY (`author_id`) REFERENCES `tx_author` (`id`),
   CONSTRAINT `FK_tx_blog_category` FOREIGN KEY (`category_id`) REFERENCES `tx_category` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8;
 
 /*Data for the table `tx_blog` */
 
 insert  into `tx_blog`(`id`,`category_id`,`author_id`,`title`,`cover`,`url`,`content`,`description`,`tags`,`month_period`,`publish_status`,`pinned_status`,`view_counter`,`rating`,`date_issued`,`created_at`,`updated_at`,`created_by`,`updated_by`,`is_deleted`,`deleted_at`,`deleted_by`,`verlock`) values 
-(1,1,1,'Titik Temu Agama-Agama Besar di Jawa',NULL,NULL,'<p>Tidak terhitung ada berapa banyak jumlah tradisi kebudayaan yang ada di Indonesia karena saking kayanya keberagaman yang ada. Di Banyuwangi misalnya, terdapat tradisi Petik Laut yang dilakukan para nelayan sebagai bentuk rasa syukur dan keselamatan dari wabah penyakit dan bencana. Ada pula di Yogyakarta dengan tradisi Grebeg yang diselenggarakan Kraton Yogyakarta sebagai mengingat hari-hari besar dalam Islam.</p>\r\n\r\n<p>Meskipun hingga kini tradisi-tradisi yang diselenggarakan oleh sebagian muslim tersebut masih bertahan, tidak jarang kita sering mendengar ujaran-ujaran bernada antagonisme dan sinisme atas perilaku tersebut &mdash;bukan &nbsp;bagian dari ajaran Islam yang sesungguhnya. Akibatnya kita sering pula mendengar peristiwa-peristiwa persekusi baik secara verbal, teks, maupun fisik yang menimpa minoritas agama maupun minoritas aliran kepercayaan.</p>\r\n\r\n<p>Atas dasar itu Asah Kritis Indonesia (ASKI) menggelar di diskusi dari seri kesembilan dengan topik Panel Antropologi Agama. Adapun pembicara dalam diskusi ini di antaranya adalah Masudi Jufri (Dosen Fakultas Dakwah dan Komunikasi Islam IAIN Kudus), Aris Arif Mundayat Pendiri Asah Kritis Indonesia (ASKI), Andri Rosadi (Dosen Fakultas Adab UIN Padang).</p>\r\n\r\n<p><strong>Genealogi Islam Nusantara</strong></p>\r\n\r\n<p>Terminologi Islam Nusantara yang sempat muncul di penghujung Muktamar Nahdlatul Ulama di Jombang pada 2015 lalu, sempat menimbulkan pro kontra kepada sebagian besar kalangan muslim di Indonesia. Sinisme yang muncul adalah anggapan Islam Nusantara sebagai bentuk ajaran baru yang memiliki kencenderungan pengelompokan atau sebagai Islam varian baru.</p>\r\n\r\n<p>Masudi Jufri punya anggapan lain, bahwa Islam Nusantara tidak bisa dilihat secara sepotong hanya dengan berdasarkan aspek terminologis semata. Islam yang lahir di Indonesia atau yang saat itu lebih populer disebut nusantara merupakan hasil sebuah difusi kebudayaan yang berasal dari tempat lain yang berkesinambungan.</p>\r\n\r\n<p>Bila dirunut ke belakang, proses kodifikasi dari perjalanan peradaban pengetahuan berlangsung secara periodik. Bermula dari periode Yunani sejak abad 6 SM sampai dengan 6 M. Dilanjutkan periode Islam sejak abad 6 M sampai abad 12 M. Dan, berlanjut pada periode Eropa/Barat sejak abad 12 M, sekaligus mulai menunjukan dominasi sejak filsuf kenamaan Rene Descartes menggelorakan kredo&nbsp;<em>Cogito Ergo Sum&nbsp;</em>yang berarti &ldquo;Aku berpikir. Maka aku ada.&rdquo;</p>\r\n\r\n<p>Nusantara yang sejak awal berada pada posisi pinggiran dunia Islam menyebabkan terjadi proses perpindahan Islam secara besar-besaran dikarenakan terdapat sebuah hubungan. Beberapa di antaranya adalah hubungan perdagangan, banyak pedagang Islam yang membawa hasil komoditas yang diperdagangkan ke nusantara; Hubungan keagamaan dan keilmuan, terjadi sejak banyak ulama nusantara yang mempelajari ilmu hadis dan tasawuf di Mekkah dan Madinah sebagai pusat keilmuan Islam; Hubungan politis, dalam beberapa catatan sejarah menjelaskan tentang hubungan Kerajaan Yogyakarta dengan Turki Usmani.</p>\r\n\r\n<p>Masudi juga sempat menunjukan beberapa teori yang diutarakan Pijnappel, Moquette, Fatimi, Marrison, dan Naguib Al-Attas. Berdasarkan teori-teori tersebut meski memiliki beberapa atribut berbeda, sebagai basis analisis terdapat entitas yang memiliki kemiripan dan terbuka untuk diperdebatkan. Entitas yang memiliki kemiripan itu di antaranya memuat tempat asal kedatangan Islam, waktu kedatangan Islam, dan para pembawa Islam.</p>\r\n\r\n<p>Jaringan ulama nusantara kemudian dapat terlacak pada periode sekitar abad 17-18, seiring mulai berakhirnya kekuasaan Kerajaan Majapahit pada abad ke-16. Walaupun kemudian, monumen bersejarah Islam yakni Masjid Menara Kudus sudah ada sejak tahun 1549 yang menunjukan keberadaan Islam walau belum secara hegemonik.</p>\r\n\r\n<p><strong>Usaha Akulturasi Islam di Jawa</strong></p>\r\n\r\n<p>Hubungan keagamaan sekaligus keilmuan ulama nusantara dalam mempelajari ilmu hadis dan tasawuf kemudian menjadikan ciri khas bentuk keislaman di nusantara. Kedalaman ilmu tasawuf falsafi yang dimiliki para ulama nusantara, menjadikan modal utama dalam menyampaikan Islam dengan cara yang lembut di tengah dominasi Budha dan Hindu saat itu. Ulama yang tergabung dalam Wali Songo mencontohkan dakwah Islam dengan baik.</p>\r\n\r\n<p>Seperti halnya yang dicatat oleh Solichin Salam yang menerangkan Sunan Kudus misalnya, selalu membawa sapi yang diikatkan di halaman Masjid Menara Kudus. Di saat bersamaan juga membiarkan masyarakat Kudus yang saat itu masih beragama Hindu agar masuk ke masjid untuk mendengarkan ceramah yang disampaikan dengan menggunakan potongan Surah Al-Baqarah yang berarti sapi betina sebagai materi dakwah.</p>\r\n\r\n<p>Sunan Kudus juga menghimbau kepada kaum muslim agar tidak menyembelih dan memakan daging sapi. Sebab, umat Hindu memuliakan sapi sebagai salah satu hewan suci. Himbauan tersebut berbuah simpati dari umat Hindu dan bersedia masuk Islam. Tidak hanya itu, Sunan Kudus juga memanfaatkan wayang golek sebagai medium dakwah dan membangun Menara Kudus yang menyerupai pura berarsitektur Hindu. Masudi menyebut apa yang diupayakan Sunan Kudus bagian dari semangat tauhidi bernafaskan egalitarianisme. Tidak menempatkan Islam sebagai agama superior.</p>\r\n\r\n<blockquote>\r\n<p>Pada akhirnya Sunan Kudus melakukan islamisasi di Kudus tanpa mengupayakannya dengan cara kekerasan secara fisik maupun kekerasan secara budaya, sehingga umat Hindu di Kudus tidak merasakan Islam sebagai sebuah ancaman yang menakutan yang bersifat memberhangus kepada&nbsp;<em>liyan.</em></p>\r\n</blockquote>\r\n\r\n<p>Kini, nilai-nilai yang sudah lama ditanamkan oleh Sunan Kudus masih terus berlangsung. Di antaranya seperti masyarakat Kudus tidak menyembelih sapi, sekalipun itu bertepatan pada momen besar seperti Iduladha. Bahkan kini Kudus yang sudah bercorak kota Islami dan termasuk bagian dari Kota Wali, masih terus mempertahankan dan melestarikan Menara Kudus sebagai tanda penyebaran Islam di Kudus.</p>\r\n\r\n<p>Selain Sunan Kudus, proses akulturasi pendekatan sufisme juga dilakukan oleh Sunan Kalijaga yang memanfaatkan wayang sebagai medium dakwah &mdash;termasuk menciptakan tembang syair Lir-Ilir yang memiliki nilai islami dan bermuatan ketauhidan sebagai tanda pengingat umat. Adapun Sunan Bonang yang memanfaatkan alat-alat musik tradisional seperti gamelan sebagai medium dakwah Islam agar mudah diterima dan menarik simpatik umat lain untuk mengenal Islam lebih mendalam.</p>\r\n\r\n<p><strong>Soekarno: Ber-Tuhan secara Berkebudayaan</strong></p>\r\n\r\n<p>Sebelum menjelaskan perspektif Soekarno dalam ber-Tuhan, Aris mencoba mengurai bahwa terminologi Tuhan mulai dimunculkan oleh Melchior Leijdecker, seorang penginjil berkebangsaan Belanda yang di dalam Kitab Testamentvm Baharv yang berbahasa Inggris dan &nbsp;Belanda tertuliskan kata&nbsp;<em>Lord Jesus</em>. Tak satu pun tertulis sebagai&nbsp;<em>Lord God</em>&nbsp;sebagaimana kemudian belakangan Jesus diasosiasikan sebagai bagian dari Tuhan.</p>\r\n\r\n<p>Leijdecker yang pernah mendatangi Indonesia 1675 sebagai pendeta militer Belanda sempat menerjemahkan&nbsp;<em>Lord&nbsp;</em>menjadi Tuan atau bermakna sebagai seorang yang memiliki kedudukan. Ini karena ketekunannya meneliti naskah-naskah Alkitab dalam bahasa aslinya &mdash;termasuk bagaimana Leijdecker menelusuri kata dan istilah dalam bahasa Melayu untuk proses mengalihbahasakan Alkitab agar mudah dipahami jamaahnya.</p>\r\n\r\n<p>Selanjutnya makna Tuan, oleh Abdullah bin Abdul Kadir Munsyi seorang sastrawan Melayu berubah menjadi Tuhan. Perubahan ini dikarenakan semakin lama makna Tuan mengalami proses transendensi yang bersifat keillahian, maka dalam penerjemahan Injil dapat ditemui kata Tuhan Bapak &mdash;terkadang disebut Tuhan Allah. Tuhan kemudian menemukan padanan kata sekaligus pemaknaanya sebagai bagian dari bahasa Melayu lama, sekali pun tradisi lisan sempat bertahan dengan penyebutan Tuan.</p>\r\n\r\n<p>Dalam penafsiran Aris, ber-Tuhan dengan huruf T besar perspektif Soekarno tidaklah dimaknai secara eskatologis, melainkan pemaknaan secara politis dan berkebudayaan meskipun tidak bermaksud mereduksi makna kandungan keillahian di dalamnya. Langkah politis ini bagian dari mengoperasionalkan terminologi Tuhan agar dapat diterima semua kalangan sebagai bentuk kompromis kepada umat selain agama Islam dan aliran kepercayaan yang keberatan penyebutan Allah sebagai Tuhan.</p>\r\n\r\n<blockquote>\r\n<p>Dalam konteks tersebut, Soekarno ingin menekankan bagaimana beragama dan ber-Tuhan secara leluasa dengan kata kunci ber-Tuhan secara berkebudayaan dengan maksud menanggalkan egoisme dalam beragama. Caranya adalah bagaimana memunculkan sikap penghargaan antara manusia satu dengan yang lainnya sebagai takdir perbedaan yang tidak bisa dielakkan.</p>\r\n</blockquote>\r\n\r\n<p>Gagasan ber-Tuhan dan berkebudayaan tentunya tidak bisa dipisahkan dengan momentum pidato Pancasila pada 1 Juni 1945 dengan ajakan untuk ber-Tuhan kepada seluruh rakyat Indonesia. Walau kemudian Soekarno memunculkan pertanyaan, &ldquo;Kita ber-Tuhan seperti apa di dalam konteks masyarakat majemuk?&rdquo; Sebuah pertanyaan besar yang bagi Soekarno memunculkan jawaban yang sulit perihal tidak mudahnya mengelola kemajemukan rakyat Indonesia saat itu.</p>\r\n\r\n<p>Soekarno yang berkesempatan melakukan pidato PBB pada 30 September 1960 mengawali pidatonya dengan potongan Surah Al-Hujurat Ayat 13 yang berarti, secara garis besar adalah ajakan persatuan di atas perbedaan merupakan hasil kegelisahan manisfestasi pemikiran Soekarno pada pidato Pancasila pada 1 Juni sebelumnya.</p>\r\n\r\n<p>Menurut analisis Aris kepada tulisan-tulisan Soekarno terdapat ribuan kata kunci seperti kemanusiaan dan keadilan. Logika inti yang coba dibangun Soekarno adalah hubungan kemanusiaan sebagai pondasi hubungan dalam beragama. Ketika Soekarno menempatkan sila Ketuhanan pada sila kelima, berarti sekaligus menjalankan sila satu sampai empat yang bernilai profan &mdash;akan dengan sendirinya mendapat ridha dan ganjaran dari Tuhan. Kedalaman gagasan Soekarno soal Pancasila, tak menjadikan persoalan serius ketika sila Ketuhanan yang semula sila kelima berpindah pada sila pertama.</p>\r\n\r\n<p><strong>Konsep Ajaran dan Interkorelasi Budha-Hindu-Islam</strong></p>\r\n\r\n<p>Sebagaimana sebelumnya Soekarno menekankan ber-Tuhan dan berkebudayaan, Aris mencoba mengurai bahwa kebudayaan memiliki akar kata Budi yang berasal dari bahasa sansekerta yakni Bodhi. Dalam keyakinan Budha, terdapat konsep yang disebut dengan Bodhi Satva.</p>\r\n\r\n<p>Satva yang berarti makhluk, sedangkan Bodi dalam Budha berarti level penyerahan diri paling tinggi dengan mengikat nafsu yang dapat membuat rasa sengsara, seperti iri, dengki, berhasrat yang bukan hak, tidak mau kelintasan, suka menyesali dan lainnya. Dalam bahasa Arab pengartian Bodhi Satva setara dengan makna Insan Kamil. Dalam kitab-kitab agama Budha pun dapat ditemukan persamaan konsep-konsep Bodi Satva dengan konsep Insan Kamil.</p>\r\n\r\n<p>Secara spesifik patung Budha di Candi Borobudur yang dalam catatan pengelana muslim Ibnu Battuta menyebutnya sebagai kaum bersila. Posisi Budha yang bersila dapat diartikan menjadi tiga bagian; Pertama, bagian atas adalah kepala yang dimaknai aspek akal; Kedua, bagian tengah dari pangkal kepala sampai pinggang yang dimaknai aspek rasa; Ketiga, bagian bawah dari pinggang sampai kaki yang dimaknai sebagai aspek nasfu.</p>\r\n\r\n<p>Posisi Budha yang duduk bersila dengan cara menumpangkan kaki satu sama lain sehingga tidak bergerak dapat dimaknai sebagai pengekangan nafsu biologis. Siapa yang mengekang nafsu? Adalah bagian tengah yang terletak pada badan. Adapun kepala yang berarti akal sebagai tempat bermukimnya panca indra menjadi pintu masuk nafsu yang bersifat keduniawian (non biologis).</p>\r\n\r\n<p>Seseorang yang melawati fase perlawanan terhadap nafsu dapat pula kemudian disebut mencapai level Bodhi Satva atau Insan Kamil. Tujuannya adalah menyatu dengan tataran&nbsp;<em>Arupa Datu&nbsp;</em>yang berarti penyatuan yang wujud dan tiada. Pencapaian tersebut memiliki kesamaan seperti halnya konsep&nbsp;<em>Wahdlatul Wujud</em>.</p>\r\n\r\n<p>Persamaan konsep antara&nbsp;<em>Wahdlatul Wujud</em>&nbsp;dengan praktik bersila menuju Vodgi Satva dapat kemudian menjadi titik temu antara ajaran Budha dan Islam yang sufistik dalam proses akulturasi yang terjadi secara natural dengan tidak saling menegasikan satu sama lain. Konsekuensinya, agama Budha ataupun Hindu perlahan mengalami proses islamisasi secara halus &mdash;walau tidak bisa ditampik dalam selama proses tersebut berlangsung juga terdapat konflik dan pergesekkan namun tidak dalam berskala besar dan meluas .</p>\r\n\r\n<p>Pertemuan konsep ajaran tersebut yang berakhir pada transformasi kebudayaan juga dilatarbelakangi dengan kuatnya pemahaman dan implementasi ilmu tasawuf yang dibawa Wali Songo. Jumlah ulama yang tergabung dalam Wali Songo juga memiliki kesamaan dengan konsep ajaran Hindu tentang Dewa Sembilan.</p>\r\n\r\n<p>Kita juga bisa melihat bagaimana tradisi tumpengan &mdash;hasil transformasi kebudayaan yang masih berlangsung dan bertahan sejak sekian ratus tahun sampai sekarang. Baik itu yang dilakukan menjadi prasyarat utama ritus adat maupun keagamaan, juga sebagai pelengkap kegiatan masyarakat tradisionalis maupun masyarakat modern perkotaan sebagai wujud syukur kepada Tuhan &mdash;atas capaian dalam bentuk pemberian maupun dalam bentuk keselamatan dan kebahagiaan.</p>\r\n\r\n<p>Nasi tumpeng yang berbentuk kerucut juga dapat dimaknai memiliki nilai tauhid yang terletak pada posisi atas yang meruncing. Adapun nasi tumpeng yang semakin melebar ke bawah memiliki arti hubungan manusia &mdash;sebagai dasar nasi yang bermakna manusia.</p>\r\n\r\n<p>Sejak keberadaan nasi tumpeng dalam tradisi Hindu, tidak ditemui daging hewan sebagai pelengkap karena larangan umat Hindu memakan daging dalam setiap upacara keagamaan. Jadi hanya sayuran sebagai pelengkap yang mengelilingi nasi tumpeng disimbolkan sebagai hubungan manusia dengan alam.</p>\r\n\r\n<p>Secara keseluruhan dapat disimpulkan nasi kuning disimbolkan sebagai bentuk hubungan manusia dengan sesama manusia, manusia dengan alam, dan manusia dengan Tuhan. Tradisi nasi tumpeng yang masih bertahan inilah yang lebih mudah diterima kelompok Islam tradisionalis seperti Nahdlatul Ulama.</p>\r\n\r\n<p>Melanggengnya nasi tumpeng sebagai bagian dari tradisi, kata Aris, sebagai bentuk penerimaan sekaligus kesamaan konsep ajaran Budha, Hindu, dan Islam yang bernafaskan tasawuf falsafi&mdash;seperti halnya yang dilakukan Wali Songo dengan merangkul budaya dan agama sebagai entitas yang terpisahkan. Inilah yang sejalan dengan alam pikiran Soekarno dalam ber-Tuhan secara berkebudayaan adalah mengantisipasi sikap egoisme dalam beragama.</p>\r\n\r\n<blockquote>\r\n<p>Fanatisme agama yang terjadi belakangan ini disebabkan posisi agama yang terpeleset dari posisi semestinya yakni pada level rasa ke posisi identitas. Agama yang diletakkan pada posisi identitas lebih sering jatuh serendah-rendahnya karena terbakar sifat egoisme karena sifat alamiahnya yang mudah terbakar. Kala agama meresap sebagai rasa, ekspresi keagamaan lebih memiliki kecenderungan mudah terkendali sekaligus mendudukan agama dalam posisi yang terhormat.</p>\r\n</blockquote>\r\n\r\n<p><strong>Relasi Islam dengan Agama Setempat</strong></p>\r\n\r\n<p>Ketika sedang duduk bersila di Masjid Al-Azhar, punggung Andri Rosadi ditepuk oleh seorang temannya berbangsa Arab &mdash;lalu mengatakan, &ldquo;Kenapa cara dudukmu seperti orang Budha,&rdquo; kenang Andri saat menempuh S-1 Peradaban Islam di Universitas Al-Azhar, Kairo, Mesir.</p>\r\n\r\n<p>Bagi Andri, model duduk bersila sudah sering atau biasa dilakukan oleh orang-orang Asia Tenggara &mdash;meski kemudian dia menyadari bahwa duduk bersila tidak biasa dilakukan oleh orang-orang Arab. &ldquo;Andaikan Imam Syafii bangun dari tidurnya, mungkin hari ini dia akan mengubah banyak pendapatnya,&rdquo; kata Andri, mengutip Dekan Ushuluddin, Prof. Mukti Bayuni.</p>\r\n\r\n<p>Ungkapan tersebut merupakan bagian dari respon perubahan zaman yang menuntut adanya perubahan. Proses tersebut dapat dilalui dengan adanya dialog yang melibatkan antara kultur, konteks, dan lokalitas yang sudah sejak lama dipikirkan para ulama dan sarjana muslim &mdash;yang proses perubahannya mengalami keterbukaan sekaligus ketertutupan.</p>\r\n\r\n<p>Sebuah pertanyaan kemudian muncul, mungkinkah sejak awal keberadaan Islam merupakan bagian dari satu paket dari langit dalam bentuk Al-Quran yang mengandung originalitas yang tidak memiliki landasan historis dan kultural?</p>\r\n\r\n<blockquote>\r\n<p>Hipotesis inilah yang perlu dikonstruksi, sebagaimana ketika Andri, mengutip Jonathan P. Berkey dalam bukunya berjudul Proses Terbentuknya Islam (<em>The Formation of Islam</em>) yang menyebutkan bahwa Islam tidaklah muncul dalam sebuah ruang kosong. Sebab, Islam membutuhkan konteks sosial, historis, dan kultural untuk menerangkan defenisi konsep kenabian sebagai penerima risalah dan konsep keillahian sebagai pemberi risalah.</p>\r\n</blockquote>\r\n\r\n<p>Artinya proses akulturasi kepada Islam adalah sebuah gejala yang tidak bisa dipisahkan. Seperti halnya popularitas Islam di bawah kepemimpinan Nabi Muhammad juga bagian dari hasil evolusi sosial yang terus bergerak. Bagi Berkey, periode kegemilangan Islam tersebut adalah puncak kematangan yang melintasi batas wilayah karena keberpihakannya kepada nilai kemanusiaan sebagai landasan filosofisnya. Sehingga Islam mudah diterima di berbagai tempat dan berkembang selama ribuan tahun kemudian.</p>\r\n\r\n<p>Peran Islam dalam proses akulturasi, setidaknya tidak terlepas dari empat fungsi penting yang di antaranya: meneruskan, mengoreksi, memperkuat, dan menambah. Sebagai contoh, tradisi haji yang sudah ada sejak Nabi Ibrahim, sejak awal orang yang melakukan haji dengan tidak menggunakan pakaian dengan mengelilingi Kabah yang dipenuhi oleh ratusan berhala atau patung.</p>\r\n\r\n<p>Kehadiran Nabi Muhammad yang sekaligus membawa empat fungsi tersebut sebagai bagian proses akulturasi, sedikit banyak memberikan perubahan kepada tradisi haji yang dapat kita rasakan saat ini. Beberapa di antaranya seperti mengelilingi Kabah dengan bacaan dan pakaian ihram. Termasuk menghancurkan ratusan berhala yang sempat dipuja bangsa Arab saat itu. Dari peristiwa tersebut, setidaknya terdapat perubahan seperti yang salah dikoreksi, yang lemah diperkuat, yang baik diteruskan, dan yang kurang ditambahkan.</p>\r\n\r\n<p>Proses selektif tersebut menjadi bagian hubungan dialog antara agama dengan kultur lokal. Meminjam istilah yang digunakan oleh Dame Mary Douglas yang terbagi menjadi&nbsp;<em>pollutant, purity,&nbsp;</em>dan<em>&nbsp;danger.&nbsp;</em>Artinya langkah selektif yang kini lebih populer sebagai shahih dan bid&rsquo;ah tidak bisa disematkan secara brutal dengan mengingkari substansi Islam yang kemunculannya secara perlahan.</p>\r\n\r\n<p>Hal ini persis sebagaimana metode sufisme yang dibawa Wali Songo dalam mengajarkan dan menyebarkan Islam di Indonesia. Pada fase tersebut secara kebudayaan terjadi proses pengayaan dan pemiskinan secara sekaligus. Artinya, dialog akulturasi yang sedang berlangsung membawa konsekuensi akan adanya kultur yang dominan dan kultur subdominant yang terkikis karena kuatnya kultur yang dominan. Maka beragamnya varian Islam di setiap wilayah tertentu merupakan hasil dari evolusi secara sosial, historis, dan budaya yang saling beririsan dan saling berkaitan.</p>\r\n','Tidak terhitung ada berapa banyak jumlah tradisi kebudayaan yang ada di Indonesia karena saking kayanya keberagaman yang ada.','','012021',2,1,10,NULL,1611637200,1611638506,1612547541,1,6,0,NULL,NULL,11),
-(2,1,1,'Kegagalan Pembelajaran Jarak Jauh Murni karena Mental Pemalas',NULL,NULL,'<p>Terdampak di masa pandemi adalah sebuah keniscayaan, artinya tidak bisa tidak, semua orang adalah korban dalam pandemi. Seperti yang kita ketahui bahwa semua sektor terkena dampak, baik dalam jangka pendek maupun panjang. Semua sektor terdampak, termasuk sektor pendidikan, khususnya sekolah.</p>\r\n\r\n<p>Dalam perjalanannya, pendidikan tetap dilaksanakan meskipun dengan menggunakan pembelajaran jarak jauh atau disingkat PJJ.</p>\r\n\r\n<p>Ketika membincang PJJ, akan sangat mustahil jika kita tidak menghubungkannya dengan kritik dan keluhan, mulai dari kebutuhan kuota, kekuatan sinyal yang tidak memadahi, tidak memiliki gawai, mudah bosan, sampai kesulitan memahami materi.&nbsp;</p>\r\n\r\n<p>Kritik tersebut datang dari berbagai kalangan, mulai dari anak sekolah, emak-emak, bapak-bapak, sampai pedagang sayur keliling.</p>\r\n\r\n<p>PJJ memang isu yang selalu hangat dibahas di mana saja dan oleh siapa saja. Apalagi pada semester ini yang diramalkan akan menggunakan pembelajaran tatap muka, ternyata kembali menggunakan sistem pembelajaran jarak jauh.&nbsp;</p>\r\n\r\n<p>Hal ini menyebabkan banyak pihak khawatir dengan kualitas pendidikan di masa depan jika tetap menggunakan sistem ini. Namun, sepertinya kekhawatiran tersebut terlalu berlebihan.&nbsp;</p>\r\n\r\n<p>Memangnya sejak kapan sekolah benar-benar dirindukan? Bukankah sejak dulu sekolah adalah tempat yang mengganggu? bukankah sekolah adalah tempat yang membosankan? Sampai pelajaran yang paling ditunggu adalah pelajaran kosong.</p>\r\n\r\n<p>Seingat saya, sebelum pandemi sekolah selalu dikritik habis-habisan, entah dari metode, kurikulum, sarana prasarana, profesionalitas guru, sampai hukuman terhadap siswa.&nbsp;</p>\r\n\r\n<p>Namun ketika pandemi terjadi, dan sekolah harus menerapkan PJJ, tiba-tiba semua orang berlomba-lomba merindukan sekolah tatap muka. Seakan-akan beranggapan kalau pembelajaran tatap muka, maka pendidikan Indonesia akan sangat mencerdaskan kehidupan bangsa, warbiyasah.</p>\r\n\r\n<p>Ketika ada pernyataan kalau PJJ membuat peserta didik tidak terlalu memahami materi yang disampaikan, pertanyaan saya sederhana, apakah ketika pembelajaran normal mereka otomatis memahami materi? Bukankah ketika pembelajaran normal juga terjadi ketidakpahaman dan kebosanan? Bukankah hal tersebut selalu terjadi setiap tahun, bahkan sebelum pandemi?</p>\r\n\r\n<p>Lantas kenapa seakan-akan ketika ada anak yang tidak paham materi maka otomatis gara-gara pandemi? Ketika ada kesulitan dalam belajar maka pandemi yang disalahkan? Kenapa pandemi selalu dikambing hitamkan?</p>\r\n\r\n<p>Perlu diakui bersama bahwa ketidakefektifan PJJ bukan saja karena faktor eksternal, seperti sinyal, kuota, atau sebagainya. Namun juga diakibatkan oleh faktor internal, yaitu diri sendiri. Atau lebih tepatnya adalah kemalasan. Jadi faktor eksternal adalah salah satu, bukan satu-satunya. Dan faktor kedua dinilai cukup dominan pengaruhnya.</p>\r\n\r\n<p>Mengutip kalimat Mas Butet Kartaredjasa di salah satu video, ia mengatakan &ldquo;<em>Jangan beralasan karena covid-19 aku tidak berkarya, itu pernyataan yang tolol, karena jika anda beralasan seperti itu, itu karena Anda pemalas, murni pemalas</em>&rdquo;.</p>\r\n\r\n<p>Perkataan Mas Butet tersebut benar-benar lugas dan terkesan ganas dalam menanggapi keluhan tentang pandemi yang terjadi secara trengginas. Kalimat tersebut sedikit banyak menggedor-gedor dinding keangkuhan umat manusia yang selalu menyalahkan segala hal yang bukan tentang dirinya. Karena itu kalimat tersebut layak diberikan tepuk tangan yang meriah.</p>\r\n\r\n<p>Saya sendiri sangat setuju dengan kalimat Mas Butet di atas. Secara logika jika pandemi menghambat kreatifitas dan pemahaman, maka harusnya tidak ada lagi dong orang-orang yang bisa membuat karya di masa pandemi. Semua industri kreatif harusnya gulung tikar dan pindah menjadi peternak lele.</p>\r\n\r\n<p>Nyatanya industri kreatif tetap ada dan tetap hidup. Mereka menemukan cara berjalan masing-masing dan menyikapi pandemi dengan cara yang bijak. Kreatifitas memang tidak bisa dimatikan.</p>\r\n\r\n<p>***</p>\r\n\r\n<p>Kritik seenak perut tentang PJJ tentu saja adalah hal yang lucu. Bagaimana mungkin menyalahkan keadaan sedang dirinya malah berbaring nyaman di dekat jendela?</p>\r\n\r\n<p>Memang, kendala PJJ yang paling disuarakan adalah faktor sinyal dan kuota. Bagi yang tinggal di daerah susah sinyal, akan sangat layak dimaklumi ketika mengeluh, karena memang terdampak dan tidak bisa berbuat apa-apa. Namun, bagi kalian yang tinggal di daerah perkotaan tidak wajar untuk ikut-ikutan.</p>\r\n\r\n<p>Memangnya apa sih yang ingin mau dikeluhkan? Kalian kan tinggal di kota, harusnya bisa dong memakai subsidi dari pemerintah? Kan sinyal lancar. Atau kalau misal kuota habis, bukankah sangat mudah mencari wifi di daerah kota dengan bekal kopi satu cangkir?</p>\r\n\r\n<p>Yang ngomel-ngomel di media sosial jelas anak perkotaan, karena bagaimana mungkin yang tinggal di daerah susah sinyal bisa ngomel-ngomel di media sosial dengan sangat aktif dan trengginas? Lah wong sinyal saja susah kok.</p>\r\n\r\n<p>Darurat memang. Kedaruratan ini seharusnya menyadarkan kita bahwa masalah utama dalam pendidikan di Indonesia bukanlah kurikulum, metode, evaluasi, bahkan pandemi. Melainkan kemalasan yang masih dipegang erat-erat.</p>\r\n\r\n<p>Jadi yang harus diwaspadai dari pandemi pada bidang pendidikan bukan sistem pembelajarannya, melainkan sikap mental seorang pemalas. Dan pandemi bagaikan sasak tinju idaman bagi pemalas. Pandemi memang penyelamat orang-orang pemalas.</p>\r\n\r\n<p>Perlu diingat bahwa tidak ada yang menginginkan keadaan seperti ini, pandemi bukan pilihan, melainkan keterpaksaan, karena itu, ya mau gimana lagi. maka akan lebih bijak jika<strong>&nbsp;</strong>berhenti menyalahkan keadaan dan mencari solusi untuk beradaptasi dalam pandemi.</p>\r\n\r\n<p>&nbsp;</p>\r\n\r\n<p>Panjang umur kesehatan!</p>\r\n','Terdampak di masa pandemi adalah sebuah keniscayaan, artinya tidak bisa tidak, semua orang adalah korban dalam pandemi. Seperti yang kita ketahui bahwa semua sektor terkena dampak, baik dalam jangka pendek maupun panjang.','kesehatan, belajar','012021',2,1,23,NULL,1611637200,1611640996,1612541128,1,NULL,0,NULL,NULL,24);
+(3,1,1,'PENERIMAAN PESERTA DIDIK BARU 2021-2022','',NULL,'<p><strong>PERSYARATAN UMUM</strong></p>\r\n\r\n<ol>\r\n	<li>Mampu membaca Alquran.</li>\r\n	<li>Memiliki kemampuan dasar berbahasa inggris.</li>\r\n	<li>Sehat jasmani dan rohani serta bebas dari narkoba.</li>\r\n	<li>Sanggup tinggal di asrama selama pendidikan dan bersedia mematuhi peraturan/tata tertib sekolah dan asrama.</li>\r\n	<li>Memiliki nilai raport SMP/MTs untuk mata pelajaran Agama, Bahasa Indonesia, Bahasa Inggris, Matematika dan IPA dari semester 3, 4 dan 5 dengan rata-rata minimal 75.</li>\r\n	<li>Mengisi formulir pendaftaran secara Online.</li>\r\n</ol>\r\n\r\n<p>&nbsp;</p>\r\n\r\n<p><strong>WAKTU DAN TEMPAT PENDAFTARAN</strong></p>\r\n\r\n<ol>\r\n	<li>Pendaftaran mulai tanggal 08 &ndash; 22 Maret 2021 dengan mengisi formulir pendaftaran secara Online melalui web resmi : https://psb.smanmba.sch.id.</li>\r\n	<li>Tes Tahap I (Ujian tulis/Akademik) dilaksanakan pada hari Sabtu tanggal 27 Maret 2021 pukul 08.00 s/d selesai di SMA Negeri Modal Bangsa Arun. Peserta tes wajib memakai seragam sekolah asal dan membawa pensil 2B dan papan alas (untuk sistem LJK).</li>\r\n	<li>Pengumuman Tes Tahap I pada Hari Rabu tanggal 31 Maret 2021.</li>\r\n	<li>Tes Tahap II (Wawancara, Baca Alqur&rsquo;an, Bahasa Inggris, kepribadian dan kesehatan) dilaksanakan pada hari Minggu tanggal 04 April 2021.</li>\r\n	<li>Pengumuman Tes Tahap II pada hari Selasa tanggal 06 April 2021.</li>\r\n	<li>Pendaftaran Ulang tanggal 07 s/d 10 April 2021 pukul 08.30 s/d 16.00 WIB (Kecuali Hari Sabtu pukul 08:30 s/d 12:00 ).</li>\r\n	<li>Bila tidak mendaftar ulang sampai dengan batas waktu yang ditentukan, calon siswa tersebut dianggap gugur.</li>\r\n	<li>Informasi pendaftaran dan pengumuman dapat di akses melalui laman www.smanmba.sch.id.</li>\r\n</ol>\r\n\r\n<p>&nbsp;</p>\r\n\r\n<p><strong>KELENGKAPAN ADMINISTRASI (DISERAHKAN SAAT DAFTAR ULANG KELULUSAN)</strong></p>\r\n\r\n<ol>\r\n	<li>Mengembalikan formulir pendaftaran dan kartu peserta ujian yang telah di cetak, untuk putra dimasukkan dalam Map Merah dan Putri Map Kuning.</li>\r\n	<li>Asli dan Fotocopi Raport SMP/MTs semester 3, 4 dan 5 sebanyak 1 eks</li>\r\n	<li>Asli dan Fotocopy sertifikat lomba, jika ada</li>\r\n	<li>Pasfoto warna ukuran 3 x 4 cm sebanyak 3 lembar (Latar merah)</li>\r\n</ol>\r\n\r\n<p>&nbsp;</p>\r\n\r\n<p><strong>PENGHARGAAN UNTUK CALON SISWA BERPRESTASI</strong></p>\r\n\r\n<p>SMA Negeri Modal Bangsa Arun memberikan penghargaan kepada calon siswa berprestasi dengan kriteria sbb :</p>\r\n\r\n<p>Bebas tes tahap I (Ujian Tulis/Akademik) untuk :</p>\r\n\r\n<ol>\r\n	<li>Juara 1, 2 dan 3 OSN/KSM, SMP/MTs Tingkat Propinsi/Kab/Kota,</li>\r\n	<li>Juara 1, 2 dan 3 MTQ tingkat Kab/Kota/Propinsi,</li>\r\n	<li>Siswa rangking 1 Kelas IX Semester V,</li>\r\n	<li>Juara 1 Desain Poster FLS2N SMP Tingkat Propinsi/Kab/Kota,</li>\r\n	<li>Juara 1 Gitar Solo FLS2N SMP Tingkat Propinsi/Kab/Kota,</li>\r\n	<li>Juara 1 Nyanyi Solo FLS2N SMP Tingkat Propinsi/Kab/Kota,</li>\r\n	<li>Tahfiz 2 Juz,</li>\r\n	<li>Juara 1 Karya tulis ilmiah dari lembaga kementerian.</li>\r\n	<li>Discount Sumbangan Dana Komite Sekolah untuk :</li>\r\n	<li>Peserta OSN/KSM, SMP/MTs Tingkat Nasional sebesar 100%</li>\r\n	<li>Juara 1 OSN/KSM SMP/MTs Tingkat Kab/Kota sebesar 25%</li>\r\n</ol>\r\n','PENERIMAAN PESERTA DIDIK BARU (PPDB) 2021-2022','ppdb','022021',2,1,583,NULL,1614315600,1614339495,1643092109,1,NULL,0,NULL,NULL,594),
+(4,1,1,'Petunjuk Daftar','',NULL,'<p><strong>Tahap 1</strong></p>\r\n\r\n<ol>\r\n	<li>Buat akun pada tautan berikut : <a href=\"https://psb.smanmba.sch.id/user/registration/register\">Register</a></li>\r\n	<li>Setelah akun dibuat, sistem secara otomatis mengirim link ke alamat email yang didaftarkan</li>\r\n	<li>Buka email pribadi anda, dan periksa pesan masuk dari PSB SMAN Modal Bangsa Arun.</li>\r\n	<li>Klik link aktivasi yang terdapat di dalam isi pesan.</li>\r\n	<li>Jika proses ini berhasil maka akun sudah aktif dan bisa mengisi data pendaftaran.</li>\r\n	<li>Jika tidak menemukan pesan aktivasi di dalam email, silakan hubungi web admin untuk dibantu.</li>\r\n</ol>\r\n\r\n<p><img alt=\"\" class=\"img-fluid img-responsive\" src=\"/admin/uploads/blog/ietNovCTsQ7CxEmo.png\" style=\"height:424px; width:600px\" /></p>\r\n\r\n<p><strong>Tahap 2</strong></p>\r\n\r\n<ol>\r\n	<li>Siapkan dokumen seperti kartu keluarga, akte kelahiran, dan raport sekolah.</li>\r\n	<li>Lakukan proses login pada tautan berikut : <a href=\"https://psb.smanmba.sch.id/user/security/login\">Login</a>.</li>\r\n	<li>Setelah masuk ke halaman pengisian data, di sebelah kiri terdapat menu foto. Silahkan unggah foto dengan seragam sekolah, ukuran 4x3.</li>\r\n	<li>Lengkapi semua isian data, mulai dari biodata, asal sekolah, data orang tua, dan data nilai.</li>\r\n	<li>Lakukan finalisasi setelah indikator sempurna (100%). Data yang sudah difinalisasi tidak bisa diedit.</li>\r\n	<li>Cetak dokumen formulir dan kartu ujian. Kartu ujian harap dibawa saat ujian tes tahap 1 dan 2.</li>\r\n	<li>Satukan dokumen dalam satu map, warna merah untuk putra, dan warna kuning untuk putri.</li>\r\n	<li>Kumpulkan kepada panitia sesuai jadwal yang telah ditentukan.</li>\r\n</ol>\r\n\r\n<p>&nbsp;</p>\r\n\r\n<p><strong>Web Admin</strong></p>\r\n\r\n<p><strong>Syahrul Hamdi, S.Pd (085 358 836836) - Nanta Es (081 804 292926)</strong></p>\r\n','Petunjuk daftar Penerimaan Siswa Baru SMAN Modal Bangsa Arun','ppdb','022021',2,2,719,NULL,1614315600,1614353209,1643128793,1,NULL,0,NULL,NULL,732),
+(6,1,1,'Pengumuman Ujian Tes Tulis Tahap I','',NULL,'<p style=\"text-align:center\"><strong>Nomor : 139/C.1.5/007/III/2021</strong></p>\r\n\r\n<p style=\"text-align:center\"><strong>Panitia Penerimaan Peserta Didik baru</strong></p>\r\n\r\n<p style=\"text-align:center\"><strong>SMA Negeri Modal Bangsa Arun</strong></p>\r\n\r\n<p style=\"text-align:center\"><strong>Tahun Pelajaran 2021/2022</strong></p>\r\n\r\n<p>&nbsp;</p>\r\n\r\n<ol style=\"list-style-type:upper-alpha\">\r\n	<li>Bagi setiap peserta ujian dan keluarga yang mengantar wajib mengindahkan dan menerapkan protokol kesehatan sesuai ketentuan yang berlaku.</li>\r\n</ol>\r\n\r\n<p>&nbsp;</p>\r\n\r\n<ol start=\"2\" style=\"list-style-type:upper-alpha\">\r\n	<li>Bagi peserta ujian diharapkan sudah hadir di sekolah pada :</li>\r\n</ol>\r\n\r\n<p style=\"margin-left:40px\">Hari : Sabtu, 27 Maret 2021</p>\r\n\r\n<p style=\"margin-left:40px\">Waktu : 08.00 &ndash; Selesai</p>\r\n\r\n<p style=\"margin-left:40px\">Tempat : SMAN Modal Bangsa Arun</p>\r\n\r\n<p style=\"margin-left:80px\">dengan kententuan :</p>\r\n\r\n<ol style=\"margin-left:80px\">\r\n	<li>Memakai baju seragam sekolah asal.</li>\r\n	<li>Membawa perlengkapan alat tulis seperti pensil 2B, penghapus, dan papan alas.</li>\r\n	<li>Membawa kartu ujian.</li>\r\n	<li><strong>Sudah berada di lokasi ujian pada pukul 07.30 WIB</strong>.</li>\r\n</ol>\r\n\r\n<p style=\"margin-left:90.0pt\">&nbsp;</p>\r\n\r\n<ol start=\"3\" style=\"list-style-type:upper-alpha\">\r\n	<li>Kepada orang tua/wali dari seluruh calon siswa baru diundang untuk menghadiri rapat dengan komite sekolah pada hari Sabtu, 27 Maret 2021 pukul 09.30 sampai selesai. Bertempat di auditorium SMAN Modal Bangsa Arun. <strong>Demi alasan kesehatan, setiap calon siswa baru hanya diwakili oleh satu orang tua/wa</strong>li.</li>\r\n</ol>\r\n\r\n<p>&nbsp;</p>\r\n\r\n<ol start=\"4\" style=\"list-style-type:upper-alpha\">\r\n	<li>Demikian pengumuman ini dibuat dan jika ada yang kurang jelas silahkan menghubungi narahubung yang tertera di <a href=\"https://psb.smanmba.sch.id/site/index\">beranda</a>.</li>\r\n</ol>\r\n\r\n<p>&nbsp;</p>\r\n\r\n<p>&nbsp;</p>\r\n\r\n<table cellspacing=\"0\" class=\"MsoTableGrid\" style=\"border-collapse:collapse; border:undefined\">\r\n	<tbody>\r\n		<tr>\r\n			<td style=\"width:10.0cm\">\r\n			<p>Mengetahui,</p>\r\n\r\n			<p>Kepala Sekolah</p>\r\n\r\n			<p><strong>Dr. Muhammad</strong></p>\r\n\r\n			<p><strong>NIP 19670818 199512 1 001</strong></p>\r\n			</td>\r\n			<td style=\"width:184.0pt\">\r\n			<p>Lhokseumawe 25 Maret 2021</p>\r\n\r\n			<p>Ketua Panitia</p>\r\n\r\n			<p><strong>Helmi Dedi Wartana, S. Pd</strong></p>\r\n\r\n			<p><strong>NIP 19810628 200504 1 001</strong></p>\r\n			</td>\r\n		</tr>\r\n	</tbody>\r\n</table>\r\n','Pengumuman Ujian Tes Tulis Tahap I PPDB Tahun Ajaran 2021/2022','ppdb','032021',2,2,845,NULL,1616648400,1616653652,1642918401,1,NULL,0,NULL,NULL,854),
+(7,1,1,'Pengumuman Bebas Tes Tulis Tahap I','',NULL,'<p style=\"text-align:center\"><strong>Panitia Penerimaan Peserta Didik baru</strong></p>\r\n\r\n<p style=\"text-align:center\"><strong>Nomor : 140/C.1.5/007/III/2021</strong></p>\r\n\r\n<p style=\"text-align:center\"><strong>SMA Negeri Modal Bangsa Arun</strong></p>\r\n\r\n<p style=\"text-align:center\"><strong>Tahun Pelajaran 2021/2022</strong></p>\r\n\r\n<p>&nbsp;</p>\r\n\r\n<ol style=\"list-style-type:upper-alpha\">\r\n	<li>Berdasarkan hasil pemeriksaan berkas yang diunggah saat penerimaan siswa baru yang telah dilaksanakan pada tanggal 08-22 Maret 2021, maka peserta yang dinyatakan &ldquo;Bebas Tes&rdquo; pada SMA Negeri Modal Bangsa Arun adalah sebagai berikut :</li>\r\n</ol>\r\n\r\n<p>&nbsp;</p>\r\n\r\n<table cellspacing=\"0\" class=\"Table\" style=\"border-collapse:collapse; border:undefined; width:9.0cm\">\r\n	<tbody>\r\n		<tr>\r\n			<td style=\"width:99.25pt\">\r\n			<p>MBA2100005</p>\r\n			</td>\r\n			<td style=\"width:155.9pt\">\r\n			<p>Nayla Nabila Syahel</p>\r\n			</td>\r\n		</tr>\r\n		<tr>\r\n			<td style=\"width:99.25pt\">\r\n			<p>MBA2100012</p>\r\n			</td>\r\n			<td style=\"width:155.9pt\">\r\n			<p>JAVIERA JAUZANI</p>\r\n			</td>\r\n		</tr>\r\n		<tr>\r\n			<td style=\"width:99.25pt\">\r\n			<p>MBA2100018</p>\r\n			</td>\r\n			<td style=\"width:155.9pt\">\r\n			<p>Dwi Fahrozi</p>\r\n			</td>\r\n		</tr>\r\n		<tr>\r\n			<td style=\"width:99.25pt\">\r\n			<p>MBA2100025</p>\r\n			</td>\r\n			<td style=\"width:155.9pt\">\r\n			<p>Ahmad Aqil Syalikin</p>\r\n			</td>\r\n		</tr>\r\n		<tr>\r\n			<td style=\"width:99.25pt\">\r\n			<p>MBA2100042</p>\r\n			</td>\r\n			<td style=\"width:155.9pt\">\r\n			<p>M. ISYRAQI AL FATHAN</p>\r\n			</td>\r\n		</tr>\r\n		<tr>\r\n			<td style=\"width:99.25pt\">\r\n			<p>MBA2100045</p>\r\n			</td>\r\n			<td style=\"width:155.9pt\">\r\n			<p>YUMNA FAIRUZA</p>\r\n			</td>\r\n		</tr>\r\n		<tr>\r\n			<td style=\"width:99.25pt\">\r\n			<p>MBA2100053</p>\r\n			</td>\r\n			<td style=\"width:155.9pt\">\r\n			<p>Rani Tazkia Irawan</p>\r\n			</td>\r\n		</tr>\r\n		<tr>\r\n			<td style=\"width:99.25pt\">\r\n			<p>MBA2100068</p>\r\n			</td>\r\n			<td style=\"width:155.9pt\">\r\n			<p>Raysa Nabila Wafa</p>\r\n			</td>\r\n		</tr>\r\n		<tr>\r\n			<td style=\"width:99.25pt\">\r\n			<p>MBA2100072</p>\r\n			</td>\r\n			<td style=\"width:155.9pt\">\r\n			<p>Yusrina Nurjannah</p>\r\n			</td>\r\n		</tr>\r\n		<tr>\r\n			<td style=\"width:99.25pt\">\r\n			<p>MBA2100086</p>\r\n			</td>\r\n			<td style=\"width:155.9pt\">\r\n			<p>Muhammad Isra Aguza</p>\r\n			</td>\r\n		</tr>\r\n		<tr>\r\n			<td style=\"width:99.25pt\">\r\n			<p>MBA2100090</p>\r\n			</td>\r\n			<td style=\"width:155.9pt\">\r\n			<p>Salwa Thahira</p>\r\n			</td>\r\n		</tr>\r\n		<tr>\r\n			<td style=\"width:99.25pt\">\r\n			<p>MBA2100109</p>\r\n			</td>\r\n			<td style=\"width:155.9pt\">\r\n			<p>Anbar Salsabilla</p>\r\n			</td>\r\n		</tr>\r\n		<tr>\r\n			<td style=\"width:99.25pt\">\r\n			<p>MBA2100110</p>\r\n			</td>\r\n			<td style=\"width:155.9pt\">\r\n			<p>AFIFAH ZAHRA</p>\r\n			</td>\r\n		</tr>\r\n		<tr>\r\n			<td style=\"width:99.25pt\">\r\n			<p>MBA2100154</p>\r\n			</td>\r\n			<td style=\"width:155.9pt\">\r\n			<p>Zufar Ahmad Maulidy</p>\r\n			</td>\r\n		</tr>\r\n		<tr>\r\n			<td style=\"width:99.25pt\">\r\n			<p>MBA2100156</p>\r\n			</td>\r\n			<td style=\"width:155.9pt\">\r\n			<p>Taris Rizki</p>\r\n			</td>\r\n		</tr>\r\n		<tr>\r\n			<td style=\"width:99.25pt\">\r\n			<p>MBA2100162</p>\r\n			</td>\r\n			<td style=\"width:155.9pt\">\r\n			<p>Muhammad Gibral Al Tariq</p>\r\n			</td>\r\n		</tr>\r\n		<tr>\r\n			<td style=\"width:99.25pt\">\r\n			<p>MBA2100165</p>\r\n			</td>\r\n			<td style=\"width:155.9pt\">\r\n			<p>Naila Mawaddah</p>\r\n			</td>\r\n		</tr>\r\n		<tr>\r\n			<td style=\"width:99.25pt\">\r\n			<p>MBA2100176</p>\r\n			</td>\r\n			<td style=\"width:155.9pt\">\r\n			<p>Putri Nazira</p>\r\n			</td>\r\n		</tr>\r\n		<tr>\r\n			<td style=\"width:99.25pt\">\r\n			<p>MBA2100177</p>\r\n			</td>\r\n			<td style=\"width:155.9pt\">\r\n			<p>Farah Azlina</p>\r\n			</td>\r\n		</tr>\r\n		<tr>\r\n			<td style=\"width:99.25pt\">\r\n			<p>MBA2100192</p>\r\n			</td>\r\n			<td style=\"width:155.9pt\">\r\n			<p>TRIYA SASKYA UNAYA</p>\r\n			</td>\r\n		</tr>\r\n		<tr>\r\n			<td style=\"width:99.25pt\">\r\n			<p>MBA2100195</p>\r\n			</td>\r\n			<td style=\"width:155.9pt\">\r\n			<p>INDAH RAISYA</p>\r\n			</td>\r\n		</tr>\r\n		<tr>\r\n			<td style=\"width:99.25pt\">\r\n			<p>MBA2100207</p>\r\n			</td>\r\n			<td style=\"width:155.9pt\">\r\n			<p>Aura Nafisa Thahira</p>\r\n			</td>\r\n		</tr>\r\n		<tr>\r\n			<td style=\"width:99.25pt\">\r\n			<p>MBA2100225</p>\r\n			</td>\r\n			<td style=\"width:155.9pt\">\r\n			<p>Syifaus Syauqina</p>\r\n			</td>\r\n		</tr>\r\n		<tr>\r\n			<td style=\"width:99.25pt\">\r\n			<p>MBA2100232</p>\r\n			</td>\r\n			<td style=\"width:155.9pt\">\r\n			<p>Nailah Rafifah</p>\r\n			</td>\r\n		</tr>\r\n		<tr>\r\n			<td style=\"width:99.25pt\">\r\n			<p>MBA2100241</p>\r\n			</td>\r\n			<td style=\"width:155.9pt\">\r\n			<p>Gery Juan Devista</p>\r\n			</td>\r\n		</tr>\r\n		<tr>\r\n			<td style=\"width:99.25pt\">\r\n			<p>MBA2100250</p>\r\n			</td>\r\n			<td style=\"width:155.9pt\">\r\n			<p>PUTRI INDAH LESTARI</p>\r\n			</td>\r\n		</tr>\r\n		<tr>\r\n			<td style=\"width:99.25pt\">\r\n			<p>MBA2100260</p>\r\n			</td>\r\n			<td style=\"width:155.9pt\">\r\n			<p>Lova Larasima</p>\r\n			</td>\r\n		</tr>\r\n		<tr>\r\n			<td style=\"width:99.25pt\">\r\n			<p>MBA2100263</p>\r\n			</td>\r\n			<td style=\"width:155.9pt\">\r\n			<p>Rafani Wasi&#39;unnikmah Siregar</p>\r\n			</td>\r\n		</tr>\r\n		<tr>\r\n			<td style=\"width:99.25pt\">\r\n			<p>MBA2100272</p>\r\n			</td>\r\n			<td style=\"width:155.9pt\">\r\n			<p>Firna Zahra Fenedi</p>\r\n			</td>\r\n		</tr>\r\n		<tr>\r\n			<td style=\"width:99.25pt\">\r\n			<p>MBA2100212</p>\r\n			</td>\r\n			<td style=\"width:155.9pt\">\r\n			<p>Silvi Mardhatillah</p>\r\n			</td>\r\n		</tr>\r\n		<tr>\r\n			<td style=\"width:99.25pt\">\r\n			<p>MBA2100039</p>\r\n			</td>\r\n			<td style=\"width:155.9pt\">\r\n			<p>Nabila Alya Zahra</p>\r\n			</td>\r\n		</tr>\r\n	</tbody>\r\n</table>\r\n\r\n<p>&nbsp;</p>\r\n\r\n<ol start=\"2\" style=\"list-style-type:upper-alpha\">\r\n	<li>Bagi peserta yang mengunggah sertifikat dan dinyatakan tidak lulus bebas tes dapat melakukan sanggahan dengan menghubungi nomor 0852600455 a.n. Emi Hasnita, ST. Mohon lengkapi bukti foto kartu ujian dan sertifikat yang diunggah. Sanggahan diterima paling lambat 26 Maret 2021 pukul 13.00 wib.</li>\r\n</ol>\r\n\r\n<p style=\"margin-left:21.3pt\">&nbsp;</p>\r\n\r\n<ol start=\"3\" style=\"list-style-type:upper-alpha\">\r\n	<li>Peserta yang dinyatakan bebas tes pada poin A, diharapkan mengikuti tes tahap II/tes wawancara dengan membawa kartu ujian dan bukti sertifikat pada:</li>\r\n</ol>\r\n\r\n<p style=\"margin-left:36.0pt\">Hari &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; : Minggu, 04 April 2021</p>\r\n\r\n<p style=\"margin-left:36.0pt\">Waktu &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; : 08.00-16.00</p>\r\n\r\n<p style=\"margin-left:36.0pt\">Tempat&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; : SMAN Modal Bangsa Arun</p>\r\n\r\n<p style=\"margin-left:36.0pt\">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp; Jalan Bontang Kompleks Perumahan PT PAG Batuphat, Lhokseumawe</p>\r\n\r\n<ol start=\"4\" style=\"list-style-type:upper-alpha\">\r\n	<li>Kepada orang tua/wali dari seluruh calon siswa baru diundang untuk menghadiri rapat dengan komite sekolah pada hari Sabtu, 27 Maret 2021 pukul 09.30 sampai selesai. Bertempat di auditorium SMAN Modal Bangsa Arun. Demi alasan kesehatan, setiap calon siswa baru hanya diwakili oleh satu orang tua/wali.</li>\r\n</ol>\r\n\r\n<p>&nbsp;</p>\r\n\r\n<ol start=\"5\" style=\"list-style-type:upper-alpha\">\r\n	<li>Demikian pengumuman ini dibuat dan jika ada yang kurang jelas silahkan menghubungi narahubung yang tertera di <a href=\"https://psb.smanmba.sch.id/site/index\">beranda</a>.</li>\r\n</ol>\r\n\r\n<p>&nbsp;</p>\r\n\r\n<table cellspacing=\"0\" class=\"MsoTableGrid\" style=\"border-collapse:collapse; border:undefined\">\r\n	<tbody>\r\n		<tr>\r\n			<td style=\"width:10.0cm\">\r\n			<p>Mengetahui,</p>\r\n\r\n			<p>Kepala Sekolah</p>\r\n\r\n			<p><strong>Dr. Muhammad</strong></p>\r\n\r\n			<p><strong>NIP 19670818 199512 1 001</strong></p>\r\n			</td>\r\n			<td style=\"width:184.0pt\">\r\n			<p>Lhokseumawe 25 Maret 2021</p>\r\n\r\n			<p>Ketua Panitia</p>\r\n\r\n			<p><strong>Helmi Dedi Wartana, S. Pd</strong></p>\r\n\r\n			<p><strong>NIP 19810628 200504 1 001</strong></p>\r\n			</td>\r\n		</tr>\r\n	</tbody>\r\n</table>\r\n','Pengumuman Bebas Tes Tulis Tahap I PPDB Tahun Pelajaran 2021/2022','ppdb','032021',2,2,769,NULL,1616648400,1616653928,1642980457,1,NULL,0,NULL,NULL,776),
+(8,1,1,'Pengumuman Kelulusan PPDB TA 2021-2022 Tahap 1','',NULL,'<p><img alt=\"\" src=\"/admin/uploads/blog/hTVDAOfgoN4gRnJN.jpg\" /></p>\r\n','Pengumuman Kelulusan PPDB TA 2021-2022 Tahap 1 SMAN Modal Bangsa Arun','ppdb','032021',2,1,594,NULL,1617166800,1617181741,1643062387,1,NULL,0,NULL,NULL,600),
+(9,1,1,'Pengumuman Kelulusan PPDB TA 2021-2022 Tahap 2','',NULL,'<p><img alt=\"\" src=\"/admin/uploads/blog/oRJBwk_LfeuD5KSJ.jpg\" style=\"height:1822px; width:1199px\" /></p>\r\n','Pengumuman Kelulusan PPDB TA 2021-2022 Tahap 2','ppdb','042021',2,1,503,NULL,1617685200,1617698492,1643350888,1,1,0,NULL,NULL,507);
 
 /*Table structure for table `tx_category` */
 
@@ -1087,35 +1364,6 @@ CREATE TABLE `tx_category` (
 insert  into `tx_category`(`id`,`title`,`label`,`sequence`,`description`,`time_line`,`created_at`,`updated_at`,`created_by`,`updated_by`,`is_deleted`,`deleted_at`,`deleted_by`,`verlock`) values 
 (1,'Informasi','',1,'-',2,1527784489,1611640816,1,1,0,NULL,NULL,11);
 
-/*Table structure for table `tx_comment` */
-
-DROP TABLE IF EXISTS `tx_comment`;
-
-CREATE TABLE `tx_comment` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `blog_id` int(11) NOT NULL,
-  `title` varchar(100) DEFAULT NULL COMMENT 'author',
-  `email` varchar(100) DEFAULT NULL,
-  `url` varchar(100) DEFAULT NULL,
-  `content` text DEFAULT NULL,
-  `category_status` int(11) NOT NULL,
-  `publish_status` int(11) DEFAULT NULL,
-  `created_at` int(11) DEFAULT NULL,
-  `updated_at` int(11) DEFAULT NULL,
-  `created_by` int(11) DEFAULT NULL,
-  `updated_by` int(11) DEFAULT NULL,
-  `verlock` bigint(20) DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  KEY `FK_tx_comment_content` (`blog_id`),
-  KEY `FK_tx_comment_lookup` (`publish_status`),
-  KEY `FK_tx_comment_category` (`category_status`),
-  CONSTRAINT `FK_tx_comment_blog` FOREIGN KEY (`blog_id`) REFERENCES `tx_blog` (`id`),
-  CONSTRAINT `FK_tx_comment_category` FOREIGN KEY (`category_status`) REFERENCES `tx_lookup` (`id`),
-  CONSTRAINT `FK_tx_comment_publish` FOREIGN KEY (`publish_status`) REFERENCES `tx_lookup` (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
-
-/*Data for the table `tx_comment` */
-
 /*Table structure for table `tx_counter` */
 
 DROP TABLE IF EXISTS `tx_counter`;
@@ -1137,7 +1385,9 @@ CREATE TABLE `tx_counter` (
 /*Data for the table `tx_counter` */
 
 insert  into `tx_counter`(`id`,`counter`,`created_at`,`updated_at`,`created_by`,`updated_by`,`is_deleted`,`deleted_at`,`deleted_by`,`verlock`) values 
-('SNA21',2,1612195184,1612604836,NULL,NULL,0,NULL,NULL,1);
+('MBA21',283,1615163357,1623118152,NULL,NULL,0,NULL,NULL,282),
+('MBA22',2,1643216605,1643476242,NULL,NULL,0,NULL,NULL,1),
+('SNA21',22,1612195184,1614700443,NULL,NULL,0,NULL,NULL,21);
 
 /*Table structure for table `tx_course` */
 
@@ -1193,7 +1443,7 @@ CREATE TABLE `tx_customer` (
   UNIQUE KEY `customer_number_UNIQUE` (`customer_number`),
   KEY `FK_tx_customer_area` (`area_id`),
   KEY `FK_tx_customer_village` (`village_id`),
-  KEY `FK_tx_customer_gender_lookup` (`gender_status`),
+  KEY `FK_tx_customer_gender` (`gender_status`),
   CONSTRAINT `FK_tx_customer_area` FOREIGN KEY (`area_id`) REFERENCES `tx_area` (`id`),
   CONSTRAINT `FK_tx_customer_village` FOREIGN KEY (`village_id`) REFERENCES `tx_village` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
@@ -1231,13 +1481,17 @@ CREATE TABLE `tx_document` (
   `updated_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=latin1;
 
 /*Data for the table `tx_document` */
 
 insert  into `tx_document`(`id`,`title`,`quantity`,`sequence`,`description`,`created_at`,`updated_at`,`created_by`,`updated_by`,`verlock`) values 
-(1,'Fotocopy Kartu Keluarga',3,NULL,'lembar',1550162526,1550163487,1,1,1),
-(2,'Fotocopy Ijazah',3,NULL,'',1550163607,1550163607,1,1,0);
+(1,'Juara 1,2,3 OSN/KSM',1,1,'Tingkat Provinsi/Kab/Kota',1550162526,1615178759,1,1,4),
+(2,'Juara 1,2,3 MTQ',1,2,'Tingkat Provinsi/Kab/Kota',1550163607,1615178747,1,1,3),
+(3,'Rangking 1 Kelas IX Semester V',1,3,'',1615115196,1615178810,1,1,4),
+(4,'Juara 1 FLS2N',1,4,'',1615115216,1615178895,1,1,5),
+(5,'Tahfiz 2 Jus',1,5,'',1615115512,1615179049,1,1,3),
+(6,'Olimpiade Penelitian Siswa Indonesia',1,0,'Tingkat Provinsi/Kab/Kota	',1615115944,1615179146,1,1,7);
 
 /*Table structure for table `tx_educational_stage` */
 
@@ -1313,6 +1567,9 @@ CREATE TABLE `tx_event` (
   `content` text DEFAULT NULL,
   `view_counter` int(11) DEFAULT NULL,
   `description` text DEFAULT NULL,
+  `is_open_registration` tinyint(1) DEFAULT NULL,
+  `is_using_comingsoon` tinyint(1) DEFAULT NULL,
+  `days_for_comingsoon` tinyint(2) DEFAULT NULL,
   `created_at` int(11) DEFAULT NULL,
   `updated_at` int(11) DEFAULT NULL,
   `created_by` int(11) DEFAULT NULL,
@@ -1322,9 +1579,12 @@ CREATE TABLE `tx_event` (
   `deleted_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8;
 
 /*Data for the table `tx_event` */
+
+insert  into `tx_event`(`id`,`title`,`date_start`,`date_end`,`location`,`content`,`view_counter`,`description`,`is_open_registration`,`is_using_comingsoon`,`days_for_comingsoon`,`created_at`,`updated_at`,`created_by`,`updated_by`,`is_deleted`,`deleted_at`,`deleted_by`,`verlock`) values 
+(1,'TA 2021/2022',1672506000,1675098000,'','',NULL,'',2,2,2,1673150043,1673158201,1,1,0,NULL,NULL,5);
 
 /*Table structure for table `tx_feature` */
 
@@ -1459,64 +1719,6 @@ insert  into `tx_income`(`id`,`title`,`sequence`,`description`,`created_at`,`upd
 (5,'Rp. 5.000.000 - Rp. 20.000.000',5,'',1551289120,1551289120,1,1,0),
 (6,'Lebih dari Rp. 20.000.000',6,'',1551289151,1551289151,1,1,0);
 
-/*Table structure for table `tx_lookup` */
-
-DROP TABLE IF EXISTS `tx_lookup`;
-
-CREATE TABLE `tx_lookup` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `title` varchar(50) COLLATE utf8_unicode_ci DEFAULT NULL,
-  `token` varchar(5) COLLATE utf8_unicode_ci DEFAULT NULL,
-  `category` varchar(30) COLLATE utf8_unicode_ci DEFAULT NULL,
-  `sequence` int(11) DEFAULT NULL,
-  `editable` tinyint(4) DEFAULT NULL,
-  `description` text COLLATE utf8_unicode_ci DEFAULT NULL,
-  `created_at` int(11) DEFAULT NULL,
-  `updated_at` int(11) DEFAULT NULL,
-  `created_by` int(11) DEFAULT NULL,
-  `updated_by` int(11) DEFAULT NULL,
-  `is_deleted` int(11) DEFAULT NULL,
-  `deleted_at` int(11) DEFAULT NULL,
-  `deleted_by` int(11) DEFAULT NULL,
-  `verlock` bigint(20) DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `token_UNIQUE` (`token`)
-) ENGINE=InnoDB AUTO_INCREMENT=31 DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
-
-/*Data for the table `tx_lookup` */
-
-insert  into `tx_lookup`(`id`,`title`,`token`,`category`,`sequence`,`editable`,`description`,`created_at`,`updated_at`,`created_by`,`updated_by`,`is_deleted`,`deleted_at`,`deleted_by`,`verlock`) values 
-(1,'NA','XNA','NA',0,0,'Not Available',NULL,NULL,NULL,NULL,NULL,NULL,NULL,0),
-(2,'No','XNO','YesNo',0,0,'-',NULL,NULL,NULL,NULL,NULL,NULL,NULL,0),
-(3,'Yes','YES','YesNo',1,0,'',NULL,NULL,NULL,NULL,NULL,NULL,NULL,0),
-(4,'Private','PRI','PrivatePublic',0,0,'-',NULL,NULL,NULL,NULL,NULL,NULL,NULL,0),
-(5,'Public','PBC','PrivatePublic',1,0,'-',NULL,NULL,NULL,NULL,NULL,NULL,NULL,0),
-(6,'Draft','DRF','DraftPublish',0,0,'-',NULL,NULL,NULL,NULL,NULL,NULL,NULL,0),
-(7,'Publish','PBH','DraftPublish',1,0,'-',NULL,NULL,NULL,NULL,NULL,NULL,NULL,0),
-(8,'Approved','APR','Approval',0,0,'-',NULL,NULL,NULL,NULL,NULL,NULL,NULL,0),
-(9,'Rejected','REJ','Approval',1,0,'-',NULL,NULL,NULL,NULL,NULL,NULL,NULL,0),
-(10,'Pending','PEN','Approval',2,0,'-',NULL,NULL,NULL,NULL,NULL,NULL,NULL,0),
-(11,'Male','MLE','Gender',0,0,'-',NULL,NULL,NULL,NULL,NULL,NULL,NULL,0),
-(12,'Female','FML','Gender',1,0,'-',NULL,NULL,NULL,NULL,NULL,NULL,NULL,0),
-(13,'Blog','BLG','CommentCategory',0,0,'-',1513358918,1513358918,1,1,NULL,NULL,NULL,0),
-(14,'Picture','PCT','CommentCategory',1,0,'-',1513359156,1513359156,1,1,NULL,NULL,NULL,0),
-(15,'Kandung','CBL','ChildStatus',0,0,'Biological Children',1546698954,1546698954,1,1,NULL,NULL,NULL,0),
-(16,'Anak Tiri','STE','ChildStatus',1,0,'-',1546699109,1546699109,1,1,NULL,NULL,NULL,0),
-(17,'Anak Angkat','ADP','ChildStatus',2,0,'-',1546699143,1546699143,1,1,NULL,NULL,NULL,0),
-(18,'Darah A','BTA','BloodType',0,0,'',1546699178,1546700958,1,1,NULL,NULL,NULL,1),
-(19,'Darah B','BTB','BloodType',1,0,'',1546699201,1546699201,1,1,NULL,NULL,NULL,0),
-(20,'Darah AB','BTX','BloodType',3,0,'-',1546700989,1546700989,1,1,NULL,NULL,NULL,0),
-(21,'Darah O','BTO','BloodType',3,0,'',1546701060,1546701060,1,1,NULL,NULL,NULL,0),
-(22,'Ayah','TPF','TuitionPayer',0,0,'',1546704275,1546704275,1,1,NULL,NULL,NULL,0),
-(23,'Ibu','TPM','TuitionPayer',1,0,'',1546704291,1546704291,1,1,NULL,NULL,NULL,0),
-(24,'Wali','TPW','TuitionPayer',2,0,'',1546704307,1546704307,1,1,NULL,NULL,NULL,0),
-(25,'Mandiri','TPD','TuitionPayer',3,0,'',1546704325,1546704325,1,1,NULL,NULL,NULL,0),
-(26,'Negeri','SNT','SchoolStatus',0,0,'',1546705966,1546705966,1,1,NULL,NULL,NULL,0),
-(27,'Swasta','SST','SchoolStatus',1,0,'',1546705976,1546705976,1,1,NULL,NULL,NULL,0),
-(28,'Ayah','FFA','FamilyType',0,0,'',1547820999,1547820999,1,1,NULL,NULL,NULL,0),
-(29,'Ibu','FMO','FamilyType',1,0,'',1547821018,1547821018,1,1,NULL,NULL,NULL,0),
-(30,'Wali','FGU','FamilyType',2,0,'',1547821089,1547821089,1,1,NULL,NULL,NULL,0);
-
 /*Table structure for table `tx_measure` */
 
 DROP TABLE IF EXISTS `tx_measure`;
@@ -1629,7 +1831,6 @@ CREATE TABLE `tx_notification` (
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `FK_tx_notification_given_by` (`notify_from`),
-  KEY `FK_tx_notification_lookup` (`notification_type`),
   KEY `FK_tx_notification_given_to` (`user_id`),
   KEY `FK_tx_notification_approval` (`approval_status`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8;
@@ -1686,6 +1887,10 @@ CREATE TABLE `tx_office` (
   `address` varchar(100) DEFAULT NULL,
   `latitude` varchar(100) DEFAULT NULL,
   `longitude` varchar(100) DEFAULT NULL,
+  `facebook` varchar(100) DEFAULT NULL,
+  `google_plus` varchar(100) DEFAULT NULL,
+  `instagram` varchar(100) DEFAULT NULL,
+  `twitter` varchar(100) DEFAULT NULL,
   `description` tinytext DEFAULT NULL,
   `created_at` int(11) DEFAULT NULL,
   `updated_at` int(11) DEFAULT NULL,
@@ -1700,8 +1905,8 @@ CREATE TABLE `tx_office` (
 
 /*Data for the table `tx_office` */
 
-insert  into `tx_office`(`id`,`token`,`title`,`phone_number`,`fax_number`,`email`,`web`,`address`,`latitude`,`longitude`,`description`,`created_at`,`updated_at`,`created_by`,`updated_by`,`is_deleted`,`deleted_at`,`deleted_by`,`verlock`) values 
-(1,'007','SMAN Modal Bangsa Arun','0645 65 3247,3248,3249','0645 65 3342 ','tatausaha@modalbangsaarun.sch.id','www.modalbangsaarun.sch.id','Jl Bontang Komplek Perumahan PT. Perta Arun Gas','5.210698','97.056603','Suspendisse mollis neque augue, vitae malesuada mi dictum quis. Ut mollis purus vel orci aliquam sagittis. Aliquam erat volutpat. ',1430536627,1523106090,1,1,NULL,NULL,NULL,1);
+insert  into `tx_office`(`id`,`token`,`title`,`phone_number`,`fax_number`,`email`,`web`,`address`,`latitude`,`longitude`,`facebook`,`google_plus`,`instagram`,`twitter`,`description`,`created_at`,`updated_at`,`created_by`,`updated_by`,`is_deleted`,`deleted_at`,`deleted_by`,`verlock`) values 
+(1,'007','SMAN Modal Bangsa Arun','0645 65 3247,3248,3249','0645 65 3342 ','tu@smanmba.sch.id','https://smanmba.sch.id','Jl Bontang Komplek Perumahan PT. Perta Arun Gas','5.210698','97.056603','','','','','SMA Negeri Modal Bangsa Arun merupakan salah satu Sekolah Unggul di Provinsi Aceh dengan status Sekolah Negeri. Berakreditasi “A” dan selalu siap mengabdi untuk Nusa dan Bangsa, berkarya membangun Negara Indonesia dengan segenap jiwa dan raga.',1430536627,1613842968,1,1,0,NULL,NULL,4);
 
 /*Table structure for table `tx_page` */
 
@@ -1837,7 +2042,6 @@ CREATE TABLE `tx_pricing_detail` (
   KEY `FK_tx_pricing_detail_feature` (`feature_id`),
   KEY `FK_tx_pricing_detail_lookup` (`available_status`),
   CONSTRAINT `FK_tx_pricing_detail_feature` FOREIGN KEY (`feature_id`) REFERENCES `tx_feature` (`id`),
-  CONSTRAINT `FK_tx_pricing_detail_lookup` FOREIGN KEY (`available_status`) REFERENCES `tx_lookup` (`id`),
   CONSTRAINT `FK_tx_pricing_detail_pricing` FOREIGN KEY (`pricing_id`) REFERENCES `tx_pricing` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 
@@ -1973,14 +2177,13 @@ CREATE TABLE `tx_profile` (
   `file_name` varchar(200) COLLATE utf8_unicode_ci DEFAULT NULL,
   PRIMARY KEY (`user_id`),
   CONSTRAINT `fk_profile_user` FOREIGN KEY (`user_id`) REFERENCES `tx_user` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=15 DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=339 DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
 
 /*Data for the table `tx_profile` */
 
 insert  into `tx_profile`(`user_id`,`name`,`public_email`,`gravatar_email`,`gravatar_id`,`location`,`website`,`timezone`,`bio`,`file_name`) values 
 (1,'Nanta Es','ombakrinai@gmail.com','','d41d8cd98f00b204e9800998ecf8427e','Lhokseumawe','https://escyber.com/',NULL,'-','DBv6ptTbTKuTM6QtftkuLlQrikiL-3l9.JPG'),
-(6,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL),
-(7,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL);
+(338,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL);
 
 /*Table structure for table `tx_quote` */
 
@@ -2121,6 +2324,32 @@ CREATE TABLE `tx_session` (
 
 /*Data for the table `tx_session` */
 
+/*Table structure for table `tx_site_link` */
+
+DROP TABLE IF EXISTS `tx_site_link`;
+
+CREATE TABLE `tx_site_link` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `title` varchar(100) DEFAULT NULL,
+  `url` varchar(200) DEFAULT NULL,
+  `sequence` int(11) DEFAULT NULL,
+  `description` tinytext DEFAULT NULL,
+  `created_at` int(11) DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
+  `updated_at` int(11) DEFAULT NULL,
+  `updated_by` int(11) DEFAULT NULL,
+  `is_deleted` int(11) DEFAULT NULL,
+  `deleted_at` int(11) DEFAULT NULL,
+  `deleted_by` int(11) DEFAULT NULL,
+  `verlock` bigint(20) DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4;
+
+/*Data for the table `tx_site_link` */
+
+insert  into `tx_site_link`(`id`,`title`,`url`,`sequence`,`description`,`created_at`,`created_by`,`updated_at`,`updated_by`,`is_deleted`,`deleted_at`,`deleted_by`,`verlock`) values 
+(1,'Biola Mop Mop Aceh','https://www.youtube.com/watch?v=vDRmbNXCQnk&t=331s',1,'',1643350610,1,1643350610,1,NULL,NULL,NULL,0);
+
 /*Table structure for table `tx_social_account` */
 
 DROP TABLE IF EXISTS `tx_social_account`;
@@ -2152,10 +2381,11 @@ CREATE TABLE `tx_staff` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `employment_id` int(11) DEFAULT NULL,
   `title` varchar(100) DEFAULT NULL,
-  `initial` varchar(10) DEFAULT NULL,
+  `initial` varchar(10) NOT NULL,
   `identity_number` varchar(100) DEFAULT NULL,
   `phone_number` varchar(50) DEFAULT NULL,
   `gender_status` int(11) DEFAULT NULL,
+  `active_status` int(11) DEFAULT NULL,
   `address` tinytext DEFAULT NULL,
   `file_name` varchar(200) DEFAULT NULL,
   `email` varchar(100) DEFAULT NULL,
@@ -2163,7 +2393,6 @@ CREATE TABLE `tx_staff` (
   `instagram` varchar(100) DEFAULT NULL,
   `facebook` varchar(100) DEFAULT NULL,
   `twitter` varchar(100) DEFAULT NULL,
-  `active_status` int(11) DEFAULT NULL,
   `description` tinytext DEFAULT NULL,
   `created_at` int(11) DEFAULT NULL,
   `updated_at` int(11) DEFAULT NULL,
@@ -2176,23 +2405,22 @@ CREATE TABLE `tx_staff` (
   PRIMARY KEY (`id`),
   KEY `FK_tx_staff_gender` (`gender_status`),
   KEY `FK_tx_staff_role` (`employment_id`),
-  KEY `FK_tx_staff_active_status` (`active_status`),
   CONSTRAINT `FK_tx_staff_employment` FOREIGN KEY (`employment_id`) REFERENCES `tx_employment` (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8;
 
 /*Data for the table `tx_staff` */
 
-insert  into `tx_staff`(`id`,`employment_id`,`title`,`initial`,`identity_number`,`phone_number`,`gender_status`,`address`,`file_name`,`email`,`google_plus`,`instagram`,`facebook`,`twitter`,`active_status`,`description`,`created_at`,`updated_at`,`created_by`,`updated_by`,`is_deleted`,`deleted_at`,`deleted_by`,`verlock`) values 
-(1,3,'Mikel Andrews',NULL,'1234567890','081 888 990077',11,'Donec non dignissim eros. Mauris faucibus turpis volutpat sagittis rhoncus. Pellentesque et rhoncus sapien, sed ullamcorper justo.','N7YtH-CW-N6jM_KfA7MkD0xjdkc-ih75.jpg','mike@andrew.com','http://localhost/application/yii2-escyber13/web','http://localhost/application/yii2-escyber13/web','','',NULL,'Kepala Sekolah',1511799015,1528212677,1,1,NULL,NULL,NULL,4),
-(2,3,'Natasha Kolnikova',NULL,'0987654321','081 888 123456',12,'Donec non dignissim eros. Mauris faucibus turpis volutpat sagittis rhoncus. Pellentesque et rhoncus sapien, sed ullamcorper justo.','Q1_Irm4HnrUfUpTOqBy3fFTVs53PheWC.jpg','natasha@kolnikova','','http://localhost/application/yii2-escyber13/web','http://localhost/application/yii2-escyber13/web','',NULL,'Guru Bahasa Indonesia',1511799269,1528212684,1,1,NULL,NULL,NULL,1),
-(3,2,'Sasha Elli',NULL,'1234509876','081 222 44 5673',12,'Donec non dignissim eros. Mauris faucibus turpis volutpat sagittis rhoncus. Pellentesque et rhoncus sapien, sed ullamcorper justo.\r\n\r\n','scAZiivNNRAX10qPJ2SKlp-j0Mj2cxjm.jpg','sasha@eli','','','http://localhost/application/yii2-escyber13/web','http://localhost/application/yii2-escyber13/web',NULL,'Staff Tata Usaha\r\n',1511799388,1528212692,1,1,NULL,NULL,NULL,1),
-(4,3,'Mariah Syifa Salsabila',NULL,'','',12,'','S4E9kdOToKDBpOEu48WuVy30FAHtEAFu.jpg','','','','','',NULL,'MBA 16',1528136205,1528212705,1,1,NULL,NULL,NULL,2),
-(5,4,'Nadia Alvya Djaelani',NULL,'','',12,'','W_kwgD0egzTWi9p3eUBmQJ1FzjoC5p3p.jpg','','','','','',NULL,'MBA 16',1528136224,1528212711,1,1,NULL,NULL,NULL,2),
-(6,3,'Mariah Syifa Salsabila',NULL,'','',12,'','WJ7oJTzE73ZUPq84gKeY1uVAvXWdrX5-.jpg','','','','','',NULL,'',1528284554,1528284554,1,1,NULL,NULL,NULL,0),
-(7,4,'Nadia Alvya Djaelani',NULL,'','',12,'','J_fLwzZqUx55Bu0pQwI7kC2c4zb9sWej.jpg','','','','','',NULL,'',1528284575,1528284575,1,1,NULL,NULL,NULL,0),
-(8,2,'Nadia Alvya Djaelani',NULL,'','',12,'','gDzMxRbgqp1tIM_k7vMaqq4vS4C32A7k.jpg','','','','','',NULL,'',1528284593,1528284593,1,1,NULL,NULL,NULL,0),
-(9,3,'Nadia Alvya Djaelani',NULL,'','',12,'','0R8GiqO77fW8M9uvVLY-aZQgDQyuFWPb.jpg','','','','','',NULL,'',1528284611,1528284611,1,1,NULL,NULL,NULL,0),
-(10,4,'Nadia Alvya Djaelani',NULL,'','',12,'','A_hdpW-_RlRynqaaVyXBaN_1rQF3T2eP.jpg','','','','','',NULL,'',1528284633,1528284633,1,1,NULL,NULL,NULL,0);
+insert  into `tx_staff`(`id`,`employment_id`,`title`,`initial`,`identity_number`,`phone_number`,`gender_status`,`active_status`,`address`,`file_name`,`email`,`google_plus`,`instagram`,`facebook`,`twitter`,`description`,`created_at`,`updated_at`,`created_by`,`updated_by`,`is_deleted`,`deleted_at`,`deleted_by`,`verlock`) values 
+(1,3,'Mikel Andrews','','1234567890','081 888 990077',11,NULL,'Donec non dignissim eros. Mauris faucibus turpis volutpat sagittis rhoncus. Pellentesque et rhoncus sapien, sed ullamcorper justo.','N7YtH-CW-N6jM_KfA7MkD0xjdkc-ih75.jpg','mike@andrew.com','http://localhost/application/yii2-escyber13/web','http://localhost/application/yii2-escyber13/web','','','Kepala Sekolah',1511799015,1528212677,1,1,NULL,NULL,NULL,4),
+(2,3,'Natasha Kolnikova','','0987654321','081 888 123456',12,NULL,'Donec non dignissim eros. Mauris faucibus turpis volutpat sagittis rhoncus. Pellentesque et rhoncus sapien, sed ullamcorper justo.','Q1_Irm4HnrUfUpTOqBy3fFTVs53PheWC.jpg','natasha@kolnikova','','http://localhost/application/yii2-escyber13/web','http://localhost/application/yii2-escyber13/web','','Guru Bahasa Indonesia',1511799269,1528212684,1,1,NULL,NULL,NULL,1),
+(3,2,'Sasha Elli','','1234509876','081 222 44 5673',12,NULL,'Donec non dignissim eros. Mauris faucibus turpis volutpat sagittis rhoncus. Pellentesque et rhoncus sapien, sed ullamcorper justo.\r\n\r\n','scAZiivNNRAX10qPJ2SKlp-j0Mj2cxjm.jpg','sasha@eli','','','http://localhost/application/yii2-escyber13/web','http://localhost/application/yii2-escyber13/web','Staff Tata Usaha\r\n',1511799388,1528212692,1,1,NULL,NULL,NULL,1),
+(4,3,'Mariah Syifa Salsabila','','','',12,NULL,'','S4E9kdOToKDBpOEu48WuVy30FAHtEAFu.jpg','','','','','','MBA 16',1528136205,1528212705,1,1,NULL,NULL,NULL,2),
+(5,4,'Nadia Alvya Djaelani','','','',12,NULL,'','W_kwgD0egzTWi9p3eUBmQJ1FzjoC5p3p.jpg','','','','','','MBA 16',1528136224,1528212711,1,1,NULL,NULL,NULL,2),
+(6,3,'Mariah Syifa Salsabila','','','',12,NULL,'','WJ7oJTzE73ZUPq84gKeY1uVAvXWdrX5-.jpg','','','','','','',1528284554,1528284554,1,1,NULL,NULL,NULL,0),
+(7,4,'Nadia Alvya Djaelani','','','',12,NULL,'','J_fLwzZqUx55Bu0pQwI7kC2c4zb9sWej.jpg','','','','','','',1528284575,1528284575,1,1,NULL,NULL,NULL,0),
+(8,2,'Nadia Alvya Djaelani','','','',12,NULL,'','gDzMxRbgqp1tIM_k7vMaqq4vS4C32A7k.jpg','','','','','','',1528284593,1528284593,1,1,NULL,NULL,NULL,0),
+(9,3,'Nadia Alvya Djaelani','','','',12,NULL,'','0R8GiqO77fW8M9uvVLY-aZQgDQyuFWPb.jpg','','','','','','',1528284611,1528284611,1,1,NULL,NULL,NULL,0),
+(10,4,'Nadia Alvya Djaelani','','','',12,NULL,'','A_hdpW-_RlRynqaaVyXBaN_1rQF3T2eP.jpg','','','','','','',1528284633,1528284633,1,1,NULL,NULL,NULL,0);
 
 /*Table structure for table `tx_subscriber` */
 
@@ -2209,8 +2437,7 @@ CREATE TABLE `tx_subscriber` (
   `updated_by` int(11) DEFAULT NULL,
   `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`),
-  KEY `FK_tx_subscriber_lookup` (`active_status`),
-  CONSTRAINT `FK_tx_subscriber_lookup` FOREIGN KEY (`active_status`) REFERENCES `tx_lookup` (`id`)
+  KEY `FK_tx_subscriber_lookup` (`active_status`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 
 /*Data for the table `tx_subscriber` */
@@ -2224,13 +2451,12 @@ CREATE TABLE `tx_tag` (
   `tag_name` varchar(150) NOT NULL,
   `frequency` int(11) DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8;
 
 /*Data for the table `tx_tag` */
 
 insert  into `tx_tag`(`id`,`tag_name`,`frequency`) values 
-(1,'kesehatan',1),
-(2,'belajar',1);
+(3,'ppdb',8);
 
 /*Table structure for table `tx_theme` */
 
@@ -2240,6 +2466,7 @@ CREATE TABLE `tx_theme` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `title` varchar(100) DEFAULT NULL,
   `description` tinytext DEFAULT NULL,
+  `verlock` bigint(20) DEFAULT NULL,
   `created_at` int(11) DEFAULT NULL,
   `updated_at` int(11) DEFAULT NULL,
   `created_by` int(11) DEFAULT NULL,
@@ -2247,16 +2474,15 @@ CREATE TABLE `tx_theme` (
   `is_deleted` int(11) DEFAULT NULL,
   `deleted_at` int(11) DEFAULT NULL,
   `deleted_by` int(11) DEFAULT NULL,
-  `verlock` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `title_UNIQUE` (`title`)
 ) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=latin1;
 
 /*Data for the table `tx_theme` */
 
-insert  into `tx_theme`(`id`,`title`,`description`,`created_at`,`updated_at`,`created_by`,`updated_by`,`is_deleted`,`deleted_at`,`deleted_by`,`verlock`) values 
-(1,'Global','Dipakai di semua halaman',2147483647,2147483647,1,1,NULL,NULL,NULL,0),
-(2,'Lawyer','Unify263 Lawyer One Page',2147483647,2147483647,1,0,NULL,NULL,NULL,1);
+insert  into `tx_theme`(`id`,`title`,`description`,`verlock`,`created_at`,`updated_at`,`created_by`,`updated_by`,`is_deleted`,`deleted_at`,`deleted_by`) values 
+(1,'Global','Dipakai di semua halaman',0,2147483647,2147483647,1,1,NULL,NULL,NULL),
+(2,'Lawyer','Unify263 Lawyer One Page',1,2147483647,2147483647,1,0,NULL,NULL,NULL);
 
 /*Table structure for table `tx_theme_detail` */
 
@@ -2287,7 +2513,7 @@ CREATE TABLE `tx_theme_detail` (
 /*Data for the table `tx_theme_detail` */
 
 insert  into `tx_theme_detail`(`id`,`theme_id`,`title`,`token`,`content`,`file_name`,`description`,`created_at`,`updated_at`,`created_by`,`updated_by`,`is_deleted`,`deleted_at`,`deleted_by`,`verlock`) values 
-(1,1,'Logo 1','001','<p>b3MYTwJeYCkb4IUmLrPkjcePntzALUBi.png</p>\r\n','3DebXxOAERUcc9Oo0y7dDFU1OADfAB5-.png','Logo 1 - Bagian Atas Kiri',2147483647,1611719276,1,1,0,NULL,NULL,2),
+(1,1,'Logo 1','001','<p>b3MYTwJeYCkb4IUmLrPkjcePntzALUBi.png</p>\r\n','OD-opEXwJE2WOlFcfEqGOP_CDbNfuTmm.jpg','Logo 1 - Bagian Atas Kiri',2147483647,1613491000,1,1,0,NULL,NULL,3),
 (2,1,'Logo 2','002','q8Z7e_TqQrBwU8URdcZ4I7t62u3-EHCm.png',NULL,'Logo 2 - Bagian Bawah Kiri',2147483647,2147483647,1,1,NULL,NULL,NULL,0),
 (3,1,'Profile','005','/uploads/web/img5985a8c7b0133.jpg',NULL,'0',2147483647,2147483647,1,1,NULL,NULL,NULL,0),
 (4,1,'Deskripsi Bawah','006','',NULL,'-',2147483647,2147483647,1,1,NULL,NULL,NULL,0),
@@ -2296,9 +2522,9 @@ insert  into `tx_theme_detail`(`id`,`theme_id`,`title`,`token`,`content`,`file_n
 (7,1,'ABOUT','009','CONTENT OF ABOUT',NULL,'DESCRIPTION OF ABOUT.',2147483647,2147483647,1,1,NULL,NULL,NULL,0),
 (8,1,'SEO Description','011',NULL,NULL,'SEO Description',2147483647,2147483647,1,1,NULL,NULL,NULL,0),
 (9,1,'SEO Keyword','012',NULL,NULL,'SEO Keyword',2147483647,2147483647,1,1,NULL,NULL,NULL,0),
-(10,1,'Logo Report 1','016','b3MYTwJeYCkb4IUmLrPkjcePntzALUBi.png',NULL,'Logo 1 - Bagian Atas Kiri',2147483647,2147483647,1,1,NULL,NULL,NULL,0),
-(11,1,'Logo Report 2','017','q8Z7e_TqQrBwU8URdcZ4I7t62u3-EHCm.png',NULL,'NA',2147483647,2147483647,1,1,NULL,NULL,NULL,0),
-(12,1,'Deskripsi Report','018','q8Z7e_TqQrBwU8URdcZ4I7t62u3-EHCm.png',NULL,'DESKRIPSI',2147483647,2147483647,1,1,NULL,NULL,NULL,0),
+(10,1,'Logo Report 1','016','b3MYTwJeYCkb4IUmLrPkjcePntzALUBi.png','wYsHtSPP6i77jbMk05ddv74dCSY07bAm.png','Logo 1 - Bagian Atas Kiri',2147483647,1613982674,1,1,0,NULL,NULL,1),
+(11,1,'Logo Report 2','017','q8Z7e_TqQrBwU8URdcZ4I7t62u3-EHCm.png','4ATL_2Nwq6oZyPnr8GbFNQHEtVrzskfZ.png','Logo Bagian Kanan Report',2147483647,1613982596,1,1,0,NULL,NULL,2),
+(12,1,'Deskripsi Report','018','<p><strong>Jadwal Kegiatan PPDB TP 2021/2022</strong></p>\r\n\r\n<ul>\r\n	<li>Pendaftaran Calon Siswa : 08-22 Maret 2021</li>\r\n	<li>Tes Tahap 1 : Sabtu 27 Maret 2021</li>\r\n	<li>Pengumuman Tes Tahap 1 :&nbsp; Rabu, 31 Maret 2021</li>\r\n	<li>Tes Tahap 2 : Minggu, 04 April 2021</li>\r\n	<li>Pengumuman Tes Tahap 2 : &nbsp;Selasa, 06 April 2021</li>\r\n	<li>Pendaftaran Ulang : 07-10 April 2021, Pukul 08.00-16.00 (Sabtu Pukul 08.30-12.00)</li>\r\n</ul>\r\n\r\n<p><strong>Informasi Tes Akademik</strong></p>\r\n\r\n<ul>\r\n	<li>Hari/Tanggal : 27 Maret 2021</li>\r\n	<li>Pukul : 08.00 &ndash; 10.00 : Matematika &amp; Bahasa Indonesia</li>\r\n	<li>Pukul : 10.30 &ndash; 12.30 : IPA &amp; Bahasa Inggris</li>\r\n	<li>Pukul : 14.00 &ndash; 16.00 : Panggung Apresiasi Siswa</li>\r\n	<li>Lokasi : SMAN Modal Bangsa Arun</li>\r\n</ul>\r\n\r\n<p><strong>Perlengkapan Peserta Tes</strong></p>\r\n\r\n<ul>\r\n	<li>Kartu Peserta PPDB 2021/2022</li>\r\n	<li>Pakaian Seragam Sekolah Asal</li>\r\n	<li>Alat Tulis : Pensil, Karet Penghapus, Rautan, Pulpen</li>\r\n</ul>\r\n',NULL,'DESKRIPSI',2147483647,1614743537,1,1,0,NULL,NULL,1),
 (13,1,'Facebook','021','<i class=\"fa fa-facebook\"></i>',NULL,NULL,2147483647,2147483647,1,1,NULL,NULL,NULL,0),
 (14,1,'Skype','022','<i class=\"fa fa-skype\"></i>',NULL,NULL,2147483647,2147483647,1,1,NULL,NULL,NULL,0),
 (15,1,'Google Plus','023','<i class=\"fa fa-google-plus\"></i>',NULL,NULL,2147483647,2147483647,1,1,NULL,NULL,NULL,0),
@@ -2306,16 +2532,16 @@ insert  into `tx_theme_detail`(`id`,`theme_id`,`title`,`token`,`content`,`file_n
 (17,1,'Pinterest','025','<i class=\"fa fa-pinterest\"></i>',NULL,NULL,2147483647,2147483647,1,1,NULL,NULL,NULL,0),
 (18,1,'Twitter','026','<i class=\"fa fa-twitter\"></i>',NULL,NULL,2147483647,2147483647,1,1,NULL,NULL,NULL,0),
 (19,1,'Dribbble','027','<i class=\"fa fa-dribbble\"></i>',NULL,NULL,2147483647,2147483647,1,1,NULL,NULL,NULL,0),
-(20,2,'Image Main','201','<p>IMG</p>\r\n','Av69ZGCDAvQ0l5yi6toEN15MBi-0kBbZ.JPG','IMAGE Ukuran 1600x1066',2147483647,1611423810,1,1,0,NULL,NULL,1),
-(21,2,'Promo Text 1','202','Penerimaan Siswa Baru',NULL,'PROMO 1 - HEADER',2147483647,2147483647,1,1,NULL,NULL,NULL,0),
-(22,2,'Promo Text 2','203','Donec erat urna, tincidunt at leo non, blandit finibus ante.\r\n            <br> Nunc venenatis risus in finibus dapibus. Ut ac massa sodales,\r\n            <br> mattis enim id, efficitur tortor. Nullam',NULL,'PROMO 2 - DESKRIPSI',2147483647,2147483647,1,1,NULL,NULL,NULL,0),
-(23,2,'We know our job','204','<p>Sed feugiat porttitor nunc, non dignissim ipsum vestibulum in. Donec in blandit dolor. Vivamus a fringilla lorem, vel faucibus ante. Nunc ullamcorper, justo a iaculis elementum, enim orci viverra eros, fringilla porttitor lorem eros vel odio. In rutrum tellus vitae blandit lacinia.</p>\r\n','GNc_aJoiD7Jz04dGcF4Nis1vu0IGFaUy.JPG','ABOUT 1 / Image 1200x800',2147483647,1611424088,1,1,0,NULL,NULL,2),
-(24,2,'We are the best','205','<p>Sed feugiat porttitor nunc, non dignissim ipsum vestibulum in. Donec in blandit dolor. Vivamus a fringilla lorem, vel faucibus ante. Nunc ullamcorper, justo a iaculis elementum, enim orci viverra eros, fringilla porttitor lorem eros vel odio. In rutrum tellus vitae blandit lacinia.</p>\r\n','yRJWDN0o3NnJjlGFDvrOPJcZ-RjtoCSH.JPG','ABOUT 2 / Image 1200x800',2147483647,1611424114,1,1,0,NULL,NULL,1),
-(25,2,'We are winners','206','<p>Sed feugiat porttitor nunc, non dignissim ipsum vestibulum in. Donec in blandit dolor. Vivamus a fringilla lorem, vel faucibus ante. Nunc ullamcorper, justo a iaculis elementum, enim orci viverra eros, fringilla porttitor lorem eros vel odio. In rutrum tellus vitae blandit lacinia.</p>\r\n','16oLbEgpcrczEbHC0d82scw-5kgonxGT.JPG','ABOUT 3 / Image 1200x800',2147483647,1611424304,1,1,0,NULL,NULL,2),
-(26,2,'Berlangganan Hubungi','207','<p>Proin dignissim eget enim id aliquam. Proin ornare dictum leo, non elementum tellus molestie et. Vivamus sit amet scelerisque leo. In eu commodo est. Sed bibendum a metus ac sollicitudin.</p>\r\n            <p>Curabitur elementum placerat elit vel accumsan. Quisque fermentum libero sit amet condimentum tincidunt. Proin hendrerit nec turpis sit amet aliquet. Integer libero velit, molestie et sagittis non, maximus nec turpis.</p>',NULL,'TEAM - Header dan Deskripsi',2147483647,2147483647,1,1,NULL,NULL,NULL,0),
-(27,2,'Sara Lisbon','208','+48 555 2566 112',NULL,'TEAM 1 - PROFILE dan NO Telpon / Image 600 x 996',2147483647,2147483647,1,1,NULL,NULL,NULL,0),
-(28,2,'SAM KING','209','+48 555 2566 112',NULL,'TEAM 2 - PROFILE dan NO Telpon / Image 600 x 996',2147483647,2147483647,1,1,NULL,NULL,NULL,0),
-(29,2,'TOMAS KLEPTON','210','+48 555 2566 112',NULL,'TEAM 3 - PROFILE dan NO Telpon / Image 600 x 996',2147483647,2147483647,1,1,NULL,NULL,NULL,0);
+(20,2,'Image Main','201','<p>IMG</p>\r\n','5nNTwZtpm_PSoHuJpytNNs27jvQNq84R.JPG','IMAGE Ukuran 1600x1066',2147483647,1643348983,1,1,0,NULL,NULL,10),
+(21,2,'Promo Text 1','202','PPDB 08-22 Maret 2021',NULL,'PROMO 1 - HEADER',2147483647,1614339204,1,1,0,NULL,NULL,4),
+(22,2,'Promo Text 2','203','<p>Melaksanakan pendidikan umum yang bersinergi dengan agama.<br />\r\nMembentuk intelektual berintegritas dan mampu<br />\r\nmenghadapi tantangan hidup</p>\r\n',NULL,'PROMO 2 - DESKRIPSI',2147483647,1613840262,1,1,0,NULL,NULL,3),
+(23,2,'Visi','204','<p>Terselenggaranya pendidikan yang dapat menghasilkan intelektual muslim yang berkualitas, berintegritas tinggi, serta mampu menghadapi tantangan hidup yang semakin kompleks.</p>\r\n\r\n<p>&nbsp;</p>\r\n\r\n<p>&nbsp;</p>\r\n','ILVTbwHptEV0bN1KzuTGEAlSU_2njrXV.JPG','ABOUT 1 / Image 1200x800',2147483647,1614174225,1,1,0,NULL,NULL,11),
+(24,2,'Kurikulum','205','<p>SMAN Modal Bangsa Arun melaksanakan Program Reguler, Program Plus, dan Pengembangan Diri. Semua program dikemas dan diarahkan untuk&nbsp;proses belajar dalam keadaan nyaman.</p>\r\n','yRJWDN0o3NnJjlGFDvrOPJcZ-RjtoCSH.JPG','ABOUT 2 / Image 1200x800',2147483647,1613984222,1,1,0,NULL,NULL,5),
+(25,2,'Fasilitas','206','<p>Fasilitas yang tersedia untuk mendukung proses belajar mengajar adalah ruang kelas dan asrama ber-AC, lapangan serbaguna, gedung olahraga, gedung auditorium, laboratorium IPA (Fisika, Kimia, Biologi), laboratorium bahasa, laboratorium komputer, musolla putra dan putri.</p>\r\n\r\n<p>&nbsp;</p>\r\n','MMqado3ii0fX8ktL0UcIMb7gtnteSXQ_.JPG','ABOUT 3 / Image 1200x800',2147483647,1614175821,1,1,0,NULL,NULL,7),
+(26,2,'Narahubung','207','<p>Setiap calon siswa harus melengkapi data secara online. Jika terdapat kendala, silahkan menghubungi salah satu dari narahubung yang tertera.</p>\r\n\r\n<p>Sebelum mulai pengisian data, pastikan dokumen seperti Kartu Keluarga, Akte Kelahiran, dan Raport Sekolah tersedia agar pengisian berjalan lancar dan mencapai indikator 100%.</p>\r\n',NULL,'TEAM - Header dan Deskripsi',2147483647,1613984893,1,1,0,NULL,NULL,4),
+(27,2,'Helmi Dedi Wartana, S. Pd','208','<p>0813 6052 0101</p>\r\n','Hp1yKn9PQ8xIGUvLszjw9irrl7z8VKY2.jpg','Ketua Panitia',2147483647,1614006870,1,1,0,NULL,NULL,4),
+(28,2,'Emi Hasnita, ST','209','<p>0852 6004 5522</p>\r\n','g7tIS7TOzOzEFK6UEMqAckp51fqJahI4.jpg','Sekretaris',2147483647,1614006874,1,1,0,NULL,NULL,4),
+(29,2,'Drs. Mahdani Usman','210','<p>0853 7385 3222</p>\r\n','5u0THQeAUoOWX_H-jfDnzbKzeUffy985.jpg','Waka Kesiswaan',2147483647,1614006881,1,1,0,NULL,NULL,4);
 
 /*Table structure for table `tx_token` */
 
@@ -2334,8 +2560,7 @@ CREATE TABLE `tx_token` (
 
 insert  into `tx_token`(`user_id`,`code`,`type`,`created_at`) values 
 (1,'XxnfcSJhSl93g2OskP24qV-XBKvNS9bj',0,1507741399),
-(6,'hvLQVXRoCd7mTBA3kgqAmYDHUxMzrciF',0,1612195184),
-(7,'mqppPpXcPRGAZfkSCRYyn_odC3NOy-MG',0,1612604837);
+(338,'r-e22deOD0_eGU-rbPRAdDH3lykEMIgZ',0,1643476242);
 
 /*Table structure for table `tx_transportation` */
 
@@ -2389,14 +2614,13 @@ CREATE TABLE `tx_user` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `idx_user_username` (`username`),
   UNIQUE KEY `idx_user_email` (`email`)
-) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=339 DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
 
 /*Data for the table `tx_user` */
 
 insert  into `tx_user`(`id`,`username`,`email`,`password_hash`,`auth_key`,`unconfirmed_email`,`registration_ip`,`flags`,`confirmed_at`,`blocked_at`,`updated_at`,`created_at`,`last_login_at`,`auth_tf_key`,`auth_tf_enabled`) values 
-(1,'admin','ombakrinai@gmail.com','$2y$12$exl6mG/cWOt.DgoW11kiKuRkPKvQ/iYFNj.6FlwHLNtk3IYq8GmoO','JpJ77Y4v9Ffj8zN5lLGb2WN9-sotAgUx',NULL,'::1',0,1525156961,NULL,1527960555,1507741399,1612630004,NULL,0),
-(6,'test@123.com','test@123.com','$2y$12$Vu2RqWo3oQvpDrtU6.UzfOlNKdRC2VoOT3kpqlToYxjYabTldDQMy','PU74kmqdOgGhRPOZ03SQhGLzaDbStLVI',NULL,'127.0.0.1',0,NULL,NULL,1612195157,1612195157,1612601702,NULL,0),
-(7,'oke@test.com','oke@test.com','$2y$12$3DdebSIK27tzO4Hq7Bc5zenAT/0uPpghpW10xnsBR6na.LkI3y8da','cmbfgeJb2qg9mAwtL2vmYGRDCSHufFwm',NULL,'::1',0,NULL,NULL,1612604836,1612604836,1612627964,NULL,0);
+(1,'admin','ombakrinai@gmail.com','$2y$12$exl6mG/cWOt.DgoW11kiKuRkPKvQ/iYFNj.6FlwHLNtk3IYq8GmoO','JpJ77Y4v9Ffj8zN5lLGb2WN9-sotAgUx',NULL,'::1',0,1525156961,NULL,1527960555,1507741399,1673149402,NULL,0),
+(338,'oke@test.com','oke@test.com','$2y$12$pz4g6P1NGuJ5REc2oIwWWOP13MGcMV23gDZ8XDQ0UpiP6YNV1RhMu','bYWz8eZWiP-TvTawdZm-4qNu2fdRWOG_',NULL,'127.0.0.1',0,1643476260,NULL,1643476242,1643476242,NULL,NULL,0);
 
 /*Table structure for table `tx_village` */
 

@@ -23,7 +23,7 @@ class ApplicantFamilySearch extends ApplicantFamily
             //TAMBAHAN
             [['applicant_record_number', 'applicant_title'], 'safe'],            
                         
-            [['id', 'applicant_id', 'family_type', 'date_birth', 'religion_id', 'educational_stage_id', 'occupation_id', 'income_id', 'citizenship_status', 'created_at', 'updated_at', 'created_by', 'updated_by', 'verlock'], 'integer'],
+            [['id', 'applicant_id', 'event_id', 'family_type', 'date_birth', 'religion_id', 'educational_stage_id', 'occupation_id', 'income_id', 'citizenship_status', 'created_at', 'updated_at', 'created_by', 'updated_by', 'verlock'], 'integer'],
             [['title', 'identity_number', 'birth_place', 'phone_number', 'address_street', 'address_village', 'address_sub_district', 'address_city', 'address_province', 'description'], 'safe'],
         ];
     }
@@ -58,6 +58,7 @@ class ApplicantFamilySearch extends ApplicantFamily
 
         $query->andFilterWhere([
             'tx_applicant_family.id' => $this->id,
+            'tx_applicant_family.event_id' => $this->event_id,
             'tx_applicant_family.applicant_id' => $this->applicant_id,
             'tx_applicant_family.family_type' => $this->family_type,
             'tx_applicant_family.date_birth' => $this->date_birth,

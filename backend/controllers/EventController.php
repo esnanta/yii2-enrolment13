@@ -83,10 +83,17 @@ class EventController extends Controller
         if(Yii::$app->user->can('view-event')){
             $model = $this->findModel($id);
 
+            $isOpenRegistrationList     = Event::getArrayIsOpenRegistration();
+            $isUsingComingsoonList      = Event::getArrayIsUsingComingsoon();
+            
             if ($model->load(Yii::$app->request->post()) && $model->save()) {
                 return $this->redirect(['view', 'id' => $model->id]);
             } else {
-                return $this->render('view', ['model' => $model]);
+                return $this->render('view', [
+                    'model' => $model,
+                    'isOpenRegistrationList'=>$isOpenRegistrationList,
+                    'isUsingComingsoonList'=>$isUsingComingsoonList
+                ]);
             }           
         }
         else{

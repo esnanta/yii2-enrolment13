@@ -23,7 +23,7 @@ class ApplicantAlmamaterSearch extends ApplicantAlmamater
             //TAMBAHAN
             [['applicant_record_number', 'applicant_title'], 'safe'],            
                         
-	    [['id', 'applicant_id', 'educational_stage_id', 'school_status', 'date_graduation', 'study_time_length', 'tuition_payer', 'residence_id', 'distance', 'transportation_id', 'created_at', 'updated_at', 'created_by', 'updated_by', 'verlock'], 'integer'],
+	    [['id', 'event_id', 'applicant_id', 'educational_stage_id', 'school_status', 'date_graduation', 'study_time_length', 'tuition_payer', 'residence_id', 'distance', 'transportation_id', 'created_at', 'updated_at', 'created_by', 'updated_by', 'verlock'], 'integer'],
             [['title', 'national_school_principal_number', 'national_registration_number', 'school_registration_number', 'phone_number', 'certificate_serial_number', 'examination_serial_number', 'examination_card_number', 'address_street', 'address_village', 'address_sub_district', 'address_city', 'address_province', 'description'], 'safe'],
         ];
     }
@@ -58,6 +58,7 @@ class ApplicantAlmamaterSearch extends ApplicantAlmamater
 
         $query->andFilterWhere([
            'tx_applicant_almamater.id' => $this->id,
+           'tx_applicant_almamater.event_id' => $this->event_id,
            'tx_applicant_almamater.applicant_id' => $this->applicant_id,
            'tx_applicant_almamater.educational_stage_id' => $this->educational_stage_id,
            'tx_applicant_almamater.school_status' => $this->school_status,

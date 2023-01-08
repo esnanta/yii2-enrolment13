@@ -23,7 +23,7 @@ class ApplicantGradeSearch extends ApplicantGrade
             //TAMBAHAN
             [['applicant_record_number', 'applicant_title'], 'safe'],            
                         
-            [['id', 'applicant_id', 'course_id', 'semester_id', 'created_at', 'updated_at', 'created_by', 'updated_by', 'verlock'], 'integer'],
+            [['id', 'applicant_id', 'event_id', 'course_id', 'semester_id', 'created_at', 'updated_at', 'created_by', 'updated_by', 'verlock'], 'integer'],
             [['title', 'description'], 'safe'],
             [['grade'], 'number'],
         ];
@@ -60,6 +60,7 @@ class ApplicantGradeSearch extends ApplicantGrade
         $query->andFilterWhere([
             'tx_applicant_grade.id' => $this->id,
             'tx_applicant_grade.applicant_id' => $this->applicant_id,
+            'tx_applicant_grade.event_id' => $this->event_id,
             'tx_applicant_grade.course_id' => $this->course_id,
             'tx_applicant_grade.semester_id' => $this->semester_id,
             'tx_applicant_grade.grade' => $this->grade,

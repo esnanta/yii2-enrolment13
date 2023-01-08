@@ -11,6 +11,7 @@ use yii\behaviors\BlameableBehavior;
  *
  * @property integer $id
  * @property integer $applicant_id
+ * @property integer $event_id
  * @property integer $document_id
  * @property string $title
  * @property integer $quantity
@@ -25,11 +26,26 @@ use yii\behaviors\BlameableBehavior;
  *
  * @property \backend\models\Applicant $applicant
  * @property \backend\models\Document $document
+ * @property \backend\models\Event $event
  */
 class ApplicantDocument extends \yii\db\ActiveRecord
 {
     use \mootensai\relation\RelationTrait;
 
+    private $_rt_softdelete;
+    private $_rt_softrestore;
+
+    public function __construct(){
+        parent::__construct();
+        $this->_rt_softdelete = [
+            'deleted_by' => \Yii::$app->user->id,
+            'deleted_at' => date('Y-m-d H:i:s'),
+        ];
+        $this->_rt_softrestore = [
+            'deleted_by' => 0,
+            'deleted_at' => date('Y-m-d H:i:s'),
+        ];
+    }
 
     /**
     * This function helps \mootensai\relation\RelationTrait runs faster
@@ -39,7 +55,8 @@ class ApplicantDocument extends \yii\db\ActiveRecord
     {
         return [
             'applicant',
-            'document'
+            'document',
+            'event'
         ];
     }
 
@@ -49,7 +66,7 @@ class ApplicantDocument extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['applicant_id', 'document_id', 'quantity', 'document_status', 'created_at', 'updated_at', 'created_by', 'updated_by', 'verlock'], 'integer'],
+            [['applicant_id', 'event_id', 'document_id', 'quantity', 'document_status', 'created_at', 'updated_at', 'created_by', 'updated_by', 'verlock'], 'integer'],
             [['description'], 'string'],
             [['title'], 'string', 'max' => 100],
             [['file_name'], 'string', 'max' => 200],
@@ -85,16 +102,13 @@ class ApplicantDocument extends \yii\db\ActiveRecord
         return [
             'id' => 'ID',
             'applicant_id' => 'Applicant ID',
+            'event_id' => 'Event ID',
             'document_id' => 'Document ID',
             'title' => 'Title',
             'quantity' => 'Quantity',
             'file_name' => 'File Name',
             'document_status' => 'Document Status',
             'description' => 'Description',
-            'created_at' => 'Create Time',
-            'updated_at' => 'Update Time',
-            'created_by' => 'Create By',
-            'updated_by' => 'Update By',
             'verlock' => 'Verlock',
         ];
     }
@@ -113,6 +127,14 @@ class ApplicantDocument extends \yii\db\ActiveRecord
     public function getDocument()
     {
         return $this->hasOne(\backend\models\Document::className(), ['id' => 'document_id']);
+    }
+        
+    /**
+     * @return \yii\db\ActiveQuery
+     */
+    public function getEvent()
+    {
+        return $this->hasOne(\backend\models\Event::className(), ['id' => 'event_id']);
     }
     
     /**

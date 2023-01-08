@@ -104,7 +104,7 @@ class ApplicantFamily extends BaseApplicantFamily
             
             [['applicant_id'], 'required'],                
             
-            [['applicant_id', 'family_type', 'date_birth', 'religion_id', 'educational_stage_id', 'occupation_id', 'income_id', 'citizenship_status', 'created_at', 'updated_at', 'created_by', 'updated_by', 'verlock'], 'integer'],
+            [['applicant_id', 'event_id', 'family_type', 'date_birth', 'religion_id', 'educational_stage_id', 'occupation_id', 'income_id', 'citizenship_status', 'created_at', 'updated_at', 'created_by', 'updated_by', 'verlock'], 'integer'],
             [['description'], 'string'],
             [['title', 'birth_place'], 'string', 'max' => 100],
             [['identity_number', 'phone_number', 'address_street', 'address_village', 'address_sub_district', 'address_city', 'address_province'], 'string', 'max' => 50],
@@ -114,9 +114,6 @@ class ApplicantFamily extends BaseApplicantFamily
     }
     
     public function beforeSave($insert) {
-        if (!parent::beforeSave($insert)) {
-            return false;
-        }
 
         $this->date_birth = Helper::setDateToNoon($this->date_birth);
         
@@ -128,7 +125,8 @@ class ApplicantFamily extends BaseApplicantFamily
         $this->address_sub_district     = ucwords($this->address_sub_district);
         $this->address_city             = ucwords($this->address_city);
         $this->address_province         = ucwords($this->address_province);
-        return true;
+        
+        return parent::beforeSave($insert);
     }    
     
     /**
@@ -138,6 +136,7 @@ class ApplicantFamily extends BaseApplicantFamily
     {
         return [
             'id'                            => 'ID',
+            'event_id'                      => Yii::$app->params['Attribute_Event'],
             'applicant_id'                  => Yii::$app->params['Attribute_Applicant'],
             'family_type'                   => 'Kategori',
             'title'                         => Yii::$app->params['Attribute_Title'],

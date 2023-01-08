@@ -12,6 +12,7 @@ use yii\behaviors\BlameableBehavior;
  * @property integer $id
  * @property integer $employment_id
  * @property string $title
+ * @property string $initial
  * @property string $identity_number
  * @property string $phone_number
  * @property integer $gender_status
@@ -35,7 +36,6 @@ use yii\behaviors\BlameableBehavior;
  *
  * @property \backend\models\Note[] $notes
  * @property \backend\models\Employment $employment
- * @property \backend\models\Lookup $genderStatus
  */
 class Staff extends \yii\db\ActiveRecord
 {
@@ -64,8 +64,7 @@ class Staff extends \yii\db\ActiveRecord
     {
         return [
             'notes',
-            'employment',
-            'genderStatus'
+            'employment'
         ];
     }
 
@@ -76,8 +75,10 @@ class Staff extends \yii\db\ActiveRecord
     {
         return [
             [['employment_id', 'gender_status', 'active_status', 'created_at', 'updated_at', 'created_by', 'updated_by', 'is_deleted', 'deleted_at', 'deleted_by', 'verlock'], 'integer'],
+            [['initial'], 'required'],
             [['address', 'description'], 'string'],
             [['title', 'identity_number', 'email', 'google_plus', 'instagram', 'facebook', 'twitter'], 'string', 'max' => 100],
+            [['initial'], 'string', 'max' => 10],
             [['phone_number'], 'string', 'max' => 50],
             [['file_name'], 'string', 'max' => 200],
             [['verlock'], 'default', 'value' => '0'],
@@ -113,6 +114,7 @@ class Staff extends \yii\db\ActiveRecord
             'id' => 'ID',
             'employment_id' => 'Employment ID',
             'title' => 'Title',
+            'initial' => 'Initial',
             'identity_number' => 'Identity Number',
             'phone_number' => 'Phone Number',
             'gender_status' => 'Gender Status',
@@ -144,14 +146,6 @@ class Staff extends \yii\db\ActiveRecord
     public function getEmployment()
     {
         return $this->hasOne(\backend\models\Employment::className(), ['id' => 'employment_id']);
-    }
-        
-    /**
-     * @return \yii\db\ActiveQuery
-     */
-    public function getGenderStatus()
-    {
-        return $this->hasOne(\backend\models\Lookup::className(), ['id' => 'gender_status']);
     }
     
     /**

@@ -44,9 +44,6 @@ class Staff extends BaseStaff
     }    
     
     public function beforeSave($insert) {
-        if (!parent::beforeSave($insert)) {
-            return false;
-        }
 
         if ($this->isNewRecord) {
             $cacheCloud             = new CacheCloud();
@@ -54,7 +51,7 @@ class Staff extends BaseStaff
             $this->active_status    = $lookupYes;
         }
 
-        return true;
+        return parent::beforeSave($insert);
     }        
     
     public static function getArrayGenderStatus()

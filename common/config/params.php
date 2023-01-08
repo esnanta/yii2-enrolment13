@@ -24,7 +24,7 @@ return [
  */
     'Feat-Archive'              => true,
     'Feat-Album'                => false,
-    'Feat-Event'                => false,
+    'Feat-Event'                => true,
     'Feat-Subscriber'           => false,
     'Feat-Quote'                => false,
     'Feat-Page'                 => false,
@@ -98,14 +98,14 @@ return [
 ////////////////////////////////////////////////////////////////////////////////
 ////////////////////////////////////////////////////////////////////////////////
 
-    'Cache_Lookup'                      => 'lkp',
-    'Cache_Token'                       => 'tkn',
-    'Cache_Title'                       => 'ttl',
-    'Cache_Lookup_Label'                => 'lkl',
-    'Cache_Content'                     => 'ctn',
-    'Cache_Education'                   => 'edu',
-    'Cache_Occupation'                  => 'occ',
-    'Cache_Income'                      => 'inc',
+//    'Cache_Lookup'                      => 'lkp',
+//    'Cache_Token'                       => 'tkn',
+//    'Cache_Title'                       => 'ttl',
+//    'Cache_Lookup_Label'                => 'lkl',
+//    'Cache_Content'                     => 'ctn',
+//    'Cache_Education'                   => 'edu',
+//    'Cache_Occupation'                  => 'occ',
+//    'Cache_Income'                      => 'inc',
 
 
 
@@ -113,70 +113,65 @@ return [
  * LOOKUP TYPE
  */
 
-    'LookupCategory_NA'                => 'NA',
-    'LookupCategory_YesNo'             => 'YesNo',
-    'LookupCategory_PrivatePublic'     => 'PrivatePublic',
-    'LookupCategory_DraftPublish'      => 'DraftPublish',
-    'LookupCategory_Gender'            => 'Gender',
-    'LookupCategory_CommentCategory'   => 'CommentCategory',
-    'LookupCategory_BloodType'         => 'BloodType',
-    'LookupCategory_ChildStatus'       => 'ChildStatus',
-    'LookupCategory_TuitionPayer'      => 'TuitionPayer',
-    'LookupCategory_SchoolStatus'      => 'SchoolStatus',
-    'LookupCategory_FamilyType'        => 'FamilyType',
+//    'LookupCategory_NA'                => 'NA',
+//    'LookupCategory_YesNo'             => 'YesNo',
+//    'LookupCategory_PrivatePublic'     => 'PrivatePublic',
+//    'LookupCategory_DraftPublish'      => 'DraftPublish',
+//    'LookupCategory_Gender'            => 'Gender',
+//    'LookupCategory_CommentCategory'   => 'CommentCategory',
+//    'LookupCategory_BloodType'         => 'BloodType',
+//    'LookupCategory_ChildStatus'       => 'ChildStatus',
+//    'LookupCategory_TuitionPayer'      => 'TuitionPayer',
+//    'LookupCategory_SchoolStatus'      => 'SchoolStatus',
+//    'LookupCategory_FamilyType'        => 'FamilyType',
 
 ////////////////////////////////////////////////////////////////////////////////
 
 /*
  * LOOKUP TOKEN
  */
-    'LookupToken_NA'                  => 'XNA',
-
-    'LookupToken_YES'                 => 'YES',
-    'LookupToken_NO'                  => 'XNO',
-
-    'LookupToken_MLE'                 => 'MLE',
-    'LookupToken_FML'                 => 'FML',
-
-    'LookupToken_Draft'               => 'DRF',
-    'LookupToken_Publish'             => 'PBH',
-
-    'LookupToken_Private'             => 'PRI',
-    'LookupToken_Public'              => 'PBC',
-
-    'LookupToken_Approved'            => 'APR',
-    'LookupToken_Rejected'            => 'REJ',
-    'LookupToken_Pending'             => 'PEN',
-
-    'LookupToken_Blog'                => 'BLG',
-    'LookupToken_Picture'             => 'PCT',
-
-    'LookupToken_FamilyFather'        => 'FFA',
-    'LookupToken_FamilyMother'        => 'FMO',
-    'LookupToken_FamilyGuardian'      => 'FGU',
-
-    'LookupToken_ChildBiological'     => 'CBL',
-    'LookupToken_ChildStep'           => 'STE',
-    'LookupToken_ChildAdoption'       => 'ADP',
-
-////////////////////////////////////////////////////////////////////////////////
-////////////////////////////////////////////////////////////////////////////////
-////////////////////////////////////////////////////////////////////////////////
-
+//    'LookupToken_NA'                  => 'XNA',
+//
+//    'LookupToken_YES'                 => 'YES',
+//    'LookupToken_NO'                  => 'XNO',
+//
+//    'LookupToken_MLE'                 => 'MLE',
+//    'LookupToken_FML'                 => 'FML',
+//
+//    'LookupToken_Draft'               => 'DRF',
+//    'LookupToken_Publish'             => 'PBH',
+//
+//    'LookupToken_Private'             => 'PRI',
+//    'LookupToken_Public'              => 'PBC',
+//
+//    'LookupToken_Approved'            => 'APR',
+//    'LookupToken_Rejected'            => 'REJ',
+//    'LookupToken_Pending'             => 'PEN',
+//
+//    'LookupToken_Blog'                => 'BLG',
+//    'LookupToken_Picture'             => 'PCT',
+//
+//    'LookupToken_FamilyFather'        => 'FFA',
+//    'LookupToken_FamilyMother'        => 'FMO',
+//    'LookupToken_FamilyGuardian'      => 'FGU',
+//
+//    'LookupToken_ChildBiological'     => 'CBL',
+//    'LookupToken_ChildStep'           => 'STE',
+//    'LookupToken_ChildAdoption'       => 'ADP',
 
 ////////////////////////////////////////////////////////////////////////////////
-    'Attribute_Claim'                   => 'Tagihan',
-    'Attribute_Surcharge'               => 'Biaya',
-    'Attribute_Penalty'                 => 'Denda',
-    'Attribute_Total'                   => 'Total',
-    'Attribute_Discount'                => 'Diskon',
-    'Attribute_Payment'                 => 'Bayar',
-    'Attribute_Balance'                 => 'Balance',
+////////////////////////////////////////////////////////////////////////////////
+////////////////////////////////////////////////////////////////////////////////
 
-//    'Attribute_CreateTime'              => 'Tgl Simpan',
-//    'Attribute_UpdateTime'              => 'Tgl Perbaharui',
-//    'Attribute_CreateBy'                => 'Disimpan',
-//    'Attribute_UpdateBy'                => 'Diperbaharui',
+
+////////////////////////////////////////////////////////////////////////////////
+    'Attribute_Claim'           => 'Tagihan',
+    'Attribute_Surcharge'       => 'Biaya',
+    'Attribute_Penalty'         => 'Denda',
+    'Attribute_Total'           => 'Total',
+    'Attribute_Discount'        => 'Diskon',
+    'Attribute_Payment'         => 'Bayar',
+    'Attribute_Balance'         => 'Balance',
 
     'Attribute_CreatedAt'       => 'Tgl Simpan',
     'Attribute_UpdatedAt'       => 'Tgl Perbaharui',
@@ -189,7 +184,6 @@ return [
     ////////////////////////////////////////////////////////////////////////////
     ////////////////////////////////////////////////////////////////////////////
 
-    'Attribute_AcademicYear'            => 'Tahun Ajaran',
     'Attribute_Account'                 => 'Account',
     'Attribute_AccountPayable'          => 'Payable',
     'Attribute_AccountReceivable'       => 'Receivable',
@@ -252,6 +246,7 @@ return [
     'Attribute_EducationalStage'        => 'Tingkat Pendidikan',
     'Attribute_ExaminationSerialNumber' => 'No SKHUN',
     'Attribute_ExaminationCardNumber'   => 'No Peserta UN',
+    'Attribute_Event'                   => 'Event',
 
     'Attribute_FamilyCardNumber'        => 'No. KK',
     'Attribute_FileName'                => 'File',

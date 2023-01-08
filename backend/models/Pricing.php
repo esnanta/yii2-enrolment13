@@ -32,16 +32,13 @@ class Pricing extends BasePricing
     }
 	
     public function beforeSave($insert) {
-        if (!parent::beforeSave($insert)) {
-            return false;
-        }
         
         $this->sequence     = Helper::removeNumberSeparator($this->sequence);
         $this->quantity     = Helper::removeNumberSeparator($this->quantity);
         $this->price        = Helper::removeNumberSeparator($this->price);
         $this->total        = $this->quantity*$this->price;
 
-        return true;
+        return parent::beforeSave($insert);
     }      
     
     /**

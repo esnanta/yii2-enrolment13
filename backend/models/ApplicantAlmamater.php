@@ -36,7 +36,7 @@ class ApplicantAlmamater extends BaseApplicantAlmamater
             //TAMBAHAN
             [['applicant_id'], 'required'],    
                 
-            [['applicant_id', 'educational_stage_id', 'school_status', 'date_graduation', 'study_time_length', 'tuition_payer', 'residence_id', 'distance', 'transportation_id', 'created_at', 'updated_at', 'created_by', 'updated_by', 'verlock'], 'integer'],
+            [['applicant_id', 'event_id', 'educational_stage_id', 'school_status', 'date_graduation', 'study_time_length', 'tuition_payer', 'residence_id', 'distance', 'transportation_id', 'created_at', 'updated_at', 'created_by', 'updated_by', 'verlock'], 'integer'],
             [['address_street', 'address_village', 'address_sub_district', 'address_city', 'address_province', 'description'], 'string'],
             [['title', 'phone_number'], 'string', 'max' => 100],
             [['national_school_principal_number','national_registration_number', 'school_registration_number'], 'string', 'max' => 20],
@@ -134,9 +134,7 @@ class ApplicantAlmamater extends BaseApplicantAlmamater
     }       
     
     public function beforeSave($insert) {
-        if (!parent::beforeSave($insert)) {
-            return false;
-        }
+
 
         $this->date_graduation = Helper::setDateToNoon($this->date_graduation);
         
@@ -148,7 +146,7 @@ class ApplicantAlmamater extends BaseApplicantAlmamater
         $this->address_city             = ucwords($this->address_city);
         $this->address_province         = ucwords($this->address_province);        
         
-        return true;
+        return parent::beforeSave($insert);
     }   
     
     /**
@@ -159,6 +157,7 @@ class ApplicantAlmamater extends BaseApplicantAlmamater
         return [
             'id'                                => 'ID',
             'applicant_id'                      => Yii::$app->params['Attribute_Applicant'],
+            'event_id'                          => Yii::$app->params['Attribute_Event'],
             'title'                             => 'Nama Sekolah',
             'national_school_principal_number'  => Yii::$app->params['Attribute_NationalSchoolPrincipalNumber'],
             'national_registration_number'      => Yii::$app->params['Attribute_NationalRegistrationNumber'],

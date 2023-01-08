@@ -8,7 +8,6 @@ use backend\models\User;
 use backend\models\Religion;
 use backend\models\ApplicantSearch;
 
-use backend\models\ApplicantAcademic;
 use backend\models\ApplicantAlmamater;
 use backend\models\ApplicantFamily;
 use backend\models\ApplicantGrade;

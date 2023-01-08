@@ -30,15 +30,12 @@ class Subscriber extends BaseSubscriber
     }
 
     public function beforeSave($insert) {
-        if (!parent::beforeSave($insert)) {
-            return false;
-        }
 
         if ($this->isNewRecord) {
             $this->active_status = Lookup::getId(Yii::$app->params['LookupToken_YES']);
         }
 
-        return true;
+        return parent::beforeSave($insert);
     }
     
     public function behaviors() {
