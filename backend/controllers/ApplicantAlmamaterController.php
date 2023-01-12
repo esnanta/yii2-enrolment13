@@ -42,6 +42,7 @@ class ApplicantAlmamaterController extends Controller
         if(Yii::$app->user->can('index-applicant')){
             $searchModel            = new ApplicantAlmamaterSearch;
             $dataProvider           = $searchModel->search(Yii::$app->request->getQueryParams());
+            $dataProvider->query->andWhere('tx_event.is_active ='.Event::IS_ACTIVE_ENABLED);
             
             $educationalStageList   = ArrayHelper::map(EducationalStage::find()->asArray()->all(), 'id','title');
             $residenceList          = ArrayHelper::map(Residence::find()->asArray()->all(), 'id','title');

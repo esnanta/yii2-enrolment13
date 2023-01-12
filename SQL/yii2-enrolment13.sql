@@ -1584,7 +1584,7 @@ CREATE TABLE `tx_event` (
 /*Data for the table `tx_event` */
 
 insert  into `tx_event`(`id`,`title`,`date_start`,`date_end`,`location`,`content`,`view_counter`,`description`,`is_open_registration`,`is_using_comingsoon`,`days_for_comingsoon`,`created_at`,`updated_at`,`created_by`,`updated_by`,`is_deleted`,`deleted_at`,`deleted_by`,`verlock`) values 
-(1,'TA 2021/2022',1672506000,1675098000,'','',NULL,'',2,2,2,1673150043,1673158201,1,1,0,NULL,NULL,5);
+(1,'TA 2021/2022',1577811600,1580403600,'SMAN Modal Bangsa Arun','',NULL,'',2,1,29,1673150043,1673160108,1,1,0,NULL,NULL,8);
 
 /*Table structure for table `tx_feature` */
 

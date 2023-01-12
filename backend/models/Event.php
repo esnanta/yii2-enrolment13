@@ -25,6 +25,9 @@ class Event extends BaseEvent
     
     const IS_USING_COMINGSOON_DISABLED      = 1;
     const IS_USING_COMINGSOON_ENABLED       = 2;
+    
+    const IS_ACTIVE_DISABLED                = 1;
+    const IS_ACTIVE_ENABLED                 = 2;
     /**
      * @inheritdoc
      */
@@ -35,8 +38,8 @@ class Event extends BaseEvent
             [['date_start', 'date_end', 'view_counter', 'created_at', 'updated_at', 'created_by', 'updated_by', 'is_deleted', 'deleted_at', 'deleted_by', 'verlock'], 'integer'],
             [['location', 'content', 'description'], 'string'],
             [['title'], 'string', 'max' => 200],
-            [['is_open_registration', 'is_using_comingsoon'], 'string', 'max' => 4],
-            [['days_for_comingsoon'], 'integer', 'max' => 4],
+            [['is_open_registration', 'is_using_comingsoon', 'is_active'], 'string', 'max' => 4],
+            [['days_for_comingsoon'], 'integer', 'max' => 30],
             [['verlock'], 'default', 'value' => '0'],
             [['verlock'], 'mootensai\components\OptimisticLockValidator']
         ]);
@@ -68,6 +71,7 @@ class Event extends BaseEvent
             
             'is_open_registration'  => 'Registration',
             'is_using_comingsoon'   => 'Comingsoon',
+            'is_active'             => 'Aktif',
             'days_for_comingsoon'   => 'Jml Hari Comingsoon',
             'is_deleted'            => 'Deleted',
             
@@ -98,6 +102,14 @@ class Event extends BaseEvent
         ];
     }    
     
+    public static function getArrayIsActive()
+    {
+        return [
+            //MASTER
+            self::IS_ACTIVE_DISABLED => 'No',
+            self::IS_ACTIVE_ENABLED  => 'Yes',
+        ];
+    }  
     
     public static function getOneIsOpenRegistration($_module = null)
     {
@@ -136,6 +148,31 @@ class Event extends BaseEvent
                     $returnValue = '<span class="label label-danger">'.$arrayModule[$_module].'</span>';
                     break;
                 case ($_module == self::IS_USING_COMINGSOON_ENABLED):
+                    $returnValue = '<span class="label label-primary">'.$arrayModule[$_module].'</span>';
+                    break;
+                default:
+                    $returnValue = '<span class="label label-default">'.$arrayModule[$_module].'</span>';
+            }
+
+            return $returnValue;
+
+        }
+        else
+            return;
+    }
+    
+    public static function getOneIsActive($_module = null)
+    {
+        if($_module)
+        {
+            $arrayModule = self::getArrayIsActive();
+            $returnValue = 'NULL';
+
+            switch ($_module) {
+                case ($_module == self::IS_ACTIVE_DISABLED):
+                    $returnValue = '<span class="label label-danger">'.$arrayModule[$_module].'</span>';
+                    break;
+                case ($_module == self::IS_ACTIVE_ENABLED):
                     $returnValue = '<span class="label label-primary">'.$arrayModule[$_module].'</span>';
                     break;
                 default:

@@ -37,7 +37,8 @@ class ApplicantAlmamaterSearch extends ApplicantAlmamater
     public function search($params)
     {
         $query = ApplicantAlmamater::find()->orderBy(['created_at'=>SORT_DESC]);
-
+        $query->joinWith(['event']);
+        
         $dataProvider = new ActiveDataProvider([
             'query' => $query,
         ]);

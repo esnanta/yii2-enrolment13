@@ -9,6 +9,11 @@ return [
             'password' => '',
             'charset' => 'utf8',
         ],
+        
+        'cache' => [
+           'class' => 'yii\caching\FileCache', // ONLY USE IN DEV MODE
+        ],
+        
         'mailer' => [
             'class' => \yii\symfonymailer\Mailer::class,
             'viewPath' => '@common/mail',

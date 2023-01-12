@@ -12,6 +12,7 @@ use yii\behaviors\BlameableBehavior;
  * @property integer $id
  * @property integer $event_id
  * @property integer $user_id
+ * @property string $email
  * @property string $record_number
  * @property string $family_card_number
  * @property string $identity_number
@@ -29,7 +30,6 @@ use yii\behaviors\BlameableBehavior;
  * @property string $address_city
  * @property string $address_province
  * @property string $phone_number
- * @property string $email
  * @property string $hobby
  * @property integer $blood_type
  * @property integer $height
@@ -58,7 +58,6 @@ use yii\behaviors\BlameableBehavior;
  *
  * @property \backend\models\Event $event
  * @property \backend\models\Religion $religion
- * @property \backend\models\User $user
  * @property \backend\models\ApplicantAlmamater[] $applicantAlmamaters
  * @property \backend\models\ApplicantDocument[] $applicantDocuments
  * @property \backend\models\ApplicantFamily[] $applicantFamilies
@@ -92,7 +91,6 @@ class Applicant extends \yii\db\ActiveRecord
         return [
             'event',
             'religion',
-            'user',
             'applicantAlmamaters',
             'applicantDocuments',
             'applicantFamilies',
@@ -108,9 +106,9 @@ class Applicant extends \yii\db\ActiveRecord
         return [
             [['event_id', 'user_id', 'gender_status', 'date_birth', 'religion_id', 'citizenship_status', 'blood_type', 'height', 'weight', 'head_circle', 'number_of_sibling', 'number_of_dependent', 'number_of_step_sibling', 'birth_order', 'child_status', 'final_status', 'date_final', 'approval_status', 'date_approval', 'approved_by', 'created_at', 'updated_at', 'created_by', 'updated_by', 'verlock'], 'integer'],
             [['hobby', 'illness', 'disability', 'description'], 'string'],
+            [['email', 'title', 'nick_name', 'native_language', 'file_name'], 'string', 'max' => 100],
             [['record_number'], 'string', 'max' => 15],
             [['family_card_number', 'identity_number', 'birth_certificate_number', 'birth_place', 'address_street', 'address_village', 'address_sub_district', 'address_city', 'address_province', 'phone_number'], 'string', 'max' => 50],
-            [['title', 'nick_name', 'email', 'native_language', 'file_name'], 'string', 'max' => 100],
             [['verlock'], 'default', 'value' => '0'],
             [['verlock'], 'mootensai\components\OptimisticLockValidator']
         ];
@@ -144,6 +142,7 @@ class Applicant extends \yii\db\ActiveRecord
             'id' => 'ID',
             'event_id' => 'Event ID',
             'user_id' => 'User ID',
+            'email' => 'Email',
             'record_number' => 'Record Number',
             'family_card_number' => 'Family Card Number',
             'identity_number' => 'Identity Number',
@@ -161,7 +160,6 @@ class Applicant extends \yii\db\ActiveRecord
             'address_city' => 'Address City',
             'address_province' => 'Address Province',
             'phone_number' => 'Phone Number',
-            'email' => 'Email',
             'hobby' => 'Hobby',
             'blood_type' => 'Blood Type',
             'height' => 'Height',
@@ -200,14 +198,6 @@ class Applicant extends \yii\db\ActiveRecord
     public function getReligion()
     {
         return $this->hasOne(\backend\models\Religion::className(), ['id' => 'religion_id']);
-    }
-        
-    /**
-     * @return \yii\db\ActiveQuery
-     */
-    public function getUser()
-    {
-        return $this->hasOne(\backend\models\User::className(), ['id' => 'user_id']);
     }
         
     /**

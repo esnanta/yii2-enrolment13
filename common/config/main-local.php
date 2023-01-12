@@ -4,11 +4,16 @@ return [
     'components' => [
         'db' => [
             'class' => \yii\db\Connection::class,
-            'dsn' => 'mysql:host=localhost;dbname=yii2-enrollment',
+            'dsn' => 'mysql:host=localhost;dbname=zttrhcuc_psb',
             'username' => 'root',
             'password' => '',
             'charset' => 'utf8',
         ],
+        
+        'cache' => [
+           'class' => 'yii\caching\FileCache', // ONLY USE IN DEV MODE
+        ],
+        
         'mailer' => [
             'class' => \yii\symfonymailer\Mailer::class,
             'viewPath' => '@common/mail',

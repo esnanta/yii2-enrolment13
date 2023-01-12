@@ -4,6 +4,7 @@ namespace backend\controllers;
 
 use Yii;
 use backend\models\Applicant;
+use backend\models\Event;
 use backend\models\User;
 use backend\models\Religion;
 use backend\models\ApplicantSearch;
@@ -57,6 +58,7 @@ class ApplicantController extends Controller
         if(Yii::$app->user->can('index-applicant')){
             $searchModel = new ApplicantSearch;
             $dataProvider = $searchModel->search(Yii::$app->request->getQueryParams());
+            $dataProvider->query->andWhere('tx_event.is_active ='.Event::IS_ACTIVE_ENABLED);
 
             $genderStatusList   = Applicant::getArrayGenderStatus();
             $finalStatusList    = Applicant::getArrayFinalStatus();

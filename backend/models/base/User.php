@@ -25,7 +25,6 @@ use yii\behaviors\BlameableBehavior;
  * @property string $auth_tf_key
  * @property integer $auth_tf_enabled
  *
- * @property \backend\models\Applicant[] $applicants
  * @property \backend\models\Author[] $authors
  * @property \backend\models\Profile $profile
  * @property \backend\models\SocialAccount[] $socialAccounts
@@ -35,6 +34,20 @@ class User extends \yii\db\ActiveRecord
 {
     use \mootensai\relation\RelationTrait;
 
+    private $_rt_softdelete;
+    private $_rt_softrestore;
+
+    public function __construct(){
+        parent::__construct();
+        $this->_rt_softdelete = [
+            'deleted_by' => \Yii::$app->user->id,
+            'deleted_at' => date('Y-m-d H:i:s'),
+        ];
+        $this->_rt_softrestore = [
+            'deleted_by' => 0,
+            'deleted_at' => date('Y-m-d H:i:s'),
+        ];
+    }
 
     /**
     * This function helps \mootensai\relation\RelationTrait runs faster
@@ -43,7 +56,6 @@ class User extends \yii\db\ActiveRecord
     public function relationNames()
     {
         return [
-            'applicants',
             'authors',
             'profile',
             'socialAccounts',
@@ -66,7 +78,9 @@ class User extends \yii\db\ActiveRecord
             [['auth_tf_key'], 'string', 'max' => 16],
             [['auth_tf_enabled'], 'string', 'max' => 1],
             [['username'], 'unique'],
-            [['email'], 'unique']
+            [['email'], 'unique'],
+            [['verlock'], 'default', 'value' => '0'],
+            [['verlock'], 'mootensai\components\OptimisticLockValidator']
         ];
     }
 
@@ -76,6 +90,17 @@ class User extends \yii\db\ActiveRecord
     public static function tableName()
     {
         return 'tx_user';
+    }
+
+    /**
+     *
+     * @return string
+     * overwrite function optimisticLock
+     * return string name of field are used to stored optimistic lock
+     *
+     */
+    public function optimisticLock() {
+        return 'verlock';
     }
 
     /**
@@ -100,14 +125,6 @@ class User extends \yii\db\ActiveRecord
         ];
     }
     
-    /**
-     * @return \yii\db\ActiveQuery
-     */
-    public function getApplicants()
-    {
-        return $this->hasMany(\backend\models\Applicant::className(), ['user_id' => 'id']);
-    }
-        
     /**
      * @return \yii\db\ActiveQuery
      */
@@ -151,6 +168,7 @@ class User extends \yii\db\ActiveRecord
                 'class' => TimestampBehavior::className(),
                 'createdAtAttribute' => 'created_at',
                 'updatedAtAttribute' => 'updated_at',
+                'value' => new \yii\db\Expression('NOW()'),
             ],
             'blameable' => [
                 'class' => BlameableBehavior::className(),

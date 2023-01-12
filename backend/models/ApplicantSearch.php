@@ -36,7 +36,7 @@ class ApplicantSearch extends Applicant
     public function search($params)
     {
         $query = Applicant::find()->orderBy(['created_at'=>SORT_DESC]);
-        $query->joinWith(['user']);
+        $query->joinWith(['user','event']);
         
         $dataProvider = new ActiveDataProvider([
             'query' => $query,

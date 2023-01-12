@@ -41,7 +41,8 @@ class ApplicantGradeController extends Controller
         if(Yii::$app->user->can('index-applicant')){
             $searchModel = new ApplicantGradeSearch;
             $dataProvider = $searchModel->search(Yii::$app->request->getQueryParams());
-
+            $dataProvider->query->andWhere('tx_event.is_active ='.Event::IS_ACTIVE_ENABLED);
+            
             $courseList         = ArrayHelper::map(Course::find()->asArray()->all(), 'id','title');
             $semesterList       = ArrayHelper::map(Semester::find()->asArray()->all(), 'id','title');
             

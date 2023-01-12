@@ -103,7 +103,29 @@ class Applicant extends BaseApplicant
 
         return parent::beforeSave($insert);
     }
+    
+    /**
+    * This function helps \mootensai\relation\RelationTrait runs faster
+    * @return array relation names of this model
+    */
+    public function relationNames()
+    {
+        return [
+            'event',
+            'religion',
+            'user',
+            'applicantAlmamaters',
+            'applicantDocuments',
+            'applicantFamilies',
+            'applicantGrades'
+        ];
+    }
 
+    public function getUser()
+    {
+        return $this->hasOne(\backend\models\User::className(), ['email' => 'email']);
+    }
+    
     public function addChildData(){
         $transaction = \Yii::$app->db->beginTransaction();
         try {  

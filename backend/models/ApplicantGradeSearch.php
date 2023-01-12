@@ -38,7 +38,8 @@ class ApplicantGradeSearch extends ApplicantGrade
     public function search($params)
     {
         $query = ApplicantGrade::find()->orderBy(['created_at'=>SORT_DESC]);
-
+        $query->joinWith(['event']);
+        
         $dataProvider = new ActiveDataProvider([
             'query' => $query,
         ]);

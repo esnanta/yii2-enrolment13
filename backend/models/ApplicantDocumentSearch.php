@@ -37,7 +37,8 @@ class ApplicantDocumentSearch extends ApplicantDocument
     public function search($params)
     {
         $query = ApplicantDocument::find()->orderBy(['created_at'=>SORT_DESC]);
-
+        $query->joinWith(['event']);
+        
         $dataProvider = new ActiveDataProvider([
             'query' => $query,
         ]);

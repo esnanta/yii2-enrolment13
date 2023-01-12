@@ -37,7 +37,8 @@ class ApplicantFamilySearch extends ApplicantFamily
     public function search($params)
     {
         $query = ApplicantFamily::find()->orderBy(['created_at'=>SORT_DESC]);
-
+        $query->joinWith(['event']);
+        
         $dataProvider = new ActiveDataProvider([
             'query' => $query,
         ]);

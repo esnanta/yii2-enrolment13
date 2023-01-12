@@ -51,7 +51,8 @@ class ApplicantDocumentController extends Controller
         if(Yii::$app->user->can('index-applicant')){
             $searchModel = new ApplicantDocumentSearch;
             $dataProvider = $searchModel->search(Yii::$app->request->getQueryParams());
-
+            $dataProvider->query->andWhere('tx_event.is_active ='.Event::IS_ACTIVE_ENABLED);
+            
             $documentList       = ArrayHelper::map(Document::find()->asArray()->all(), 'id','title');
             $documentStatusList = ApplicantDocument::getArrayModule();
 

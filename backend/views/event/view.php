@@ -27,9 +27,12 @@ $create = Html::a('<i class="glyphicon glyphicon-plus"></i>', ['create'], ['clas
             'type' => DetailView::TYPE_INFO,
         ],
         'attributes' => [
-            'title',
             [       
                 'columns' => [
+                    [
+                        'attribute'=>'title', 
+                        'type'=>DetailView::INPUT_TEXT,                    
+                    ], 
                     [
                         'attribute'=>'date_start', 
                         'format'=>'date',
@@ -39,7 +42,25 @@ $create = Html::a('<i class="glyphicon glyphicon-plus"></i>', ['create'], ['clas
                             'type'=>DateControl::FORMAT_DATE,                
                         ],  
                         'valueColOptions'=>['style'=>'width:30%']
-                    ],  
+                    ],                                
+                ],
+            ],
+            
+            [       
+                'columns' => [
+                    [
+                        'attribute'=>'is_active',
+                        'format'=>'html',
+                        'value'=>($model->is_active!=null) ? $model->getOneIsActive($model->is_active):'',
+                        'type'=>DetailView::INPUT_SELECT2,
+                        'options' => ['id' => 'is_active', 'prompt' => '', 'disabled'=>false],
+                        'items' => $isActiveList,
+                        'widgetOptions'=>[
+                            'class'=> Select2::className(),
+                            'data'=>$isActiveList,
+                        ],
+                        'valueColOptions'=>['style'=>'width:30%']
+                    ],   
                     [
                         'attribute'=>'date_end', 
                         'format'=>'date',

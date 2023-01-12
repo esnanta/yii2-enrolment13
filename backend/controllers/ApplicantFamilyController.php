@@ -46,6 +46,7 @@ class ApplicantFamilyController extends Controller
         if(Yii::$app->user->can('index-applicant')){
             $searchModel = new ApplicantFamilySearch;
             $dataProvider = $searchModel->search(Yii::$app->request->getQueryParams());
+            $dataProvider->query->andWhere('tx_event.is_active ='.Event::IS_ACTIVE_ENABLED);
             
             $occupationList = ArrayHelper::map(Occupation::find()->asArray()->all(), 'id','title');
             $incomeList     = ArrayHelper::map(Income::find()->asArray()->all(), 'id','title');

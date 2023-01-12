@@ -4,15 +4,15 @@ return [
         '@bower' => '@vendor/bower-asset',
         '@npm'   => '@vendor/npm-asset',
     ],
-    
+
     //Yii::$app->name
     'name' => 'Sistem Pendaftaran Online',
-    'timeZone' => 'Asia/Jakarta',
-    
+    'timeZone' => 'Asia/Bangkok',
+
     'vendorPath' => dirname(dirname(__DIR__)) . '/vendor',
-    
+
     'components' => [
-        
+
         'db' => [
             'class' => \yii\db\Connection::class,
             'dsn' => 'mysql:host=localhost;dbname=zttrhcuc_psb',
@@ -24,12 +24,12 @@ return [
             'schemaCacheDuration' => 3600,// Duration of schema cache.
             'schemaCache' => 'cache',// Name of the cache component used to store schema information
         ],
-        
+
         'authManager'  => [
             'class'        => 'dektrium\rbac\components\DbManager',
             'defaultRoles' => ['guest'],
-        ],  
-        
+        ],
+
         'mailer' => [
             'class' => 'yii\swiftmailer\Mailer',
             'viewPath' => '@app/mailer',
@@ -43,8 +43,8 @@ return [
                 'encryption' => 'tls',
             ],
         ],
-        
-        
+
+
         //REMOVE THIS IF WANT 2 SESSION
         //THEN UNCOMMENT BACKEND AND FRONTEND
         'user' => [
@@ -60,12 +60,14 @@ return [
                 'httpOnly' => true,
                 'path'     => '/',
             ],
-        ],          
-        
-        'cache' => [
-            'class' => 'yii\caching\FileCache',
         ],
-                     
+
+        'cache' => [
+           'class' => 'yii\caching\FileCache', // ONLY USE IN DEV MODE
+           //'class' => 'yii\caching\MemCache',
+           //'useMemcached' => true,
+        ],
+
         'urlManager' => [
             'class' => 'yii\web\UrlManager',
             'enablePrettyUrl' => true,
@@ -74,10 +76,10 @@ return [
             'rules' => [
                 '<controller:\w+>/<id:\d+>' => '<controller>/view',
                 '<controller:\w+>/<action:\w+>/<id:\d+>' => '<controller>/<action>',
-                '<controller:\w+>/<action:\w+>' => '<controller>/<action>',                
+                '<controller:\w+>/<action:\w+>' => '<controller>/<action>',
             ],
-        ],  
-        
+        ],
+
         'assetManager' => [
             'bundles' => [
                 'dosamigos\google\maps\MapAsset' => [
@@ -88,19 +90,19 @@ return [
                     ]
                 ]
             ]
-        ],       
-        
+        ],
+
         'formatter' => [
             'class' => 'yii\i18n\Formatter',
-            'locale' => 'en-US', 
+            'locale' => 'en-US',
             'thousandSeparator' => ',',
-            'decimalSeparator' => '.',              
-        ],          
- 
+            'decimalSeparator' => '.',
+        ],
+
     ],
-    
+
     'modules' => [
-        
+
         'user' => [
             'class' => 'dektrium\user\Module',
             'enableUnconfirmedLogin' => false,
@@ -109,13 +111,13 @@ return [
             'enableConfirmation' => false,
             'confirmWithin' => 21600,
             'cost' => 12,
-            'admins' => ['admin'],            
+            'admins' => ['admin'],
             // you will configure your module inside this file
             // or if need different configuration for frontend and backend you may
-            // configure in needed configs      
+            // configure in needed configs
             'modelMap' => [
                 'User' => 'common\models\User',
-            ],     
+            ],
             'controllerMap' => [
                 'registration' => [
                     'class' => \dektrium\user\controllers\RegistrationController::className(),
@@ -132,26 +134,26 @@ return [
                     'on ' . \dektrium\user\controllers\RegistrationController::EVENT_AFTER_RESEND => function ($e) {
                         Yii::$app->response->redirect(array('/user/security/login'))->send();
                         Yii::$app->end();
-                    }    
-                    
-                ],                       
-            ], 
-                  
+                    }
+
+                ],
+            ],
+
             //CHECK MAILER IN MAIN-LOCAL.PHP
             'mailer' => [
                 'viewPath' => '@common/mail',
                 'sender' => ['no-reply@smanmba.sch.id' => 'PSB SMAN Modal Bangsa Arun']
             ]
-          
-        ],       
-            
+
+        ],
+
         'rbac' => 'dektrium\rbac\RbacWebModule',
 
         //see https://github.com/warrence/yii2-kartikgii
         'gridview' => [
             'class' => '\kartik\grid\Module',
         ],
-        
+
         //see https://github.com/warrence/yii2-kartikgii
         'datecontrol' =>  [
             'class' => 'kartik\datecontrol\Module',
@@ -160,7 +162,7 @@ return [
             'displaySettings' => [
                 kartik\datecontrol\Module::FORMAT_DATE => 'dd-MM-yyyy',
                 kartik\datecontrol\Module::FORMAT_TIME => 'HH:mm:ss a',
-                kartik\datecontrol\Module::FORMAT_DATETIME => 'dd-MM-yyyy HH:mm:ss a', 
+                kartik\datecontrol\Module::FORMAT_DATETIME => 'dd-MM-yyyy HH:mm:ss a',
             ],
 
             // format settings for saving each date attribute (PHP format example)
@@ -171,10 +173,10 @@ return [
             ],
 
             // set your display timezone
-            'displayTimezone' => 'Asia/Jakarta',
+            'displayTimezone' => 'Asia/Bangkok',
 
             // set your timezone for date saved to db
-            'saveTimezone' => 'Asia/Jakarta',
+            'saveTimezone' => 'Asia/Bangkok',
 
             // automatically use kartik\widgets for each of the above formats
             'autoWidget' => true,
@@ -188,11 +190,11 @@ return [
                 kartik\datecontrol\Module::FORMAT_DATETIME => [], // setup if needed
                 kartik\datecontrol\Module::FORMAT_TIME => [], // setup if needed
             ],
-            
+
             'widgetSettings' => [
                 kartik\datecontrol\Module::FORMAT_DATE => [
                     'class' => 'yii\jui\DatePicker', // example
-                    
+
                     'options' => [
                         'dateFormat' => 'php:d-M-Y',
                         'options' => ['class' => 'form-control'],
@@ -201,13 +203,13 @@ return [
                 ],
             ]
         ],
-        
+
         // If you use tree table
         // see settings on http://demos.krajee.com/tree-manager#module
         'treemanager' =>  [
             'class' => '\kartik\tree\Module',
         ],
-        
+
         //http://demos.krajee.com/social#installation
         'social' => [
             // the module class
@@ -240,8 +242,6 @@ return [
             'github' => [
                 'settings' => ['user' => 'GITHUB_USER', 'repo' => 'GITHUB_REPO']
             ],
-        ],        
-        
-        
-    ], 
+        ],
+    ],
 ];

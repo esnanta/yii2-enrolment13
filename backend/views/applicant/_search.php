@@ -1,7 +1,7 @@
 <?php
 
 use yii\helpers\Html;
-use yii\widgets\ActiveForm;
+use kartik\widgets\ActiveForm;
 
 /**
  * @var yii\web\View $this
@@ -15,67 +15,19 @@ use yii\widgets\ActiveForm;
     <?php $form = ActiveForm::begin([
         'action' => ['index'],
         'method' => 'get',
+        'type' => ActiveForm::TYPE_HORIZONTAL
     ]); ?>
 
-    <?= $form->field($model, 'id') ?>
+    <div class="row">
+        <div class="col-md-8"><?= $form->field($model, 'title') ?></div>
+        <div class="col-md-4"><div class="form-group"><?= Html::submitButton('Search', ['class' => 'btn btn-primary']) ?></div></div>
+    </div>
+    
 
-    <?= $form->field($model, 'user_id') ?>
-
-    <?= $form->field($model, 'record_number') ?>
-
-    <?= $form->field($model, 'identity_number') ?>
-
-    <?= $form->field($model, 'title') ?>
-
-    <?php // echo $form->field($model, 'gender_status') ?>
-
-    <?php // echo $form->field($model, 'birth_place') ?>
-
-    <?php // echo $form->field($model, 'date_birth') ?>
-
-    <?php // echo $form->field($model, 'religion_id') ?>
-
-    <?php // echo $form->field($model, 'citizenship_status') ?>
-
-    <?php // echo $form->field($model, 'address_street') ?>
-
-    <?php // echo $form->field($model, 'address_village') ?>
-
-    <?php // echo $form->field($model, 'address_sub_district') ?>
-
-    <?php // echo $form->field($model, 'address_city') ?>
-
-    <?php // echo $form->field($model, 'address_province') ?>
-
-    <?php // echo $form->field($model, 'phone_number') ?>
-
-    <?php // echo $form->field($model, 'hobby') ?>
-
-    <?php // echo $form->field($model, 'blood_type') ?>
-
-    <?php // echo $form->field($model, 'height') ?>
-
-    <?php // echo $form->field($model, 'weight') ?>
-
-    <?php // echo $form->field($model, 'illness') ?>
-
-    <?php // echo $form->field($model, 'disability') ?>
-
-    <?php // echo $form->field($model, 'description') ?>
-
-    <?php // echo $form->field($model, 'created_at') ?>
-
-    <?php // echo $form->field($model, 'updated_at') ?>
-
-    <?php // echo $form->field($model, 'created_by') ?>
-
-    <?php // echo $form->field($model, 'updated_by') ?>
-
-    <?php // echo $form->field($model, 'verlock') ?>
 
     <div class="form-group">
-        <?= Html::submitButton('Search', ['class' => 'btn btn-primary']) ?>
-        <?= Html::resetButton('Reset', ['class' => 'btn btn-default']) ?>
+        <?php Html::submitButton('Search', ['class' => 'btn btn-primary']) ?>
+        <?php Html::resetButton('Reset', ['class' => 'btn btn-default']) ?>
     </div>
 
     <?php ActiveForm::end(); ?>

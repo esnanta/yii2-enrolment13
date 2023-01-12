@@ -27,12 +27,12 @@ $this->params['breadcrumbs'][] = $this->title;
         'columns' => [
             ['class' => 'yii\grid\SerialColumn'],
             [           
-                'attribute' => 'user_email',
-                'label' => 'User',
+                'attribute' => 'email',
+                'label' => 'Email',
                 'format'=>'html',
                 'value' => function($model){
-                    if ($model->user_id)
-                    {return $model->user->email;}
+                    if ($model->email)
+                    {return $model->email;}
                     else
                     {return NULL;}
                 },                

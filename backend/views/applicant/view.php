@@ -48,8 +48,8 @@ $finalCancelButton = Html::a($finalIcon,
                     ],
                     'attributes' => [
                         [
-                            'attribute'=>'user_id',
-                            'value'=>(!empty($model->user_id)) ? $model->user->email:'-',
+                            'attribute'=>'email',
+                            'value'=>(!empty($model->email)) ? $model->email:'-',
                             'type'=>DetailView::INPUT_SELECT2,
                             'options' => ['id' => 'user_id', 'prompt' => '', 'disabled'=>false],
                             'items' => $userList,
