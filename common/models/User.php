@@ -5,10 +5,6 @@ use Yii;
 use dektrium\user\models\User as BaseUser;
 
 
-use backend\models\Semester;
-use backend\models\Course;
-use backend\models\ApplicantGrade;
-
 /**
  * User model
  *

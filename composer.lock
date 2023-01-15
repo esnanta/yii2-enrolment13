@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "b7063a7e4cb3794de681aa100dccabac",
+    "content-hash": "c96818b4d49c2a20339e6bdd35f008ba",
     "packages": [
         {
             "name": "2amigos/yii2-chartjs-widget",
@@ -430,7 +430,7 @@
             "version": "v3.3.7",
             "source": {
                 "type": "git",
-                "url": "https://github.com/twbs/bootstrap.git",
+                "url": "git@github.com:twbs/bootstrap.git",
                 "reference": "0b9c4a4007c44201dce9a6cc1a38407005c26c86"
             },
             "dist": {
@@ -490,7 +490,7 @@
             "version": "v4.4.3",
             "source": {
                 "type": "git",
-                "url": "git@github.com:fullcalendar/fullcalendar.git",
+                "url": "https://github.com/fullcalendar/fullcalendar.git",
                 "reference": "71f15cc03f43f37943b91afb5b74f5cbc892c486"
             },
             "dist": {
@@ -1090,16 +1090,16 @@
         },
         {
             "name": "dektrium/yii2-user",
-            "version": "0.9.14",
+            "version": "dev-master",
             "source": {
                 "type": "git",
                 "url": "https://github.com/dektrium/yii2-user.git",
-                "reference": "8f2daea532f7efefc3f808e50d74a91c0de71ff4"
+                "reference": "761ae89f188bfa87eb72a9d5fe0cff015a9451e1"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/dektrium/yii2-user/zipball/8f2daea532f7efefc3f808e50d74a91c0de71ff4",
-                "reference": "8f2daea532f7efefc3f808e50d74a91c0de71ff4",
+                "url": "https://api.github.com/repos/dektrium/yii2-user/zipball/761ae89f188bfa87eb72a9d5fe0cff015a9451e1",
+                "reference": "761ae89f188bfa87eb72a9d5fe0cff015a9451e1",
                 "shasum": ""
             },
             "require": {
@@ -1114,6 +1114,7 @@
                 "codeception/verify": "^0.3.1",
                 "yiisoft/yii2-codeception": "^2.0.0"
             },
+            "default-branch": true,
             "type": "yii2-extension",
             "extra": {
                 "bootstrap": "dektrium\\user\\Bootstrap",
@@ -1150,7 +1151,7 @@
                 "issues": "https://github.com/dektrium/yii2-user/issues?state=open",
                 "source": "https://github.com/dektrium/yii2-user"
             },
-            "time": "2018-04-03T12:24:41+00:00"
+            "time": "2020-05-12T01:59:55+00:00"
         },
         {
             "name": "dmstr/yii2-adminlte-asset",
@@ -9630,20 +9631,20 @@
         },
         {
             "name": "phpunit/phpunit",
-            "version": "9.5.27",
+            "version": "9.5.28",
             "source": {
                 "type": "git",
                 "url": "https://github.com/sebastianbergmann/phpunit.git",
-                "reference": "a2bc7ffdca99f92d959b3f2270529334030bba38"
+                "reference": "954ca3113a03bf780d22f07bf055d883ee04b65e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sebastianbergmann/phpunit/zipball/a2bc7ffdca99f92d959b3f2270529334030bba38",
-                "reference": "a2bc7ffdca99f92d959b3f2270529334030bba38",
+                "url": "https://api.github.com/repos/sebastianbergmann/phpunit/zipball/954ca3113a03bf780d22f07bf055d883ee04b65e",
+                "reference": "954ca3113a03bf780d22f07bf055d883ee04b65e",
                 "shasum": ""
             },
             "require": {
-                "doctrine/instantiator": "^1.3.1",
+                "doctrine/instantiator": "^1.3.1 || ^2",
                 "ext-dom": "*",
                 "ext-json": "*",
                 "ext-libxml": "*",
@@ -9712,7 +9713,7 @@
             ],
             "support": {
                 "issues": "https://github.com/sebastianbergmann/phpunit/issues",
-                "source": "https://github.com/sebastianbergmann/phpunit/tree/9.5.27"
+                "source": "https://github.com/sebastianbergmann/phpunit/tree/9.5.28"
             },
             "funding": [
                 {
@@ -9728,7 +9729,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2022-12-09T07:31:23+00:00"
+            "time": "2023-01-14T12:32:24+00:00"
         },
         {
             "name": "sebastian/cli-parser",
@@ -11770,6 +11771,7 @@
     "stability-flags": {
         "kartik-v/yii2-social": 20,
         "kartik-v/yii2-bootstrap4-dropdown": 20,
+        "dektrium/yii2-user": 20,
         "mootensai/yii2-enhanced-gii": 20,
         "ercling/yii2-pace": 20,
         "warrence/yii2-kartikgii": 20,

@@ -55,7 +55,7 @@ return [
             ],
         ],
         'session' => [
-            'name' => 'my-ALL-SESSID',
+            'name' => 'myALLSESSID',
             'cookieParams' => [
                 'httpOnly' => true,
                 'path'     => '/',

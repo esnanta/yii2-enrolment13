@@ -48,8 +48,9 @@
 
         "bajadev/yii2-ckeditor": "*",
         "budyaga/yii2-cropper": "*",  
-        "dektrium/yii2-user": "*",
-               
+        "dektrium/yii2-user": "dev-master",
+        "dektrium/yii2-rbac": "1.0.0-alpha@dev"
+        
         "2amigos/yii2-taggable-behavior": "~1.0",
         "2amigos/yii2-chartjs-widget" : "~2.0",
         "2amigos/yii2-google-maps-library": "*",
@@ -66,7 +67,6 @@
         "mootensai/yii2-enhanced-gii": "dev-master",
         "ercling/yii2-pace": "dev-master",
         "warrence/yii2-kartikgii": "dev-master",
-        "dektrium/yii2-rbac": "1.0.0-alpha@dev"
     },
     "require-dev": {
         "yiisoft/yii2-debug": "~2.1.0",
