@@ -11,16 +11,16 @@ return [
     'basePath' => dirname(__DIR__),
     'bootstrap' => ['log'],
     'controllerNamespace' => 'frontend\controllers',
-    
+
     'modules' => [
 //        'user' => [
 //            // following line will restrict access to admin controller from frontend application
 //            'as frontend' => 'dektrium\user\filters\FrontendFilter',
 //        ],
     ],
-    
-    'components' => [
 
+    'components' => [
+        
         'request' => [
             'csrfParam' => '_csrf-frontend',
             'class' => 'common\components\Request',
@@ -39,7 +39,7 @@ return [
         'errorHandler' => [
             'errorAction' => 'site/error',
         ],
-        
+
         'view' => [
             'theme' => [
 
@@ -67,9 +67,9 @@ EDIT JUGA THEME PARAM-LOCAL COMMON
                 ],
                 'basePath' => '@app/web/themes/lawyer',
                 'baseUrl' => '@web/web/themes/lawyer',   
+            ],
         ],
-        ],
-        
+
     ],
     'params' => $params,
 ];

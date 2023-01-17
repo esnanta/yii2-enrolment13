@@ -1,9 +1,9 @@
 <?php
 $params = array_merge(
-    require __DIR__ . '/../../common/config/params.php',
-    require __DIR__ . '/../../common/config/params-local.php',
-    require __DIR__ . '/params.php',
-    require __DIR__ . '/params-local.php'
+    require(__DIR__ . '/../../common/config/params.php'),
+    require(__DIR__ . '/../../common/config/params-local.php'),
+    require(__DIR__ . '/params.php'),
+    require(__DIR__ . '/params-local.php')
 );
 
 return [
@@ -25,7 +25,7 @@ return [
             'web'=> '/backend/web',
             'adminUrl' => '/admin'
         ],
-        
+                
 
         'log' => [
             'traceLevel' => YII_DEBUG ? 3 : 0,
@@ -39,7 +39,7 @@ return [
         'errorHandler' => [
             'errorAction' => 'site/error',
         ],
-
+        
         'view' => [
             'theme' => [
 
@@ -49,12 +49,12 @@ return [
                 ],
                 'basePath' => '@app/web/themes/dmstr',
                 'baseUrl' => '@web/web/themes/dmstr',
-
+                
                 //'pathMap' => ['@app/views' => '@vendor/dmstr/yii2-adminlte-asset/example-views/yiisoft/yii2-app'],
                 //'basePath' => '@app/web/themes/dmstr',
                 //'baseUrl' => '@web/web/themes/dmstr',                
             ],
-        ], 
+        ],        
     ],
     'params' => $params,
 ];

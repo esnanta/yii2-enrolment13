@@ -4,18 +4,18 @@ return [
         '@bower' => '@vendor/bower-asset',
         '@npm'   => '@vendor/npm-asset',
     ],
-
+    
     //Yii::$app->name
     'name' => 'Sistem Pendaftaran Online',
     'timeZone' => 'Asia/Bangkok',
-
+        
     'vendorPath' => dirname(dirname(__DIR__)) . '/vendor',
-
+    
     'components' => [
 
         'db' => [
             'class' => \yii\db\Connection::class,
-            'dsn' => 'mysql:host=localhost;dbname=zttrhcuc_psb',
+            'dsn' => 'mysql:host=localhost;dbname=yii2-enrollment',
             'username' => 'root',
             'password' => '',
             'charset' => 'utf8',
@@ -24,12 +24,35 @@ return [
             'schemaCacheDuration' => 3600,// Duration of schema cache.
             'schemaCache' => 'cache',// Name of the cache component used to store schema information
         ],
-
+        
         'authManager'  => [
             'class'        => 'dektrium\rbac\components\DbManager',
             'defaultRoles' => ['guest'],
         ],
-
+        
+        'authClientCollection' => [
+            'class'   => \yii\authclient\Collection::className(),
+            'clients' => [
+                'google' => [
+                    'class'         => 'dektrium\user\clients\Google',
+                    'clientId'      => '1077131366429-svrhth317br52lus9qhusod7k6s7qjk0.apps.googleusercontent.com',
+                    'clientSecret'  => 't6--0Nrs26s6FEyO7XLM64Hz',
+                    'returnUrl'     => 'https://www.escyber.com/main/site/index',
+                ],
+                
+                'twitter' => [
+                    'class'          => 'dektrium\user\clients\Twitter',
+                    'consumerKey'    => '1l7aZo4X7cUgBrYTbnCXqu3Xn',
+                    'consumerSecret' => 'lyD8j7Zilyf67YAD2jYSYNn9iniqyqS0EXVS95b82zJUKfeJWJ',
+                    'returnUrl'     => 'https://www.escyber.com/main/site/index',
+                    'attributeParams' => [
+                        'include_email' => 'true'
+                    ],
+                ],                
+                
+            ],
+        ],
+        
         'mailer' => [
             'class' => 'yii\swiftmailer\Mailer',
             'viewPath' => '@app/mailer',
@@ -43,8 +66,8 @@ return [
                 'encryption' => 'tls',
             ],
         ],
-
-
+ 
+        
         //REMOVE THIS IF WANT 2 SESSION
         //THEN UNCOMMENT BACKEND AND FRONTEND
         'user' => [
@@ -55,19 +78,19 @@ return [
             ],
         ],
         'session' => [
-            'name' => 'myALLSESSID',
+            'name' => '_myALLSESSID',
             'cookieParams' => [
                 'httpOnly' => true,
                 'path'     => '/',
             ],
-        ],
-
+        ],          
+        
         'cache' => [
            'class' => 'yii\caching\FileCache', // ONLY USE IN DEV MODE
            //'class' => 'yii\caching\MemCache',
            //'useMemcached' => true,
         ],
-
+        
         'urlManager' => [
             'class' => 'yii\web\UrlManager',
             'enablePrettyUrl' => true,
@@ -76,10 +99,10 @@ return [
             'rules' => [
                 '<controller:\w+>/<id:\d+>' => '<controller>/view',
                 '<controller:\w+>/<action:\w+>/<id:\d+>' => '<controller>/<action>',
-                '<controller:\w+>/<action:\w+>' => '<controller>/<action>',
+                '<controller:\w+>/<action:\w+>' => '<controller>/<action>',                
             ],
-        ],
-
+        ],   
+        
         'assetManager' => [
             'bundles' => [
                 'dosamigos\google\maps\MapAsset' => [
@@ -90,34 +113,33 @@ return [
                     ]
                 ]
             ]
-        ],
-
+        ],        
+        
         'formatter' => [
             'class' => 'yii\i18n\Formatter',
-            'locale' => 'en-US',
+            'locale' => 'en-US', 
             'thousandSeparator' => ',',
-            'decimalSeparator' => '.',
-        ],
-
+            'decimalSeparator' => '.',              
+        ],          
+       
     ],
-
+    
     'modules' => [
-
+        
         'user' => [
             'class' => 'dektrium\user\Module',
-            'enableUnconfirmedLogin' => false,
-            'enablePasswordRecovery' => false,
-            'enableRegistration' => false,
-            'enableConfirmation' => false,
+            'enableUnconfirmedLogin' => true,
+            'enablePasswordRecovery' => true,
+            'enableRegistration' => true,
             'confirmWithin' => 21600,
             'cost' => 12,
-            'admins' => ['admin'],
+            'admins' => ['admin'],            
             // you will configure your module inside this file
             // or if need different configuration for frontend and backend you may
-            // configure in needed configs
+            // configure in needed configs      
             'modelMap' => [
                 'User' => 'common\models\User',
-            ],
+            ],     
             'controllerMap' => [
                 'registration' => [
                     'class' => \dektrium\user\controllers\RegistrationController::className(),
@@ -134,26 +156,26 @@ return [
                     'on ' . \dektrium\user\controllers\RegistrationController::EVENT_AFTER_RESEND => function ($e) {
                         Yii::$app->response->redirect(array('/user/security/login'))->send();
                         Yii::$app->end();
-                    }
-
-                ],
-            ],
-
+                    }    
+                    
+                ],                       
+            ], 
+                  
             //CHECK MAILER IN MAIN-LOCAL.PHP
             'mailer' => [
                 'viewPath' => '@common/mail',
-                'sender' => ['no-reply@smanmba.sch.id' => 'PSB SMAN Modal Bangsa Arun']
+                'sender' => ['no-reply@smanmba.sch.id' => 'PSB SMAN MBA 2023/2024']
             ]
-
-        ],
-
+          
+        ],       
+            
         'rbac' => 'dektrium\rbac\RbacWebModule',
 
         //see https://github.com/warrence/yii2-kartikgii
         'gridview' => [
             'class' => '\kartik\grid\Module',
         ],
-
+        
         //see https://github.com/warrence/yii2-kartikgii
         'datecontrol' =>  [
             'class' => 'kartik\datecontrol\Module',
@@ -162,7 +184,7 @@ return [
             'displaySettings' => [
                 kartik\datecontrol\Module::FORMAT_DATE => 'dd-MM-yyyy',
                 kartik\datecontrol\Module::FORMAT_TIME => 'HH:mm:ss a',
-                kartik\datecontrol\Module::FORMAT_DATETIME => 'dd-MM-yyyy HH:mm:ss a',
+                kartik\datecontrol\Module::FORMAT_DATETIME => 'dd-MM-yyyy HH:mm:ss a', 
             ],
 
             // format settings for saving each date attribute (PHP format example)
@@ -190,11 +212,11 @@ return [
                 kartik\datecontrol\Module::FORMAT_DATETIME => [], // setup if needed
                 kartik\datecontrol\Module::FORMAT_TIME => [], // setup if needed
             ],
-
+            
             'widgetSettings' => [
                 kartik\datecontrol\Module::FORMAT_DATE => [
                     'class' => 'yii\jui\DatePicker', // example
-
+                    
                     'options' => [
                         'dateFormat' => 'php:d-M-Y',
                         'options' => ['class' => 'form-control'],
@@ -203,20 +225,20 @@ return [
                 ],
             ]
         ],
-
+        
         // If you use tree table
         // see settings on http://demos.krajee.com/tree-manager#module
         'treemanager' =>  [
             'class' => '\kartik\tree\Module',
         ],
-
+        
         //http://demos.krajee.com/social#installation
         'social' => [
             // the module class
             'class' => 'kartik\social\Module',
             // the global settings for the Disqus widget
             'disqus' => [
-                'settings' => ['shortname' => 'warta-smanmba-1'] // default settings
+                'settings' => ['shortname' => 'warta-smanmba'] // default settings
             ],
             // the global settings for the Facebook plugins widget
             'facebook' => [
@@ -242,6 +264,6 @@ return [
             'github' => [
                 'settings' => ['user' => 'GITHUB_USER', 'repo' => 'GITHUB_REPO']
             ],
-        ],
-    ],
+        ],        
+    ],    
 ];
