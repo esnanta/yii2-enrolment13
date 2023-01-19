@@ -13,7 +13,8 @@ use common\models\ChartYearly;
 
 use backend\models\Profile;
 use backend\models\Applicant;
-use backend\models\Blog;
+use backend\models\Event;
+use backend\models\EventChart;
 use backend\models\Note;
 use backend\models\NoteType;
 use backend\models\AuthAssignment;
@@ -86,63 +87,32 @@ class SiteController extends Controller
         $profileId      = (!empty($profile) ? $profile->user_id : '#' );  
         $profileName    = (!empty($profile) ? $profile->name : 'Guest' );
         $profileImage   = (!empty($profile) ? $profile->getImageUrl() : Yii::$app->urlManager->baseUrl.'/images/no_image.jpg' );              
-      
-        $noteTypeList   = ArrayHelper::map(NoteType::find()->asArray()->all(), 'id','title');
-        $staffList      = ArrayHelper::map(Staff::find()->asArray()->all(), 'id','title');
-        $queryNote      = Note::find()->all();        
-        
-        $providerNote   = new ArrayDataProvider([
-            'allModels' => $queryNote,
-            'pagination' => [
-                    'pagesize' => 8,
-            ],  
-            'sort' => [
-                'attributes' => ['created_at'],
-                'defaultOrder' => ['created_at' => 'DESC']
-            ],               
-        ]);        
-        
         $authAssignments = AuthAssignment::find()->where(['user_id'=>Yii::$app->user->id])->all();
         
-        return $this->render('index',[
-            'profile'           => $profile,
-            'profileId'         => $profileId,
-            'profileName'       => $profileName,
-            'profileImage'      => $profileImage,
-            'providerNote'      => $providerNote,
-            'noteTypeList'      => $noteTypeList,
-            'staffList'         => $staffList,
-            'authAssignments'   => $authAssignments,
-        ]);
-    }
+        $model          = new EventChart;
+        $event          = Event::find()->where(['is_active'=>Event::IS_ACTIVE_ENABLED])->one();
+        $model->id      = $event->id;
+        $eventList      = ArrayHelper::map(Event::find()
+                            ->orderBy(['created_at'=>SORT_DESC])
+                            ->asArray()->all(), 'id','title');
+        
+        
+        if ($model->load(Yii::$app->request->post())) {
+            $event = Event::find()->where(['id'=>$model->id])->one();
+        }
 
-    public function actionSummary(){
-        $profile = Profile::find()->where(['user_id' => Yii::$app->user->id])->one();
+        $dateStart      = strtotime("-1 day", $event->date_start);
+        $dateEnd        = strtotime("+1 day", $event->date_end);
+        $daysDiff       = round(($event->date_end - $event->date_start) / (60 * 60 * 24));
         
-        $model      = new ChartYearly;
-        $currYear   = date('Y',time());
-        
-        $model->option_year = $currYear;
-        
-        $dateStart      = strtotime(Yii::$app->params['Register_Date_Start']." -2 days");
-        $dateEnd        = strtotime(Yii::$app->params['Register_Date_Due']." +2 days");
-
-        $datediff       = abs($dateEnd-$dateStart) ;
-        
-        $years          = floor($datediff / (365 * 60 * 60 * 24));
-        $months         = floor(($datediff - $years * 365 * 60 * 60 * 24) / (30 * 60 * 60 * 24));
-        $days           = floor(($datediff - $years * 365 * 60 * 60 * 24 - $months * 30 * 60 * 60 *24) / (60 * 60 * 24));
-        
-        $formatDateDiff = $days;
-
         $this->dateList[]   = date('d-m', strtotime("+0 day", $dateStart)) ;
         $yearMonth          = date('Y-m', strtotime("+1 day", $dateStart));
         $day                = date('d', strtotime("+1 day", $dateStart));
         
-        $datasetDaily[]     = Applicant::countDaily($yearMonth,$day);
-        $datasetFinal[]     = Applicant::countFinal($yearMonth,$day);
+        $datasetDaily[]     = Applicant::countDaily($dateStart,$dateEnd);
+        $datasetFinal[]     = Applicant::countFinal($dateStart,$dateEnd);
         
-        for($i=0;$i<$formatDateDiff;$i++){
+        for($i=0;$i<$daysDiff;$i++){
             $this->dateList[]   = date('d-m', strtotime("+1 day", $dateStart));
             
             $yearMonth          = date('Y-m', strtotime("+1 day", $dateStart));
@@ -152,27 +122,34 @@ class SiteController extends Controller
             $datasetFinal[]     = Applicant::countFinal($yearMonth,$day);
             
             $dateStart          = strtotime("+1 day", $dateStart);
-            
-            
         }
 
-        $countMale = Applicant::countGender(Applicant::GENDER_STATUS_MALE);
-        $countFemale = Applicant::countGender(Applicant::GENDER_STATUS_FEMALE);
+        $countMale = Applicant::countGender(Applicant::GENDER_STATUS_MALE,$event->id);
+        $countFemale = Applicant::countGender(Applicant::GENDER_STATUS_FEMALE,$event->id);
         
-        return $this->render('summary',[
+        
+        return $this->render('index',[
+            'profile'           => $profile,
+            'profileId'         => $profileId,
+            'profileName'       => $profileName,
+            'profileImage'      => $profileImage,
+            'authAssignments'   => $authAssignments,
             'model'=>$model,
-            'profile'=>$profile,
-            'dateList'=>$this->dateList,
-            'yearList'=>$this->yearList,
-            'datasetDaily'=>$datasetDaily,
-            'datasetFinal'=>$datasetFinal,
-            'countMale'=>$countMale,
-            'countFemale'=>$countFemale,
-          
-        ]);        
+            'event'             => $event,
+            'eventList'         => $eventList,
+            
+            'dateList'          => $this->dateList,
+            'yearList'          => $this->yearList,
+            'datasetDaily'      => $datasetDaily,
+            'datasetFinal'      => $datasetFinal,
+            'countMale'         => $countMale,
+            'countFemale'       => $countFemale,
+            
+            
+        ]);
     }
-    
-    
+
+
     public function actionChart()
     {
         return $this->render('chart');

@@ -6,7 +6,7 @@ use Yii;
 use backend\models\ApplicantAlmamater;
 use backend\models\ApplicantAlmamaterSearch;
 use backend\models\EducationalStage;
-use backend\models\Applicant;
+use backend\models\Event;
 use backend\models\Residence;
 use backend\models\Transportation;
 use yii\web\Controller;

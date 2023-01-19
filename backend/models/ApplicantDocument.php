@@ -49,7 +49,7 @@ class ApplicantDocument extends BaseApplicantDocument
         ];        
     }
 
-    public static function getArrayModule()
+    public static function getArrayDocumentType()
     {
         return [
             //MASTER
@@ -62,7 +62,7 @@ class ApplicantDocument extends BaseApplicantDocument
     {
         if($_module)
         {
-            $arrayModule = self::getArrayModule();
+            $arrayModule = self::getArrayDocumentType();
             $returnValue = 'NULL';
             
             switch ($_module) {

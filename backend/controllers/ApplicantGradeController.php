@@ -7,7 +7,9 @@ use backend\models\ApplicantGrade;
 use backend\models\ApplicantGradeSearch;
 use backend\models\Applicant;
 use backend\models\Course;
+use backend\models\Event;
 use backend\models\Semester;
+
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\web\ForbiddenHttpException;

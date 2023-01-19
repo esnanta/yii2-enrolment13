@@ -589,36 +589,37 @@ class Applicant extends BaseApplicant
     
     
     
-    public static function countDaily($yearMonth,$day){
+    public static function countDaily($_dateFirst,$_dateLast){
 
-        $dateFirst      = strtotime($yearMonth.'-'.$day.' 00:00:01');
-        $dateLast       = strtotime($yearMonth.'-'.$day.' 23:59:59');
+        //$dateFirst      = strtotime($yearMonth.'-'.$day.' 00:00:01');
+        //$dateLast       = strtotime($yearMonth.'-'.$day.' 23:59:59');
 
         $query = Applicant::find()
-            ->where(['between', 'created_at',  $dateFirst, $dateLast]);
+            ->where(['between', 'created_at',  $_dateFirst, $_dateLast]);
 
         $queryCount = $query->asArray()->count();
         return (!empty($queryCount)) ? $queryCount: 0 ;
     }
 
-    public static function countFinal($yearMonth,$day){
+    public static function countFinal($_dateFirst,$_dateLast){
 
-        $dateFirst      = strtotime($yearMonth.'-'.$day.' 00:00:01');
-        $dateLast       = strtotime($yearMonth.'-'.$day.' 23:59:59');
+        //$dateFirst      = strtotime($yearMonth.'-'.$day.' 00:00:01');
+        //$dateLast       = strtotime($yearMonth.'-'.$day.' 23:59:59');
 
         $query = Applicant::find()
-            ->where(['between', 'date_final',  $dateFirst, $dateLast])
+            ->where(['between', 'date_final',  $_dateFirst, $_dateLast])
             ->andWhere(['final_status'=>self::FINAL_STATUS_YES]);
 
         $queryCount = $query->asArray()->count();
         return (!empty($queryCount)) ? $queryCount: 0 ;
     }
 
-    public static function countGender($_genderStatus){
+    public static function countGender($_genderStatus, $_eventId){
 
         $query = Applicant::find()
             ->where(['gender_status'=>$_genderStatus])
-            ->andWhere(['final_status'=>self::FINAL_STATUS_YES]);
+            ->andWhere(['final_status'=>self::FINAL_STATUS_YES])
+            ->andWhere(['event_id'=>$_eventId]);
 
         $queryCount = $query->asArray()->count();
         return (!empty($queryCount)) ? $queryCount: 0 ;
@@ -639,9 +640,20 @@ class Applicant extends BaseApplicant
         $query = Applicant::find()
             ->where(['approval_status'=>$_approvalStatus])
             ->andWhere(['final_status'=>self::FINAL_STATUS_YES]);
-
+        
         $queryCount = $query->asArray()->count();
         return (!empty($queryCount)) ? $queryCount: 0 ;
     }    
 
+    public static function countByEvent($_eventId){
+
+        $query = Applicant::find()
+            ->where(['approval_status'=>$_approvalStatus])
+            ->andWhere(['final_status'=>self::FINAL_STATUS_YES])
+            ->andWhere(['tx_event.id'=>$_eventId]);
+        $query->joinWith(['event']);
+        
+        $queryCount = $query->asArray()->count();
+        return (!empty($queryCount)) ? $queryCount: 0 ;
+    } 
 }

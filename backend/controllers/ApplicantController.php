@@ -117,20 +117,9 @@ class ApplicantController extends Controller
 
             $searchModel = new ApplicantSearch;
             $dataProvider = $searchModel->search(Yii::$app->request->getQueryParams());
-
-            $userList               = ArrayHelper::map(User::find()->asArray()->all(), 'id','email');
-            $finalStatusList        = Applicant::getArrayFinalStatus();
-            $approvalStatusList     = Applicant::getArrayApprovalStatus();
-
-            return $this->redirect(['view', 'id'=>$model->id]);
+            $dataProvider->query->andWhere('tx_event.is_active ='.Event::IS_ACTIVE_ENABLED);
             
-//            return $this->render('finalize', [
-//                'dataProvider' => $dataProvider,
-//                'searchModel' => $searchModel,
-//                'userList' => $userList,
-//                'finalStatusList' => $finalStatusList,
-//                'approvalStatusList' => $approvalStatusList
-//            ]);
+            return $this->redirect(['view', 'id'=>$model->id]);
 
         }
         else{
@@ -144,7 +133,8 @@ class ApplicantController extends Controller
         if(Yii::$app->user->can('create-applicant')){
             $searchModel = new ApplicantSearch;
             $dataProvider = $searchModel->search(Yii::$app->request->getQueryParams());
-
+            $dataProvider->query->andWhere('tx_event.is_active ='.Event::IS_ACTIVE_ENABLED);
+            
             $userList               = ArrayHelper::map(User::find()->asArray()->all(), 'id','email');
             $finalStatusList        = Applicant::getArrayFinalStatus();
             $approvalStatusList     = Applicant::getArrayApprovalStatus();

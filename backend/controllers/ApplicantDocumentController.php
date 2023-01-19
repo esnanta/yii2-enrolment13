@@ -7,7 +7,7 @@ use backend\models\ApplicantDocument;
 use backend\models\ApplicantDocumentSearch;
 use backend\models\Applicant;
 use backend\models\Document;
-use backend\models\Lookup;
+use backend\models\Event;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\web\ForbiddenHttpException;
@@ -54,7 +54,7 @@ class ApplicantDocumentController extends Controller
             $dataProvider->query->andWhere('tx_event.is_active ='.Event::IS_ACTIVE_ENABLED);
             
             $documentList       = ArrayHelper::map(Document::find()->asArray()->all(), 'id','title');
-            $documentStatusList = ApplicantDocument::getArrayModule();
+            $documentStatusList = ApplicantDocument::getArrayDocumentType();
 
             return $this->render('index', [
                 'dataProvider' => $dataProvider,
@@ -80,7 +80,7 @@ class ApplicantDocumentController extends Controller
         if(Yii::$app->user->can('view-applicant')){
             $model                  = $this->findModel($id);
             $applicantList          = ArrayHelper::map(Applicant::find()->where(['id'=>$model->applicant_id])->asArray()->all(), 'id','title');
-            $documentStatusList     = ArrayHelper::map(Lookup::find()->where(['category' => Yii::$app->params['LookupCategory_YesNo']])->asArray()->all(), 'id','title');
+            $documentStatusList     = ApplicantDocument::getArrayDocumentType();
 
             $oldFile = $model->getAssetFile();
             $oldAvatar = $model->file_name;

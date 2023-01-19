@@ -33,16 +33,17 @@ class Event extends BaseEvent
      */
     public function rules()
     {
-        return array_replace_recursive(parent::rules(),
-	    [
+        
+        return [
             [['date_start', 'date_end', 'view_counter', 'created_at', 'updated_at', 'created_by', 'updated_by', 'is_deleted', 'deleted_at', 'deleted_by', 'verlock'], 'integer'],
             [['location', 'content', 'description'], 'string'],
             [['title'], 'string', 'max' => 200],
             [['is_open_registration', 'is_using_comingsoon', 'is_active'], 'string', 'max' => 4],
             [['days_for_comingsoon'], 'integer', 'max' => 30],
             [['verlock'], 'default', 'value' => '0'],
-            [['verlock'], 'mootensai\components\OptimisticLockValidator']
-        ]);
+            [['verlock'], 'mootensai\components\OptimisticLockValidator']       
+        ];  
+        
     }
     
     public function beforeSave($insert) {
@@ -50,6 +51,11 @@ class Event extends BaseEvent
         if ($this->isNewRecord) {
             $this->view_counter = 0;       
         } 
+        
+        if($this->is_active==self::IS_ACTIVE_ENABLED){
+            //UPDATE OTHER TO DISABLED IF ACTIVE
+            Event::updateAll(['is_active' => self::IS_ACTIVE_DISABLED], 'is_active ='.self::IS_ACTIVE_ENABLED);
+        }
         
         return parent::beforeSave($insert);
     }

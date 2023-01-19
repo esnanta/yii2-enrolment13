@@ -6,12 +6,11 @@ use Yii;
 use backend\models\ApplicantFamily;
 use backend\models\ApplicantFamilySearch;
 use backend\models\Applicant;
-use backend\models\Lookup;
-use backend\models\Religion;
 use backend\models\EducationalStage;
-use backend\models\Occupation;
+use backend\models\Event;
 use backend\models\Income;
-use backend\models\Citizenship;
+use backend\models\Occupation;
+use backend\models\Religion;
 
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
