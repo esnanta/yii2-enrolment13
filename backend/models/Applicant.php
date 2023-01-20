@@ -123,7 +123,7 @@ class Applicant extends BaseApplicant
 
     public function getUser()
     {
-        return $this->hasOne(\backend\models\User::className(), ['email' => 'email']);
+        return $this->hasOne(\backend\models\User::className(), ['id' => 'user_id']);
     }
     
     public function addChildData(){

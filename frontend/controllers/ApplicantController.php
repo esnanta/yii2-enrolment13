@@ -17,7 +17,7 @@ use backend\models\ApplicantFamily;
 use backend\models\ApplicantGrade;
 use backend\models\ApplicantGradeSearch;
 use backend\models\ApplicantDocument;
-use backend\models\ApplicantStanding;
+use backend\models\Event;
 use backend\models\User as User;
 use backend\models\Religion as Religion;
 use backend\models\Income as Income;
@@ -146,7 +146,8 @@ class ApplicantController extends Controller
      */
     public function actionSummary($title=null){
         if(Yii::$app->user->can('view-applicant')){
-            $model              = $this->findModelByUser(Yii::$app->user->identity->id);
+            $model  = $this->findModelByUser(Yii::$app->user->identity->id);
+            $event  = Event::find()->where(['is_active'=>Event::IS_ACTIVE_ENABLED])->one();
             
             if(empty($model)){
                 $applicant = new Applicant;
@@ -171,6 +172,7 @@ class ApplicantController extends Controller
             } else {
                 return $this->render('summary', [
                     'applicant'             => $model,
+                    'event'                 => $event,
                     'applicantAlmamater'    => $applicantAlmamater,
                     'applicantFather'       => $applicantFather,
                     'applicantMother'       => $applicantMother,

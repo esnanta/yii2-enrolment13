@@ -7,7 +7,8 @@ use yii\behaviors\BlameableBehavior;
 use yii\behaviors\TimestampBehavior;
 use yii\db\ActiveRecord;
 
-use \backend\models\base\Event as BaseEvent;
+use backend\models\base\Event as BaseEvent;
+use common\helper\Helper as Helper;
 
 use DOMDocument;
 use DOMXPath;
@@ -56,6 +57,9 @@ class Event extends BaseEvent
             //UPDATE OTHER TO DISABLED IF ACTIVE
             Event::updateAll(['is_active' => self::IS_ACTIVE_DISABLED], 'is_active ='.self::IS_ACTIVE_ENABLED);
         }
+        
+        $this->date_start = Helper::setDateToEarlyAM($this->date_start);
+        $this->date_end = Helper::setDateToLatePM($this->date_end);
         
         return parent::beforeSave($insert);
     }

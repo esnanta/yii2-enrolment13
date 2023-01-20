@@ -41,8 +41,6 @@ return [
     'Feat-Applicant-Grade'      => true,
     'Feat-Applicant-Document'   => true,
     'Feat-Applicant-Print'      => true,
-    'Register_Date_Start'       => '2022-02-08 08:00:00',
-    'Register_Date_Due'         => '2023-09-25 23:59:59',
 
 /*
  * MAILING FEATURE
@@ -93,75 +91,6 @@ return [
     'ContentToken_LogoReport1'        => '016',
     'ContentToken_LogoReport2'        => '017',
     'ContentToken_DescriptionReport'  => '018',
-
-////////////////////////////////////////////////////////////////////////////////
-////////////////////////////////////////////////////////////////////////////////
-////////////////////////////////////////////////////////////////////////////////
-
-//    'Cache_Lookup'                      => 'lkp',
-//    'Cache_Token'                       => 'tkn',
-//    'Cache_Title'                       => 'ttl',
-//    'Cache_Lookup_Label'                => 'lkl',
-//    'Cache_Content'                     => 'ctn',
-//    'Cache_Education'                   => 'edu',
-//    'Cache_Occupation'                  => 'occ',
-//    'Cache_Income'                      => 'inc',
-
-
-
-/*
- * LOOKUP TYPE
- */
-
-//    'LookupCategory_NA'                => 'NA',
-//    'LookupCategory_YesNo'             => 'YesNo',
-//    'LookupCategory_PrivatePublic'     => 'PrivatePublic',
-//    'LookupCategory_DraftPublish'      => 'DraftPublish',
-//    'LookupCategory_Gender'            => 'Gender',
-//    'LookupCategory_CommentCategory'   => 'CommentCategory',
-//    'LookupCategory_BloodType'         => 'BloodType',
-//    'LookupCategory_ChildStatus'       => 'ChildStatus',
-//    'LookupCategory_TuitionPayer'      => 'TuitionPayer',
-//    'LookupCategory_SchoolStatus'      => 'SchoolStatus',
-//    'LookupCategory_FamilyType'        => 'FamilyType',
-
-////////////////////////////////////////////////////////////////////////////////
-
-/*
- * LOOKUP TOKEN
- */
-//    'LookupToken_NA'                  => 'XNA',
-//
-//    'LookupToken_YES'                 => 'YES',
-//    'LookupToken_NO'                  => 'XNO',
-//
-//    'LookupToken_MLE'                 => 'MLE',
-//    'LookupToken_FML'                 => 'FML',
-//
-//    'LookupToken_Draft'               => 'DRF',
-//    'LookupToken_Publish'             => 'PBH',
-//
-//    'LookupToken_Private'             => 'PRI',
-//    'LookupToken_Public'              => 'PBC',
-//
-//    'LookupToken_Approved'            => 'APR',
-//    'LookupToken_Rejected'            => 'REJ',
-//    'LookupToken_Pending'             => 'PEN',
-//
-//    'LookupToken_Blog'                => 'BLG',
-//    'LookupToken_Picture'             => 'PCT',
-//
-//    'LookupToken_FamilyFather'        => 'FFA',
-//    'LookupToken_FamilyMother'        => 'FMO',
-//    'LookupToken_FamilyGuardian'      => 'FGU',
-//
-//    'LookupToken_ChildBiological'     => 'CBL',
-//    'LookupToken_ChildStep'           => 'STE',
-//    'LookupToken_ChildAdoption'       => 'ADP',
-
-////////////////////////////////////////////////////////////////////////////////
-////////////////////////////////////////////////////////////////////////////////
-////////////////////////////////////////////////////////////////////////////////
 
 
 ////////////////////////////////////////////////////////////////////////////////

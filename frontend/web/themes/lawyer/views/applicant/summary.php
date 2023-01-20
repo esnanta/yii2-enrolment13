@@ -15,7 +15,7 @@ $this->title = $applicant->title;
 //$this->params['breadcrumbs'][] = $this->title;
 
 $dateToday          = time();
-$dateDue            = strtotime(Yii::$app->params['Register_Date_Due']);
+$dateDue            = $event->date_end;
 
 $finalStatus        = $applicant->final_status;
 $finalTitle         = ($finalStatus == Applicant::FINAL_STATUS_YES) ? 'Finalisasi pada '.Yii::$app->formatter->format($applicant->date_final, 'datetime') : 'Belum Finalisasi';

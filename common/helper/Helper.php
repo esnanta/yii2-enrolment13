@@ -101,7 +101,23 @@ class Helper {
         return strtotime($newDate.' 12:00:00');  
     }
 
-
+    public static function setDateToEarlyAM($date){
+        $hari       = date('d',$date);
+        $bulan      = date('m',$date);
+        $tahun      = date('Y',$date);      
+        
+        $newDate = $tahun.'-'.$bulan.'-'.$hari; 
+        return strtotime($newDate.' 08:00:00');  
+    }
+    
+    public static function setDateToLatePM($date){
+        $hari       = date('d',$date);
+        $bulan      = date('m',$date);
+        $tahun      = date('Y',$date);      
+        
+        $newDate = $tahun.'-'.$bulan.'-'.$hari; 
+        return strtotime($newDate.' 23:59:59');  
+    }
     public static function getAccessDenied(){
         return 'Access Denied! You do not have permission to access this page.';
     }

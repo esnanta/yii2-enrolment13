@@ -10,6 +10,7 @@
  */
 
 use yii\helpers\Html;
+use backend\models\Event;
 use kartik\widgets\ActiveForm;
 
 /**
@@ -22,11 +23,15 @@ $this->title = Yii::t('user', 'Daftar Akun');
 //$this->params['breadcrumbs'][] = $this->title;
 $model->username = 'dummy';
 
+$event              = Event::find()->where(['is_active'=>Event::IS_ACTIVE_ENABLED])->one();
+
 $dateToday          = time();
-$dateDue            = strtotime(Yii::$app->params['Register_Date_Due']);
-$dateStart          = strtotime(Yii::$app->params['Register_Date_Start']);
-$dateDueFormatted   = Yii::$app->formatter->format($dateDue, 'date');
-$dateStartFormatted = Yii::$app->formatter->format($dateStart, 'date');
+$dateDue            = $event->date_end;
+$dateStart          = $event->date_start;
+$dateDueFormatted   = Yii::$app->formatter->format($dateDue, 'datetime');
+$dateStartFormatted = Yii::$app->formatter->format($dateStart, 'datetime');
+
+
 
 ?>
 
@@ -43,6 +48,7 @@ $dateStartFormatted = Yii::$app->formatter->format($dateStart, 'date');
                         Petunjuk Daftar Akun <br>
                         Penerimaan Siswa Baru
                     </h1>
+                    
                     <p class="g-color-gray-dark-v5 g-font-size-12 text-uppercase">
                         <?= "Sudah punya akun? " . Html::a(Yii::t('user', 'Login'), ['/user/security/login']) ?>
                     </p>
@@ -103,12 +109,15 @@ $dateStartFormatted = Yii::$app->formatter->format($dateStart, 'date');
             
             <div class="col-md-6 col-lg-5 flex-md-unordered align-self-center g-mb-10">
                 <div class="u-shadow-v21 g-bg-white rounded g-pa-50">
-                    <div class="mb-5">
+                    <div class="mb-1">
                         <header class="text-center mb-4">
-                            <span class="u-label g-bg-primary g-rounded-20 g-px-15 g-mr-10 g-mb-15">
+                            <span class="u-label g-bg-primary g-rounded-10 g-px-15 g-mr-10 g-mb-5">
                                 <h2 class="h2 g-color-black g-font-weight-600">
                                     <span style="color:white"><?= Html::encode($this->title) ?></span>
                                 </h2>
+                            </span>
+                            <span class="u-label g-bg-green g-rounded-20 g-px-10 g-mr-10 g-mb-5">
+                                <?= $dateStartFormatted ?> - <?= $dateDueFormatted ?>
                             </span>
                         </header>
                     </div>
@@ -132,7 +141,7 @@ $dateStartFormatted = Yii::$app->formatter->format($dateStart, 'date');
                             <br>
                             
                             <div class="js-countdown u-countdown-v3 g-line-height-1_2 g-font-weight-300 g-color-black text-center text-uppercase" 
-                                 data-end-date="<?=Yii::$app->params['Register_Date_Start']?>" data-month-format="%m" data-days-format="%D" data-hours-format="%H" data-minutes-format="%M" data-seconds-format="%S">
+                                 data-end-date="<?=$dateStartFormatted?>" data-month-format="%m" data-days-format="%D" data-hours-format="%H" data-minutes-format="%M" data-seconds-format="%S">
                                 
                                     <div class="d-inline-block g-mx-20 g-mb-20">
                                         <div class="js-cd-days g-font-size-16 mb-0">12</div>
@@ -164,6 +173,38 @@ $dateStartFormatted = Yii::$app->formatter->format($dateStart, 'date');
                         </div>
                     <?php } else { ?>
 
+                        <div class="mb-2">
+                            <div class="js-countdown u-countdown-v3 g-line-height-1_2 g-font-weight-300 g-color-black text-center text-uppercase" 
+                                data-end-date="<?=$dateDueFormatted?>" data-month-format="%m" data-days-format="%D" data-hours-format="%H" data-minutes-format="%M" data-seconds-format="%S">
+
+                                <div class="d-inline-block g-mx-5 g-mb-5">
+                                    <div class="js-cd-days g-font-size-12 mb-0">12</div>
+                                    <span class="g-font-size-12">Days</span>
+                                </div>
+
+                                <div class="hidden-down d-inline-block align-top g-font-size-12">:</div>
+
+                                <div class="d-inline-block g-mx-5 g-mb-5">
+                                    <div class="js-cd-hours g-font-size-12 mb-0">01</div>
+                                    <span class="g-font-size-12">Hours</span>
+                                </div>
+
+                                <div class="hidden-down d-inline-block align-top g-font-size-12">:</div>
+
+                                <div class="d-inline-block g-mx-5 g-mb-5">
+                                    <div class="js-cd-minutes g-font-size-12 mb-0">52</div>
+                                    <span class="g-font-size-12">Minutes</span>
+                                </div>
+
+                                <div class="hidden-down d-inline-block align-top g-font-size-12">:</div>
+
+                                <div class="d-inline-block g-mx-5 g-mb-5">
+                                    <div class="js-cd-seconds g-font-size-12 mb-0">52</div>
+                                    <span class="g-font-size-12">Seconds</span>
+                                </div>
+                            </div>
+                        </div>
+                        
                         <?php
                         $form = ActiveForm::begin([
                                     'id' => 'registration-form',

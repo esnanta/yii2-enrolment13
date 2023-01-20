@@ -2,6 +2,7 @@
 use yii\helpers\Html;
 
 use backend\models\Blog;
+use backend\models\Event;
 use backend\models\Office;
 use backend\models\ThemeDetail;
 
@@ -23,6 +24,8 @@ $keyword                = ThemeDetail::getByToken(Yii::$app->params['ContentToke
 
 $mainImage              = ThemeDetail::findOne(['token'=>'201']);
 $mainImageUrl           = str_replace('frontend', 'backend', $mainImage->getImageUrl());
+
+$event                  = Event::find()->where(['is_active'=>Event::IS_ACTIVE_ENABLED])->one();
 
 $promoText1             = ThemeDetail::findOne(['token'=>'202']);
 $promoText2             = ThemeDetail::findOne(['token'=>'203']);
@@ -137,7 +140,10 @@ $updatedTimeMeta        = $aboutText2->updated_at;
                      data-splitout="none"
                      data-responsive_offset="on">
                     
-                    <span class="g-bg-black-opacity-0_6 g-px-5"><?=$promoText1->content;?></span>
+                    <span class="g-bg-black-opacity-0_6 g-px-5"><?=$event->title;?></span><br>
+                    <span class="g-bg-black-opacity-0_6 g-px-5" style="font-size:40px">
+                        <?=$event->description;?>
+                    </span>
                     
                 </div>
 
@@ -193,6 +199,9 @@ $updatedTimeMeta        = $aboutText2->updated_at;
                     <?php
                         if(Yii::$app->user->getIsGuest()){
                             echo Html::a('Daftar Akun', Yii::$app->getUrlManager()->createUrl(['user/register']),['style'=>'color:white']);
+                        }
+                        elseif(Yii::$app->user->identity->getIsAdmin()){
+                            echo Html::a('Dashboard '.Yii::$app->user->identity->username, Yii::$app->getUrlManager()->createUrl(['/backend/web/site/index']),['style'=>'color:white']);
                         }
                         else{
                             echo Html::a('Welcome '.Yii::$app->user->identity->username, Yii::$app->getUrlManager()->createUrl(['applicant/summary', 'title'=>Yii::$app->user->identity->username]),['style'=>'color:white']);

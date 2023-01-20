@@ -18,6 +18,7 @@ ALTER TABLE tx_applicant AUTO_INCREMENT = 0;
 Delete from tx_user where id <> 1;
 ALTER TABLE tx_user AUTO_INCREMENT = 2;
 
+Delete from tx_auth_assignment where item_name <> 'admin';
 
 INSERT INTO `tx_applicant` (`id`, `user_id`, `record_number`, `identity_number`, `birth_certificate_number`, `title`, `nick_name`, `gender_status`, `birth_place`, `date_birth`, `religion_id`, `citizenship_status`, `address_street`, `address_village`, `address_sub_district`, `address_city`, `address_province`, `phone_number`, `email`, `hobby`, `blood_type`, `height`, `weight`, `number_of_sibling`, `number_of_dependent`, `number_of_step_sibling`, `birth_order`, `child_status`, `native_language`, `illness`, `disability`, `file_name`, `final_status`, `date_final`, `approval_status`, `date_approval`, `approved_by`, `description`, `created_at`, `updated_at`, `created_by`, `updated_by`, `verlock`) VALUES
 (27, 33, 'MBA2100001', '1116026912060004', '74/CSL/UM/ATIM/2007', 'Kaisah Nadirah', 'Dira', 2, 'Matang Tepah', 1167368400, 1, 1, 'Medan Banda Aceh', 'Masjid Desa Sapta Marga', 'Manyak Payed', 'Aceh Tamiang', 'Aceh', '08116818275', 'kaisahnadirah@gmail.com', 'Membaca', 4, 157, 61, 2, 3, 0, 1, 1, 'Indonesia', '-', '-', 'B4ke3SLV26EoK6pgF_8vZZ-I0Oboxq2o.jpg', 2, 1615212133, 1, NULL, NULL, 'Ingin mencaai cita2 melalui sekolah unggulan yang sudah terpercaya dan terkenal', 1615163357, 1615212133, NULL, 33, 3),
