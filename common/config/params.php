@@ -1,5 +1,6 @@
 <?php
 return [
+    
     'adminEmail' => 'admin@example.com',
     'supportEmail' => 'support@example.com',
     'senderEmail' => 'noreply@example.com',
@@ -12,8 +13,8 @@ return [
  */
 
     'Copyright'             => 'Copyright By Nanta Es',
-    'App Version'           => '3.0.0',
-    'Website'               => 'http://www.escyber.com/',
+    'App Version'           => '3.1.0',
+    'Website'               => 'http://esnanta.my.id',
 
     'Theme_Global'          => 'Global',
     'Theme_Active'          => 'home8',

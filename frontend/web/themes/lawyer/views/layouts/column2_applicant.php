@@ -10,6 +10,7 @@ $this->beginContent('@app/views/layouts/main.php');
 
 use yii\helpers\Html;
 use backend\models\Applicant;
+use backend\models\ApplicantAlmamater;
 use backend\models\ApplicantFamily;
 use backend\models\Semester;
 use backend\models\Document;
@@ -89,8 +90,46 @@ $buttonLabel    = ($finalStatus == Applicant::FINAL_STATUS_YES) ? 'green' :'yell
                      
                     <!-- Almamater -->
                     <?php if(Yii::$app->params['Feat-Applicant-Almamater']){?>
-                        <?= Html::a('<i class="fa fa-cubes"></i> Asal Sekolah', ['applicant/almamater','title'=>$applicant->title],
-                                ['class'=>'list-group-item list-group-item-action justify-content-between '.$activeAlmamater]);?>
+                    
+                        <?php
+                        
+                            
+                            $educationalStageSD    = ApplicantAlmamater::SD_SEDERAJAT;
+                            $educationalStageSMP   = ApplicantAlmamater::SMP_SEDERAJAT;
+
+                            $activeSD   = (stripos($url, 'applicant/almamater?edu='. $educationalStageSD)) ? 'active':'';
+                            $activeSMP  = (stripos($url, 'applicant/almamater?edu='. $educationalStageSMP)) ? 'active':'';
+                            
+                            $isAlmamaterActive = '';
+                            $collapseInAlmamater = '';
+                            if (stripos($url, 'applicant/almamater?edu='. $educationalStageSD) !== false ||
+                                    stripos($url, 'applicant/almamater?edu='. $educationalStageSMP) !== false) {
+                                    $isAlmamaterActive='active';
+                                    $collapseInAlmamater='show';
+                            }                              
+                        ?>   
+
+                        <div id="accordion">
+                            <?= Html::a('<i class="fa fa-cubes"></i> Data Sekolah', [''],
+                                        [
+                                            'class'=>'list-group-item list-group-item-action justify-content-between', 
+                                            'data-toggle'=>'collapse',
+                                            'data-target'=>'#collapseAlmamater'
+                                        ]);
+                            ?>
+                            
+                            <div id="collapseAlmamater" class="collapse <?=$collapseInAlmamater;?>" aria-labelledby="headingOne" data-parent="#accordion">
+                                <?= Html::a('<i class="fa fa-angle-right "></i> SD Sederajat', 
+                                        ['applicant/almamater','edu' => $educationalStageSD,'title'=>$applicant->title],
+                                        ['class'=>'list-group-item list-group-item-action justify-content-between '.$activeSD,
+                                            'style'=>'padding-left:40px']);?>
+                                <?= Html::a('<i class="fa fa-angle-right "></i> SMP Sederajat', 
+                                        ['applicant/almamater','edu' => $educationalStageSMP,'title'=>$applicant->title],
+                                        ['class'=>'list-group-item list-group-item-action justify-content-between '.$activeSMP,
+                                            'style'=>'padding-left:40px']);?>
+                            </div> 
+                        </div>
+                    
                     <?php } ?>  
                     <!-- End Almamater --> 
 

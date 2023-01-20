@@ -260,25 +260,31 @@ class ApplicantController extends Controller
      * @param integer $id
      * @return mixed
      */
-    public function actionAlmamater($title=null)
+    public function actionAlmamater($edu,$title=null)
     {
         if(Yii::$app->user->can('update-applicant')){
-            $applicant      = $this->findModelByUser(Yii::$app->user->identity->id);
-            $model          = ApplicantAlmamater::find()->where(['applicant_id'=>$applicant->id])->one();
             
+            $applicant  = $this->findModelByUser(Yii::$app->user->identity->id);
+            $model      = ApplicantAlmamater::find()->where([
+                            'applicant_id'=>$applicant->id,
+                            'educational_stage_id'=>$edu])->one();
+
             if(empty($model)){
                 
                 $applicantAlmamater = new ApplicantAlmamater;
                 $applicantAlmamater->applicant_id = $applicant->id;
+                $applicantAlmamater->educational_stage_id = $edu;
                 $applicantAlmamater->save();                
 
-                $model = ApplicantAlmamater::find()->where(['applicant_id'=>$applicant->id])->one();
+                $model = ApplicantAlmamater::find()->where([
+                'applicant_id'=>$applicant->id,
+                'educational_stage_id'=>$edu])->one();
             } 
             
             $editMode           = ($applicant->final_status == Applicant::FINAL_STATUS_YES) ? false : true;
             
             $applicantList          = ArrayHelper::map(Applicant::find()->asArray()->where(['user_id'=>$applicant->user_id])->all(), 'id', 'title');
-            $educationalStageList   = ArrayHelper::map(EducationalStage::find()->where(['id'=>4])->asArray()->all(), 'id','title');
+            $educationalStageList   = ArrayHelper::map(EducationalStage::find()->where(['id'=>$edu])->asArray()->all(), 'id','title');
             $residenceList          = ArrayHelper::map(Residence::find()->asArray()->all(), 'id','title');
             $transportationList     = ArrayHelper::map(Transportation::find()->asArray()->all(), 'id','title');
             $schoolStatusList       = ApplicantAlmamater::getArraySchoolStatus();
@@ -288,7 +294,7 @@ class ApplicantController extends Controller
             
 
             if ($model->load(Yii::$app->request->post()) && $model->save()) {
-                return $this->redirect(['applicant/almamater', 'title'=>$model->title]);
+                return $this->redirect(['applicant/almamater', 'edu'=>$edu, 'title'=>$model->title]);
             } else {
                 return $this->render('almamater', [
                     'model'                 => $model,
