@@ -22,7 +22,7 @@ $finalStatus        = $applicant->final_status;
 $buttonText         = ($finalStatus == Applicant::FINAL_STATUS_YES) ? 'Finalisasi pada '.Yii::$app->formatter->format($applicant->date_final, 'datetime') : 'Finalisasi';
 $buttonIcon         = ($finalStatus == Applicant::FINAL_STATUS_YES) ? '<i class="fa fa-check"></i>' :'<i class="fa fa-exclamation-circle"></i>';
 $buttonLabel        = ($finalStatus == Applicant::FINAL_STATUS_YES) ? 'primary' :'danger';
-
+$finalTitle         = ($finalStatus == Applicant::FINAL_STATUS_YES) ? 'Finalisasi pada '.Yii::$app->formatter->format($applicant->date_final, 'datetime') : 'Belum Finalisasi';
 
 
 ?>
@@ -427,16 +427,17 @@ $buttonLabel        = ($finalStatus == Applicant::FINAL_STATUS_YES) ? 'primary' 
                     $percentValue = $percentValueApplicant + $percentValueAlmamaterSD + 
                             $percentValueAlmamaterSMP + $percentValueFather + 
                             $percentValueMother + $percentValueGuardian + $percentValueGrade;
-                    $allData = 700;
+                    
+                    $allData    = 700;
+                    $minimum    = 90;
+                    $allPercent = ceil(($percentValue/$allData)*100);
 
-                    echo $allPercent = ceil(($percentValue/$allData)*100);
-                    
-                    $finalTitle         = ($finalStatus == Applicant::FINAL_STATUS_YES) ? 'Finalisasi pada '.Yii::$app->formatter->format($applicant->date_final, 'datetime') : 'Belum Finalisasi';
-                    
+                    $isFinalDisabled = ($allPercent > $minimum) ? '':'disabled';
+
                     $finalDisplayStatus = ($finalStatus == Applicant::FINAL_STATUS_YES) ? 
                                                     '<button type="button" class="btn btn-md btn-'.$buttonLabel.'" disabled>'.$buttonIcon.' '.$buttonText.'</button>'
                                                     : 
-                                                    Html::a($buttonIcon.' '.$buttonText, ['final','title'=>$applicant->title], ['data-method' => 'POST', 'data-confirm'=>'Data setelah finalisasi tidak bisa diedit. Lanjutkan?','class' => 'btn btn-'.$buttonLabel]) ;
+                                                    Html::a($buttonIcon.' '.$buttonText, ['final','title'=>$applicant->title], ['data-method' => 'POST', 'data-confirm'=>'Data setelah finalisasi tidak bisa diedit. Lanjutkan?','class' => 'btn btn-'.$buttonLabel.' '.$isFinalDisabled]) ;
 
                     $printBerkasDisplay = ($finalStatus == Applicant::FINAL_STATUS_YES) ? 
                                                     Html::a('<i class="fa fa-print"></i> Print Berkas', ['print-document','title'=>$applicant->title], ['class' => 'btn btn-success', 'target' => '_blank']) 
@@ -451,7 +452,7 @@ $buttonLabel        = ($finalStatus == Applicant::FINAL_STATUS_YES) ? 'primary' 
                 ?>
                 
                 <div class="g-mb-20" style="padding-right:10px; padding-left: 10px">
-                    <h4>Status Data 
+                    <h4>Status Data <?= $allPercent.'%';?> / Min <?=$minimum.'%';?>
                         <span class="pull pull-right">
                             <?php if ($dateToday > $dateDue) { ?>
                                 Pendaftaran ditutup. <?= $finalTitle.' '.$printBerkasDisplay.' '.$printKartuDisplay; ?>
@@ -460,6 +461,7 @@ $buttonLabel        = ($finalStatus == Applicant::FINAL_STATUS_YES) ? 'primary' 
                             <?php } ?>
                         </span>
                     </h4>
+                    
                 </div>
             </div>
             <!-- End Panel Body -->
