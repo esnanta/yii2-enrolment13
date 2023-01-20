@@ -58,7 +58,7 @@ class ApplicantDocument extends BaseApplicantDocument
         ];
     }    
     
-    public static function getOneModule($_module = null)
+    public static function getOneDocumentType($_module = null)
     {
         if($_module)
         {
@@ -165,7 +165,7 @@ class ApplicantDocument extends BaseApplicantDocument
         if (file_exists($directory.'/'.$file_name)) {
             $file_parts = pathinfo($directory.'/'.$file_name);
             if($file_parts['extension']=='pdf'){
-                return Yii::$app->urlManager->baseUrl . '/images/pdf.png';
+                Yii::$app->urlManager->baseUrl . self::$path.'/'.$file_name;
             }
             
             return Yii::$app->urlManager->baseUrl . self::$path.'/'.$file_name;

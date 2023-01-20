@@ -53,6 +53,7 @@ class ApplicantController extends Controller
                 'class' => VerbFilter::className(),
                 'actions' => [
                     'delete' => ['post'],
+                    'delete-document' => ['post'],
                     'final' => ['post'],
                 ],
             ],
@@ -549,45 +550,18 @@ class ApplicantController extends Controller
     {
         if(Yii::$app->user->can('update-applicant')){
             
-            $applicant              = $this->findModelByUser(Yii::$app->user->identity->id);
-            $model                  = ApplicantDocument::find()->where(['document_id'=>$id, 'applicant_id'=>$applicant->id])->one();
+            $applicant              = $this->findModelByUser(Yii::$app->user->identity->id);           
             $documentList           = ArrayHelper::map(Document::find()->asArray()->all(), 'id','title');
-            $documentStatusList     = ApplicantDocument::getArrayModule();
+            $documentStatusList     = ApplicantDocument::getArrayDocumentType();
             $editMode               = ($applicant->final_status == Applicant::FINAL_STATUS_YES) ? false : true;  
             
-            $checkApplicantDocument = ApplicantDocument::find()
-                ->where(['applicant_id'=>$applicant->id])->all();
-
-            if(empty($checkApplicantDocument)){
-                $transaction = Yii::$app->db->beginTransaction();
-                try {
-                    $documents = Document::find()->orderBy(['sequence'=>SORT_ASC])->all();
-                    foreach ($documents as $documentModel) {
-                        $newDocument                   = new ApplicantDocument();
-                        $newDocument->applicant_id     = $applicant->id;
-                        $newDocument->document_id      = $documentModel->id;
-                        $newDocument->title            = $documentModel->title;
-                        $newDocument->quantity         = $documentModel->quantity;
-                        $newDocument->description      = $documentModel->description;
-                        $newDocument->save();
-                    }
-                    $transaction->commit();
-                } 
-                catch (\Exception $e) {
-                    $transaction->rollBack();
-                    throw $e;
-                }
-                catch (\Throwable $e) {
-                    $transaction->rollBack();
-                    throw $e;
-                }             
-                    
-                //PANGGIL LAGI SUPAYA DATA BISA TAMPIL
-                //SETELAH DISIMPAN
-                $model      = ApplicantDocument::find()->where(['document_id'=>$id, 'applicant_id'=>$applicant->id])->one();
+            $model                  = ApplicantDocument::find()->where(['document_id'=>$id, 'applicant_id'=>$applicant->id])->one();
+            if(empty($model)){
+                $model = new ApplicantDocument;
+                $model->applicant_id     = $applicant->id;
+                $model->document_id      = $id;
             }
 
-            
             if ($model->load(Yii::$app->request->post())) {
                 // process uploaded image file instance
                 $oldFile    = $model->getAssetFile(); //HARUS SEBELUM UPLOAD ASSET
@@ -614,8 +588,6 @@ class ApplicantController extends Controller
                     'editMode'=>$editMode,
                 ]);
             }
-            
-
         }
         else{
             Yii::$app->getSession()->setFlash('error', ['message' => Yii::t('app', Helper::getAccessDenied())]);
@@ -633,6 +605,16 @@ class ApplicantController extends Controller
             throw new NotFoundHttpException("can't find {$model->title} file");
         }
     }   
+    
+    public function actionDeleteDocument($id)
+    {
+        $model  = ApplicantDocument::find()->where(['id'=>$id])->one();
+        $model->deleteAsset();
+        $model->save();
+        Yii::$app->getSession()->setFlash('error', ['message' => Yii::t('app', 'File berhasil dihapus.')]);
+        return $this->redirect(['applicant/document', 'id' => $model->document_id, 'title'=>$model->title]);
+       
+    }
     
     /**
      * Deletes an existing Applicant model.
