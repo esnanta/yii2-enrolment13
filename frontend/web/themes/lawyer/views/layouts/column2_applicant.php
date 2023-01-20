@@ -10,7 +10,7 @@ $this->beginContent('@app/views/layouts/main.php');
 
 use yii\helpers\Html;
 use backend\models\Applicant;
-use backend\models\ApplicantAlmamater;
+use backend\models\EducationalStage;
 use backend\models\ApplicantFamily;
 use backend\models\Semester;
 use backend\models\Document;
@@ -94,8 +94,8 @@ $buttonLabel    = ($finalStatus == Applicant::FINAL_STATUS_YES) ? 'green' :'yell
                         <?php
                         
                             
-                            $educationalStageSD    = ApplicantAlmamater::SD_SEDERAJAT;
-                            $educationalStageSMP   = ApplicantAlmamater::SMP_SEDERAJAT;
+                            $educationalStageSD    = EducationalStage::SD_SEDERAJAT;
+                            $educationalStageSMP   = EducationalStage::SMP_SEDERAJAT;
 
                             $activeSD   = (stripos($url, 'applicant/almamater?edu='. $educationalStageSD)) ? 'active':'';
                             $activeSMP  = (stripos($url, 'applicant/almamater?edu='. $educationalStageSMP)) ? 'active':'';

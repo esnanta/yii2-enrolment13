@@ -26,9 +26,6 @@ class ApplicantAlmamater extends BaseApplicantAlmamater
     const TUITION_PAYER_GUARDIAN            = 4; 
     const TUITION_PAYER_SELF                = 5;     
      
-    //SESUAIKAN DENGAN DATABASE
-    const SD_SEDERAJAT                      = 3;   
-    const SMP_SEDERAJAT                     = 4;   
     /**
      * @inheritdoc
      */

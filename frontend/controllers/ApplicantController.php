@@ -158,7 +158,8 @@ class ApplicantController extends Controller
             }
 
             $applicant              = $this->findModelByUser(Yii::$app->user->identity->id);
-            $applicantAlmamater     = ApplicantAlmamater::find()->where(['applicant_id'=>$applicant->id])->one();
+            $applicantAlmamaterSD   = ApplicantAlmamater::find()->where(['applicant_id'=>$applicant->id,'educational_stage_id'=> EducationalStage::SD_SEDERAJAT])->one();
+            $applicantAlmamaterSMP  = ApplicantAlmamater::find()->where(['applicant_id'=>$applicant->id,'educational_stage_id'=> EducationalStage::SMP_SEDERAJAT])->one();
             $applicantFather        = ApplicantFamily::find()->where(['applicant_id'=>$applicant->id,'family_type'=>ApplicantFamily::FAMILY_TYPE_FATHER])->one();
             $applicantMother        = ApplicantFamily::find()->where(['applicant_id'=>$applicant->id,'family_type'=>ApplicantFamily::FAMILY_TYPE_MOTHER])->one();
             $applicantGuardian      = ApplicantFamily::find()->where(['applicant_id'=>$applicant->id,'family_type'=>ApplicantFamily::FAMILY_TYPE_GUARDIAN])->one();
@@ -172,15 +173,16 @@ class ApplicantController extends Controller
                 return $this->redirect(['summary', 'title'=>$model->title]);
             } else {
                 return $this->render('summary', [
-                    'applicant'             => $model,
-                    'event'                 => $event,
-                    'applicantAlmamater'    => $applicantAlmamater,
-                    'applicantFather'       => $applicantFather,
-                    'applicantMother'       => $applicantMother,
-                    'applicantGuardian'     => $applicantGuardian,
-                    'semesters'             => $semesters,
-                    'courses'               => $courses,
-                    'documents'             => $documents,
+                    'applicant'                 => $model,
+                    'event'                     => $event,
+                    'applicantAlmamaterSD'      => $applicantAlmamaterSD,
+                    'applicantAlmamaterSMP'    => $applicantAlmamaterSMP,
+                    'applicantFather'           => $applicantFather,
+                    'applicantMother'           => $applicantMother,
+                    'applicantGuardian'         => $applicantGuardian,
+                    'semesters'                 => $semesters,
+                    'courses'                   => $courses,
+                    'documents'                 => $documents,
                 ]);
             }
         }

@@ -14,6 +14,11 @@ use \backend\models\base\EducationalStage as BaseEducationalStage;
  */
 class EducationalStage extends BaseEducationalStage
 {
+    
+    //SESUAIKAN DENGAN DATABASE
+    const SD_SEDERAJAT                      = 3;   
+    const SMP_SEDERAJAT                     = 4;   
+    
     /**
      * @inheritdoc
      */
