@@ -15,7 +15,7 @@ use yii\filters\VerbFilter;
 class ArchiveController extends Controller
 {
     
-    public $layout = "/column2_archive"; 
+    public $layout = "/column2_blog"; 
     
     public function behaviors()
     {

@@ -176,6 +176,7 @@ return [
     'Attribute_Disability'              => 'Disabilitas/Difabel',
     'Attribute_Device'                  => 'Device',
     'Attribute_Distance'                => 'Jarak (Km)',
+    'Attribute_DownloadCounter'         => 'Counter',
 
     'Attribute_Email'                   => 'Email',
     'Attribute_Employment'              => 'Jabatan',
@@ -202,6 +203,7 @@ return [
     'Attribute_Income'                  => 'Penghasilan',
     'Attribute_Illness'                 => 'Riwayat Sakit/Cidera',
     'Attribute_Initial'                 => 'Inisial',
+    'Attribute_IsVisible'               => 'Is Visible',
 
     'Attribute_Label'                   => 'Label',
     'Attribute_Location'                => 'Lokasi',

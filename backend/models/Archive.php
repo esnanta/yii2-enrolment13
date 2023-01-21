@@ -160,9 +160,22 @@ class Archive extends BaseArchive
      */
     public function getAssetUrl()
     {
-        // return a default asset placeholder if your source avatar is not found
-        $file_name = isset($this->file_name) ? $this->file_name : 'default_user.jpg';
-        return Yii::$app->urlManager->baseUrl .self::$path.'/'. $file_name;
+        // return a default image placeholder if your source avatar is not found
+        $defaultImage = '/images/no-picture-available-icon-1.jpg';
+        $file_name = (!empty($this->file_name)) ? $this->file_name : $defaultImage;
+        $directory = str_replace('frontend', 'backend', Yii::getAlias('@webroot')) . self::$path;
+
+        if (file_exists($directory.'/'.$file_name)) {
+            $file_parts = pathinfo($directory.'/'.$file_name);
+            if($file_parts['extension']=='pdf'){
+                Yii::$app->urlManager->baseUrl . self::$path.'/'.$file_name;
+            }
+            
+            return Yii::$app->urlManager->baseUrl . self::$path.'/'.$file_name;
+        }
+        else{
+            return Yii::$app->urlManager->baseUrl . $defaultImage;
+        }
     }
 
     /**
@@ -188,10 +201,15 @@ class Archive extends BaseArchive
 
         // generate a unique file name
         //$ext = end((explode(".", $asset->name)));
-        $tmp = explode('.', $asset->name);
-        $ext = end($tmp);
-        $this->file_name = Yii::$app->security->generateRandomString().".{$ext}";
-
+        $replaceSpace       = str_replace(' ','_', $this->title);
+        $replaceSlash       = str_replace('/','_', $replaceSpace);
+        $replaceComma       = str_replace(',','_', $replaceSlash);
+        $replaceDot         = str_replace('.','_', $replaceComma);
+        $title              = $replaceDot;
+        $tmp                = explode('.', $asset->name);
+        $ext                = end($tmp);          
+        $this->file_name    = $title.'_'.uniqid().".{$ext}";
+        
         // the uploaded asset instance
         return $asset;
     }

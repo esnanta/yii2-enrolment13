@@ -306,7 +306,7 @@ $updatedTimeMeta        = $aboutText2->updated_at;
                         <!-- Figure -->
                         <figure class="g-color-gray-dark-v2">
                             <!-- Figure Image -->
-                            <?=Html::img($teamProfile1->getImageUrl(), ['class'=>'w-100 g-mb-35'],['alt' => 'alt image']);?>
+                            <?=Html::img($teamProfile1->getImageUrl(), ['class'=>'w-100 g-mb-35', 'style'=>'height:350px'],['alt' => 'alt image']);?>
                             <!-- End Figure Image -->
 
                             <!-- Figure Info -->
@@ -336,7 +336,7 @@ $updatedTimeMeta        = $aboutText2->updated_at;
                         <!-- Figure -->
                         <figure class="g-color-gray-dark-v2">
                             <!-- Figure Image -->
-                            <?=Html::img($teamProfile2->getImageUrl(), ['class'=>'w-100 g-mb-35'],['alt' => 'alt image']);?>
+                            <?=Html::img($teamProfile2->getImageUrl(), ['class'=>'w-100 g-mb-35', 'style'=>'height:350px'],['alt' => 'alt image']);?>
                             <!-- End Figure Image -->
 
                             <!-- Figure Info -->
@@ -363,7 +363,7 @@ $updatedTimeMeta        = $aboutText2->updated_at;
                         <!-- Figure -->
                         <figure class="g-color-gray-dark-v2">
                             <!-- Figure Image -->
-                            <?=Html::img($teamProfile3->getImageUrl(), ['class'=>'w-100 g-mb-35'],['alt' => 'alt image']);?>
+                            <?=Html::img($teamProfile3->getImageUrl(), ['class'=>'w-100 g-mb-35', 'style'=>'height:350px'],['alt' => 'alt image']);?>
                             <!-- End Figure Image -->
 
                             <!-- Figure Info -->

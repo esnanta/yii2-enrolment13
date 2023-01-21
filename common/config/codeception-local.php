@@ -9,7 +9,7 @@ return yii\helpers\ArrayHelper::merge(
         'components' => [
             'request' => [
                 // !!! insert a secret key in the following (if it is empty) - this is required by cookie validation
-                'cookieValidationKey' => 'pxTN12pcTGIE9c1yJnFZtkkptlj3LiSZ',
+                'cookieValidationKey' => '4UyCu6CgP6A5xl-n7DSmP2Ear-cwFBXa',
             ],
         ],
     ]

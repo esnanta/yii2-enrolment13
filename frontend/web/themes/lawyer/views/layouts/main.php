@@ -127,12 +127,12 @@ LawyerAsset::register($this);
                                         echo str_replace('user/', '', $blog);
                                     ?>
                                 </li>
-<!--                                <li class="nav-item g-mx-15--lg g-mb-7 g-mb-0--lg">
-                                    <a href="#team" class="nav-link p-0">Team</a>
+                                <li class="nav-item g-mr-15--lg g-mb-7 g-mb-0--lg">
+                                    <?php
+                                        $archive = Html::a('Arsip'.$days, ['archive/index'], ['class' => 'nav-link p-0']);
+                                        echo str_replace('user/', '', $archive);
+                                    ?>
                                 </li>
-                                <li class="nav-item g-ml-15--lg">
-                                    <a href="#about" class="nav-link p-0">About</a>
-                                </li>-->
 
                                 <?php
                                     if(Yii::$app->user->getIsGuest()){

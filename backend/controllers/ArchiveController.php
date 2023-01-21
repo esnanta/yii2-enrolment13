@@ -31,6 +31,7 @@ class ArchiveController extends Controller
                 'class' => VerbFilter::className(),
                 'actions' => [
                     'delete' => ['post'],
+                    'delete-file' => ['post'],
                 ],
             ],
         ];
@@ -78,7 +79,7 @@ class ArchiveController extends Controller
      * @param integer $id
      * @return mixed
      */
-    public function actionView($id)
+    public function actionView($id,$title=null)
     {
         if(Yii::$app->user->can('view-archive')){
             $model                  = $this->findModel($id);
@@ -260,6 +261,16 @@ class ArchiveController extends Controller
 
     }
 
+    
+    public function actionDeleteFile($id)
+    {
+        $model  = Archive::find()->where(['id'=>$id])->one();
+        $model->deleteAsset();
+        $model->save();
+        Yii::$app->getSession()->setFlash('error', ['message' => Yii::t('app', 'File berhasil dihapus.')]);
+        return $this->redirect(['archive/view', 'id' => $model->id, 'title'=>$model->title]);
+    }
+    
     /**
      * Finds the Archive model based on its primary key value.
      * If the model is not found, a 404 HTTP exception will be thrown.

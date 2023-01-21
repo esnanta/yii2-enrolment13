@@ -614,7 +614,6 @@ class ApplicantController extends Controller
         $model->save();
         Yii::$app->getSession()->setFlash('error', ['message' => Yii::t('app', 'File berhasil dihapus.')]);
         return $this->redirect(['applicant/document', 'id' => $model->document_id, 'title'=>$model->title]);
-       
     }
     
     /**

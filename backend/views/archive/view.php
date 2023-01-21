@@ -15,6 +15,10 @@ $this->params['breadcrumbs'][] = ['label' => 'Archives', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
 
 $create = Html::a('<i class="glyphicon glyphicon-plus"></i>', ['create'], ['class' => 'pull-right detail-button','style'=>'padding:0 5px']);
+
+$deleteAsset = Html::a('<i class="fa fa-trash"></i> Delete File', ['archive/delete-file','id' => $model->id],
+                    ['class' => 'pull-right', 'data-confirm' => "Delete Asset?", 
+                    'data-method' => 'POST', 'title' => 'Delete Asset?']);
 ?>
 
 <div class="archive-view">
@@ -36,29 +40,29 @@ $create = Html::a('<i class="glyphicon glyphicon-plus"></i>', ['create'], ['clas
                                 ['title'=>'Download']);
                     ?>
 
-                    <?php 
+                    <?php
+                        if(!empty($model->file_name)){
+                            echo $deleteAsset;
 
-                        $assetUrl   = $model->getAssetUrl(); 
-                        $tmp        = explode('.', $model->asset);
-                        $ext        = end($tmp);
+                            $assetUrl   = $model->getAssetUrl();
+                            $tmp        = explode('.', $model->asset);
+                            $ext        = end($tmp);
 
-                        if($ext=='jpg'||$ext=='jpeg'||$ext=='png'||$ext=='gif'){
-                            echo Html::img(str_replace('frontend', 'backend', $assetUrl), ['class' => 'img-responsive']);
+                            if($ext=='jpg'||$ext=='jpeg'||$ext=='png'||$ext=='gif'){
+                                echo Html::img(str_replace('frontend', 'backend', $assetUrl), ['class' => 'img-fluid']);
                     ?>
 
-                    <?php 
-
-                        } else {
-                            echo \lesha724\documentviewer\GoogleDocumentViewer::widget([
-                                'url'=> Yii::$app->getRequest()->serverName.$assetUrl,//url на ваш документ 
-                                //'url'=> 'www.hubunganinternasional.id/main/admin/uploads/archive/sA9CMQGWN_JbpSHqt2lsIrMLkc9Cxfl6.docx',//url на ваш документ 
-                                'width'=>'100%',
-                                'height'=>'300px',
-                                //https://geektimes.ru/post/111647/
-                                'embedded'=>true,
-                                'a'=>\lesha724\documentviewer\GoogleDocumentViewer::A_BI //A_V = 'v', A_GT= 'gt', A_BI = 'bi'
-                            ]);
-                        }  
+                    <?php
+                            } else {
+                                echo \lesha724\documentviewer\ViewerJsDocumentViewer::widget([
+                                    'url'=> $assetUrl,//url на ваш документ
+                                    //'url'=> 'www.hubunganinternasional.id/main/admin/uploads/archive/sA9CMQGWN_JbpSHqt2lsIrMLkc9Cxfl6.docx',//url на ваш документ
+                                    'width'=>'100%',
+                                    'height'=>'300px',
+                                    //https://geektimes.ru/post/111647/
+                                ]);
+                            }
+                        }
                     ?>
                 </div>
             </div>

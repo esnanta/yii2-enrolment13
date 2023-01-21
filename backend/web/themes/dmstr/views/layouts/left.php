@@ -72,16 +72,6 @@
                             ]
                         ],   
                         [
-                            'label' => 'Office',
-                            'icon' => 'university',
-                            'url' => ['#'],
-                            'items' => [
-                                ['label' => 'Profile', 'icon' => 'angle-right', 'url' => ['/office/index'],],
-                                ['label' => 'Jabatan', 'icon' => 'angle-right', 'url' => ['/employment/index'],],
-                                ['label' => 'Staff', 'icon' => 'angle-right', 'url' => ['/staff/index'],],
-                            ]
-                        ],
-                        [
                             'label' => 'Mailing',
                             'icon' => 'envelope',
                             'url' => ['#'],
@@ -210,7 +200,16 @@
                                 ['label' => 'Subscriber', 'visible' => Yii::$app->params['Feat-Subscriber'], 'icon' => 'angle-right', 'url' => ['/subscriber/index'],],
                             ]
                         ],
-
+                        [
+                            'label' => 'Office',
+                            'icon' => 'university',
+                            'url' => ['#'],
+                            'items' => [
+                                ['label' => 'Profile', 'icon' => 'angle-right', 'url' => ['/office/index'],],
+                                ['label' => 'Jabatan', 'icon' => 'angle-right', 'url' => ['/employment/index'],],
+                                ['label' => 'Staff', 'icon' => 'angle-right', 'url' => ['/staff/index'],],
+                            ]
+                        ],
                         [
                             'label' => 'Layout',
                             'icon' => 'laptop',

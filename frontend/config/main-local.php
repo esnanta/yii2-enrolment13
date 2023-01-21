@@ -4,7 +4,7 @@ $config = [
     'components' => [
         'request' => [
             // !!! insert a secret key in the following (if it is empty) - this is required by cookie validation
-            'cookieValidationKey' => 'SQDTRcSIHFfGt3Uf17uKgLCMBd6X6_Xf',
+            'cookieValidationKey' => 'x9xqNIzzWfOMUw8bOHJk_BQoCGEfKFq6',
         ],
     ],
 ];
