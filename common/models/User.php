@@ -21,7 +21,7 @@ use dektrium\user\models\User as BaseUser;
  */
 class User extends BaseUser
 {
-    
+
     public function beforeSave($insert) {
         if (!parent::beforeSave($insert)) {
             return false;
@@ -30,10 +30,10 @@ class User extends BaseUser
         if ($this->isNewRecord) {
             $this->username  = $this->email;
         }
-        
+
         return true;
-    }     
-    
+    }
+
     public function afterSave($insert, $changedAttributes)
     {
         parent::afterSave($insert, $changedAttributes);
@@ -47,24 +47,16 @@ class User extends BaseUser
                     'created_at' => time(),
                 ])
                 ->execute();
-            
+
             $this->saveApplicant();
         }
     }
 
     private function saveApplicant(){
         if(Yii::$app->params['Feat-Applicant']){
-
             $applicant = new \backend\models\Applicant;
             $applicant->user_id = $this->id;
             $applicant->save();
-            
-            if(Yii::$app->params['Feat-Applicant-Almamater']){
-                $model = new \backend\models\ApplicantAlmamater;
-                $model->applicant_id = $applicant->id;
-                $model->save();
-            }   
-            
-        }                    
+        }
     }
 }

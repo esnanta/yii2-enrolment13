@@ -7,9 +7,10 @@ use backend\models\base\Applicant as BaseApplicant;
 use backend\models\ApplicantAlmamater;
 use backend\models\ApplicantFamily;
 use backend\models\ApplicantGrade;
-use backend\models\ApplicantStanding;
 use backend\models\Counter;
 use backend\models\Course;
+use backend\models\Event;
+
 use common\helper\Helper as Helper;
 
 use yii\behaviors\BlameableBehavior;
@@ -81,6 +82,11 @@ class Applicant extends BaseApplicant
             $this->record_number = Counter::getSerialNumber('MBA');
         }
 
+        if(empty($this->event_id)){
+            $event = Event::find()->where(['is_active'=> Event::IS_ACTIVE_ENABLED])->one();
+            $this->event_id = $event->id;
+        }
+        
         if(empty($this->email)) {
             $this->email = $this->user->email;
         }

@@ -5,20 +5,14 @@ use Yii;
 use yii\web\Controller;
 use yii\filters\VerbFilter;
 use yii\filters\AccessControl;
-use yii\helpers\ArrayHelper; 
-use yii\data\ArrayDataProvider;
-
+use yii\helpers\ArrayHelper;
 use common\models\LoginForm;
-use common\models\ChartYearly;
-
 use backend\models\Profile;
 use backend\models\Applicant;
 use backend\models\Event;
 use backend\models\EventChart;
-use backend\models\Note;
-use backend\models\NoteType;
 use backend\models\AuthAssignment;
-use backend\models\Staff;
+
 /**
  * Site controller
  */

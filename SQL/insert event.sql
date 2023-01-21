@@ -144,22 +144,6 @@ ALTER TABLE `tx_subscriber`
 DROP TABLE `tx_lookup`;
 
 
-/* Alter table in target */
-ALTER TABLE `tx_notification` 
-	DROP KEY `FK_tx_notification_lookup` ;
-
-/* Alter table in target */
-ALTER TABLE `tx_pricing_detail` 
-	DROP FOREIGN KEY `FK_tx_pricing_detail_lookup`  ;
-
-/* Alter table in target */
-ALTER TABLE `tx_staff` 
-	DROP FOREIGN KEY `FK_tx_staff_gender`  ;
-
-/* Alter table in target */
-ALTER TABLE `tx_subscriber` 
-	DROP FOREIGN KEY `FK_tx_subscriber_lookup`  ; 
-
 /* The foreign keys that were dropped are now re-created*/
 
 ALTER TABLE `tx_applicant` 
@@ -209,7 +193,7 @@ INSERT  INTO `tx_event`(`id`,`title`,`date_start`,`date_end`,`location`,`content
 (2,'TA 2021/2022',1577811600,1580403600,'SMAN Modal Bangsa Arun','',NULL,'',1,1,29,1673150043,1673160108,1,1,0,NULL,NULL,8),
 (3,'TA 2022/2023',1577811600,1580403600,'SMAN Modal Bangsa Arun','',NULL,'',1,1,29,1673150043,1673160108,1,1,0,NULL,NULL,8);
 
-update tx_event set is_active = 3;
+update tx_event set is_active = 2 where id = 3;
 
 update tx_applicant set event_id = 3;
 update tx_applicant_almamater set event_id = 3;
