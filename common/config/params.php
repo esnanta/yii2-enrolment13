@@ -18,8 +18,14 @@ return [
 
     'Theme_Global'          => 'Global',
     'Theme_Active'          => 'home8',
-
-
+    
+    'Header_Report_Card'    => 'Kartu Peserta Ujian PPDB<br>
+                                SMAN Modal Bangsa Arun<br>
+                                Tahun Ajaran 2023/2024',
+    
+    'Header_Report_Document'=> 'Kartu Peserta Ujian PPDB<br>
+                                SMAN Modal Bangsa Arun<br>
+                                Tahun Ajaran 2023/2024',
 /*
  * MASTER FEATURE
  */

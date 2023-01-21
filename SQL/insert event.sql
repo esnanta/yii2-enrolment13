@@ -122,6 +122,22 @@ ALTER TABLE `tx_event`
 	CHANGE `created_at` `created_at` INT(11)   NULL AFTER `days_for_comingsoon` ;
 
 
+/* Alter table in target */
+ALTER TABLE `tx_notification` 
+	DROP KEY `FK_tx_notification_lookup` ;
+
+/* Alter table in target */
+ALTER TABLE `tx_pricing_detail` 
+	DROP FOREIGN KEY `FK_tx_pricing_detail_lookup`  ;
+
+/* Alter table in target */
+ALTER TABLE `tx_staff` 
+	DROP FOREIGN KEY `FK_tx_staff_gender`  ;
+
+/* Alter table in target */
+ALTER TABLE `tx_subscriber` 
+	DROP FOREIGN KEY `FK_tx_subscriber_lookup`  ;
+/*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
 
 
 /* Drop in Second database */
@@ -193,6 +209,11 @@ INSERT  INTO `tx_event`(`id`,`title`,`date_start`,`date_end`,`location`,`content
 (2,'TA 2021/2022',1577811600,1580403600,'SMAN Modal Bangsa Arun','',NULL,'',1,1,29,1673150043,1673160108,1,1,0,NULL,NULL,8),
 (3,'TA 2022/2023',1577811600,1580403600,'SMAN Modal Bangsa Arun','',NULL,'',1,1,29,1673150043,1673160108,1,1,0,NULL,NULL,8);
 
-update tx_event set is_active = 1;
+update tx_event set is_active = 3;
 
+update tx_applicant set event_id = 3;
+update tx_applicant_almamater set event_id = 3;
+update tx_applicant_document set event_id = 3;
+update tx_applicant_family set event_id = 3;
+update tx_applicant_grade set event_id = 3;
 /*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;

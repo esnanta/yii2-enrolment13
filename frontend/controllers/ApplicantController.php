@@ -25,7 +25,6 @@ use backend\models\Semester as Semester;
 use backend\models\Course as Course;
 use backend\models\Occupation as Occupation;
 use backend\models\Document as Document;
-use backend\models\AcademicYear as AcademicYear;
 use backend\models\EducationalStage as EducationalStage;
 use backend\models\Residence as Residence;
 use backend\models\Transportation as Transportation;
@@ -669,7 +668,12 @@ class ApplicantController extends Controller
         $logoRight              = ThemeDetail::getByToken(Yii::$app->params['ContentToken_LogoReport2']);
 
         $applicant              = $this->findModelByUser(Yii::$app->user->identity->id);
-        $applicantAlmamater     = ApplicantAlmamater::find()->where(['applicant_id'=>$applicant->id])->one();
+        
+        $applicantAlmamaterSD   = ApplicantAlmamater::find()->where([
+                                    'applicant_id'=>$applicant->id,'educational_stage_id'=> EducationalStage::SD_SEDERAJAT])->one();
+        $applicantAlmamaterSMP  = ApplicantAlmamater::find()->where([
+                                    'applicant_id'=>$applicant->id,'educational_stage_id'=> EducationalStage::SMP_SEDERAJAT])->one();
+                
         $applicantFather        = ApplicantFamily::find()->where(['applicant_id'=>$applicant->id,'family_type'=>ApplicantFamily::FAMILY_TYPE_FATHER])->one();
         $applicantMother        = ApplicantFamily::find()->where(['applicant_id'=>$applicant->id,'family_type'=>ApplicantFamily::FAMILY_TYPE_MOTHER])->one();
         $applicantGuardian      = ApplicantFamily::find()->where(['applicant_id'=>$applicant->id,'family_type'=>ApplicantFamily::FAMILY_TYPE_GUARDIAN])->one();
@@ -681,7 +685,7 @@ class ApplicantController extends Controller
         $userList               = ArrayHelper::map(User::find()->asArray()->where(['id'=>$applicant->user_id])->all(), 'id', 'email');
         $religionList           = ArrayHelper::map(Religion::find()->asArray()->all(), 'id','title');
         $applicantList          = ArrayHelper::map(Applicant::find()->asArray()->where(['user_id'=>$applicant->user_id])->all(), 'id', 'title');
-        $academicYearList       = ArrayHelper::map(AcademicYear::find()->asArray()->all(), 'id','title');
+        
         $residenceList          = ArrayHelper::map(Residence::find()->asArray()->all(), 'id','title');
         $transportationList     = ArrayHelper::map(Transportation::find()->asArray()->all(), 'id','title');
         $educationalStageList   = ArrayHelper::map(EducationalStage::find()->asArray()->all(), 'id','title');
@@ -702,7 +706,8 @@ class ApplicantController extends Controller
             'logoRight'             => $logoRight,
 
             'applicant'             => $applicant,
-            'applicantAlmamater'    => $applicantAlmamater,
+            'applicantAlmamaterSD'  => $applicantAlmamaterSD,
+            'applicantAlmamaterSMP' => $applicantAlmamaterSMP,
             'applicantFather'       => $applicantFather,
             'applicantMother'       => $applicantMother,
             'applicantGuardian'     => $applicantGuardian,
@@ -719,7 +724,7 @@ class ApplicantController extends Controller
             'childStatusList'       => $childStatusList,
 
             'applicantList'         => $applicantList,
-            'academicYearList'      => $academicYearList,
+            
             'residenceList'         => $residenceList,
             'transportationList'    => $transportationList,
             'tuitionPayerList'      => $tuitionPayerList,
@@ -744,8 +749,11 @@ class ApplicantController extends Controller
                                    
                         
         $applicant              = $this->findModelByUser(Yii::$app->user->identity->id);
-        $applicantAlmamater     = ApplicantAlmamater::find()->where(['applicant_id'=>$applicant->id])->one();
-        
+        $applicantAlmamaterSD   = ApplicantAlmamater::find()->where([
+                                    'applicant_id'=>$applicant->id,'educational_stage_id'=> EducationalStage::SD_SEDERAJAT])->one();
+        $applicantAlmamaterSMP   = ApplicantAlmamater::find()->where([
+                                    'applicant_id'=>$applicant->id,'educational_stage_id'=> EducationalStage::SMP_SEDERAJAT])->one();
+                
         $courses                = Course::find()->orderBy(['id'=>SORT_ASC])->all();
         $semesters              = Semester::find()->orderBy(['id'=>SORT_ASC])->all();        
         
@@ -755,7 +763,8 @@ class ApplicantController extends Controller
             'logoRight'             => $logoRight,
             'keteranganKartu'       => $keteranganKartu,
             'applicant'             => $applicant,
-            'applicantAlmamater'    => $applicantAlmamater,
+            'applicantAlmamaterSD'  => $applicantAlmamaterSD,
+            'applicantAlmamaterSMP' => $applicantAlmamaterSMP,
             'courses'               => $courses,
             'semesters'             => $semesters
 

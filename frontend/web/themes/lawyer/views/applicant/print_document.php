@@ -6,15 +6,13 @@ use yii\helpers\Html;
 <!--Invoice Header-->
 <div class="row justify-content-between">
     <div class="col-xs-2">
-        <?= Html::img(str_replace('frontend', 'backend', $logoLeft->getImageUrl()), ['class'=>'img-responsive pull pull-left','style'=>'width:100px;height:120px'])?> 
+        <?= Html::img(str_replace('frontend', 'backend', $logoLeft->getImageUrl()), ['class'=>'img-responsive pull pull-left','style'=>'width:100px;height:100px'])?> 
     </div>
     <div class="col-xs-8" style="text-align: center">
-        <h3>Berkas Pendaftaran Siswa Baru<br>
-        SMA Negeri Modal Bangsa Arun<br>
-        Tahun Ajaran 2022/2023</h3>
+        <h3><?=Yii::$app->params['Header_Report_Document'];?></h3>
     </div>
     <div class="col-xs-2">
-        <?= Html::img(str_replace('frontend', 'backend', $logoRight->getImageUrl()), ['class'=>'img-responsive pull pull-right','style'=>'width:100px;height:120px'])?> 
+        <?= Html::img(str_replace('frontend', 'backend', $logoRight->getImageUrl()), ['class'=>'img-responsive pull pull-right','style'=>'width:100px;height:100px'])?> 
     </div> 
 </div>
 
@@ -40,11 +38,11 @@ use yii\helpers\Html;
                     <tbody>
                         <tr>
                             <td>NISN</td>
-                            <td>: <?= $applicantAlmamater->national_registration_number;?></td>
+                            <td>: <?= $applicantAlmamaterSMP->national_registration_number;?></td>
                         </tr>   
                         <tr>
                             <td>Sekolah Asal</td>
-                            <td>: <?= $applicantAlmamater->title;?></td>
+                            <td>: <?= $applicantAlmamaterSMP->title;?></td>
                         </tr>   
                         <tr>
                             <td>Rata-rata</td>
@@ -66,10 +64,10 @@ use yii\helpers\Html;
                             <?php 
                                 foreach ($applicantDocuments as $documentModel) {
                                     if($documentModel->document_status==backend\models\ApplicantDocument::DOCUMENT_TYPE_YES){
-                                        echo '<i class="fa fa-check-square-o"></i> '.$documentModel->title.'<br>';
+                                        echo '<i class="fa fa-check-square-o"></i> '.$documentModel->document->title.'<br>';
                                     }
                                     else{
-                                        echo '<i class="fa fa-square-o"></i> '.$documentModel->title.'<br>';
+                                        echo '<i class="fa fa-square-o"></i> '.$documentModel->document->title.'<br>';
                                     }
                             ?>
                             
@@ -101,12 +99,12 @@ use yii\helpers\Html;
 <hr class="devider devider-db">
 <br> 
 
-<?php if(!empty($applicantAlmamater)){ ?>    
+<?php if(!empty($applicantAlmamaterSD)){ ?>    
     
 
     <?= $this->render('almamater', [
 
-        'model'                 => $applicantAlmamater,
+        'model'                 => $applicantAlmamaterSD,
         'applicantList'         => $applicantList,
         'educationalStageList'  => $educationalStageList,
         'schoolStatusList'      => $schoolStatusList,
@@ -122,7 +120,7 @@ use yii\helpers\Html;
 ?>
         <hr class="devider devider-db">
         <div class="tag-box tag-box-v3">
-            <p>Data Almamater Belum Diisi</p>
+            <p>Data SD (Sederajat) Belum Diisi</p>
         </div>
 <?php
     }
@@ -132,6 +130,38 @@ use yii\helpers\Html;
 <hr class="devider devider-db">
 <br> 
     
+<?php if(!empty($applicantAlmamaterSMP)){ ?>    
+    
+
+    <?= $this->render('almamater', [
+
+        'model'                 => $applicantAlmamaterSMP,
+        'applicantList'         => $applicantList,
+        'educationalStageList'  => $educationalStageList,
+        'schoolStatusList'      => $schoolStatusList,
+        'tuitionPayerList'      => $tuitionPayerList,
+        'residenceList'         => $residenceList,
+        'transportationList'    => $transportationList,
+
+        'editMode'              => $editMode
+    ]) 
+    ?>
+<?php }
+    else{
+?>
+        <hr class="devider devider-db">
+        <div class="tag-box tag-box-v3">
+            <p>Data SMP (Sederajat) Belum Diisi</p>
+        </div>
+<?php
+    }
+?>
+        
+<br> 
+<hr class="devider devider-db">
+<br> 
+
+
 <?php if(!empty($applicant->applicantGrades)){ ?>        
     <div class="panel panel-info">
         <div class="panel-heading">

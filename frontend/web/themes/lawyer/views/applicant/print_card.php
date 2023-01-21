@@ -8,15 +8,13 @@ $width2 = '300px';
 <!--Invoice Header-->
 <div class="row justify-content-between">
     <div class="col-xs-3 text-center">
-        <?= Html::img(str_replace('frontend', 'backend', $logoLeft->getImageUrl()), ['class'=>'img-responsive pull pull-left','style'=>'width:100px;height:120px'])?> 
+        <?= Html::img(str_replace('frontend', 'backend', $logoLeft->getImageUrl()), ['class'=>'img-responsive pull pull-left','style'=>'width:100px;height:100px'])?> 
     </div>
     <div class="col-xs-6 text-center">
-        <h3>Kartu Peserta Ujian PPDB<br>
-        SMAN Modal Bangsa Arun<br>
-        Tahun Ajaran 2022/2023</h3>
+        <h3><?=Yii::$app->params['Header_Report_Card'];?></h3>
     </div>
     <div class="col-xs-3">
-        <?= Html::img(str_replace('frontend', 'backend', $logoRight->getImageUrl()), ['class'=>'img-responsive pull pull-right','style'=>'width:100px;height:120px'])?> 
+        <?= Html::img(str_replace('frontend', 'backend', $logoRight->getImageUrl()), ['class'=>'img-responsive pull pull-right','style'=>'width:100px;height:100px'])?> 
     </div> 
 </div>
 
@@ -45,11 +43,11 @@ $width2 = '300px';
                     </tr>   
                     <tr>
                         <td>NISN</td>
-                        <td>: <?= $applicantAlmamater->national_registration_number;?></td>
+                        <td>: <?= $applicantAlmamaterSMP->national_registration_number;?></td>
                     </tr>  
                     <tr>
-                        <td style="width: 50px">Sekolah Asal</td>
-                        <td>: <?= $applicantAlmamater->title;?></td>
+                        <td style="width: 50px">SMP/MtS</td>
+                        <td>: <?= $applicantAlmamaterSMP->title;?></td>
                     </tr>                              
                 </tbody>
             </table>            
