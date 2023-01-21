@@ -6,6 +6,7 @@
 use yii\helpers\Html;
 
 use backend\models\Office;
+use backend\models\Archive;
 use backend\models\Blog;
 use backend\models\ThemeDetail;
 use frontend\assets\LawyerAsset;
@@ -58,6 +59,23 @@ foreach ($blogLatests as $blogModel) {
     
     if($formatToDays < 4){
         $countNewBlogs = $countNewBlogs+1;
+    }
+}
+
+$archiveLatests    = Archive::find()->limit(3)
+                    ->where([
+                        'archive_type' => Archive::IS_VISIBLE_PUBLIC
+                    ])
+                    ->orderBy(['created_at'=>SORT_DESC])
+                    ->all();
+
+$countNewArchives = 0;
+foreach ($archiveLatests as $model) {
+    $daysAgo        = (time() - $model->created_at);
+    $formatToDays   = intval($daysAgo / 86400);
+    
+    if($formatToDays < 4){
+        $countNewArchives = $countNewArchives+1;
     }
 }
 
@@ -119,17 +137,21 @@ LawyerAsset::register($this);
                                 </li>
                                 <li class="nav-item g-mr-15--lg g-mb-7 g-mb-0--lg">
                                     <?php
-                                        $days = '';
+                                        $daysBlog = '';
                                         if($countNewBlogs > 0){
-                                            $days = '<span class="float-right u-label u-label-num u-label--sm u-label-default g-color-white g-rounded-15 g-ml-5">'.$countNewBlogs.'</span>';
+                                            $daysBlog = '<span class="float-right u-label u-label-num u-label--sm u-label-default g-color-white g-rounded-15 g-ml-5">'.$countNewBlogs.'</span>';
                                         }
-                                        $blog = Html::a('Informasi'.$days, ['blog/index'], ['class' => 'nav-link p-0']);
+                                        $blog = Html::a('Informasi'.$daysBlog, ['blog/index'], ['class' => 'nav-link p-0']);
                                         echo str_replace('user/', '', $blog);
                                     ?>
                                 </li>
                                 <li class="nav-item g-mr-15--lg g-mb-7 g-mb-0--lg">
                                     <?php
-                                        $archive = Html::a('Arsip'.$days, ['archive/index'], ['class' => 'nav-link p-0']);
+                                        $daysArchive = '';
+                                        if($countNewArchives > 0){
+                                            $daysArchive = '<span class="float-right u-label u-label-num u-label--sm u-label-default g-color-white g-rounded-15 g-ml-5">'.$countNewArchives.'</span>';
+                                        }
+                                        $archive = Html::a('Download'.$daysArchive, ['archive/index'], ['class' => 'nav-link p-0']);
                                         echo str_replace('user/', '', $archive);
                                     ?>
                                 </li>
