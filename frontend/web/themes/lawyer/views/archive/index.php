@@ -1,32 +1,23 @@
 <?php
-
 use yii\widgets\ListView;
-
-/**
- * @var yii\web\View $this
- * @var yii\data\ActiveDataProvider $dataProvider
- * @var backend\models\ArchiveSearch $searchModel
- */
-
-$this->title = 'Archives';
-$this->params['breadcrumbs'][] = $this->title;
+$this->title = 'Archive';
 ?>
 
 <?php echo $this->render('_search', ['model' => $searchModel]); ?>
+
 
 <?=
     ListView::widget([
         'dataProvider' => $dataProvider,
         'summary' => '',
         'options' => [
-             //'tag' => 'div',
-             //'class' => 'call-action-v1 call-action-v1-boxed shadow-effect-5 margin-bottom-40', //Masonry Box
+             'tag' => 'div',
+             'class' => 'masonry-grid row g-mb-70', //Masonry Box
              'id' => '',//list-wrapper
          ],        
         'itemOptions' => [
-            //'tag' => 'li',
-            //'class' => 'call-action-v1-box', //Blog Grid
-
+            'tag' => 'div',
+            'class' => 'masonry-grid-item col-sm-6 g-mb-30', //Blog Grid
         ],      
         
         'pager' => [
@@ -54,6 +45,6 @@ $this->params['breadcrumbs'][] = $this->title;
             'lastPageCssClass' => 'last',
         ],
         
-        'itemView' => '_index_call_action',
+        'itemView' => '_index_grid',
     ]);
-?> 
+?>                         
