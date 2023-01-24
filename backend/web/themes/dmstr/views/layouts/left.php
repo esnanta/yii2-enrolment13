@@ -95,7 +95,6 @@
                                     'icon' => 'caret-right',
                                     'url' => ['#'],
                                     'items' => [
-                                        ['label' => 'Tahun Ajaran', 'icon' => 'angle-right', 'url' => ['/academic-year/index'],],
                                         ['label' => 'Dokumen', 'icon' => 'angle-right', 'url' => ['/document/index'],],
                                         ['label' => 'Semester', 'icon' => 'angle-right', 'url' => ['/semester/index'],],
                                         ['label' => 'Mata Pelajaran', 'icon' => 'angle-right', 'url' => ['/course/index'],],
@@ -135,7 +134,6 @@
                                     'icon' => 'caret-right',
                                     'url' => ['#'],
                                     'items' => [
-                                        ['label' => 'Finalisasi', 'icon' => 'angle-right', 'url' => ['/chart-applicant/final'],],
                                         ['label' => 'Jenis Kelamin', 'icon' => 'angle-right', 'url' => ['/chart-applicant/gender'],],
                                         ['label' => 'Status Anak', 'icon' => 'angle-right', 'url' => ['/chart-applicant/child-status'],],
                                         ['label' => 'Status Approval', 'icon' => 'angle-right', 'url' => ['/chart-applicant/approval-status'],],

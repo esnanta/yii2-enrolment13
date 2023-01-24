@@ -19,9 +19,7 @@ use backend\models\AuthAssignment;
 class SiteController extends Controller
 {
     
-    private $yearList=[
-        '2022'=>'2022',
-    ];    
+   
     
     private $dateList = [];  
     
@@ -96,15 +94,17 @@ class SiteController extends Controller
         }
 
         $dateStart      = strtotime("-1 day", $event->date_start);
-        $dateEnd        = strtotime("+1 day", $event->date_end);
-        $daysDiff       = round(($event->date_end - $event->date_start) / (60 * 60 * 24));
+        $tmpDaysDiff    = round(($event->date_end - $event->date_start) / (60 * 60 * 24));
         
-        $this->dateList[]   = date('d-m', strtotime("+0 day", $dateStart)) ;
-        $yearMonth          = date('Y-m', strtotime("+1 day", $dateStart));
-        $day                = date('d', strtotime("+1 day", $dateStart));
+        //TAMBAH 1 HARI TERAKHIR
+        $daysDiff = $tmpDaysDiff+1;
         
-        $datasetDaily[]     = Applicant::countDaily($dateStart,$dateEnd);
-        $datasetFinal[]     = Applicant::countFinal($dateStart,$dateEnd);
+        $this->dateList[]   = date('d-m', $dateStart) ;
+        $yearMonth          = date('Y-m', $dateStart);
+        $day                = date('d', $dateStart);
+        
+        $datasetDaily[]     = Applicant::countDaily($yearMonth,$day);
+        $datasetFinal[]     = Applicant::countFinal($yearMonth,$day);
         
         for($i=0;$i<$daysDiff;$i++){
             $this->dateList[]   = date('d-m', strtotime("+1 day", $dateStart));
@@ -133,7 +133,7 @@ class SiteController extends Controller
             'eventList'         => $eventList,
             
             'dateList'          => $this->dateList,
-            'yearList'          => $this->yearList,
+            
             'datasetDaily'      => $datasetDaily,
             'datasetFinal'      => $datasetFinal,
             'countMale'         => $countMale,
