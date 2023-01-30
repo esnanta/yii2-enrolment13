@@ -115,6 +115,10 @@ class ApplicantDocument extends BaseApplicantDocument
             $this->document_status  = ApplicantDocument::DOCUMENT_TYPE_YES;
         }
         
+        if(empty($this->event_id)){
+            $this->event_id         = $this->applicant->event_id;
+        }
+        
         //ATUR HURUF BESAR DI AWAL KATA-KATA
         $this->title    = ucwords($this->title);          
         

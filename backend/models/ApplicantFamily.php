@@ -126,6 +126,10 @@ class ApplicantFamily extends BaseApplicantFamily
         $this->address_city             = ucwords($this->address_city);
         $this->address_province         = ucwords($this->address_province);
         
+        if(empty($this->event_id)){
+            $this->event_id                 = $this->applicant->event_id;
+        }
+        
         return parent::beforeSave($insert);
     }    
     

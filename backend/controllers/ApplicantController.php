@@ -306,7 +306,7 @@ class ApplicantController extends Controller
                 $documentSearchModel = new ApplicantDocumentSearch;
                 $documentDataProvider = $documentSearchModel->search(Yii::$app->request->getQueryParams());
                 $documentDataProvider->query->andWhere(['applicant_id'=> $model->id])->orderBy(['document_status'=>SORT_DESC]);
-                $documentStatusList = ApplicantDocument::getArrayModule();
+                $documentStatusList = ApplicantDocument::getArrayDocumentType();
                 //END DOCUMENT VARIABEL 
                 
                 
