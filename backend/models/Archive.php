@@ -199,9 +199,10 @@ class Archive extends BaseArchive
             $this->title = $asset->name;
         }
 
-        // generate a unique file name
+        //generate a unique file name
         //$ext = end((explode(".", $asset->name)));
-        $replaceSpace       = str_replace(' ','_', $this->title);
+        $deleteExt          = substr($this->title, 0, strpos($this->title, "."));
+        $replaceSpace       = str_replace(' ','_', $deleteExt);
         $replaceSlash       = str_replace('/','_', $replaceSpace);
         $replaceComma       = str_replace(',','_', $replaceSlash);
         $replaceDot         = str_replace('.','_', $replaceComma);

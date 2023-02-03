@@ -458,72 +458,80 @@ $finalCancelButton = Html::a($finalIcon,
                 ]) ?>                
             </div>
             <div class="tab-pane" id="tab_2">
-                <?=$this->render('view_applicant_almamater',[
-                    'model'                 => $almamaterModel,
-                    'educationalStageList'  => $educationalStageList,
-                    'residenceList'         => $residenceList,
-                    'transportationList'    => $transportationList,
-                    'schoolStatusList'      => $schoolStatusList,
-                    'tuitionPayerList'      => $tuitionPayerList
-                ])
-                ?>
+                <?php if(!empty($almamaterModel)){ ?>
+                    <?=$this->render('view_applicant_almamater',[
+                        'model'                 => $almamaterModel,
+                        'educationalStageList'  => $educationalStageList,
+                        'residenceList'         => $residenceList,
+                        'transportationList'    => $transportationList,
+                        'schoolStatusList'      => $schoolStatusList,
+                        'tuitionPayerList'      => $tuitionPayerList
+                    ])
+                    ?>
+                <?php } ?>
             </div>
             <div class="tab-pane" id="tab_3">
-                <?php
-                if(!empty($fatherModel)){
-                    echo $this->render('view_applicant_family',[
-                        'model'                 => $fatherModel,
-                        'applicantList'         => $applicantList,
-                        'familyTypeList'        => $familyTypeList,
-                        'religionList'          => $religionList,
-                        'educationalStageList'  => $educationalStageList,
-                        'occupationList'        => $occupationList,
-                        'incomeList'            => $incomeList,
-                        'citizenshipList'       => $citizenshipList,
-                    ]);
-                }
-                else{
-                    echo 'Tidak ada data';
-                }
-                ?>
+                <?php if(!empty($fatherModel)){ ?>
+                    <?php
+                    if(!empty($fatherModel)){
+                        echo $this->render('view_applicant_family',[
+                            'model'                 => $fatherModel,
+                            'applicantList'         => $applicantList,
+                            'familyTypeList'        => $familyTypeList,
+                            'religionList'          => $religionList,
+                            'educationalStageList'  => $educationalStageList,
+                            'occupationList'        => $occupationList,
+                            'incomeList'            => $incomeList,
+                            'citizenshipList'       => $citizenshipList,
+                        ]);
+                    }
+                    else{
+                        echo 'Tidak ada data';
+                    }
+                    ?>
+                <?php } ?>
             </div>
             <div class="tab-pane" id="tab_4">
-                <?php
-                if(!empty($motherModel)){
-                    echo $this->render('view_applicant_family',[
-                        'model'                 => $motherModel,
-                        'applicantList'         => $applicantList,
-                        'familyTypeList'        => $familyTypeList,
-                        'religionList'          => $religionList,
-                        'educationalStageList'  => $educationalStageList,
-                        'occupationList'        => $occupationList,
-                        'incomeList'            => $incomeList,
-                        'citizenshipList'       => $citizenshipList,
-                    ]);
-                }
-                else{
-                    echo 'Tidak ada data';
-                }
-                ?>
+                <?php if(!empty($motherModel)){ ?>
+                    <?php
+                    if(!empty($motherModel)){
+                        echo $this->render('view_applicant_family',[
+                            'model'                 => $motherModel,
+                            'applicantList'         => $applicantList,
+                            'familyTypeList'        => $familyTypeList,
+                            'religionList'          => $religionList,
+                            'educationalStageList'  => $educationalStageList,
+                            'occupationList'        => $occupationList,
+                            'incomeList'            => $incomeList,
+                            'citizenshipList'       => $citizenshipList,
+                        ]);
+                    }
+                    else{
+                        echo 'Tidak ada data';
+                    }
+                    ?>
+                <?php } ?>
             </div>
             <div class="tab-pane" id="tab_5">
-                <?php
-                if(!empty($guardianModel)){
-                    echo $this->render('view_applicant_family',[
-                        'model'                 => $guardianModel,
-                        'applicantList'         => $applicantList,
-                        'familyTypeList'        => $familyTypeList,
-                        'religionList'          => $religionList,
-                        'educationalStageList'  => $educationalStageList,
-                        'occupationList'        => $occupationList,
-                        'incomeList'            => $incomeList,
-                        'citizenshipList'       => $citizenshipList,
-                    ]);
-                }
-                else{
-                    echo 'Tidak ada data';
-                }
-                ?>
+                <?php if(!empty($guardianModel)){ ?>
+                    <?php
+                    if(!empty($guardianModel)){
+                        echo $this->render('view_applicant_family',[
+                            'model'                 => $guardianModel,
+                            'applicantList'         => $applicantList,
+                            'familyTypeList'        => $familyTypeList,
+                            'religionList'          => $religionList,
+                            'educationalStageList'  => $educationalStageList,
+                            'occupationList'        => $occupationList,
+                            'incomeList'            => $incomeList,
+                            'citizenshipList'       => $citizenshipList,
+                        ]);
+                    }
+                    else{
+                        echo 'Tidak ada data';
+                    }
+                    ?>
+                <?php } ?>
             </div>
             <div class="tab-pane" id="tab_6">
                 <?=$this->render('view_applicant_grade',[

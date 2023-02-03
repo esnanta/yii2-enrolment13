@@ -48,6 +48,7 @@ $this->params['breadcrumbs'][] = $this->title;
                     {return NULL;}
                 },                
             ],               
+            'title',
             [
                     'attribute' => 'document_id',
                     'format'=>'html',
@@ -65,14 +66,14 @@ $this->params['breadcrumbs'][] = $this->title;
                     ],
                     'filterInputOptions' => ['placeholder' => 'Dokumen', 'id' => 'grid-applicant-document-search-document_id']
             ],
-            'quantity',
+            //'quantity',
             [
                     'attribute' => 'document_status',
                     'format'=>'html',
                     'label' => Yii::$app->params['Attribute_Status'],
                     'value' => function($model){
                         if ($model->document_status)
-                        {return ($model->document_status!=null) ? $model->getOneModule($model->document_status):'-';}
+                        {return ($model->document_status!=null) ? $model->getOneDocumentType($model->document_status):'-';}
                         else
                         {return NULL;}
                     },

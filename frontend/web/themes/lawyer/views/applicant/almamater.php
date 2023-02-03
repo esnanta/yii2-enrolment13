@@ -128,17 +128,21 @@ $editText = ($editMode==true) ? '<strong class="hidden-print">Edit</strong>':'Fi
                     ],                                 
                 ],
             ], 
-            
-                [
-                    'attribute'=>'date_graduation', 
-                    'format'=>'date',
-                    'type'=>DetailView::INPUT_HIDDEN,             
-                    'widgetOptions'=>[
-                        'class'=>DateControl::classname(),
-                        'type'=>DateControl::FORMAT_DATE,  
-                    ],   
-                    'valueColOptions'=>['class'=>'pull-left','style'=>'width:38%'] 
+            [
+                'columns' => [
+                    [
+                        'attribute'=>'date_graduation', 
+                        'format'=>'date',
+                        'type'=>DetailView::INPUT_WIDGET,             
+                        'widgetOptions'=>[
+                            'class'=>DateControl::classname(),
+                            'type'=>DateControl::FORMAT_DATE,  
+                        ],   
+                        'valueColOptions'=>['class'=>'pull-left','style'=>'width:38%'] 
+                    ],                              
                 ],
+            ],    
+
             
 //            [
 //                'group'=>true,

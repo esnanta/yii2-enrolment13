@@ -276,6 +276,7 @@ class ApplicantController extends Controller
                 $applicantAlmamater = new ApplicantAlmamater;
                 $applicantAlmamater->applicant_id = $applicant->id;
                 $applicantAlmamater->educational_stage_id = $edu;
+                $applicantAlmamater->date_graduation = strtotime('2023-05-15 12:00:00');
                 $applicantAlmamater->save();                
 
                 $model = ApplicantAlmamater::find()->where([
@@ -292,7 +293,7 @@ class ApplicantController extends Controller
             $schoolStatusList       = ApplicantAlmamater::getArraySchoolStatus();
             $tuitionPayerList       = ApplicantAlmamater::getArrayTuitionPayer();            
             
-            $model->date_graduation = strtotime('2022-05-15 12:00:00');
+            
             
 
             if ($model->load(Yii::$app->request->post()) && $model->save()) {
