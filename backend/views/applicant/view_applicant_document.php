@@ -3,7 +3,6 @@
 use yii\helpers\Html;
 use yii\widgets\Pjax;
 use kartik\grid\GridView;
-use kartik\detail\DetailView;
 
 /**
  * @var yii\web\View $this
@@ -27,7 +26,7 @@ use kartik\detail\DetailView;
                 'vAlign'=>'middle',
                 'width'=>'180px',
                 'value'=>function ($model, $key, $index, $widget) { 
-                    return ($model->document_status!=null) ? $model->getOneModule($model->document_status):'';
+                    return ($model->document_status!=null) ? $model->getOneDocumentType($model->document_status):'';
                 },
                 'filterType'=>GridView::FILTER_SELECT2,
                 'filter'=>$documentStatusList, 
