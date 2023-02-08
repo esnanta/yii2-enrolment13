@@ -1,25 +1,10 @@
 <?php
 
-$config = [
+return [
     'components' => [
         'request' => [
             // !!! insert a secret key in the following (if it is empty) - this is required by cookie validation
-            'cookieValidationKey' => 'x9xqNIzzWfOMUw8bOHJk_BQoCGEfKFq6',
+            'cookieValidationKey' => 'Z27pFXa52c3U4tiQAMku41aKU8OjQh_y',
         ],
     ],
 ];
-
-if (!YII_ENV_TEST) {
-    // configuration adjustments for 'dev' environment
-    $config['bootstrap'][] = 'debug';
-    $config['modules']['debug'] = [
-        'class' => \yii\debug\Module::class,
-    ];
-
-    $config['bootstrap'][] = 'gii';
-    $config['modules']['gii'] = [
-        'class' => \yii\gii\Module::class,
-    ];
-}
-
-return $config;

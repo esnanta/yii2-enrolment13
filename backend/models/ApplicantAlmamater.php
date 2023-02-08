@@ -34,7 +34,7 @@ class ApplicantAlmamater extends BaseApplicantAlmamater
         return [
             
             //TAMBAHAN
-            [['applicant_id'], 'required'],    
+            [['applicant_id','date_graduation'], 'required'],    
                 
             [['applicant_id', 'event_id', 'educational_stage_id', 'school_status', 'date_graduation', 'study_time_length', 'tuition_payer', 'residence_id', 'distance', 'transportation_id', 'created_at', 'updated_at', 'created_by', 'updated_by', 'verlock'], 'integer'],
             [['address_street', 'address_village', 'address_sub_district', 'address_city', 'address_province', 'description'], 'string'],

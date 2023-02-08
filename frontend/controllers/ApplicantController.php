@@ -284,7 +284,8 @@ class ApplicantController extends Controller
                 'educational_stage_id'=>$edu])->one();
             } 
             
-            $editMode           = ($applicant->final_status == Applicant::FINAL_STATUS_YES) ? false : true;
+            $editMode               = ($applicant->final_status == Applicant::FINAL_STATUS_YES) ? 
+                                        false : true;
             
             $applicantList          = ArrayHelper::map(Applicant::find()->asArray()->where(['user_id'=>$applicant->user_id])->all(), 'id', 'title');
             $educationalStageList   = ArrayHelper::map(EducationalStage::find()->where(['id'=>$edu])->asArray()->all(), 'id','title');
