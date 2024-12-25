@@ -1,6 +1,7 @@
 <?php
+
 use yii\helpers\Html;
-use backend\models\Blog as Blog;
+
 ?>
 
 <!-- /////////////////////////////////////////////////// -->

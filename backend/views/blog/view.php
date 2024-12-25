@@ -1,12 +1,14 @@
 <?php
-use yii\helpers\Html;
+
+use bajadev\ckeditor\CKEditor;
+use kartik\datecontrol\DateControl;
 use kartik\detail\DetailView;
 use kartik\select2\Select2;
-use kartik\datecontrol\DateControl;
-use bajadev\ckeditor\CKEditor;
+use yii\helpers\Html;
+
 /**
  * @var yii\web\View $this
- * @var backend\models\Blog $model
+ * @var \common\models\Blog $model
  */
 
 $this->title = $model->title;
@@ -214,13 +216,13 @@ $model->content = $model->configureContentImage();
                 'columns' => [
                     [
                         'attribute'=>'created_by',
-                        'value'=>($model->created_by!=null) ? \backend\models\User::getName($model->created_by):'',
+                        'value'=>($model->created_by!=null) ? \common\models\User::getName($model->created_by):'',
                         'type'=>DetailView::INPUT_HIDDEN,
                         'valueColOptions'=>['style'=>'width:30%']
                     ],
                     [
                         'attribute'=>'updated_by',
-                        'value'=>($model->updated_by!=null) ? \backend\models\User::getName($model->updated_by):'',
+                        'value'=>($model->updated_by!=null) ? \common\models\User::getName($model->updated_by):'',
                         'type'=>DetailView::INPUT_HIDDEN,
                         'valueColOptions'=>['style'=>'width:30%']
                     ],                                

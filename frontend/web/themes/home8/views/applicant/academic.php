@@ -1,9 +1,11 @@
 <?php
+
 use kartik\detail\DetailView;
 use kartik\select2\Select2;
+
 /**
  * @var yii\web\View $this
- * @var backend\models\Applicant $model
+ * @var \common\models\Applicant $model
  */
 $this->title = 'Data Akademik '.$model->applicant->title;
 $this->params['breadcrumbs'][] = ['label' => 'Applicants', 'url' => ['index']];

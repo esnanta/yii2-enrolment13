@@ -2,20 +2,20 @@
 
 namespace backend\controllers;
 
-use Yii;
-use backend\models\ApplicantAlmamater;
-use backend\models\ApplicantAlmamaterSearch;
-use backend\models\EducationalStage;
-use backend\models\Event;
-use backend\models\Residence;
-use backend\models\Transportation;
-use yii\web\Controller;
-use yii\web\NotFoundHttpException;
-use yii\web\ForbiddenHttpException;
-use yii\filters\VerbFilter;
-use yii\helpers\ArrayHelper; 
-
 use common\helper\Helper;
+use common\models\ApplicantAlmamater;
+use common\models\ApplicantAlmamaterSearch;
+use common\models\EducationalStage;
+use common\models\Event;
+use common\models\Residence;
+use common\models\Transportation;
+use Yii;
+use yii\filters\VerbFilter;
+use yii\helpers\ArrayHelper;
+use yii\web\Controller;
+use yii\web\ForbiddenHttpException;
+use yii\web\NotFoundHttpException;
+
 /**
  * ApplicantAlmamaterController implements the CRUD actions for ApplicantAlmamater model.
  */

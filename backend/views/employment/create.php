@@ -1,10 +1,8 @@
 <?php
 
-use yii\helpers\Html;
-
 /**
  * @var yii\web\View $this
- * @var backend\models\Employment $model
+ * @var \common\models\Employment $model
  */
 
 $this->title = 'Create Employment';

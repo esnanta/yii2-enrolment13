@@ -1,13 +1,14 @@
 <?php
 
-use yii\helpers\Html;
-use kartik\widgets\ActiveForm;
-use kartik\builder\Form;
-use kartik\widgets\Select2;
 use bajadev\ckeditor\CKEditor;
+use kartik\builder\Form;
+use kartik\widgets\ActiveForm;
+use kartik\widgets\Select2;
+use yii\helpers\Html;
+
 /**
  * @var yii\web\View $this
- * @var backend\models\Product $model
+ * @var \common\models\Product $model
  * @var yii\widgets\ActiveForm $form
  */
 ?>

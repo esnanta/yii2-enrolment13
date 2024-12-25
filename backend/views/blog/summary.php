@@ -1,13 +1,11 @@
 <?php
 
-use yii\helpers\Html;
-
-use backend\models\Blog as Blog;
 use backend\models\Comment as Comment;
-use backend\models\Archive as Archive;
-use backend\models\Staff as Staff;
-
+use common\models\Archive as Archive;
+use common\models\Blog as Blog;
+use common\models\Staff as Staff;
 use dosamigos\chartjs\ChartJs;
+use yii\helpers\Html;
 
 $this->title = 'Dashboard';
 ?>

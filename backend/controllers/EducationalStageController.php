@@ -2,15 +2,15 @@
 
 namespace backend\controllers;
 
-use Yii;
-use backend\models\EducationalStage;
-use backend\models\EducationalStageSearch;
-use yii\web\Controller;
-use yii\web\NotFoundHttpException;
-use yii\web\ForbiddenHttpException;
-use yii\filters\VerbFilter;
-
 use common\helper\Helper;
+use common\models\EducationalStage;
+use common\models\EducationalStageSearch;
+use Yii;
+use yii\filters\VerbFilter;
+use yii\web\Controller;
+use yii\web\ForbiddenHttpException;
+use yii\web\NotFoundHttpException;
+
 /**
  * EducationalStageController implements the CRUD actions for EducationalStage model.
  */

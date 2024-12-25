@@ -1,10 +1,8 @@
 <?php
 
-use yii\helpers\Html;
-
 /**
  * @var yii\web\View $this
- * @var backend\models\Transportation $model
+ * @var \common\models\Transportation $model
  */
 
 $this->title = 'Update Transportation: ' . ' ' . $model->title;

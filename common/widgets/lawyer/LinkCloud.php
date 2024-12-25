@@ -1,9 +1,8 @@
 <?php
 namespace common\widgets\lawyer;
 
-use Yii;
+use common\models\SiteLink as SiteLink;
 use yii\base\Widget;
-use backend\models\SiteLink as SiteLink;
 
 class LinkCloud extends Widget
 {

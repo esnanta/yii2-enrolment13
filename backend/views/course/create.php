@@ -1,10 +1,8 @@
 <?php
 
-use yii\helpers\Html;
-
 /**
  * @var yii\web\View $this
- * @var backend\models\Course $model
+ * @var \common\models\Course $model
  */
 
 $this->title = 'Create Course';

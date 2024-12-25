@@ -1,17 +1,14 @@
 <?php
-use yii\helpers\Html;
-use kartik\detail\DetailView;
-use bajadev\ckeditor\CKEditor;
-use kartik\widgets\FileInput;
-use yii\data\ActiveDataProvider;
 
-use backend\models\Blog as Blog;
-use backend\models\ThemeDetail as ThemeDetail;
-use backend\models\Product as Product;
+use common\models\Blog as Blog;
+use common\models\Product as Product;
+use common\models\ThemeDetail as ThemeDetail;
+use yii\data\ActiveDataProvider;
+use yii\helpers\Html;
 
 /**
  * @var yii\web\View $this
- * @var backend\models\ThemeDetail $model
+ * @var \common\models\ThemeDetail $model
  */
 
 $this->title = 'test';

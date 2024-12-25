@@ -1,11 +1,11 @@
 <?php
 
-use yii\helpers\Html;
 use kartik\widgets\ActiveForm;
+use yii\helpers\Html;
 
 /**
  * @var yii\web\View $this
- * @var backend\models\ApplicantSearch $model
+ * @var \common\models\ApplicantSearch $model
  * @var yii\widgets\ActiveForm $form
  */
 ?>

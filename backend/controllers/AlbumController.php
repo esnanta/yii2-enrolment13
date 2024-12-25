@@ -2,17 +2,15 @@
 
 namespace backend\controllers;
 
-use Yii;
-use yii\web\Controller;
-use yii\web\NotFoundHttpException;
-use yii\web\ForbiddenHttpException;
-use yii\filters\VerbFilter;
-
-use backend\models\Album;
-use backend\models\AlbumSearch;
-use backend\models\Photo;
-
 use common\helper\Helper;
+use common\models\Album;
+use common\models\AlbumSearch;
+use common\models\Photo;
+use Yii;
+use yii\filters\VerbFilter;
+use yii\web\Controller;
+use yii\web\ForbiddenHttpException;
+use yii\web\NotFoundHttpException;
 
 
 /**
@@ -172,7 +170,7 @@ class AlbumController extends Controller
      * Finds the Album model based on its primary key value.
      * If the model is not found, a 404 HTTP exception will be thrown.
      * @param integer $id
-     * @return Album the loaded model
+     * @return \common\models\Album the loaded model
      * @throws NotFoundHttpException if the model cannot be found
      */
     protected function findModel($id)

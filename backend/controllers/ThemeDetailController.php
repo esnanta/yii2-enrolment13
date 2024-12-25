@@ -2,17 +2,19 @@
 
 namespace backend\controllers;
 
-use Yii;
-use yii\web\Controller;
-use yii\web\NotFoundHttpException;
-use yii\web\ForbiddenHttpException;
-use yii\filters\VerbFilter;
-use yii\helpers\ArrayHelper; // load classes
-
-use backend\models\Theme;
-use backend\models\ThemeDetail;
-use backend\models\ThemeDetailSearch;
 use common\helper\Helper;
+use common\models\Theme;
+use common\models\ThemeDetail;
+use common\models\ThemeDetailSearch;
+use Yii;
+use yii\filters\VerbFilter;
+use yii\helpers\ArrayHelper;
+use yii\web\Controller;
+use yii\web\ForbiddenHttpException;
+use yii\web\NotFoundHttpException;
+
+// load classes
+
 /**
  * ThemeDetailController implements the CRUD actions for ThemeDetail model.
  */
@@ -259,7 +261,7 @@ class ThemeDetailController extends Controller
      * Finds the ThemeDetail model based on its primary key value.
      * If the model is not found, a 404 HTTP exception will be thrown.
      * @param integer $id
-     * @return ThemeDetail the loaded model
+     * @return \common\models\ThemeDetail the loaded model
      * @throws NotFoundHttpException if the model cannot be found
      */
     protected function findModel($id)

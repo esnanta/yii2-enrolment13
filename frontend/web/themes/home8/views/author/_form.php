@@ -1,13 +1,13 @@
 <?php
 
-use yii\helpers\Html;
-use kartik\widgets\ActiveForm;
 use kartik\builder\Form;
+use kartik\widgets\ActiveForm;
 use kartik\widgets\FileInput;
+use yii\helpers\Html;
 
 /**
  * @var yii\web\View $this
- * @var backend\models\Author $model
+ * @var \common\models\Author $model
  * @var yii\widgets\ActiveForm $form
  */
 ?>

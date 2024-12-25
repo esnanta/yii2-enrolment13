@@ -1,11 +1,11 @@
 <?php
 namespace common\widgets\home14;
 
+use backend\models\Comment as Comment;
+use common\models\Blog as Blog;
+use common\models\Lookup as Lookup;
 use Yii;
 use yii\base\Widget;
-use backend\models\Blog as Blog;
-use backend\models\Comment as Comment;
-use backend\models\Lookup as Lookup;
 
 class RecentBlogs extends Widget
 {

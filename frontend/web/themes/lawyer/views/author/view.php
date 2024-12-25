@@ -1,15 +1,15 @@
 <?php
 
+use common\models\Blog;
+use common\models\Category;
+use common\models\Lookup;
+use yii\data\ActiveDataProvider;
 use yii\helpers\Html;
 use yii\widgets\ListView;
-use yii\data\ActiveDataProvider;
 
-use backend\models\Blog;
-use backend\models\Category;
-use backend\models\Lookup;
 /**
  * @var yii\web\View $this
- * @var backend\models\Staff $model
+ * @var \common\models\Staff $model
  */
 
 $this->title = $model->title;

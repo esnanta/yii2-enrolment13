@@ -1,9 +1,8 @@
 <?php
 
-use yii\helpers\Html;
-
-use backend\models\Applicant;
+use common\models\Applicant;
 use dosamigos\chartjs\ChartJs;
+use yii\helpers\Html;
 
 $this->title = 'Dashboard '.$event->title;
 ?>

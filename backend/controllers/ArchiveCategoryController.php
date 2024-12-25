@@ -2,12 +2,12 @@
 
 namespace backend\controllers;
 
+use common\models\ArchiveCategory;
+use common\models\ArchiveCategorySearch;
 use Yii;
-use backend\models\ArchiveCategory;
-use backend\models\ArchiveCategorySearch;
+use yii\filters\VerbFilter;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
-use yii\filters\VerbFilter;
 
 /**
  * ArchiveCategoryController implements the CRUD actions for ArchiveCategory model.

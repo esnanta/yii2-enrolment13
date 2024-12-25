@@ -2,14 +2,14 @@
 
 namespace backend\controllers;
 
-use Yii;
-use backend\models\Event;
-use backend\models\EventSearch;
 use common\helper\Helper;
-use yii\web\Controller;
-use yii\web\NotFoundHttpException;
-use yii\web\ForbiddenHttpException;
+use common\models\Event;
+use common\models\EventSearch;
+use Yii;
 use yii\filters\VerbFilter;
+use yii\web\Controller;
+use yii\web\ForbiddenHttpException;
+use yii\web\NotFoundHttpException;
 
 /**
  * EventController implements the CRUD actions for Event model.

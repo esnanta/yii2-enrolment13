@@ -2,36 +2,33 @@
 
 namespace backend\controllers;
 
-use Yii;
-use backend\models\Applicant;
-use backend\models\Event;
-use backend\models\User;
-use backend\models\Religion;
-use backend\models\ApplicantSearch;
-
-use backend\models\ApplicantAlmamater;
-use backend\models\ApplicantFamily;
-use backend\models\ApplicantGrade;
-use backend\models\ApplicantGradeSearch;
-use backend\models\ApplicantDocument;
-use backend\models\ApplicantDocumentSearch;
 use backend\models\ApplicantStanding;
-
-use backend\models\Course;
-use backend\models\EducationalStage;
-use backend\models\Income;
-use backend\models\Occupation;
-use backend\models\Residence;
-use backend\models\Semester;
-use backend\models\Transportation;
-
-use yii\web\Controller;
-use yii\web\NotFoundHttpException;
-use yii\web\ForbiddenHttpException;
-use yii\filters\VerbFilter;
-use yii\helpers\ArrayHelper; 
-
 use common\helper\Helper;
+use common\models\Applicant;
+use common\models\ApplicantAlmamater;
+use common\models\ApplicantDocument;
+use common\models\ApplicantDocumentSearch;
+use common\models\ApplicantFamily;
+use common\models\ApplicantGrade;
+use common\models\ApplicantGradeSearch;
+use common\models\ApplicantSearch;
+use common\models\Course;
+use common\models\EducationalStage;
+use common\models\Event;
+use common\models\Income;
+use common\models\Occupation;
+use common\models\Religion;
+use common\models\Residence;
+use common\models\Semester;
+use common\models\Transportation;
+use common\models\User;
+use Yii;
+use yii\filters\VerbFilter;
+use yii\helpers\ArrayHelper;
+use yii\web\Controller;
+use yii\web\ForbiddenHttpException;
+use yii\web\NotFoundHttpException;
+
 /**
  * ApplicantController implements the CRUD actions for Applicant model.
  */
@@ -495,7 +492,7 @@ class ApplicantController extends Controller
      * Finds the Applicant model based on its primary key value.
      * If the model is not found, a 404 HTTP exception will be thrown.
      * @param integer $id
-     * @return Applicant the loaded model
+     * @return \common\models\Applicant the loaded model
      * @throws NotFoundHttpException if the model cannot be found
      */
     protected function findModel($id)

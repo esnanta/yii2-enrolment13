@@ -1,10 +1,10 @@
 <?php
-use yii\helpers\Html;
 
-use backend\models\Blog;
-use backend\models\Event;
-use backend\models\Office;
-use backend\models\ThemeDetail;
+use common\models\Blog;
+use common\models\Event;
+use common\models\Office;
+use common\models\ThemeDetail;
+use yii\helpers\Html;
 
 
 $office                 = Office::findOne(1);

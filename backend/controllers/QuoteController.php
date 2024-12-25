@@ -2,17 +2,15 @@
 
 namespace backend\controllers;
 
+use common\helper\Helper;
+use common\models\Quote;
+use common\models\QuoteSearch;
 use Yii;
-use yii\web\Controller;
-use yii\web\NotFoundHttpException;
-use yii\web\ForbiddenHttpException;
 use yii\filters\VerbFilter;
 use yii\helpers\FileHelper;
-
-use backend\models\Quote;
-use backend\models\QuoteSearch;
-
-use common\helper\Helper;
+use yii\web\Controller;
+use yii\web\ForbiddenHttpException;
+use yii\web\NotFoundHttpException;
 
 /**
  * QuoteController implements the CRUD actions for Quote model.
@@ -189,7 +187,7 @@ class QuoteController extends Controller
      * Finds the Quote model based on its primary key value.
      * If the model is not found, a 404 HTTP exception will be thrown.
      * @param integer $id
-     * @return Quote the loaded model
+     * @return \common\models\Quote the loaded model
      * @throws NotFoundHttpException if the model cannot be found
      */
     protected function findModel($id)

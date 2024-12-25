@@ -4,7 +4,7 @@ use yii\helpers\Html;
 
 
 /* @var $this yii\web\View */
-/* @var $model backend\models\ImportData */
+/* @var $model \common\models\ImportData */
 
 $this->title = 'Create Import Data';
 $this->params['breadcrumbs'][] = ['label' => 'Import Data', 'url' => ['index']];

@@ -2,21 +2,20 @@
 
 namespace backend\controllers;
 
-use Yii;
-use backend\models\ApplicantGrade;
-use backend\models\ApplicantGradeSearch;
-use backend\models\Applicant;
-use backend\models\Course;
-use backend\models\Event;
-use backend\models\Semester;
-
-use yii\web\Controller;
-use yii\web\NotFoundHttpException;
-use yii\web\ForbiddenHttpException;
-use yii\filters\VerbFilter;
-use yii\helpers\ArrayHelper; 
-
 use common\helper\Helper;
+use common\models\Applicant;
+use common\models\ApplicantGrade;
+use common\models\ApplicantGradeSearch;
+use common\models\Course;
+use common\models\Event;
+use common\models\Semester;
+use Yii;
+use yii\filters\VerbFilter;
+use yii\helpers\ArrayHelper;
+use yii\web\Controller;
+use yii\web\ForbiddenHttpException;
+use yii\web\NotFoundHttpException;
+
 /**
  * ApplicantGradeController implements the CRUD actions for ApplicantGrade model.
  */
@@ -164,7 +163,7 @@ class ApplicantGradeController extends Controller
      * Finds the ApplicantGrade model based on its primary key value.
      * If the model is not found, a 404 HTTP exception will be thrown.
      * @param integer $id
-     * @return ApplicantGrade the loaded model
+     * @return \common\models\ApplicantGrade the loaded model
      * @throws NotFoundHttpException if the model cannot be found
      */
     protected function findModel($id)

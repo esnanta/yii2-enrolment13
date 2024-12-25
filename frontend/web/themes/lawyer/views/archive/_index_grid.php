@@ -1,5 +1,7 @@
 <?php
+
 use yii\helpers\Html;
+
 $unset = '#NA';
 ?>
 
@@ -46,7 +48,7 @@ $unset = '#NA';
         <ul class="list-inline d-flex justify-content-between mb-0">
             <li class="list-inline-item g-color-gray-dark-v4">
                 <i class="align-middle g-color-primary g-font-size-default mr-1 fa fa-user"></i>
-                by <?= backend\models\User::getName($model->created_by);?>
+                by <?= \common\models\User::getName($model->created_by);?>
             </li>
             <li class="list-inline-item g-color-gray-dark-v4">
                 <?= Html::a('<i class="fa fa-download"></i> ('.$model->download_counter.') DOWNLOAD', ['archive/download','id'=>$model->id,'title'=>$model->title],['class'=>'d-inline-block g-color-gray-dark-v4 g-font-size-13 g-cursor-pointer g-text-underline--none--hover']); ?>

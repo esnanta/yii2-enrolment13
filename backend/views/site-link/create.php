@@ -1,10 +1,8 @@
 <?php
 
-use yii\helpers\Html;
-
 /**
  * @var yii\web\View $this
- * @var backend\models\SiteLink $model
+ * @var \common\models\SiteLink $model
  */
 
 $this->title = 'Create Site Link';

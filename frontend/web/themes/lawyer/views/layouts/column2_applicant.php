@@ -6,16 +6,15 @@
  * and open the template in the editor.
  */
 
-$this->beginContent('@app/views/layouts/main.php'); 
+$this->beginContent('@app/views/layouts/main.php');
 
-use yii\helpers\Html;
-use backend\models\Applicant;
-use backend\models\EducationalStage;
-use backend\models\ApplicantFamily;
-use backend\models\Semester;
-use backend\models\Document;
-
+use common\models\Applicant;
+use common\models\ApplicantFamily;
+use common\models\Document;
+use common\models\EducationalStage;
+use common\models\Semester;
 use common\widgets\lawyer\RecentBlogs;
+use yii\helpers\Html;
 
 $url                    = Yii::$app->request->url;
 

@@ -1,11 +1,11 @@
 <?php
 
-use yii\helpers\Html;
 use kartik\widgets\ActiveForm;
 use kartik\widgets\Select2;
+use yii\helpers\Html;
 
 /* @var $this yii\web\View */
-/* @var $model backend\models\Pricing */
+/* @var $model \common\models\Pricing */
 /* @var $form yii\widgets\ActiveForm */
 
 \mootensai\components\JsBlock::widget(['viewFile' => '_script', 'pos'=> \yii\web\View::POS_END, 

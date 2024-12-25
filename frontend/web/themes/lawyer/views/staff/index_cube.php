@@ -1,13 +1,11 @@
 <?php
+
 use yii\widgets\ListView;
-use yii\helpers\Html;
-use kartik\grid\GridView;
-use yii\widgets\Pjax;
 
 /**
  * @var yii\web\View $this
  * @var yii\data\ActiveDataProvider $dataProvider
- * @var backend\models\StaffSearch $searchModel
+ * @var \common\models\StaffSearch $searchModel
  */
 
 $this->title = 'Staff';

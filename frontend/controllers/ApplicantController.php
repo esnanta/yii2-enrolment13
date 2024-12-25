@@ -2,35 +2,33 @@
 
 namespace frontend\controllers;
 
+use common\helper\Helper;
+use common\models\Applicant;
+use common\models\ApplicantAlmamater;
+use common\models\ApplicantDocument;
+use common\models\ApplicantFamily;
+use common\models\ApplicantGrade;
+use common\models\ApplicantGradeSearch;
+use common\models\Course as Course;
+use common\models\Document as Document;
+use common\models\EducationalStage as EducationalStage;
+use common\models\Event;
+use common\models\Income as Income;
+use common\models\Occupation as Occupation;
+use common\models\Religion as Religion;
+use common\models\Residence as Residence;
+use common\models\Semester as Semester;
+use common\models\ThemeDetail as ThemeDetail;
+use common\models\Transportation as Transportation;
+use common\models\User as User;
 use Yii;
-
 use yii\base\Model;
-use yii\web\Controller;
-use yii\web\NotFoundHttpException;
-use yii\web\ForbiddenHttpException;
 use yii\filters\VerbFilter;
 use yii\helpers\ArrayHelper;
+use yii\web\Controller;
+use yii\web\ForbiddenHttpException;
+use yii\web\NotFoundHttpException;
 
-use backend\models\Applicant;
-use backend\models\ApplicantAlmamater;
-use backend\models\ApplicantFamily;
-use backend\models\ApplicantGrade;
-use backend\models\ApplicantGradeSearch;
-use backend\models\ApplicantDocument;
-use backend\models\Event;
-use backend\models\User as User;
-use backend\models\Religion as Religion;
-use backend\models\Income as Income;
-use backend\models\Semester as Semester;
-use backend\models\Course as Course;
-use backend\models\Occupation as Occupation;
-use backend\models\Document as Document;
-use backend\models\EducationalStage as EducationalStage;
-use backend\models\Residence as Residence;
-use backend\models\Transportation as Transportation;
-use backend\models\ThemeDetail as ThemeDetail;
-
-use common\helper\Helper;
 /**
  * ApplicantController implements the CRUD actions for Applicant model.
  */

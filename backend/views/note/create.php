@@ -1,10 +1,8 @@
 <?php
 
-use yii\helpers\Html;
-
 /**
  * @var yii\web\View $this
- * @var backend\models\Note $model
+ * @var \common\models\Note $model
  */
 
 $this->title = 'Create Note';

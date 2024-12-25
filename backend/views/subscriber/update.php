@@ -1,10 +1,8 @@
 <?php
 
-use yii\helpers\Html;
-
 /**
  * @var yii\web\View $this
- * @var backend\models\Subscriber $model
+ * @var \common\models\Subscriber $model
  */
 
 $this->title = 'Update Subscriber: ' . ' ' . $model->title;

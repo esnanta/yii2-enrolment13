@@ -1,0 +1,52 @@
+<?php
+
+namespace common\models;
+
+use yii\base\Model;
+use yii\data\ActiveDataProvider;
+
+/**
+ * ThemeDetailSearch represents the model behind the search form about `common\models\ThemeDetail`.
+ */
+class ThemeDetailSearch extends \common\models\ThemeDetail
+{
+    public function rules()
+    {
+        return [
+            [['theme_id', 'created_at', 'updated_at', 'created_by', 'updated_by', 'is_deleted', 'deleted_at', 'deleted_by', 'verlock'], 'integer'],
+            [['token', 'title', 'content', 'description'], 'safe'],
+        ];
+    }
+
+    public function scenarios()
+    {
+        // bypass scenarios() implementation in the parent class
+        return Model::scenarios();
+    }
+
+    public function search($params)
+    {
+        $query = \common\models\ThemeDetail::find()
+                ->orderBy(['token' => SORT_ASC]);
+
+        $dataProvider = new ActiveDataProvider([
+            'query' => $query,
+        ]);
+
+        if (!($this->load($params) && $this->validate())) {
+            return $dataProvider;
+        }
+
+        $query->andFilterWhere([
+            //'content_id' => $this->content_id,
+            'id' => $this->id,
+        ]);
+
+        $query->andFilterWhere(['like', 'token', $this->token])
+            ->andFilterWhere(['like', 'title', $this->title])
+            ->andFilterWhere(['like', 'content', $this->content])
+            ->andFilterWhere(['like', 'description', $this->description]);
+ 
+        return $dataProvider;
+    }
+}

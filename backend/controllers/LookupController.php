@@ -2,14 +2,14 @@
 
 namespace backend\controllers;
 
-use Yii;
-use backend\models\Lookup;
-use backend\models\LookupSearch;
 use common\helper\Helper;
-use yii\web\Controller;
-use yii\web\NotFoundHttpException;
-use yii\web\ForbiddenHttpException;
+use common\models\Lookup;
+use common\models\LookupSearch;
+use Yii;
 use yii\filters\VerbFilter;
+use yii\web\Controller;
+use yii\web\ForbiddenHttpException;
+use yii\web\NotFoundHttpException;
 
 /**
  * LookupController implements the CRUD actions for Lookup model.

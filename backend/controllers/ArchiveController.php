@@ -2,22 +2,19 @@
 
 namespace backend\controllers;
 
+use Box\Spout\Writer\Common\Creator\WriterEntityFactory;
+use common\helper\Helper;
+use common\helper\ReportCloud;
+use common\models\Archive;
+use common\models\ArchiveCategory;
+use common\models\ArchiveReport;
+use common\models\ArchiveSearch;
 use Yii;
-use yii\web\Controller;
-use yii\web\NotFoundHttpException;
-use yii\web\ForbiddenHttpException;
 use yii\filters\VerbFilter;
 use yii\helpers\ArrayHelper;
-
-use common\helper\ReportCloud;
-use common\helper\Helper;
-
-use backend\models\Archive;
-use backend\models\ArchiveCategory;
-use backend\models\ArchiveSearch;
-use backend\models\ArchiveReport;
-
-use Box\Spout\Writer\Common\Creator\WriterEntityFactory;
+use yii\web\Controller;
+use yii\web\ForbiddenHttpException;
+use yii\web\NotFoundHttpException;
 
 /**
  * ArchiveController implements the CRUD actions for Archive model.

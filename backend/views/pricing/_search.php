@@ -18,7 +18,7 @@ use yii\widgets\ActiveForm;
     <?= $form->field($model, 'id', ['template' => '{input}'])->textInput(['style' => 'display:none']); ?>
 
     <?= $form->field($model, 'product_id')->widget(\kartik\widgets\Select2::classname(), [
-        'data' => \yii\helpers\ArrayHelper::map(\backend\models\Product::find()->orderBy('id')->asArray()->all(), 'id', 'title'),
+        'data' => \yii\helpers\ArrayHelper::map(\common\models\Product::find()->orderBy('id')->asArray()->all(), 'id', 'title'),
         'options' => ['placeholder' => 'Choose Tx product'],
         'pluginOptions' => [
             'allowClear' => true
@@ -32,7 +32,7 @@ use yii\widgets\ActiveForm;
     <?= $form->field($model, 'quantity')->textInput(['maxlength' => true, 'placeholder' => 'Quantity']) ?>
 
     <?php /* echo $form->field($model, 'measure_id')->widget(\kartik\widgets\Select2::classname(), [
-        'data' => \yii\helpers\ArrayHelper::map(\backend\models\Measure::find()->orderBy('id')->asArray()->all(), 'id', 'title'),
+        'data' => \yii\helpers\ArrayHelper::map(\common\models\Measure::find()->orderBy('id')->asArray()->all(), 'id', 'title'),
         'options' => ['placeholder' => 'Choose Tx measure'],
         'pluginOptions' => [
             'allowClear' => true

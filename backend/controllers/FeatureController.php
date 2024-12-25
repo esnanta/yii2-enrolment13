@@ -2,15 +2,15 @@
 
 namespace backend\controllers;
 
-use Yii;
-use backend\models\Feature;
-use backend\models\FeatureSearch;
-use yii\web\Controller;
-use yii\web\NotFoundHttpException;
-use yii\web\ForbiddenHttpException;
-use yii\filters\VerbFilter;
-
 use common\helper\Helper;
+use common\models\Feature;
+use common\models\FeatureSearch;
+use Yii;
+use yii\filters\VerbFilter;
+use yii\web\Controller;
+use yii\web\ForbiddenHttpException;
+use yii\web\NotFoundHttpException;
+
 /**
  * FeatureController implements the CRUD actions for Feature model.
  */
@@ -143,7 +143,7 @@ class FeatureController extends Controller
      * Finds the Feature model based on its primary key value.
      * If the model is not found, a 404 HTTP exception will be thrown.
      * @param integer $id
-     * @return Feature the loaded model
+     * @return \common\models\Feature the loaded model
      * @throws NotFoundHttpException if the model cannot be found
      */
     protected function findModel($id)

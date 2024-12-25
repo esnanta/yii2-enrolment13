@@ -2,17 +2,17 @@
 
 namespace backend\controllers;
 
+use common\models\Applicant;
+use common\models\ApplicantDocument;
+use common\models\ApplicantDocumentSearch;
+use common\models\Document;
+use common\models\Event;
 use Yii;
-use backend\models\ApplicantDocument;
-use backend\models\ApplicantDocumentSearch;
-use backend\models\Applicant;
-use backend\models\Document;
-use backend\models\Event;
-use yii\web\Controller;
-use yii\web\NotFoundHttpException;
-use yii\web\ForbiddenHttpException;
 use yii\filters\VerbFilter;
-use yii\helpers\ArrayHelper; 
+use yii\helpers\ArrayHelper;
+use yii\web\Controller;
+use yii\web\ForbiddenHttpException;
+use yii\web\NotFoundHttpException;
 
 /**
  * ApplicantDocumentController implements the CRUD actions for ApplicantDocument model.

@@ -5,7 +5,7 @@ use yii\widgets\ActiveForm;
 
 /**
  * @var yii\web\View $this
- * @var backend\models\PageTypeSearch $model
+ * @var \common\models\PageTypeSearch $model
  * @var yii\widgets\ActiveForm $form
  */
 ?>

@@ -1,12 +1,11 @@
 <?php
 
-use yii\helpers\Html;
 use kartik\widgets\ActiveForm;
 use kartik\widgets\FileInput;
 
 /**
  * @var yii\web\View $this
- * @var backend\models\ProductImage $model
+ * @var \common\models\ProductImage $model
  * @var yii\widgets\ActiveForm $form
  */
 ?>

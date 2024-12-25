@@ -2,16 +2,17 @@
 
 namespace backend\controllers;
 
-use Yii;
-use backend\models\Page as Page;
-use backend\models\PageSearch as PageSearch;
-use backend\models\PageType as PageType;
 use common\helper\Helper;
-use yii\web\Controller;
-use yii\web\NotFoundHttpException;
-use yii\web\ForbiddenHttpException;
+use common\models\Page as Page;
+use common\models\PageSearch as PageSearch;
+use common\models\PageType as PageType;
+use Yii;
 use yii\filters\VerbFilter;
-use yii\helpers\ArrayHelper; 
+use yii\helpers\ArrayHelper;
+use yii\web\Controller;
+use yii\web\ForbiddenHttpException;
+use yii\web\NotFoundHttpException;
+
 /**
  * PageController implements the CRUD actions for Page model.
  */
@@ -184,7 +185,7 @@ class PageController extends Controller
      * Finds the Page model based on its primary key value.
      * If the model is not found, a 404 HTTP exception will be thrown.
      * @param integer $id
-     * @return Page the loaded model
+     * @return \common\models\Page the loaded model
      * @throws NotFoundHttpException if the model cannot be found
      */
     protected function findModel($id)

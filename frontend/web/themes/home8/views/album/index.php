@@ -1,14 +1,11 @@
 <?php
 
-use yii\helpers\Html;
-use kartik\grid\GridView;
-use yii\widgets\Pjax;
 use yii\widgets\ListView;
 
 /**
  * @var yii\web\View $this
  * @var yii\data\ActiveDataProvider $dataProvider
- * @var backend\models\AlbumSearch $searchModel
+ * @var \common\models\AlbumSearch $searchModel
  */
 
 $this->title = 'Albums';

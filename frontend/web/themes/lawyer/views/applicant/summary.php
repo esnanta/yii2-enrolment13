@@ -1,14 +1,13 @@
 <?php
 
+use common\models\Applicant;
+use common\models\ApplicantFamily;
+use common\models\EducationalStage;
 use yii\helpers\Html;
-
-use backend\models\Applicant;
-use backend\models\ApplicantFamily;
-use backend\models\EducationalStage;
 
 /**
  * @var yii\web\View $this
- * @var backend\models\Applicant $applicant
+ * @var \common\models\Applicant $applicant
  */
 
 $this->title = $applicant->title;
@@ -386,7 +385,7 @@ $finalTitle         = ($finalStatus == Applicant::FINAL_STATUS_YES) ? 'Finalisas
                         foreach ($semesters as $semesterModel) {    
                             foreach ($courses as $courseModel) {
 
-                                $applicantGrade = \backend\models\ApplicantGrade::find()->where([
+                                $applicantGrade = \common\models\ApplicantGrade::find()->where([
                                     'applicant_id'=>$applicant->id,
                                     'semester_id'=>$semesterModel->id,
                                     'course_id'=>$courseModel->id,

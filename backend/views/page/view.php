@@ -1,12 +1,12 @@
 <?php
 
-use yii\helpers\Html;
-use kartik\detail\DetailView;
 use bajadev\ckeditor\CKEditor;
+use kartik\detail\DetailView;
+use yii\helpers\Html;
 
 /**
  * @var yii\web\View $this
- * @var backend\models\Page $model
+ * @var \common\models\Page $model
  */
 
 $this->title = $model->title;

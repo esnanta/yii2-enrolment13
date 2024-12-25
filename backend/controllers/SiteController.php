@@ -1,17 +1,17 @@
 <?php
 namespace backend\controllers;
 
+use common\models\Applicant;
+use common\models\AuthAssignment;
+use common\models\Event;
+use common\models\EventChart;
+use common\models\form\LoginForm;
+use common\models\Profile;
 use Yii;
-use yii\web\Controller;
-use yii\filters\VerbFilter;
 use yii\filters\AccessControl;
+use yii\filters\VerbFilter;
 use yii\helpers\ArrayHelper;
-use common\models\LoginForm;
-use backend\models\Profile;
-use backend\models\Applicant;
-use backend\models\Event;
-use backend\models\EventChart;
-use backend\models\AuthAssignment;
+use yii\web\Controller;
 
 /**
  * Site controller

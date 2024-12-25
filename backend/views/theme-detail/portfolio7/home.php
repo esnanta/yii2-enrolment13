@@ -1,16 +1,12 @@
 <?php
-use yii\helpers\Html;
-use kartik\detail\DetailView;
-use yii\data\ActiveDataProvider;
 
-use backend\models\Office;
-use backend\models\Lookup;
-use backend\models\Blog;
-use backend\models\ThemeDetail;
+use common\models\Blog;
+use common\models\Office;
+use common\models\ThemeDetail;
 
 /**
  * @var yii\web\View $this
- * @var backend\models\ThemeDetail $model
+ * @var \common\models\ThemeDetail $model
  */
 
 $this->title = 'HOME LAYOUT';

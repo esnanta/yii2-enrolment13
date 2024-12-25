@@ -2,15 +2,17 @@
 
 namespace frontend\controllers;
 
+use common\models\Employment;
+use common\models\Lookup;
+use common\models\Staff;
+use common\models\StaffSearch;
 use Yii;
-use backend\models\Staff;
-use backend\models\StaffSearch;
-use backend\models\Employment;
-use backend\models\Lookup;
+use yii\filters\VerbFilter;
+use yii\helpers\ArrayHelper;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
-use yii\filters\VerbFilter;
-use yii\helpers\ArrayHelper; // load classes
+
+// load classes
 
 /**
  * StaffController implements the CRUD actions for Staff model.

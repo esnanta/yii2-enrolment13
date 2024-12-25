@@ -2,14 +2,14 @@
 
 namespace backend\controllers;
 
-use Yii;
-use backend\models\Employment;
-use backend\models\EmploymentSearch;
 use common\helper\Helper;
-use yii\web\Controller;
-use yii\web\NotFoundHttpException;
-use yii\web\ForbiddenHttpException;
+use common\models\Employment;
+use common\models\EmploymentSearch;
+use Yii;
 use yii\filters\VerbFilter;
+use yii\web\Controller;
+use yii\web\ForbiddenHttpException;
+use yii\web\NotFoundHttpException;
 
 /**
  * EmploymentController implements the CRUD actions for Employment model.
@@ -148,7 +148,7 @@ class EmploymentController extends Controller
      * Finds the Employment model based on its primary key value.
      * If the model is not found, a 404 HTTP exception will be thrown.
      * @param integer $id
-     * @return Employment the loaded model
+     * @return \common\models\Employment the loaded model
      * @throws NotFoundHttpException if the model cannot be found
      */
     protected function findModel($id)

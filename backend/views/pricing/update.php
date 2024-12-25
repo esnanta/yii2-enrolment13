@@ -3,7 +3,7 @@
 use yii\helpers\Html;
 
 /* @var $this yii\web\View */
-/* @var $model backend\models\Pricing */
+/* @var $model \common\models\Pricing */
 
 $this->title = 'Update Pricing: ' . ' ' . $model->title;
 $this->params['breadcrumbs'][] = ['label' => 'Pricing', 'url' => ['index']];

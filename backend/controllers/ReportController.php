@@ -2,20 +2,16 @@
 
 namespace backend\controllers;
 
-use backend\models\Event;
-use Yii;
-use yii\web\Controller;
-use yii\helpers\ArrayHelper;
-
-use backend\models\Applicant;
-use backend\models\ApplicantAlmamater;
-use backend\models\ApplicantFamily;
-
-use common\models\ReportApplicant;
-use common\helper\ReportCloud;
-
 use Box\Spout\Writer\Common\Creator\WriterEntityFactory;
-
+use common\helper\ReportCloud;
+use common\models\Applicant;
+use common\models\ApplicantAlmamater;
+use common\models\ApplicantFamily;
+use common\models\Event;
+use common\models\form\ReportApplicant;
+use Yii;
+use yii\helpers\ArrayHelper;
+use yii\web\Controller;
 
 
 /**

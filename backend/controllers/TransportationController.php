@@ -2,15 +2,15 @@
 
 namespace backend\controllers;
 
-use Yii;
-use backend\models\Transportation;
-use backend\models\TransportationSearch;
-use yii\web\Controller;
-use yii\web\NotFoundHttpException;
-use yii\web\ForbiddenHttpException;
-use yii\filters\VerbFilter;
-
 use common\helper\Helper;
+use common\models\Transportation;
+use common\models\TransportationSearch;
+use Yii;
+use yii\filters\VerbFilter;
+use yii\web\Controller;
+use yii\web\ForbiddenHttpException;
+use yii\web\NotFoundHttpException;
+
 /**
  * TransportationController implements the CRUD actions for Transportation model.
  */
@@ -143,7 +143,7 @@ class TransportationController extends Controller
      * Finds the Transportation model based on its primary key value.
      * If the model is not found, a 404 HTTP exception will be thrown.
      * @param integer $id
-     * @return Transportation the loaded model
+     * @return \common\models\Transportation the loaded model
      * @throws NotFoundHttpException if the model cannot be found
      */
     protected function findModel($id)

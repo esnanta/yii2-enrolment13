@@ -2,15 +2,15 @@
 
 namespace backend\controllers;
 
-use Yii;
-use backend\models\Residence;
-use backend\models\ResidenceSearch;
-use yii\web\Controller;
-use yii\web\NotFoundHttpException;
-use yii\web\ForbiddenHttpException;
-use yii\filters\VerbFilter;
-
 use common\helper\Helper;
+use common\models\Residence;
+use common\models\ResidenceSearch;
+use Yii;
+use yii\filters\VerbFilter;
+use yii\web\Controller;
+use yii\web\ForbiddenHttpException;
+use yii\web\NotFoundHttpException;
+
 /**
  * ResidenceController implements the CRUD actions for Residence model.
  */
@@ -143,7 +143,7 @@ class ResidenceController extends Controller
      * Finds the Residence model based on its primary key value.
      * If the model is not found, a 404 HTTP exception will be thrown.
      * @param integer $id
-     * @return Residence the loaded model
+     * @return \common\models\Residence the loaded model
      * @throws NotFoundHttpException if the model cannot be found
      */
     protected function findModel($id)

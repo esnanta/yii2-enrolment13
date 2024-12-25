@@ -2,9 +2,8 @@
 
 namespace backend\controllers;
 
-use Yii;
+use common\models\ApplicantAlmamater;
 use yii\web\Controller;
-use backend\models\ApplicantAlmamater;
 
 /**
  * CategoryController implements the CRUD actions for Category model.

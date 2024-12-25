@@ -1,9 +1,10 @@
 <?php
-use yii\helpers\Html;
+
 use yii\widgets\ListView;
+
 /**
  * @var yii\web\View $this
- * @var backend\models\Album $model
+ * @var \common\models\Album $model
  */
 
 $this->title = $model->title;

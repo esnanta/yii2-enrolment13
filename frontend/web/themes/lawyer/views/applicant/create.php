@@ -2,7 +2,7 @@
 
 /**
  * @var yii\web\View $this
- * @var backend\models\Applicant $model
+ * @var \common\models\Applicant $model
  */
 
 $this->title = 'Create Applicant';

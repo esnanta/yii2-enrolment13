@@ -1,7 +1,8 @@
 <?php
-    use backend\models\Profile;
 
-    $profile = Profile::find()->where(['user_id' => Yii::$app->user->id])->one();
+use common\models\Profile;
+
+$profile = Profile::find()->where(['user_id' => Yii::$app->user->id])->one();
 
     $profileId = (!empty($profile) ? $profile->user_id : '#' );
     $profileName = (!empty($profile) ? $profile->name : 'Guest' );

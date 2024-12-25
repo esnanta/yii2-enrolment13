@@ -3,19 +3,15 @@
 /* @var $this \yii\web\View */
 /* @var $content string */
 
-use yii\helpers\Html;
-use yii\data\ActiveDataProvider;
-
-use frontend\assets\ComingSoon;
-
-use backend\models\Office as Office;
-use backend\models\Blog as Blog;
-use backend\models\ThemeDetail as ThemeDetail;
-use backend\models\Category as Category;
-use backend\models\PageType as PageType;
-
 use common\helper\CacheCloud;
+use common\models\Blog as Blog;
+use common\models\Category as Category;
+use common\models\Office as Office;
+use common\models\PageType as PageType;
+use common\models\ThemeDetail as ThemeDetail;
 use common\widgets\Alert;
+use frontend\assets\ComingSoon;
+use yii\helpers\Html;
 
 $this->registerMetaTag(Yii::$app->params['og_title'], 'og_title');
 $this->registerMetaTag(Yii::$app->params['og_description'], 'og_description');

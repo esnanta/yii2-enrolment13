@@ -2,17 +2,18 @@
 
 namespace backend\controllers;
 
-use Yii;
-use backend\models\Album;
-use backend\models\Photo;
-use backend\models\PhotoSearch;
 use common\helper\Helper;
-use yii\web\Controller;
-use yii\web\NotFoundHttpException;
-use yii\web\ForbiddenHttpException;
+use common\models\Album;
+use common\models\Photo;
+use common\models\PhotoSearch;
+use Yii;
 use yii\filters\VerbFilter;
-use yii\helpers\ArrayHelper; 
- //
+use yii\helpers\ArrayHelper;
+use yii\web\Controller;
+use yii\web\ForbiddenHttpException;
+use yii\web\NotFoundHttpException;
+
+//
 /**
  * PhotoController implements the CRUD actions for Photo model.
  */
@@ -228,7 +229,7 @@ class PhotoController extends Controller
      * Finds the Photo model based on its primary key value.
      * If the model is not found, a 404 HTTP exception will be thrown.
      * @param integer $id
-     * @return Photo the loaded model
+     * @return \common\models\Photo the loaded model
      * @throws NotFoundHttpException if the model cannot be found
      */
     protected function findModel($id)

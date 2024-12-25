@@ -2,15 +2,15 @@
 
 namespace backend\controllers;
 
-use Yii;
-use backend\models\Religion;
-use backend\models\ReligionSearch;
-use yii\web\Controller;
-use yii\web\NotFoundHttpException;
-use yii\web\ForbiddenHttpException;
-use yii\filters\VerbFilter;
-
 use common\helper\Helper;
+use common\models\Religion;
+use common\models\ReligionSearch;
+use Yii;
+use yii\filters\VerbFilter;
+use yii\web\Controller;
+use yii\web\ForbiddenHttpException;
+use yii\web\NotFoundHttpException;
+
 /**
  * ReligionController implements the CRUD actions for Religion model.
  */
@@ -143,7 +143,7 @@ class ReligionController extends Controller
      * Finds the Religion model based on its primary key value.
      * If the model is not found, a 404 HTTP exception will be thrown.
      * @param integer $id
-     * @return Religion the loaded model
+     * @return \common\models\Religion the loaded model
      * @throws NotFoundHttpException if the model cannot be found
      */
     protected function findModel($id)

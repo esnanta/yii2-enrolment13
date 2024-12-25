@@ -1,10 +1,8 @@
 <?php
 
-use yii\helpers\Html;
-
 /**
  * @var yii\web\View $this
- * @var backend\models\PageType $model
+ * @var \common\models\PageType $model
  */
 
 $this->title = 'Create Page Type';

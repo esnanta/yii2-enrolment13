@@ -2,15 +2,15 @@
 
 namespace frontend\controllers;
 
+use common\models\Author;
+use common\models\Blog;
+use common\models\BlogSearch;
+use common\models\Category;
 use Yii;
 use yii\filters\VerbFilter;
 use yii\helpers\ArrayHelper;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
-use backend\models\Blog;
-use backend\models\BlogSearch;
-use backend\models\Category;
-use backend\models\Author;
 
 /**
  * BlogController implements the CRUD actions for Blog model.
@@ -142,7 +142,7 @@ class BlogController extends Controller
      * Finds the Blog model based on its primary key value.
      * If the model is not found, a 404 HTTP exception will be thrown.
      * @param integer $id
-     * @return Blog the loaded model
+     * @return \common\models\Blog the loaded model
      * @throws NotFoundHttpException if the model cannot be found
      */
     protected function findModel($id)

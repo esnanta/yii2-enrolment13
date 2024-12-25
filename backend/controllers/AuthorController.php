@@ -2,22 +2,19 @@
 
 namespace backend\controllers;
 
+use common\helper\Helper;
+use common\models\Author;
+use common\models\AuthorSearch;
+use common\models\Blog;
+use common\models\BlogSearch;
+use common\models\Category;
 use Yii;
-use yii\web\Controller;
-use yii\web\NotFoundHttpException;
-use yii\web\ForbiddenHttpException;
 use yii\filters\VerbFilter;
 use yii\helpers\ArrayHelper;
 use yii\helpers\FileHelper;
-
-use backend\models\Author;
-use backend\models\AuthorSearch;
-
-use backend\models\Blog;
-use backend\models\Category;
-use backend\models\BlogSearch;
-
-use common\helper\Helper;
+use yii\web\Controller;
+use yii\web\ForbiddenHttpException;
+use yii\web\NotFoundHttpException;
 
 /**
  * AuthorController implements the CRUD actions for Author model.
@@ -220,7 +217,7 @@ class AuthorController extends Controller
      * Finds the Author model based on its primary key value.
      * If the model is not found, a 404 HTTP exception will be thrown.
      * @param integer $id
-     * @return Author the loaded model
+     * @return \common\models\Author the loaded model
      * @throws NotFoundHttpException if the model cannot be found
      */
     protected function findModel($id)

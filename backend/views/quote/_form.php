@@ -1,12 +1,12 @@
 <?php
 
-use yii\helpers\Html;
-use kartik\widgets\ActiveForm;
 use kartik\builder\Form;
+use kartik\widgets\ActiveForm;
+use yii\helpers\Html;
 
 /**
  * @var yii\web\View $this
- * @var backend\models\Quote $model
+ * @var \common\models\Quote $model
  * @var yii\widgets\ActiveForm $form
  */
 ?>

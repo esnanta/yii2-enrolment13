@@ -2,8 +2,6 @@
 
 use yii\helpers\Html;
 
-use backend\models\Applicant as ApplicantStanding;
-
 $this->title = 'Dashboard';
 ?>
 <!-- Info boxes -->

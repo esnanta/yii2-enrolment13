@@ -1,10 +1,8 @@
 <?php
 
-use yii\helpers\Html;
-
 /**
  * @var yii\web\View $this
- * @var backend\models\ApplicantGrade $model
+ * @var \common\models\ApplicantGrade $model
  */
 
 $this->title = 'Create Applicant Grade';

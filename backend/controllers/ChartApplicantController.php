@@ -2,10 +2,9 @@
 
 namespace backend\controllers;
 
-use Yii;
+use common\models\Applicant;
+use common\models\Event;
 use yii\web\Controller;
-use backend\models\Applicant;
-use backend\models\Event;
 
 /**
  * CategoryController implements the CRUD actions for Category model.

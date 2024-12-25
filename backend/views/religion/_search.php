@@ -5,7 +5,7 @@ use yii\widgets\ActiveForm;
 
 /**
  * @var yii\web\View $this
- * @var backend\models\ReligionSearch $model
+ * @var \common\models\ReligionSearch $model
  * @var yii\widgets\ActiveForm $form
  */
 ?>

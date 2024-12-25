@@ -1,13 +1,13 @@
 <?php
 
-use yii\helpers\Html;
 use kartik\grid\GridView;
+use yii\helpers\Html;
 use yii\widgets\Pjax;
 
 /**
  * @var yii\web\View $this
  * @var yii\data\ActiveDataProvider $dataProvider
- * @var backend\models\ReligionSearch $searchModel
+ * @var \common\models\ReligionSearch $searchModel
  */
 
 $this->title = 'Religions';

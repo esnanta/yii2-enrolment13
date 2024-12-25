@@ -1,13 +1,12 @@
 <?php
 
-use yii\helpers\Html;
-use kartik\widgets\ActiveForm;
 use kartik\builder\Form;
-use kartik\datecontrol\DateControl;
+use kartik\widgets\ActiveForm;
+use yii\helpers\Html;
 
 /**
  * @var yii\web\View $this
- * @var backend\models\ProductType $model
+ * @var \common\models\ProductType $model
  * @var yii\widgets\ActiveForm $form
  */
 ?>

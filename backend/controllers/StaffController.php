@@ -2,19 +2,20 @@
 
 namespace backend\controllers;
 
-use Yii;
-use yii\web\Controller;
-use yii\web\NotFoundHttpException;
-use yii\web\ForbiddenHttpException;
-use yii\filters\VerbFilter;
-use yii\helpers\ArrayHelper; // load classes
-use yii\helpers\FileHelper;
-
-use backend\models\Staff;
-use backend\models\StaffSearch;
-use backend\models\Employment;
-
 use common\helper\Helper;
+use common\models\Employment;
+use common\models\Staff;
+use common\models\StaffSearch;
+use Yii;
+use yii\filters\VerbFilter;
+use yii\helpers\ArrayHelper;
+use yii\helpers\FileHelper;
+use yii\web\Controller;
+use yii\web\ForbiddenHttpException;
+use yii\web\NotFoundHttpException;
+
+// load classes
+
 /**
  * StaffController implements the CRUD actions for Staff model.
  */
@@ -216,7 +217,7 @@ class StaffController extends Controller
      * Finds the Staff model based on its primary key value.
      * If the model is not found, a 404 HTTP exception will be thrown.
      * @param integer $id
-     * @return Staff the loaded model
+     * @return \common\models\Staff the loaded model
      * @throws NotFoundHttpException if the model cannot be found
      */
     protected function findModel($id)

@@ -1,13 +1,12 @@
 <?php
 
-use yii\helpers\Html;
 use kartik\detail\DetailView;
-use kartik\datecontrol\DateControl;
-use kartik\widgets\FileInput;
 use kartik\select2\Select2;
+use kartik\widgets\FileInput;
+
 /**
  * @var yii\web\View $this
- * @var backend\models\ApplicantDocument $model
+ * @var \common\models\ApplicantDocument $model
  */
 
 $this->title = 'Data Dokumen '.$model->applicant->title;

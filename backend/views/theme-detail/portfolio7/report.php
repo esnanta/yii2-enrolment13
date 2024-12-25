@@ -1,12 +1,12 @@
 <?php
-use yii\helpers\Html;
 
-use backend\models\Office;
-use backend\models\ThemeDetail;
+use common\models\Office;
+use common\models\ThemeDetail;
+use yii\helpers\Html;
 
 /**
  * @var yii\web\View $this
- * @var backend\models\ThemeDetail $model
+ * @var \common\models\ThemeDetail $model
  */
 
 $this->title = 'HOME LAYOUT';

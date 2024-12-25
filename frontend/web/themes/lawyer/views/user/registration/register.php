@@ -9,9 +9,9 @@
  * file that was distributed with this source code.
  */
 
-use yii\helpers\Html;
-use backend\models\Event;
+use common\models\Event;
 use kartik\widgets\ActiveForm;
+use yii\helpers\Html;
 
 /**
  * @var yii\web\View $this

@@ -2,16 +2,15 @@
 
 namespace backend\controllers;
 
-use Yii;
-use yii\web\Controller;
-use yii\web\NotFoundHttpException;
-use yii\web\ForbiddenHttpException;
-use yii\filters\VerbFilter;
-
-use backend\models\Category;
-use backend\models\CategorySearch;
-
 use common\helper\Helper;
+use common\models\Category;
+use common\models\CategorySearch;
+use Yii;
+use yii\filters\VerbFilter;
+use yii\web\Controller;
+use yii\web\ForbiddenHttpException;
+use yii\web\NotFoundHttpException;
+
 /**
  * CategoryController implements the CRUD actions for Category model.
  */

@@ -5,7 +5,7 @@ use yii\widgets\ListView;
 /**
  * @var yii\web\View $this
  * @var yii\data\ActiveDataProvider $dataProvider
- * @var backend\models\ArchiveSearch $searchModel
+ * @var \common\models\ArchiveSearch $searchModel
  */
 
 $this->title = 'Archives';

@@ -1,8 +1,8 @@
 <?php
 namespace common\widgets\home14;
 
+use common\models\Tag as Tag;
 use Yii;
-use backend\models\Tag as Tag;
 use yii\base\Widget;
 use yii\helpers\Html;
 

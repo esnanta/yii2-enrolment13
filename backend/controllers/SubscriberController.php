@@ -2,16 +2,17 @@
 
 namespace backend\controllers;
 
-use Yii;
-use backend\models\Subscriber;
-use backend\models\SubscriberSearch;
-use backend\models\Lookup;
 use common\helper\Helper;
-use yii\web\Controller;
-use yii\web\NotFoundHttpException;
-use yii\web\ForbiddenHttpException;
+use common\models\Lookup;
+use common\models\Subscriber;
+use common\models\SubscriberSearch;
+use Yii;
 use yii\filters\VerbFilter;
-use yii\helpers\ArrayHelper; 
+use yii\helpers\ArrayHelper;
+use yii\web\Controller;
+use yii\web\ForbiddenHttpException;
+use yii\web\NotFoundHttpException;
+
 /**
  * SubscriberController implements the CRUD actions for Subscriber model.
  */
