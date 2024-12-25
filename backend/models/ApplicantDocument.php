@@ -135,7 +135,7 @@ class ApplicantDocument extends BaseApplicantDocument
             header('Content-Length: ' . filesize($path));
             readfile($path);
             
-            $this->download_counter = $this->download_counter+1;
+            //$this->download_counter = $this->download_counter+1;
             $this->save();
                     
             Yii::app()->end();

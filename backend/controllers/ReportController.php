@@ -2,6 +2,7 @@
 
 namespace backend\controllers;
 
+use backend\models\Event;
 use Yii;
 use yii\web\Controller;
 use yii\helpers\ArrayHelper;
@@ -26,8 +27,14 @@ class ReportController extends Controller
     public function actionApplicant()
     {
 
+        $event = Event::find('id')
+            ->where(['is_active'=>Event::IS_ACTIVE_ENABLED])
+            ->one();
+
         $model              = new ReportApplicant;
-        $dataListAsc        = ArrayHelper::map(Applicant::find()->orderBy(['record_number'=>SORT_ASC])->asArray()->all(), 'record_number','record_number');
+        $dataListAsc        = ArrayHelper::map(Applicant::find()
+            ->where(['event_id'=>$event->id])
+            ->orderBy(['record_number'=>SORT_ASC])->asArray()->all(), 'record_number','record_number');
         //$dataListDesc       = ArrayHelper::map(Applicant::find()->orderBy(['record_number'=>SORT_DESC])->asArray()->all(), 'record_number','record_number');
 
         $finalStatusList    = Applicant::getArrayFinalStatus();
@@ -44,7 +51,9 @@ class ReportController extends Controller
 
             $formatter      = \Yii::$app->formatter;
             $filename       = 'APPLICANT '.Yii::$app->formatter->asDate(time(),'dd-MM-yy');
-            $query          = Applicant::find()->where(['between', 'record_number', $model->data_first, $model->data_last])
+            $query          = Applicant::find()
+                                ->where(['event_id'=>$event->id])
+                                ->andWhere(['between', 'record_number', $model->data_first, $model->data_last])
                                 ->andWhere(['<>','title','']);
 
             if(!empty($model->final_status)){
@@ -70,7 +79,7 @@ class ReportController extends Controller
             $writer->setDefaultRowStyle($rowStyle);
 
             $rowEmpty           = WriterEntityFactory::createRowFromArray(['']);
-            $rowTitle           = WriterEntityFactory::createRowFromArray(['PSB 2022-2023']);
+            $rowTitle           = WriterEntityFactory::createRowFromArray(['PSB 2023-2024']);
             $rowTanggalPrint    = WriterEntityFactory::createRowFromArray(['Tanggal Print '.Yii::$app->formatter->asDate(time(),'dd/MM/yy HH:mm:ss')]);
             $writer->addRows([$rowTitle,$rowTanggalPrint,$rowEmpty]);
 
@@ -79,8 +88,9 @@ class ReportController extends Controller
 
             $rowTableHeader     = WriterEntityFactory::createRowFromArray([
                 /*00*/'No',
-                /*01-09*/'No Peserta', 'Issued', 'Nama', 'Panggilan','No KK','NIK', 'No Akte','JK','Alamat', 'Telpon', 'Email',
-                /*10-17*/'Asal Sekolah','NPSN', 'NISN', 'NIS', 'Tingkat', 'Status','Lama Belajar','Telpon Sekolah',
+                /*01-09*/'No Peserta', 'Issued', 'Nama', 'Tempat Lahir','Tgl Lahir','Panggilan','No KK','NIK', 'No Akte','JK','Alamat', 'Telpon', 'Email',
+                /*10-17*/'Asal SD','NPSN SD', 'NISN SD', 'NIS SD', 'Tingkat SD', 'Status SD','Lama SD','Telpon SD',
+                /*10-17*/'Asal SMP','NPSN SMP', 'NISN SMP', 'NIS SMP', 'Tingkat SMP', 'Status SMP','Lama SMP','Telpon SMP',
                 /*18-22*/'Nama Ayah', 'Telpon Ayah', 'Pendidikan', 'Pekerjaan', 'Pendapatan',
                 /*23-27*/'Nama Ibu', 'Telpon Ibu', 'Pendidikan', 'Pekerjaan', 'Pendapatan',
                 /*28-32*/'Nama Wali', 'Telpon Wali', 'Pendidikan', 'Pekerjaan', 'Pendapatan',
@@ -97,7 +107,10 @@ class ReportController extends Controller
                 $address    = $recordModel->address_street.', '.$recordModel->address_village.', '
                                 .$recordModel->address_sub_district.', '.$recordModel->address_city.', '.$recordModel->address_province;
 
-                $applicantAlmamater = ApplicantAlmamater::find()->where(['applicant_id'=>$recordModel->id])->one();
+                //SD
+                $applicantAlmamater1 = ApplicantAlmamater::find()->where(['applicant_id'=>$recordModel->id,'educational_stage_id'=>3])->one();
+                //SMP
+                $applicantAlmamater2 = ApplicantAlmamater::find()->where(['applicant_id'=>$recordModel->id,'educational_stage_id'=>4])->one();
                 $applicantFather    = ApplicantFamily::find()->where(['applicant_id'=>$recordModel->id,'family_type'=>$lookupTypeFather])->one();
                 $applicantMother    = ApplicantFamily::find()->where(['applicant_id'=>$recordModel->id,'family_type'=>$lookupTypeMother])->one();
                 $applicantGuardian  = ApplicantFamily::find()->where(['applicant_id'=>$recordModel->id,'family_type'=>$lookupTypeGuardian])->one();
@@ -107,6 +120,8 @@ class ReportController extends Controller
                     $recordModel->record_number,
                     Yii::$app->formatter->format($recordModel->created_at, 'date'),
                     $recordModel->title,
+                    $recordModel->birth_place,
+                    Yii::$app->formatter->format($recordModel->date_birth,'date'),
                     $recordModel->nick_name,
                     $recordModel->family_card_number,
                     $recordModel->identity_number,
@@ -116,14 +131,24 @@ class ReportController extends Controller
                     $recordModel->phone_number,
                     $recordModel->user->email,
                     ////////////////////////////////////////////////////////////////
-                    (!empty($applicantAlmamater->title)) ? $applicantAlmamater->title : '-' ,
-                    (!empty($applicantAlmamater->national_school_principal_number)) ? $applicantAlmamater->national_school_principal_number : '-',
-                    (!empty($applicantAlmamater->national_registration_number)) ? $applicantAlmamater->national_registration_number : '-',
-                    (!empty($applicantAlmamater->school_registration_number)) ? $applicantAlmamater->school_registration_number : '-',
-                    (!empty($applicantAlmamater->educational_stage_id)) ? $applicantAlmamater->educationalStage->title : '-' ,
-                    strip_tags($applicantAlmamater->getOneSchoolStatus($applicantAlmamater->school_status)),
-                    $applicantAlmamater->study_time_length,
-                    $applicantAlmamater->phone_number,
+                    (!empty($applicantAlmamater1->title)) ? $applicantAlmamater1->title : '-' ,
+                    (!empty($applicantAlmamater1->national_school_principal_number)) ? $applicantAlmamater1->national_school_principal_number : '-',
+                    (!empty($applicantAlmamater1->national_registration_number)) ? $applicantAlmamater1->national_registration_number : '-',
+                    (!empty($applicantAlmamater1->school_registration_number)) ? $applicantAlmamater1->school_registration_number : '-',
+                    (!empty($applicantAlmamater1->educational_stage_id)) ? $applicantAlmamater1->educationalStage->title : '-' ,
+                    strip_tags($applicantAlmamater1->getOneSchoolStatus($applicantAlmamater1->school_status)),
+                    $applicantAlmamater1->study_time_length,
+                    $applicantAlmamater1->phone_number,
+                    
+                    (!empty($applicantAlmamater2->title)) ? $applicantAlmamater2->title : '-' ,
+                    (!empty($applicantAlmamater2->national_school_principal_number)) ? $applicantAlmamater2->national_school_principal_number : '-',
+                    (!empty($applicantAlmamater2->national_registration_number)) ? $applicantAlmamater2->national_registration_number : '-',
+                    (!empty($applicantAlmamater2->school_registration_number)) ? $applicantAlmamater2->school_registration_number : '-',
+                    (!empty($applicantAlmamater2->educational_stage_id)) ? $applicantAlmamater2->educationalStage->title : '-' ,
+                    strip_tags($applicantAlmamater2->getOneSchoolStatus($applicantAlmamater2->school_status)),
+                    $applicantAlmamater2->study_time_length,
+                    $applicantAlmamater2->phone_number,
+                    
                     ////////////////////////////////////////////////////////////////
                     (!empty($applicantFather->title)) ? $applicantFather->title : '-',
                     (!empty($applicantFather->phone_number)) ? $applicantFather->phone_number : '-',
@@ -143,7 +168,7 @@ class ReportController extends Controller
                     (!empty($applicantGuardian->occupation_id)) ? $applicantGuardian->occupation->title : '-',
                     (!empty($applicantGuardian->income_id)) ? $applicantGuardian->income->title : '-',
                     ////////////////////////////////////////////////////////////////
-                    (!empty($recordModel->blood_type)) ? $recordModel->blood_type : '-',
+                    (!empty($recordModel->blood_type)) ? strip_tags($recordModel->getOneBloodType($recordModel->blood_type)) : '-',
                     (!empty($recordModel->height)) ? $recordModel->height : '-',
                     (!empty($recordModel->weight)) ? $recordModel->weight : '-',
                     (!empty($recordModel->head_circle)) ? $recordModel->head_circle : '-',

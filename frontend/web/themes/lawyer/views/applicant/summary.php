@@ -453,7 +453,7 @@ $finalTitle         = ($finalStatus == Applicant::FINAL_STATUS_YES) ? 'Finalisas
                 
                 <div class="g-mb-20" style="padding-right:10px; padding-left: 10px">
                     <h4>Status Data <?= $allPercent.'%';?> / Min <?=$minimum.'%';?>
-                        <span class="pull pull-right">
+                        <span class="pull pull-right padding-bottom-large">
                             <?php if ($dateToday > $dateDue) { ?>
                                 Pendaftaran ditutup. <?= $finalTitle.' '.$printBerkasDisplay.' '.$printKartuDisplay; ?>
                             <?php } else {?>

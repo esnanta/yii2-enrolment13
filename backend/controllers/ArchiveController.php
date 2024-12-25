@@ -264,11 +264,17 @@ class ArchiveController extends Controller
     
     public function actionDeleteFile($id)
     {
-        $model  = Archive::find()->where(['id'=>$id])->one();
-        $model->deleteAsset();
-        $model->save();
-        Yii::$app->getSession()->setFlash('error', ['message' => Yii::t('app', 'File berhasil dihapus.')]);
-        return $this->redirect(['archive/view', 'id' => $model->id, 'title'=>$model->title]);
+        if(Yii::$app->user->can('delete-archive')){
+            $model  = Archive::find()->where(['id'=>$id])->one();
+            $model->deleteAsset();
+            $model->save();
+            Yii::$app->getSession()->setFlash('error', ['message' => Yii::t('app', 'File berhasil dihapus.')]);
+            return $this->redirect(['archive/view', 'id' => $model->id, 'title'=>$model->title]);
+        }
+        else{
+            Yii::$app->getSession()->setFlash(Yii::$app->params['LabelMessage'], ['message' => Yii::t('app', Helper::getLoginInfo())]);
+            throw new ForbiddenHttpException(Yii::t('app', Helper::getAccessDenied()));
+        }
     }
     
     /**
