@@ -1,12 +1,10 @@
 <?php
 
-use yii\helpers\Html;
 use kartik\detail\DetailView;
-use kartik\datecontrol\DateControl;
 
 /**
  * @var yii\web\View $this
- * @var backend\models\ProductType $model
+ * @var \common\models\ProductType $model
  */
 
 $this->title = $model->title;

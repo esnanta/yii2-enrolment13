@@ -1,10 +1,10 @@
 <?php
-use yii\helpers\Html;
 
-use backend\models\Applicant;
-use backend\models\ThemeDetail;
-use backend\models\Blog;
-use backend\models\Lookup;
+use common\models\Applicant;
+use common\models\Blog;
+use common\models\Lookup;
+use common\models\ThemeDetail;
+use yii\helpers\Html;
 
 /* @var $this yii\web\View */
 

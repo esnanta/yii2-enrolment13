@@ -1,17 +1,13 @@
 <?php
 
-use yii\helpers\Html;
 use kartik\widgets\ActiveForm;
-use kartik\builder\Form;
-use kartik\datecontrol\DateControl;
-
 use kartik\widgets\FileInput;
-
+use yii\helpers\Html;
 
 
 /**
  * @var yii\web\View $this
- * @var backend\models\Photo $model
+ * @var \common\models\Photo $model
  * @var yii\widgets\ActiveForm $form
  */
 ?>

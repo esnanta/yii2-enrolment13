@@ -1,7 +1,7 @@
 <?php
 
+use common\models\ThemeDetail;
 use yii\helpers\Html;
-use backend\models\ThemeDetail;
 
 $contentSliders = ThemeDetail::find()
                     ->where(['token' => Yii::$app->params['Unify196_About_Slider_1']])

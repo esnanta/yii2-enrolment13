@@ -1,15 +1,13 @@
 <?php
 
-namespace backend\models;
+namespace common\models;
 
-use Yii;
+use kartik\daterange\DateRangeBehavior;
 use yii\base\Model;
 use yii\data\ActiveDataProvider;
-use backend\models\Blog;
-use kartik\daterange\DateRangeBehavior;
 
 /**
- * BlogSearch represents the model behind the search form about `backend\models\Blog`.
+ * BlogSearch represents the model behind the search form about `common\models\Blog`.
  */
 class BlogSearch extends Blog
 {

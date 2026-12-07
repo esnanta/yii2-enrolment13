@@ -1,7 +1,6 @@
 <?php
+
 use yii\helpers\Html;
-use kartik\grid\GridView;
-use yii\widgets\Pjax;
 
 $width1 = '5px';
 $width2 = '300px';
@@ -157,7 +156,7 @@ $width2 = '300px';
                                 <td><?= $courseModel->title;?></td> 
                                 <?php
                                     foreach ($semesters as $i=>$semesterModel) { 
-                                        $applicantGrade = \backend\models\ApplicantGrade::find()
+                                        $applicantGrade = \common\models\ApplicantGrade::find()
                                             ->where(['applicant_id'=>$applicant->id,'course_id'=>$courseModel->id,'semester_id'=>$semesterModel->id])
                                             ->one();
                                         

@@ -1,10 +1,11 @@
 <?php
-use yii\helpers\Html;
+
 use kartik\detail\DetailView;
+use yii\helpers\Html;
 
 /**
  * @var yii\web\View $this
- * @var backend\models\Album $model
+ * @var \common\models\Album $model
  */
 
 $this->title = $model->title;
@@ -74,13 +75,13 @@ $addPhoto   = Html::a('<i class="glyphicon glyphicon-picture"></i>', ['photo/cre
                 'columns' => [
                     [
                         'attribute'=>'created_by',
-                        'value'=>($model->created_by!=null) ? \backend\models\User::getName($model->created_by):'',
+                        'value'=>($model->created_by!=null) ? \common\models\User::getName($model->created_by):'',
                         'type'=>DetailView::INPUT_HIDDEN,
                         'valueColOptions'=>['style'=>'width:30%']
                     ],
                     [
                         'attribute'=>'updated_by',
-                        'value'=>($model->updated_by!=null) ? \backend\models\User::getName($model->updated_by):'',
+                        'value'=>($model->updated_by!=null) ? \common\models\User::getName($model->updated_by):'',
                         'type'=>DetailView::INPUT_HIDDEN,
                         'valueColOptions'=>['style'=>'width:30%']
                     ],                                

@@ -1,10 +1,8 @@
 <?php
 
-use yii\helpers\Html;
-
 /**
  * @var yii\web\View $this
- * @var backend\models\ProductImage $model
+ * @var \common\models\ProductImage $model
  */
 
 $this->title = 'Create Product Image';

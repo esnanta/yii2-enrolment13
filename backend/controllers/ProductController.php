@@ -2,23 +2,22 @@
 
 namespace backend\controllers;
 
-use Yii;
-use backend\models\Product;
-use backend\models\ProductSearch;
-use backend\models\ProductType;
-use backend\models\ProductFeature;
-use backend\models\ProductImage;
-use backend\models\Pricing;
-
-
-use yii\web\Controller;
-use yii\web\NotFoundHttpException;
-use yii\web\ForbiddenHttpException;
-use yii\filters\VerbFilter;
-use yii\helpers\ArrayHelper; 
-use yii\data\ArrayDataProvider;
-
 use common\helper\Helper;
+use common\models\Pricing;
+use common\models\Product;
+use common\models\ProductFeature;
+use common\models\ProductImage;
+use common\models\ProductSearch;
+use common\models\ProductType;
+use Yii;
+use yii\data\ArrayDataProvider;
+use yii\filters\VerbFilter;
+use yii\helpers\ArrayHelper;
+use yii\web\Controller;
+use yii\web\ForbiddenHttpException;
+use yii\web\NotFoundHttpException;
+
+
 /**
  * ProductController implements the CRUD actions for Product model.
  */
@@ -221,7 +220,7 @@ class ProductController extends Controller
      * Finds the Product model based on its primary key value.
      * If the model is not found, a 404 HTTP exception will be thrown.
      * @param integer $id
-     * @return Product the loaded model
+     * @return \common\models\Product the loaded model
      * @throws NotFoundHttpException if the model cannot be found
      */
     protected function findModel($id)

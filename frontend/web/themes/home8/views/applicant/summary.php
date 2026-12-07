@@ -1,12 +1,12 @@
 <?php
 
+use common\models\Applicant;
+use common\models\ApplicantFamily;
 use yii\helpers\Html;
 
-use backend\models\Applicant;
-use backend\models\ApplicantFamily;
 /**
  * @var yii\web\View $this
- * @var backend\models\Applicant $applicant
+ * @var \common\models\Applicant $applicant
  */
 
 $this->title = $applicant->title;
@@ -269,7 +269,7 @@ $printKartuDisplay   = ($finalStatus == Applicant::FINAL_STATUS_YES) ?
                 foreach ($semesters as $semesterModel) {    
                     foreach ($courses as $courseModel) {
 
-                        $applicantGrade = \backend\models\ApplicantGrade::find()->where([
+                        $applicantGrade = \common\models\ApplicantGrade::find()->where([
                             'applicant_id'=>$applicant->id,
                             'semester_id'=>$semesterModel->id,
                             'course_id'=>$courseModel->id,
@@ -299,13 +299,13 @@ $printKartuDisplay   = ($finalStatus == Applicant::FINAL_STATUS_YES) ?
 
                 
                 foreach ($documents as $documentModel) {    
-                    $applicantDocument = \backend\models\ApplicantDocument::find()->where([
+                    $applicantDocument = \common\models\ApplicantDocument::find()->where([
                         'applicant_id'=>$applicant->id,
                         'document_id'=>$documentModel->id,
                     ])->one();
                     
                     if(!empty($applicantDocument)){
-                        /*01*/($applicantDocument->document_status == backend\models\ApplicantDocument::DOCUMENT_TYPE_YES) ? ($fieldFilled+=1) : ($fieldFilled+0);
+                        /*01*/($applicantDocument->document_status == \common\models\ApplicantDocument::DOCUMENT_TYPE_YES) ? ($fieldFilled+=1) : ($fieldFilled+0);
                     }
                     
                 }

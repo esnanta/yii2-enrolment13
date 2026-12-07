@@ -1,10 +1,8 @@
 <?php
 
-use yii\helpers\Html;
-
 /**
  * @var yii\web\View $this
- * @var backend\models\ApplicantFamily $model
+ * @var \common\models\ApplicantFamily $model
  */
 
 $this->title = 'Update Applicant Family: ' . ' ' . $model->title;

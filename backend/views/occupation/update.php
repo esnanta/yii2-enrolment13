@@ -1,10 +1,8 @@
 <?php
 
-use yii\helpers\Html;
-
 /**
  * @var yii\web\View $this
- * @var backend\models\Occupation $model
+ * @var \common\models\Occupation $model
  */
 
 $this->title = 'Update Occupation: ' . ' ' . $model->title;

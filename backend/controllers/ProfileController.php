@@ -2,17 +2,20 @@
 
 namespace backend\controllers;
 
-use Yii;
-use backend\models\User;
-use backend\models\Profile;
-use backend\models\AuthAssignment;
 use common\helper\Helper;
-use yii\web\Controller;
-use yii\web\NotFoundHttpException;
-use yii\web\ForbiddenHttpException;
+use common\models\AuthAssignment;
+use common\models\Profile;
+use common\models\User;
+use Yii;
 use yii\filters\VerbFilter;
-use yii\helpers\ArrayHelper; // load classes
+use yii\helpers\ArrayHelper;
 use yii\helpers\FileHelper;
+use yii\web\Controller;
+use yii\web\ForbiddenHttpException;
+use yii\web\NotFoundHttpException;
+
+// load classes
+
 /**
  * ProfileController implements the CRUD actions for Profile model.
  */
@@ -236,7 +239,7 @@ class ProfileController extends Controller
      * Finds the Profile model based on its primary key value.
      * If the model is not found, a 404 HTTP exception will be thrown.
      * @param integer $id
-     * @return Profile the loaded model
+     * @return \common\models\Profile the loaded model
      * @throws NotFoundHttpException if the model cannot be found
      */
     protected function findModel($id)

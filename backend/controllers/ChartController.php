@@ -2,12 +2,11 @@
 
 namespace backend\controllers;
 
+use common\models\Applicant;
+use common\models\Blog;
+use common\models\form\ChartYearly;
 use Yii;
 use yii\web\Controller;
-use yii\helpers\ArrayHelper; 
-use backend\models\Blog;
-use backend\models\Applicant;
-use common\models\ChartYearly;
 
 
 /**

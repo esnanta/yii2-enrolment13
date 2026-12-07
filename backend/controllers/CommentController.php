@@ -2,16 +2,18 @@
 
 namespace backend\controllers;
 
-use Yii;
 use backend\models\Comment;
 use backend\models\CommentSearch;
-use backend\models\Lookup;
 use common\helper\Helper;
-use yii\web\Controller;
-use yii\web\NotFoundHttpException;
-use yii\web\ForbiddenHttpException;
+use common\models\Lookup;
+use Yii;
 use yii\filters\VerbFilter;
-use yii\helpers\ArrayHelper; // load classes
+use yii\helpers\ArrayHelper;
+use yii\web\Controller;
+use yii\web\ForbiddenHttpException;
+use yii\web\NotFoundHttpException;
+
+// load classes
 
 /**
  * CommentController implements the CRUD actions for Comment model.

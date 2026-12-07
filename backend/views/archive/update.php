@@ -4,7 +4,7 @@ use yii\helpers\Html;
 
 /**
  * @var yii\web\View $this
- * @var backend\models\Archive $model
+ * @var \common\models\Archive $model
  */
 
 $this->title = 'Update Archive: ' . ' ' . $model->title;

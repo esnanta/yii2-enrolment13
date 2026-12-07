@@ -1,10 +1,8 @@
 <?php
 
-use yii\helpers\Html;
-
 /**
  * @var yii\web\View $this
- * @var backend\models\ProductFeature $model
+ * @var \common\models\ProductFeature $model
  */
 
 $this->title = 'Update Product Feature: ' . ' ' . $model->title;

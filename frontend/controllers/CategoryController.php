@@ -2,11 +2,10 @@
 
 namespace frontend\controllers;
 
+use common\models\BlogSearch;
+use common\models\Lookup;
 use Yii;
 use yii\web\Controller;
-
-use backend\models\BlogSearch;
-use backend\models\Lookup;
 
 /**
  * CategoryController implements the CRUD actions for Category model.

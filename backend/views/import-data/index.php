@@ -1,12 +1,12 @@
 <?php
 
 /* @var $this yii\web\View */
-/* @var $searchModel backend\models\ImportDataSearch */
+/* @var $searchModel \common\models\ImportDataSearch */
 /* @var $dataProvider yii\data\ActiveDataProvider */
 
-use yii\helpers\Html;
 use kartik\export\ExportMenu;
 use kartik\grid\GridView;
+use yii\helpers\Html;
 
 $this->title = 'Import Data';
 $this->params['breadcrumbs'][] = $this->title;
@@ -59,7 +59,7 @@ $this->registerJs($search);
                 {return NULL;}
             },
             'filterType' => GridView::FILTER_SELECT2,
-            'filter' => \backend\models\ImportData::getArrayModule(),
+            'filter' => \common\models\ImportData::getArrayModule(),
             'filterWidgetOptions' => [
                 'pluginOptions' => ['allowClear' => true],
             ],

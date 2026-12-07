@@ -1,10 +1,8 @@
 <?php
 
-use yii\helpers\Html;
-
 /**
  * @var yii\web\View $this
- * @var backend\models\Semester $model
+ * @var \common\models\Semester $model
  */
 
 $this->title = 'Update Semester: ' . ' ' . $model->title;

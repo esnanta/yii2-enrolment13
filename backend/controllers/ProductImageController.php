@@ -2,17 +2,17 @@
 
 namespace backend\controllers;
 
-use Yii;
-use backend\models\Product;
-use backend\models\ProductImage;
-use backend\models\ProductImageSearch;
-use yii\web\Controller;
-use yii\web\NotFoundHttpException;
-use yii\web\ForbiddenHttpException;
-use yii\filters\VerbFilter;
-use yii\helpers\ArrayHelper; 
-
 use common\helper\Helper;
+use common\models\Product;
+use common\models\ProductImage;
+use common\models\ProductImageSearch;
+use Yii;
+use yii\filters\VerbFilter;
+use yii\helpers\ArrayHelper;
+use yii\web\Controller;
+use yii\web\ForbiddenHttpException;
+use yii\web\NotFoundHttpException;
+
 /**
  * ProductImageController implements the CRUD actions for ProductImage model.
  */

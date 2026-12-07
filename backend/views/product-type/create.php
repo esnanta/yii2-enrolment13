@@ -1,10 +1,8 @@
 <?php
 
-use yii\helpers\Html;
-
 /**
  * @var yii\web\View $this
- * @var backend\models\ProductType $model
+ * @var \common\models\ProductType $model
  */
 
 $this->title = 'Create Product Type';

@@ -2,13 +2,12 @@
 
 namespace frontend\controllers;
 
+use common\models\Author;
+use common\models\AuthorSearch;
 use Yii;
+use yii\filters\VerbFilter;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
-use yii\filters\VerbFilter;
-
-use backend\models\Author;
-use backend\models\AuthorSearch;
 
 /**
  * AuthorController implements the CRUD actions for Author model.

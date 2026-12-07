@@ -1,10 +1,8 @@
 <?php
 
-use yii\helpers\Html;
-
 /**
  * @var yii\web\View $this
- * @var backend\models\Measure $model
+ * @var \common\models\Measure $model
  */
 
 $this->title = 'Create Measure';

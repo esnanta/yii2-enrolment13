@@ -2,13 +2,13 @@
 
 namespace backend\controllers;
 
+use common\models\Semester;
+use common\models\SemesterSearch;
 use Yii;
-use backend\models\Semester;
-use backend\models\SemesterSearch;
-use yii\web\Controller;
-use yii\web\NotFoundHttpException;
-use yii\web\ForbiddenHttpException;
 use yii\filters\VerbFilter;
+use yii\web\Controller;
+use yii\web\ForbiddenHttpException;
+use yii\web\NotFoundHttpException;
 
 /**
  * SemesterController implements the CRUD actions for Semester model.

@@ -1,13 +1,14 @@
 <?php
 
-use yii\helpers\Html;
-use kartik\widgets\ActiveForm;
+use bajadev\ckeditor\CKEditor;
 use kartik\builder\Form;
 use kartik\datecontrol\DateControl;
-use bajadev\ckeditor\CKEditor;
+use kartik\widgets\ActiveForm;
+use yii\helpers\Html;
+
 /**
  * @var yii\web\View $this
- * @var backend\models\Note $model
+ * @var \common\models\Note $model
  * @var yii\widgets\ActiveForm $form
  */
 ?>

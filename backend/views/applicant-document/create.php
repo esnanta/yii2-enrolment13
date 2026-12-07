@@ -1,10 +1,8 @@
 <?php
 
-use yii\helpers\Html;
-
 /**
  * @var yii\web\View $this
- * @var backend\models\ApplicantDocument $model
+ * @var \common\models\ApplicantDocument $model
  */
 
 $this->title = 'Create Applicant Document';

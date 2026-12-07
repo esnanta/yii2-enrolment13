@@ -3,13 +3,12 @@
 /* @var $this \yii\web\View */
 /* @var $content string */
 
-use yii\helpers\Html;
-
-use backend\models\Office;
-use backend\models\Archive;
-use backend\models\Blog;
-use backend\models\ThemeDetail;
+use common\models\Archive;
+use common\models\Blog;
+use common\models\Office;
+use common\models\ThemeDetail;
 use frontend\assets\LawyerAsset;
+use yii\helpers\Html;
 
 
 $this->registerMetaTag(Yii::$app->params['meta_author'], 'meta_author');

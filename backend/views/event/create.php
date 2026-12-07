@@ -1,10 +1,8 @@
 <?php
 
-use yii\helpers\Html;
-
 /**
  * @var yii\web\View $this
- * @var backend\models\Event $model
+ * @var \common\models\Event $model
  */
 
 $this->title = 'Create Event';

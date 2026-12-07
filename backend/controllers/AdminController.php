@@ -13,11 +13,8 @@ namespace backend\controllers;
 
 use dektrium\user\controllers\AdminController as BaseAdminController;
 use dektrium\user\Module;
-
 use yii;
 use yii\helpers\Url;
-
-use backend\models\Profile;
 
 /**
  * AdminController allows you to administrate users.

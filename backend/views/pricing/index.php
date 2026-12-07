@@ -4,9 +4,9 @@
 /* @var $searchModel PricingSearch */
 /* @var $dataProvider yii\data\ActiveDataProvider */
 
-use yii\helpers\Html;
 use kartik\export\ExportMenu;
 use kartik\grid\GridView;
+use yii\helpers\Html;
 
 $this->title = 'Pricing';
 $this->params['breadcrumbs'][] = $this->title;
@@ -53,7 +53,7 @@ $this->registerJs($search);
                     {return NULL;}
                 },
                 'filterType' => GridView::FILTER_SELECT2,
-                'filter' => \yii\helpers\ArrayHelper::map(\backend\models\Product::find()->asArray()->all(), 'id', 'title'),
+                'filter' => \yii\helpers\ArrayHelper::map(\common\models\Product::find()->asArray()->all(), 'id', 'title'),
                 'filterWidgetOptions' => [
                     'pluginOptions' => ['allowClear' => true],
                 ],
@@ -74,7 +74,7 @@ $this->registerJs($search);
                 {return NULL;}
             },
             'filterType' => GridView::FILTER_SELECT2,
-            'filter' => \yii\helpers\ArrayHelper::map(\backend\models\Measure::find()->asArray()->all(), 'id', 'title'),
+            'filter' => \yii\helpers\ArrayHelper::map(\common\models\Measure::find()->asArray()->all(), 'id', 'title'),
             'filterWidgetOptions' => [
                 'pluginOptions' => ['allowClear' => true],
             ],

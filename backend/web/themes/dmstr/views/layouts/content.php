@@ -1,8 +1,10 @@
 <?php
-use yii\widgets\Breadcrumbs;
+
+use common\models\Profile;
 use ercling\pace\PaceWidget;
 use yii\helpers\Html;
-use backend\models\Profile;
+use yii\widgets\Breadcrumbs;
+
 ?>
 
 <?php 

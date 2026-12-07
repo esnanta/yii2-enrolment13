@@ -2,23 +2,22 @@
 
 namespace backend\controllers;
 
-use Yii;
-use backend\models\ApplicantFamily;
-use backend\models\ApplicantFamilySearch;
-use backend\models\Applicant;
-use backend\models\EducationalStage;
-use backend\models\Event;
-use backend\models\Income;
-use backend\models\Occupation;
-use backend\models\Religion;
-
-use yii\web\Controller;
-use yii\web\NotFoundHttpException;
-use yii\web\ForbiddenHttpException;
-use yii\filters\VerbFilter;
-use yii\helpers\ArrayHelper; 
-
 use common\helper\Helper;
+use common\models\Applicant;
+use common\models\ApplicantFamily;
+use common\models\ApplicantFamilySearch;
+use common\models\EducationalStage;
+use common\models\Event;
+use common\models\Income;
+use common\models\Occupation;
+use common\models\Religion;
+use Yii;
+use yii\filters\VerbFilter;
+use yii\helpers\ArrayHelper;
+use yii\web\Controller;
+use yii\web\ForbiddenHttpException;
+use yii\web\NotFoundHttpException;
+
 /**
  * ApplicantFamilyController implements the CRUD actions for ApplicantFamily model.
  */
@@ -176,7 +175,7 @@ class ApplicantFamilyController extends Controller
      * Finds the ApplicantFamily model based on its primary key value.
      * If the model is not found, a 404 HTTP exception will be thrown.
      * @param integer $id
-     * @return ApplicantFamily the loaded model
+     * @return \common\models\ApplicantFamily the loaded model
      * @throws NotFoundHttpException if the model cannot be found
      */
     protected function findModel($id)

@@ -1,12 +1,12 @@
 <?php
 
-use yii\helpers\Html;
-use kartik\detail\DetailView;
 use kartik\datecontrol\DateControl;
+use kartik\detail\DetailView;
+use yii\helpers\Html;
 
 /**
  * @var yii\web\View $this
- * @var backend\models\ApplicantAlmamater $model
+ * @var \common\models\ApplicantAlmamater $model
  */
 
 $update = Html::a('<i class="glyphicon glyphicon-pencil"></i> Edit Almamater', ['/applicant-almamater/view','id'=>$model->id,'edit'=>'t'], ['class' => 'pull-right detail-button','style'=>'padding:0 5px']);
@@ -268,13 +268,13 @@ $update = Html::a('<i class="glyphicon glyphicon-pencil"></i> Edit Almamater', [
                 'columns' => [
                     [
                         'attribute'=>'created_by',
-                        'value'=>($model->created_by!=null) ? \backend\models\User::getName($model->created_by):'',
+                        'value'=>($model->created_by!=null) ? \common\models\User::getName($model->created_by):'',
                         'type'=>DetailView::INPUT_HIDDEN,
                         'valueColOptions'=>['style'=>'width:30%']
                     ],
                     [
                         'attribute'=>'updated_by',
-                        'value'=>($model->updated_by!=null) ? \backend\models\User::getName($model->updated_by):'',
+                        'value'=>($model->updated_by!=null) ? \common\models\User::getName($model->updated_by):'',
                         'type'=>DetailView::INPUT_HIDDEN,
                         'valueColOptions'=>['style'=>'width:30%']
                     ],                                
@@ -306,13 +306,13 @@ $update = Html::a('<i class="glyphicon glyphicon-pencil"></i> Edit Almamater', [
                 'columns' => [
                     [
                         'attribute'=>'created_by',
-                        'value'=>($model->created_by!=null) ? \backend\models\User::getName($model->created_by):'',
+                        'value'=>($model->created_by!=null) ? \common\models\User::getName($model->created_by):'',
                         'type'=>DetailView::INPUT_HIDDEN,
                         'valueColOptions'=>['style'=>'width:30%']
                     ],
                     [
                         'attribute'=>'updated_by',
-                        'value'=>($model->updated_by!=null) ? \backend\models\User::getName($model->updated_by):'',
+                        'value'=>($model->updated_by!=null) ? \common\models\User::getName($model->updated_by):'',
                         'type'=>DetailView::INPUT_HIDDEN,
                         'valueColOptions'=>['style'=>'width:30%']
                     ],                                

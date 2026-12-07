@@ -1,21 +1,23 @@
 <?php
-use yii\helpers\Html;
-use kartik\detail\DetailView;
+
 use kartik\datecontrol\DateControl;
-use kartik\widgets\FileInput;
+use kartik\detail\DetailView;
 use kartik\select2\Select2;
+use kartik\widgets\FileInput;
+use yii\helpers\Html;
+
 /**
  * @var yii\web\View $this
- * @var backend\models\Applicant $model
+ * @var \common\models\Applicant $model
  */
 
 $this->title = $model->record_number.' - '.$model->title;
 $this->params['breadcrumbs'][] = ['label' => 'Applicants', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
 
-$finalIcon      = ($model->final_status== backend\models\Applicant::FINAL_STATUS_NO) ? '<i class="fa fa-check"></i> Finalisasi':'<i class="fa fa-remove"></i> Batalkan';
-$finalText      = ($model->final_status==backend\models\Applicant::FINAL_STATUS_NO) ? 'Final':'Batal';
-$finalButton    = ($model->final_status==backend\models\Applicant::FINAL_STATUS_NO) ? 'btn btn-sm btn-success pull-right':'btn btn-sm btn-danger pull-right';
+$finalIcon      = ($model->final_status== \common\models\Applicant::FINAL_STATUS_NO) ? '<i class="fa fa-check"></i> Finalisasi':'<i class="fa fa-remove"></i> Batalkan';
+$finalText      = ($model->final_status== \common\models\Applicant::FINAL_STATUS_NO) ? 'Final':'Batal';
+$finalButton    = ($model->final_status== \common\models\Applicant::FINAL_STATUS_NO) ? 'btn btn-sm btn-success pull-right':'btn btn-sm btn-danger pull-right';
 
 $finalCancelButton = Html::a($finalIcon,
                             Yii::$app->urlManager->createUrl(['applicant/finalize', 'id' => $model->id]),
@@ -436,13 +438,13 @@ $finalCancelButton = Html::a($finalIcon,
                             'columns' => [
                                 [
                                     'attribute'=>'created_by',
-                                    'value'=>($model->created_by!=null) ? \backend\models\User::getName($model->created_by):'',
+                                    'value'=>($model->created_by!=null) ? \common\models\User::getName($model->created_by):'',
                                     'type'=>DetailView::INPUT_HIDDEN,
                                     'valueColOptions'=>['style'=>'width:30%']
                                 ],
                                 [
                                     'attribute'=>'updated_by',
-                                    'value'=>($model->updated_by!=null) ? \backend\models\User::getName($model->updated_by):'',
+                                    'value'=>($model->updated_by!=null) ? \common\models\User::getName($model->updated_by):'',
                                     'type'=>DetailView::INPUT_HIDDEN,
                                     'valueColOptions'=>['style'=>'width:30%']
                                 ],

@@ -1,6 +1,7 @@
 <?php
+
+use common\models\Profile;
 use yii\helpers\Html;
-use backend\models\Profile;
 
 $profile        = Profile::find()->where(['user_id' => Yii::$app->user->id])->one();
                     

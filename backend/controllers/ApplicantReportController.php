@@ -2,23 +2,20 @@
 
 namespace backend\controllers;
 
-use Yii;
-use yii\web\Controller;
-use yii\helpers\ArrayHelper; 
-use common\models\ReportApplicant;
-
-use backend\models\Applicant;
-use backend\models\ApplicantAlmamater;
-use backend\models\ApplicantFamily;
-use backend\models\Lookup;
-
 use Box\Spout\Common\Type;
 use Box\Spout\Writer\Style\Border;
 use Box\Spout\Writer\Style\BorderBuilder;
 use Box\Spout\Writer\Style\Color;
 use Box\Spout\Writer\Style\StyleBuilder;
 use Box\Spout\Writer\WriterFactory;
-
+use common\models\Applicant;
+use common\models\ApplicantAlmamater;
+use common\models\ApplicantFamily;
+use common\models\form\ReportApplicant;
+use common\models\Lookup;
+use Yii;
+use yii\helpers\ArrayHelper;
+use yii\web\Controller;
 
 
 /**

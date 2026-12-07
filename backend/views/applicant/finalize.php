@@ -1,15 +1,14 @@
 <?php
 
-use yii\helpers\Html;
+use common\models\Applicant;
 use kartik\grid\GridView;
+use yii\helpers\Html;
 use yii\widgets\Pjax;
-
-use backend\models\Applicant;
 
 /**
  * @var yii\web\View $this
  * @var yii\data\ActiveDataProvider $dataProvider
- * @var backend\models\ApplicantSearch $searchModel
+ * @var \common\models\ApplicantSearch $searchModel
  */
 
 $this->title = 'Applicants';

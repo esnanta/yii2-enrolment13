@@ -1,13 +1,13 @@
 <?php
 
-use yii\helpers\Html;
+use kartik\builder\Form;
 use kartik\detail\DetailView;
 use kartik\grid\GridView;
-
 use kartik\widgets\ActiveForm;
-use kartik\builder\Form;
+use yii\helpers\Html;
+
 /* @var $this yii\web\View */
-/* @var $model backend\models\ImportData */
+/* @var $model \common\models\ImportData */
 
 $this->title = $model->title;
 $this->params['breadcrumbs'][] = ['label' => 'Import Data', 'url' => ['index']];

@@ -2,16 +2,18 @@
 
 namespace frontend\controllers;
 
+use common\models\Album;
+use common\models\AlbumSearch;
+use common\models\Lookup;
+use common\models\Photo;
 use Yii;
-use backend\models\Album;
-use backend\models\AlbumSearch;
-use backend\models\Lookup;
-use backend\models\Photo;
+use yii\data\ArrayDataProvider;
+use yii\filters\VerbFilter;
+use yii\helpers\ArrayHelper;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
-use yii\filters\VerbFilter;
-use yii\helpers\ArrayHelper; // load classes
-use yii\data\ArrayDataProvider;
+
+// load classes
 
 /**
  * AlbumController implements the CRUD actions for Album model.

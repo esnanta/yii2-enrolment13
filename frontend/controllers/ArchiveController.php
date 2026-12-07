@@ -2,12 +2,12 @@
 
 namespace frontend\controllers;
 
+use common\models\Archive;
+use common\models\ArchiveSearch;
 use Yii;
-use backend\models\Archive;
-use backend\models\ArchiveSearch;
+use yii\filters\VerbFilter;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
-use yii\filters\VerbFilter;
 
 /**
  * ArchiveController implements the CRUD actions for Archive model.
@@ -206,7 +206,7 @@ class ArchiveController extends Controller
      * Finds the Archive model based on its primary key value.
      * If the model is not found, a 404 HTTP exception will be thrown.
      * @param integer $id
-     * @return Archive the loaded model
+     * @return \common\models\Archive the loaded model
      * @throws NotFoundHttpException if the model cannot be found
      */
     protected function findModel($id)

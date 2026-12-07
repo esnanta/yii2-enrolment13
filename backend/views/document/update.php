@@ -4,7 +4,7 @@ use yii\helpers\Html;
 
 /**
  * @var yii\web\View $this
- * @var backend\models\Document $model
+ * @var \common\models\Document $model
  */
 
 $this->title = 'Update Document: ' . ' ' . $model->title;

@@ -1,10 +1,10 @@
 <div class="form-group" id="add-import-attribute">
 <?php
-use kartik\grid\GridView;
+
 use kartik\builder\TabularForm;
+use kartik\grid\GridView;
 use yii\data\ArrayDataProvider;
 use yii\helpers\Html;
-use yii\widgets\Pjax;
 
 $dataProvider = new ArrayDataProvider([
     'allModels' => $row,
@@ -30,7 +30,7 @@ echo TabularForm::widget([
             'type' => TabularForm::INPUT_WIDGET,
             'widgetClass' => \kartik\widgets\Select2::className(),
             'options' => [
-                'data' => backend\models\ImportAttribute::getArrayConversion(),
+                'data' => \common\models\ImportAttribute::getArrayConversion(),
                 'options' => ['placeholder' => 'Choose Type'],
             ],
             'columnOptions' => ['width' => '200px']

@@ -2,18 +2,18 @@
 
 namespace backend\controllers;
 
-use Yii;
-use backend\models\ProductFeature;
-use backend\models\ProductFeatureSearch;
-use backend\models\Product;
-use backend\models\Feature;
-use yii\web\Controller;
-use yii\web\NotFoundHttpException;
-use yii\web\ForbiddenHttpException;
-use yii\filters\VerbFilter;
-use yii\helpers\ArrayHelper; 
-
 use common\helper\Helper;
+use common\models\Feature;
+use common\models\Product;
+use common\models\ProductFeature;
+use common\models\ProductFeatureSearch;
+use Yii;
+use yii\filters\VerbFilter;
+use yii\helpers\ArrayHelper;
+use yii\web\Controller;
+use yii\web\ForbiddenHttpException;
+use yii\web\NotFoundHttpException;
+
 /**
  * ProductFeatureController implements the CRUD actions for ProductFeature model.
  */
@@ -197,7 +197,7 @@ class ProductFeatureController extends Controller
      * Finds the ProductFeature model based on its primary key value.
      * If the model is not found, a 404 HTTP exception will be thrown.
      * @param integer $id
-     * @return ProductFeature the loaded model
+     * @return \common\models\ProductFeature the loaded model
      * @throws NotFoundHttpException if the model cannot be found
      */
     protected function findModel($id)

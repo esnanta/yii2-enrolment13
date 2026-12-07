@@ -1,10 +1,8 @@
 <?php
 
-use yii\helpers\Html;
-
 /**
  * @var yii\web\View $this
- * @var backend\models\Page $model
+ * @var \common\models\Page $model
  */
 
 $this->title = 'Create Page';

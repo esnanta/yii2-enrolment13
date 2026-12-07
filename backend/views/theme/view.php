@@ -1,13 +1,13 @@
 <?php
 
-use yii\helpers\Html;
-use yii\widgets\Pjax;
 use kartik\detail\DetailView;
 use kartik\grid\GridView;
+use yii\helpers\Html;
+use yii\widgets\Pjax;
 
 /**
  * @var yii\web\View $this
- * @var backend\models\Theme $model
+ * @var \common\models\Theme $model
  */
 
 $this->title = $model->title;

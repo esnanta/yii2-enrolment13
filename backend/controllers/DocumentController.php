@@ -2,12 +2,12 @@
 
 namespace backend\controllers;
 
+use common\models\Document;
+use common\models\DocumentSearch;
 use Yii;
-use backend\models\Document;
-use backend\models\DocumentSearch;
+use yii\filters\VerbFilter;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
-use yii\filters\VerbFilter;
 
 /**
  * DocumentController implements the CRUD actions for Document model.
@@ -143,7 +143,7 @@ class DocumentController extends Controller
      * Finds the Document model based on its primary key value.
      * If the model is not found, a 404 HTTP exception will be thrown.
      * @param integer $id
-     * @return Document the loaded model
+     * @return \common\models\Document the loaded model
      * @throws NotFoundHttpException if the model cannot be found
      */
     protected function findModel($id)

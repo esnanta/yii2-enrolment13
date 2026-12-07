@@ -1,11 +1,11 @@
 <?php
 
-use kartik\detail\DetailView;
 use kartik\datecontrol\DateControl;
-use yii\helpers\Html;
+use kartik\detail\DetailView;
+
 /**
  * @var yii\web\View $this
- * @var backend\models\ApplicantAlmamater $model
+ * @var \common\models\ApplicantAlmamater $model
  */
 
 $this->title = $model->applicant->record_number.' : Almamater '.$model->applicant->title;

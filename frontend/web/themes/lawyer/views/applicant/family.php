@@ -1,11 +1,11 @@
 <?php
 
-use kartik\detail\DetailView;
 use kartik\datecontrol\DateControl;
+use kartik\detail\DetailView;
 
 /**
  * @var yii\web\View $this
- * @var backend\models\ApplicantFamily $model
+ * @var \common\models\ApplicantFamily $model
  */
 $this->title = $model->applicant->record_number.' : '.strip_tags($model->getOneModule($model->family_type)).' '.$model->applicant->title;
 //$this->params['breadcrumbs'][] = ['label' => 'Applicant Families', 'url' => ['index']];

@@ -2,14 +2,14 @@
 
 namespace backend\controllers;
 
-use Yii;
-use backend\models\NoteType;
-use backend\models\NoteTypeSearch;
 use common\helper\Helper;
-use yii\web\Controller;
-use yii\web\NotFoundHttpException;
-use yii\web\ForbiddenHttpException;
+use common\models\NoteType;
+use common\models\NoteTypeSearch;
+use Yii;
 use yii\filters\VerbFilter;
+use yii\web\Controller;
+use yii\web\ForbiddenHttpException;
+use yii\web\NotFoundHttpException;
 
 /**
  * NoteTypeController implements the CRUD actions for NoteType model.

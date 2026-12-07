@@ -2,12 +2,12 @@
 
 namespace backend\controllers;
 
+use common\models\SiteLink;
+use common\models\SiteLinkSearch;
 use Yii;
-use backend\models\SiteLink;
-use backend\models\SiteLinkSearch;
+use yii\filters\VerbFilter;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
-use yii\filters\VerbFilter;
 
 /**
  * SiteLinkController implements the CRUD actions for SiteLink model.
@@ -111,7 +111,7 @@ class SiteLinkController extends Controller
      * Finds the SiteLink model based on its primary key value.
      * If the model is not found, a 404 HTTP exception will be thrown.
      * @param integer $id
-     * @return SiteLink the loaded model
+     * @return \common\models\SiteLink the loaded model
      * @throws NotFoundHttpException if the model cannot be found
      */
     protected function findModel($id)

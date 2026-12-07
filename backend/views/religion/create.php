@@ -1,10 +1,8 @@
 <?php
 
-use yii\helpers\Html;
-
 /**
  * @var yii\web\View $this
- * @var backend\models\Religion $model
+ * @var \common\models\Religion $model
  */
 
 $this->title = 'Create Religion';

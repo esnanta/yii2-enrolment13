@@ -1,10 +1,11 @@
 <?php
-use yii\helpers\Html;
+
 use kartik\detail\DetailView;
+use yii\helpers\Html;
 
 /**
  * @var yii\web\View $this
- * @var backend\models\Profile $model
+ * @var \common\models\Profile $model
  */
 
 $this->title = $model->name;

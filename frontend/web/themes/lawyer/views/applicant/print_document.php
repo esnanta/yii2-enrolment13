@@ -1,4 +1,5 @@
 <?php
+
 use yii\helpers\Html;
 
 ?>
@@ -63,7 +64,7 @@ use yii\helpers\Html;
                         <td>
                             <?php 
                                 foreach ($applicantDocuments as $documentModel) {
-                                    if($documentModel->document_status==backend\models\ApplicantDocument::DOCUMENT_TYPE_YES){
+                                    if($documentModel->document_status== \common\models\ApplicantDocument::DOCUMENT_TYPE_YES){
                                         echo '<i class="fa fa-check-square-o"></i> '.$documentModel->document->title.'<br>';
                                     }
                                     else{
@@ -189,7 +190,7 @@ use yii\helpers\Html;
                                 <td><?= $courseModel->title;?></td> 
                                 <?php
                                     foreach ($semesters as $i=>$semesterModel) { 
-                                        $applicantGrade = \backend\models\ApplicantGrade::find()
+                                        $applicantGrade = \common\models\ApplicantGrade::find()
                                             ->where(['applicant_id'=>$applicant->id,'course_id'=>$courseModel->id,'semester_id'=>$semesterModel->id])
                                             ->one();
                                         

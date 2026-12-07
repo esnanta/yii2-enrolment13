@@ -1,9 +1,8 @@
 <?php
 namespace common\widgets\lawyer;
 
-use Yii;
+use common\models\Blog as Blog;
 use yii\base\Widget;
-use backend\models\Blog as Blog;
 
 class RecentBlogs extends Widget
 {

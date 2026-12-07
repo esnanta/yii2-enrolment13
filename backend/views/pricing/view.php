@@ -1,12 +1,11 @@
 <?php
 
-use yii\helpers\Html;
 use kartik\detail\DetailView;
-use kartik\datecontrol\DateControl;
 use kartik\grid\GridView;
+use yii\helpers\Html;
 
 /* @var $this yii\web\View */
-/* @var $model backend\models\Pricing */
+/* @var $model \common\models\Pricing */
 
 $this->title = $model->title;
 $this->params['breadcrumbs'][] = ['label' => 'Pricing', 'url' => ['index']];

@@ -2,14 +2,15 @@
 
 namespace backend\controllers;
 
-use Yii;
-use backend\models\ProductType;
-use backend\models\ProductTypeSearch;
-use yii\web\Controller;
-use yii\web\NotFoundHttpException;
-use yii\web\ForbiddenHttpException;
-use yii\filters\VerbFilter;
 use common\helper\Helper;
+use common\models\ProductType;
+use common\models\ProductTypeSearch;
+use Yii;
+use yii\filters\VerbFilter;
+use yii\web\Controller;
+use yii\web\ForbiddenHttpException;
+use yii\web\NotFoundHttpException;
+
 /**
  * ProductTypeController implements the CRUD actions for ProductType model.
  */
@@ -142,7 +143,7 @@ class ProductTypeController extends Controller
      * Finds the ProductType model based on its primary key value.
      * If the model is not found, a 404 HTTP exception will be thrown.
      * @param integer $id
-     * @return ProductType the loaded model
+     * @return \common\models\ProductType the loaded model
      * @throws NotFoundHttpException if the model cannot be found
      */
     protected function findModel($id)

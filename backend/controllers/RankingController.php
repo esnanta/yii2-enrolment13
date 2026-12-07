@@ -2,12 +2,12 @@
 
 namespace backend\controllers;
 
+use common\models\Ranking;
+use common\models\RankingSearch;
 use Yii;
-use backend\models\Ranking;
-use backend\models\RankingSearch;
+use yii\filters\VerbFilter;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
-use yii\filters\VerbFilter;
 
 /**
  * RankingController implements the CRUD actions for Ranking model.

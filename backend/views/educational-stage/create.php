@@ -1,10 +1,8 @@
 <?php
 
-use yii\helpers\Html;
-
 /**
  * @var yii\web\View $this
- * @var backend\models\EducationalStage $model
+ * @var \common\models\EducationalStage $model
  */
 
 $this->title = 'Create Educational Stage';

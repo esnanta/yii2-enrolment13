@@ -1,10 +1,12 @@
 <?php
-use yii\helpers\Html;
+
 use kartik\detail\DetailView;
 use kartik\widgets\FileInput;
+use yii\helpers\Html;
+
 /**
  * @var yii\web\View $this
- * @var backend\models\Photo $model
+ * @var \common\models\Photo $model
  */
 
 $this->title = $model->title;

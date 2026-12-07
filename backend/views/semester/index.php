@@ -1,13 +1,13 @@
 <?php
 
-use yii\helpers\Html;
 use kartik\grid\GridView;
+use yii\helpers\Html;
 use yii\widgets\Pjax;
 
 /**
  * @var yii\web\View $this
  * @var yii\data\ActiveDataProvider $dataProvider
- * @var backend\models\SemesterSearch $searchModel
+ * @var \common\models\SemesterSearch $searchModel
  */
 
 $this->title = 'Semesters';

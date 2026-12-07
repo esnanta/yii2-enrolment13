@@ -2,14 +2,14 @@
 
 namespace backend\controllers;
 
-use Yii;
-use backend\models\PageType;
-use backend\models\PageTypeSearch;
 use common\helper\Helper;
-use yii\web\Controller;
-use yii\web\NotFoundHttpException;
-use yii\web\ForbiddenHttpException;
+use common\models\PageType;
+use common\models\PageTypeSearch;
+use Yii;
 use yii\filters\VerbFilter;
+use yii\web\Controller;
+use yii\web\ForbiddenHttpException;
+use yii\web\NotFoundHttpException;
 
 /**
  * PageTypeController implements the CRUD actions for PageType model.

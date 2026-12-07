@@ -1,7 +1,9 @@
 <?php
-use yii\helpers\Html;
-use backend\models\Lookup;
+
+use common\models\Lookup;
 use dosamigos\chartjs\ChartJs;
+use yii\helpers\Html;
+
 /* @var $this yii\web\View */
 
 $this->title = 'Charts';

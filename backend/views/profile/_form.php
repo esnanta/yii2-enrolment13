@@ -1,13 +1,13 @@
 <?php
 
+use developit\jcrop\Jcrop;
+use kartik\widgets\ActiveForm;
 use yii\helpers\Html;
 use yii\helpers\Url;
-use kartik\widgets\ActiveForm;
-use developit\jcrop\Jcrop;
 
 /**
  * @var yii\web\View $this
- * @var backend\models\Profile $model
+ * @var \common\models\Profile $model
  * @var yii\widgets\ActiveForm $form
  */
 ?>

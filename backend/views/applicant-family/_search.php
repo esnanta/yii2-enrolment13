@@ -5,7 +5,7 @@ use yii\widgets\ActiveForm;
 
 /**
  * @var yii\web\View $this
- * @var backend\models\ApplicantFamilySearch $model
+ * @var \common\models\ApplicantFamilySearch $model
  * @var yii\widgets\ActiveForm $form
  */
 ?>

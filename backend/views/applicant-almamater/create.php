@@ -1,10 +1,8 @@
 <?php
 
-use yii\helpers\Html;
-
 /**
  * @var yii\web\View $this
- * @var backend\models\ApplicantAlmamater $model
+ * @var \common\models\ApplicantAlmamater $model
  */
 
 $this->title = 'Create Applicant Almamater';

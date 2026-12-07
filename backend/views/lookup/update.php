@@ -1,10 +1,8 @@
 <?php
 
-use yii\helpers\Html;
-
 /**
  * @var yii\web\View $this
- * @var backend\models\Lookup $model
+ * @var \common\models\Lookup $model
  */
 
 $this->title = 'Update Lookup: ' . ' ' . $model->title;

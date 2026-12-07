@@ -1,10 +1,9 @@
 
 <?php
-use kartik\grid\GridView;
+
 use kartik\builder\TabularForm;
+use kartik\grid\GridView;
 use yii\data\ArrayDataProvider;
-use yii\helpers\Html;
-use yii\widgets\Pjax;
 
 $dataProvider = new ArrayDataProvider([
     'allModels' => $row,
@@ -27,7 +26,7 @@ echo TabularForm::widget([
             'type' => TabularForm::INPUT_WIDGET,
             'widgetClass' => \kartik\widgets\Select2::className(),
             'options' => [
-                'data' => \yii\helpers\ArrayHelper::map(\backend\models\Course::find()->orderBy('title')->asArray()->all(), 'id', 'title'),
+                'data' => \yii\helpers\ArrayHelper::map(\common\models\Course::find()->orderBy('title')->asArray()->all(), 'id', 'title'),
                 'options' => ['placeholder' => 'Choose Course', 'disabled'=>true],
             ],
             'columnOptions' => ['width' => '200px']
@@ -37,7 +36,7 @@ echo TabularForm::widget([
             'type' => TabularForm::INPUT_WIDGET,
             'widgetClass' => \kartik\widgets\Select2::className(),
             'options' => [
-                'data' => \yii\helpers\ArrayHelper::map(\backend\models\Semester::find()->orderBy('title')->asArray()->all(), 'id', 'title'),
+                'data' => \yii\helpers\ArrayHelper::map(\common\models\Semester::find()->orderBy('title')->asArray()->all(), 'id', 'title'),
                 'options' => ['placeholder' => 'Choose Semester', 'disabled'=>true],
             ],
             'columnOptions' => ['width' => '200px']

@@ -2,17 +2,18 @@
 
 namespace backend\controllers;
 
-use Yii;
-use backend\models\Note;
-use backend\models\NoteType;
-use backend\models\NoteSearch;
-use backend\models\Staff;
 use common\helper\Helper;
-use yii\web\Controller;
-use yii\web\NotFoundHttpException;
-use yii\web\ForbiddenHttpException;
+use common\models\Note;
+use common\models\NoteSearch;
+use common\models\NoteType;
+use common\models\Staff;
+use Yii;
 use yii\filters\VerbFilter;
-use yii\helpers\ArrayHelper; 
+use yii\helpers\ArrayHelper;
+use yii\web\Controller;
+use yii\web\ForbiddenHttpException;
+use yii\web\NotFoundHttpException;
+
 /**
  * NoteController implements the CRUD actions for Note model.
  */

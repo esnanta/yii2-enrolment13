@@ -1,12 +1,12 @@
 <?php
 
-use yii\helpers\Html;
-use kartik\detail\DetailView;
 use kartik\datecontrol\DateControl;
+use kartik\detail\DetailView;
+use yii\helpers\Html;
 
 /**
  * @var yii\web\View $this
- * @var backend\models\ApplicantFamily $model
+ * @var \common\models\ApplicantFamily $model
  */
 
 $this->title = strip_tags($model->getOneModule($model->family_type)).' - '.$model->applicant->title;
@@ -238,13 +238,13 @@ $backToBio = Html::a('Kembali ke biodata <i class="glyphicon glyphicon-user"></i
                 'columns' => [
                     [
                         'attribute'=>'created_by',
-                        'value'=>($model->created_by!=null) ? \backend\models\User::getName($model->created_by):'',
+                        'value'=>($model->created_by!=null) ? \common\models\User::getName($model->created_by):'',
                         'type'=>DetailView::INPUT_HIDDEN,
                         'valueColOptions'=>['style'=>'width:30%']
                     ],
                     [
                         'attribute'=>'updated_by',
-                        'value'=>($model->updated_by!=null) ? \backend\models\User::getName($model->updated_by):'',
+                        'value'=>($model->updated_by!=null) ? \common\models\User::getName($model->updated_by):'',
                         'type'=>DetailView::INPUT_HIDDEN,
                         'valueColOptions'=>['style'=>'width:30%']
                     ],                                
@@ -276,13 +276,13 @@ $backToBio = Html::a('Kembali ke biodata <i class="glyphicon glyphicon-user"></i
                 'columns' => [
                     [
                         'attribute'=>'created_by',
-                        'value'=>($model->created_by!=null) ? \backend\models\User::getName($model->created_by):'',
+                        'value'=>($model->created_by!=null) ? \common\models\User::getName($model->created_by):'',
                         'type'=>DetailView::INPUT_HIDDEN,
                         'valueColOptions'=>['style'=>'width:30%']
                     ],
                     [
                         'attribute'=>'updated_by',
-                        'value'=>($model->updated_by!=null) ? \backend\models\User::getName($model->updated_by):'',
+                        'value'=>($model->updated_by!=null) ? \common\models\User::getName($model->updated_by):'',
                         'type'=>DetailView::INPUT_HIDDEN,
                         'valueColOptions'=>['style'=>'width:30%']
                     ],                                

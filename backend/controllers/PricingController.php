@@ -2,26 +2,23 @@
 
 namespace backend\controllers;
 
-use Yii;
-
-use backend\models\Pricing;
-use backend\models\PricingSearch;
-use backend\models\ProductSearch;
-use backend\models\ProductType;
-use backend\models\Product;
-use backend\models\ProductFeature;
-use backend\models\Measure;
-
-use yii\web\Controller;
-use yii\web\NotFoundHttpException;
-use yii\web\ForbiddenHttpException;
-use yii\filters\VerbFilter;
-use yii\helpers\ArrayHelper; 
-
+use common\helper\Helper;
+use common\models\Measure;
+use common\models\Pricing;
+use common\models\PricingSearch;
+use common\models\Product;
+use common\models\ProductFeature;
+use common\models\ProductSearch;
+use common\models\ProductType;
 use kartik\widgets\ActiveForm;
+use Yii;
+use yii\filters\VerbFilter;
+use yii\helpers\ArrayHelper;
+use yii\web\Controller;
+use yii\web\ForbiddenHttpException;
+use yii\web\NotFoundHttpException;
 use yii\web\Response;
 
-use common\helper\Helper;
 /**
  * PricingController implements the CRUD actions for Pricing model.
  */
@@ -208,7 +205,7 @@ class PricingController extends Controller
                 $model->quantity = $formatter->asDecimal($model->quantity);            
                 $model->price = $formatter->asDecimal($model->price); 
 
-    //            $allPricingDetails   = \backend\models\PricingDetail::findAll(['pricing_id'=>$id]);
+    //            $allPricingDetails   = \common\models\PricingDetail::findAll(['pricing_id'=>$id]);
     //            $pricingDetails[]=[];
     //            foreach ($allPricingDetails as $allOutletDetailModel) {
     //                $pricingDetails[]=[
@@ -259,7 +256,7 @@ class PricingController extends Controller
      * Finds the Pricing model based on its primary key value.
      * If the model is not found, a 404 HTTP exception will be thrown.
      * @param integer $id
-     * @return Pricing the loaded model
+     * @return \common\models\Pricing the loaded model
      * @throws NotFoundHttpException if the model cannot be found
      */
     protected function findModel($id)

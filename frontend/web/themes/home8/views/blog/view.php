@@ -1,10 +1,11 @@
 <?php
 
-use yii\helpers\Html;
 use kartik\social\Disqus;
+use yii\helpers\Html;
+
 /**
  * @var yii\web\View $this
- * @var backend\models\Blog $model
+ * @var \common\models\Blog $model
  */
 
 $this->title = $model->title;
