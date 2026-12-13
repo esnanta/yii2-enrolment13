@@ -4,7 +4,7 @@ use yii\db\Migration;
 use yii\db\Query;
 
 /**
- * Preserve the original profile rows while adapting the starter-kit contract.
+ * Convert profile rows to the starter-kit contract after a verified backup.
  */
 class m261213_122000_adapt_legacy_profile extends Migration
 {
@@ -53,7 +53,7 @@ class m261213_122000_adapt_legacy_profile extends Migration
         ])->execute();
         $this->alterColumn($target, 'locale', $this->string(32)->notNull());
 
-        // Keep old name and file metadata until storage and retention review.
+        // Verify source data before removing fields that are not in the starter-kit.
         $after = (new Query())->select(array_keys($source->columns))->from($target)
             ->orderBy('user_id')->all($this->db);
         if ($before !== $after) {
@@ -76,7 +76,25 @@ class m261213_122000_adapt_legacy_profile extends Migration
         if ((int) $fkCount !== 1) {
             throw new RuntimeException('Profile foreign key verification failed.');
         }
-        echo "Profiles preserved: " . count($before) . "; locale initialized; original names and file metadata retained.\n";
+        $this->dropForeignKey('fk_profile_user', $target);
+        $this->addForeignKey('fk_user', $target, 'user_id', '{{%user}}', 'id', 'CASCADE', 'CASCADE');
+        foreach (['name', 'public_email', 'gravatar_email', 'gravatar_id', 'location', 'website',
+            'timezone', 'bio', 'file_name'] as $column) {
+            $this->dropColumn($target, $column);
+        }
+        $actual = array_keys($schema->getTableSchema($target, true)->columns);
+        $expected = ['user_id','firstname','middlename','lastname','avatar_path','avatar_base_url','locale','gender'];
+        sort($actual);
+        sort($expected);
+        if ($actual !== $expected) {
+            throw new RuntimeException('Unexpected final starter-kit profile columns.');
+        }
+        $final = (new Query())->select(['user_id', 'firstname'])->from($target)->orderBy('user_id')->all($this->db);
+        $mapped = array_map(static fn ($row) => ['user_id' => $row['user_id'], 'firstname' => $row['name']], $before);
+        if ($final !== $mapped) {
+            throw new RuntimeException('Final profile mapping verification failed.');
+        }
+        echo "Profiles preserved: " . count($before) . "; starter-kit profile columns only.\n";
         return true;
     }
 
