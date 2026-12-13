@@ -66,17 +66,17 @@ class m261213_122000_adapt_legacy_profile extends Migration
             throw new RuntimeException('Profile mapping verification failed.');
         }
         // Verify the original FK still links to the renamed user table.
-        $fkCount = $this->db->createCommand(
-            'SELECT COUNT(*) FROM information_schema.KEY_COLUMN_USAGE WHERE TABLE_SCHEMA=DATABASE()'
+        $foreignKeys = $this->db->createCommand(
+            'SELECT CONSTRAINT_NAME FROM information_schema.KEY_COLUMN_USAGE WHERE TABLE_SCHEMA=DATABASE()'
             . ' AND TABLE_NAME=:profile AND COLUMN_NAME=:column AND REFERENCED_TABLE_SCHEMA=DATABASE()'
             . ' AND REFERENCED_TABLE_NAME=:user AND REFERENCED_COLUMN_NAME=:id',
             [':profile' => $schema->getRawTableName($target), ':column' => 'user_id',
              ':user' => $schema->getRawTableName('{{%user}}'), ':id' => 'id']
-        )->queryScalar();
-        if ((int) $fkCount !== 1) {
+        )->queryColumn();
+        if (count($foreignKeys) !== 1) {
             throw new RuntimeException('Profile foreign key verification failed.');
         }
-        $this->dropForeignKey('fk_profile_user', $target);
+        $this->dropForeignKey($foreignKeys[0], $target);
         $this->addForeignKey('fk_user', $target, 'user_id', '{{%user}}', 'id', 'CASCADE', 'CASCADE');
         foreach (['name', 'public_email', 'gravatar_email', 'gravatar_id', 'location', 'website',
             'timezone', 'bio', 'file_name'] as $column) {
