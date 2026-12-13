@@ -34,7 +34,7 @@
 | 06 | Convert prefix tx_ to t_ | Fixture conversion verified; repeatability/recovery pending |
 | 07 | Migrate user and user_profile | Mapping started; account policy decisions pending |
 | 08 | Reconcile starter-kit schema/history | Fixture verified; carry-forward gates and Batch 12 RBAC remain |
-| 09 | Migrate reference tables | Legacy conversion verified; final project history reconciliation pending |
+| 09 | Migrate reference tables | Legacy fixture verified; project history reconciled; fresh creation/parity pending |
 | 10 | Migrate applicant and details | Pending |
 | 11 | Optional project seed | Pending |
 | 12 | Migrate RBAC | Pending |

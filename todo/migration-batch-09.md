@@ -1,6 +1,6 @@
 # Batch 09A–09B — Reference table audit and target contract
 
-Status: static source audit complete; owner-approved normalization recorded; fixture audit owner verified; target contract approved; legacy execution owner verified; final project history verification pending. Issue #3. No DDL or data migration in this stage.
+Status: static source audit complete; owner-approved normalization recorded; fixture audit owner verified; target contract approved; legacy fixture verified and project history reconciled; fresh creation/parity carried forward. Issue #3. No DDL or data migration in this stage.
 
 ## Scope and authoritative sources
 
@@ -52,7 +52,8 @@ Run project/audit-reference-tables after Batch 08 against the same isolated TEST
 - [x] Implement guarded read-only audit command and SQL.
 - [x] Owner verified audit 18e065b6: 86 rows, 81 missing UUIDs, five invalid UUIDs (event 3, counter 2), zero duplicate UUIDs, zero actor/organization orphans, zero negative/null verlock, zero audit zero dates, seven NULL deletion flags with no deletion evidence, zero target collation collisions. Counter epoch min 2025 for created/updated; owner approved NULL fallback where no equivalent source date exists.
 - [x] Owner approved utf8mb4_unicode_ci and remaining proposed contract (UTC epoch, nullable audit dates, UUID unique, actor SET NULL/RESTRICT, BIGINT verlock).
-- [ ] Implement fresh and legacy schema migrations, verify parity and preservation (09C–09G).
+- [x] Implement fresh and legacy schema migrations; verify legacy preservation and project history.
+- [ ] Carry forward fresh creation and schema parity to Batches 15 and 38.
 
 Do not execute project-migrate, project-legacy-migrate, fresh, base rollback, or RBAC migrations during this audit. Preserve the Batch 08 fixture and backup. No production approval.
 
@@ -81,3 +82,7 @@ Owner reported 2b3441a7: read-only verification passed twice, all 86 rows and 14
 ## 09G — Resume verified partial history
 
 Owner reported 6c7fa4c6: username and page migrations applied, reference migration aborted before verification output. Static review found ReferenceSchema::up() throws by design, while the concrete fresh migration overrode only safeUp(); Yii dispatches up(), so the child method was never reached. Override up()/down() explicitly (MySQL DDL is not transactional). Allow only the exact observed prefix of base marker + username + page, after full fixture verification, inventory check and backup confirmation; run one pending migration through Yii. Unknown partial history still refuses. Read-only verification reports the known prefix without mutation. Add entry-point regression test and stage/class-only failure diagnostics. No history deletions or manual marks. Runtime retry pending.
+
+## Closeout — owner verified d59fd18d
+
+Owner reported three PHP lints, eight tests/20 assertions, successful recovery of the exact username/page history prefix, and one pending reference migration applied in 0.140 seconds in verify-existing mode. No duplicate tables created. Final verification passed twice: 14 schema contracts, 86 records, valid UUID/metadata, username width 255, project history four rows including base marker. Legacy fixture Batch 09 complete. Git check reported an extra blank line at EOF in todo/migration.md; corrected in closeout. Fresh creation, fresh/legacy schema parity, deployment isolation and recovery testing remain carry-forward gates. No production approval. Preserve this fixture for Batch 10.
