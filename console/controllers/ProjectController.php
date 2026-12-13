@@ -185,6 +185,79 @@ class ProjectController extends Controller
         }
     }
 
+    /**
+     * Run Batch 07 only on the isolated fixture after Batch 06.
+     */
+    public function actionConvertIdentity(): int
+    {
+        if (!in_array(YII_ENV, ['dev', 'test'], true) || !$this->interactive
+            || !defined('STDIN') || !stream_isatty(STDIN)) {
+            $this->stderr("Conversion requires a dev/test environment and an interactive terminal.\n");
+            return ExitCode::UNSPECIFIED_ERROR;
+        }
+
+        try {
+            [$target, , $password] = $this->testConnection();
+            if (env('DB_TABLE_PREFIX') !== 't_') {
+                throw new RuntimeException('Expected target prefix t_.');
+            }
+            $path = Yii::getAlias('@common/migrations/project/legacy');
+            if (glob($path . '/m*.php') !== [
+                $path . '/m261213_120000_convert_legacy_prefix.php',
+                $path . '/m261213_121000_adapt_legacy_user.php',
+                $path . '/m261213_122000_adapt_legacy_profile.php',
+            ]) {
+                throw new RuntimeException('Unexpected legacy migration inventory.');
+            }
+
+            $this->stdout("Target: {$target['host']}:{$target['port']}/{$target['dbname']}\n");
+            $this->stdout("Back up the fixture and stop concurrent writers. Only Batch 07 will run; legacy-only identity columns will be removed.\n");
+            if (!$this->confirm('Convert user and profile to starter-kit schema?', false)) {
+                $this->stderr("Conversion cancelled.\n");
+                return ExitCode::UNSPECIFIED_ERROR;
+            }
+
+            $db = new \yii\db\Connection([
+                'dsn' => (string) env('TEST_DB_DSN'),
+                'username' => (string) env('TEST_DB_USERNAME'),
+                'password' => $password,
+                'charset' => 'utf8mb4',
+                'tablePrefix' => env('DB_TABLE_PREFIX'),
+            ]);
+            try {
+                if ($db->createCommand('SELECT DATABASE()')->queryScalar() !== $target['dbname']) {
+                    throw new RuntimeException('Unexpected database.');
+                }
+                $history = '{{%system_project_legacy_migration}}';
+                if (!$db->schema->getTableSchema($history, true)) {
+                    throw new RuntimeException('Batch 06 history required.');
+                }
+                $versions = (new \yii\db\Query())->select('version')->from($history)->orderBy('version')->column($db);
+                $expected = ['m000000_000000_base', 'm261213_120000_convert_legacy_prefix'];
+                if ($versions !== $expected) {
+                    throw new RuntimeException('Expected only completed Batch 06; inspect history.');
+                }
+                $tooLong = (new \yii\db\Query())->from('{{%user}}')->where('CHAR_LENGTH([[username]]) > 32')->count('*', $db);
+                if ((int) $tooLong !== 0) {
+                    $this->stderr("{$tooLong} usernames exceed 32 characters. No migration executed.\n");
+                    return ExitCode::UNSPECIFIED_ERROR;
+                }
+                $controller = new ProjectLegacyMigrateController('project-legacy-migrate', Yii::$app, [
+                    'db' => $db,
+                    'migrationPath' => $path,
+                    'migrationTable' => '{{%system_project_legacy_migration}}',
+                    'interactive' => false,
+                ]);
+                return (int) $controller->runAction('up', [2]);
+            } finally {
+                $db->close();
+            }
+        } catch (Throwable $exception) {
+            $this->stderr("Conversion refused or failed. Inspect the fixture and migration history before retrying.\n");
+            return ExitCode::UNSPECIFIED_ERROR;
+        }
+    }
+
     private function testConnection(): array
     {
         $target = self::validateTarget((string) env('TEST_DB_DSN'), (string) env('DB_DSN'));
