@@ -13,7 +13,12 @@ class m261213_141000_reconcile_reference_tables extends ReferenceSchema
         if ($value===null) {
             return null;
         }
-        // Reject ambiguous tiny integers; explicit source resolution is required.
+        // Owner-approved fallback for the observed year-like value, not a Unix epoch.
+        // Counter has no independent date_issued or equivalent source date.
+        if ((string)$value==='2025') {
+            return null;
+        }
+        // Refuse any other unexpected value rather than silently inventing a date.
         if (!ctype_digit((string)$value) || (int)$value<946684800 || (int)$value>2147483647) {
             throw new RuntimeException('Ambiguous counter epoch.');
         }
@@ -54,6 +59,7 @@ class m261213_141000_reconcile_reference_tables extends ReferenceSchema
         $snapshots=[];
         $issues=[];
         $uuidReplacements=[];
+        $unknownDates=[];
         foreach (self::BUSINESS as $name=>$business) {
             $table=self::table($name);
             $schema=$this->db->schema->getTableSchema($table,true);
@@ -91,7 +97,13 @@ class m261213_141000_reconcile_reference_tables extends ReferenceSchema
                 if ($name==='counter') {
                     foreach (['created_at','updated_at','deleted_at'] as $field) {
                         try {
-                            self::epochDate($row[$field]);
+                            $date=self::epochDate($row[$field]);
+                            if ($date===null && $row[$field]!==null) {
+                                $unknownDates[$field]=($unknownDates[$field]??0)+1;
+                                if ($field==='deleted_at') {
+                                    $issues[$name.'.ambiguous_deletion_date']=($issues[$name.'.ambiguous_deletion_date']??0)+1;
+                                }
+                            }
                         } catch (RuntimeException $e) {
                             $issues[$name.'.'.$field]=($issues[$name.'.'.$field]??0)+1;
                         }
@@ -113,6 +125,9 @@ class m261213_141000_reconcile_reference_tables extends ReferenceSchema
             if ((int)$count) {
                 $issues[$name.'.collation_collision']=(int)$count;
             }
+        }
+        foreach ($unknownDates as $field=>$count) {
+            echo "Counter unknown date to NULL $field: $count\n";
         }
         foreach ($uuidReplacements as $name=>$count) {
             echo "UUID replacements $name: $count\n";

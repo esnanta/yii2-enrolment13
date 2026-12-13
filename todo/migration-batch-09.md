@@ -1,6 +1,6 @@
 # Batch 09A–09B — Reference table audit and target contract
 
-Status: static source audit complete; owner-approved normalization recorded; fixture audit owner verified; target contract approved; legacy data blockers pending. Issue #3. No DDL or data migration in this stage.
+Status: static source audit complete; owner-approved normalization recorded; fixture audit owner verified; target contract approved; timestamp policy approved; preflight verification pending. Issue #3. No DDL or data migration in this stage.
 
 ## Scope and authoritative sources
 
@@ -50,7 +50,7 @@ Run project/audit-reference-tables after Batch 08 against the same isolated TEST
 - [x] Static DDL inventory and business-column mapping for 14 tables.
 - [x] Record owner-approved utf8mb4, UUID, DATETIME, soft delete and verlock.
 - [x] Implement guarded read-only audit command and SQL.
-- [x] Owner verified audit 18e065b6: 86 rows, 81 missing UUIDs, five invalid UUIDs (event 3, counter 2), zero duplicate UUIDs, zero actor/organization orphans, zero negative/null verlock, zero audit zero dates, seven NULL deletion flags with no deletion evidence, zero target collation collisions. Counter epoch min 2025 for created/updated; unresolved.
+- [x] Owner verified audit 18e065b6: 86 rows, 81 missing UUIDs, five invalid UUIDs (event 3, counter 2), zero duplicate UUIDs, zero actor/organization orphans, zero negative/null verlock, zero audit zero dates, seven NULL deletion flags with no deletion evidence, zero target collation collisions. Counter epoch min 2025 for created/updated; owner approved NULL fallback where no equivalent source date exists.
 - [x] Owner approved utf8mb4_unicode_ci and remaining proposed contract (UTC epoch, nullable audit dates, UUID unique, actor SET NULL/RESTRICT, BIGINT verlock).
 - [ ] Implement fresh and legacy schema migrations, verify parity and preservation (09C–09G).
 
@@ -58,8 +58,12 @@ Do not execute project-migrate, project-legacy-migrate, fresh, base rollback, or
 
 ## 09C–09D implementation
 
-Shared ReferenceSchema pins business column definitions and metadata for both fresh and legacy paths. Fresh migration creates all 14 tables in dependency order or verifies an already converted complete set; refuses mixed inventory and destructive rollback. Legacy migration preflights all tables before DDL, replaces invalid nonempty UUIDs with owner-approved new UUIDs and refuses ambiguous epochs (conservative 2000–2038 range), and normalizes missing UUIDs and deletion flags only when safe. It retains existing IDs/business data and verifies mapped rows and target indexes/FKs. `project/preflight-references` is read-only and expected to report aggregate UUID replacement counts and refuse this fixture with epoch blockers. No conversion wrapper or mutation authorized until explicit counter timestamp resolution, then verify schema parity and all incoming FK/auto-increment preservation. Do not run project-migrate or project-legacy-migrate on this fixture yet. Existing wrappers for earlier batches intentionally refuse expanded migration inventory. No fresh or legacy runtime tests yet.
+Shared ReferenceSchema pins business column definitions and metadata for both fresh and legacy paths. Fresh migration creates all 14 tables in dependency order or verifies an already converted complete set; refuses mixed inventory and destructive rollback. Legacy migration preflights all tables before DDL, replaces invalid nonempty UUIDs with owner-approved new UUIDs and refuses ambiguous epochs (conservative 2000–2038 range), and normalizes missing UUIDs and deletion flags only when safe. It retains existing IDs/business data and verifies mapped rows and target indexes/FKs. `project/preflight-references` is read-only and expected to report aggregate UUID replacement and unknown timestamp counts; other unexpected values still block. Counter timestamp resolution is approved; guarded execution and schema parity/incoming FK/auto-increment verification remain pending. Do not run project-migrate or project-legacy-migrate on this fixture yet. Existing wrappers for earlier batches intentionally refuse expanded migration inventory. No fresh or legacy runtime tests yet.
 
 ## 09E — UUID decision
 
-Owner explicitly approved replacement of missing and malformed UUIDs. Audit predicts 86 replacements (81 missing, five malformed). Retain valid UUIDs exactly; refuse duplicate valid UUIDs. Preserve original values in the required protected backup. Preflight now reports UUID replacement counts without blocking on malformed UUIDs. Counter epoch 2025 remains unresolved; no DDL authorized until its meaning or null mapping is approved. Do not run either migration stream on the fixture yet.
+Owner explicitly approved replacement of missing and malformed UUIDs. Audit predicts 86 replacements (81 missing, five malformed). Retain valid UUIDs exactly; refuse duplicate valid UUIDs. Preserve original values in the required protected backup. Preflight now reports UUID replacement counts without blocking on malformed UUIDs. Counter epoch 2025 resolution is approved: use an equivalent source date if available, otherwise NULL. The audited counter schema has no independent source date; map 2025 to NULL for created/updated. Preserve valid epochs in UTC and refuse other unexpected epochs or ambiguous deletion dates. Do not run either migration stream on the fixture yet.
+
+## 09E — K09-01 timestamp decision
+
+Owner approved using an equivalent existing source date (e.g. date_issued) when genuinely applicable, otherwise NULL. Counter has only the three audit dates, not an independent source date. The observed 2025 value therefore becomes NULL; valid epochs remain UTC. Do not fabricate a calendar date or use another audit field without evidence. Unexpected epochs and ambiguous deletion dates still refuse conversion. Preflight prints aggregate NULL mappings. Original values must remain in the protected backup. Runtime preflight and guarded conversion remain pending.

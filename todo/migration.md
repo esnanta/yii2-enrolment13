@@ -68,7 +68,8 @@ See [roadmap](roadmap.md) and [console architecture](../docs/console_project.md)
 - [x] Owner verified fixture audit; approved normalization contract.
 - [x] Implement fresh and strict legacy reference migration candidates and read-only preflight.
 - [ ] Owner approved replacing missing and malformed UUIDs; implementation updated, runtime pending.
-- [ ] Resolve ambiguous counter epoch values before executing legacy DDL.
+- [x] Owner approved equivalent source date or NULL fallback; counter 2025 maps to NULL (no equivalent source field).
+- [ ] Verify revised preflight before guarded legacy execution.
 - [ ] Define fresh schema and in-place changes for approved reference tables.
 - [ ] Verify constraints, verlock and retained rows.
 

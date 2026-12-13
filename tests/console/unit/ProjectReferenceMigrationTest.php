@@ -22,10 +22,16 @@ class ProjectReferenceMigrationTest extends Unit
         $this->assertNull(\m261213_141000_reconcile_reference_tables::epochDate(null));
     }
 
-    public function testAmbiguousEpochRefused(): void
+    public function testApprovedUnknownCounterDateBecomesNull(): void
+    {
+        $this->assertNull(\m261213_141000_reconcile_reference_tables::epochDate(2025));
+        $this->assertNull(\m261213_141000_reconcile_reference_tables::epochDate('2025'));
+    }
+
+    public function testOtherAmbiguousEpochRefused(): void
     {
         $this->expectException(\RuntimeException::class);
-        \m261213_141000_reconcile_reference_tables::epochDate(2025);
+        \m261213_141000_reconcile_reference_tables::epochDate(2024);
     }
 
     public function testUuidAndNullDeletionFlag(): void
