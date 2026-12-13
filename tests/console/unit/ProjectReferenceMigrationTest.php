@@ -7,8 +7,17 @@ use Yii;
 
 require_once Yii::getAlias('@common/migrations/project/legacy/m261213_141000_reconcile_reference_tables.php');
 
+require_once Yii::getAlias('@common/migrations/project/db/m261213_140000_create_reference_tables.php');
+
 class ProjectReferenceMigrationTest extends Unit
 {
+    public function testFreshMigrationOverridesGuardedEntryPoints(): void
+    {
+        $class=\m261213_140000_create_reference_tables::class;
+        $this->assertSame($class,(new \ReflectionMethod($class,'up'))->getDeclaringClass()->getName());
+        $this->assertSame($class,(new \ReflectionMethod($class,'down'))->getDeclaringClass()->getName());
+    }
+
     public function testContractPreservesCounterIdentity(): void
     {
         $this->assertCount(14,\m261213_141000_reconcile_reference_tables::BUSINESS);

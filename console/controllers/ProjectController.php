@@ -688,6 +688,7 @@ class ProjectController extends Controller
             return ExitCode::UNSPECIFIED_ERROR;
         }
         $db=null;
+        $stage='fixture guards';
         try {
             [$target,$arguments,$password]=$this->testConnection();
             if (env('DB_TABLE_PREFIX')!=='t_' || env('DB_CHARSET','utf8mb4')!=='utf8mb4') {
@@ -712,34 +713,45 @@ class ProjectController extends Controller
                 || $db->schema->getTableSchema('{{%system_rbac_migration}}',true)) {
                 throw new RuntimeException('Unexpected base history.');
             }
+            $stage='project history inspection';
             $history='{{%system_project_migration}}';
             $expected=['m000000_000000_base','m261213_123000_expand_user_username','m261213_124000_expand_page_body','m261213_140000_create_reference_tables'];
             $actual=$db->schema->getTableSchema($history,true)
                 ? (new \yii\db\Query())->select('version')->from($history)->orderBy('version')->column($db) : [];
-            if ($actual && $actual!==$expected) {
-                throw new RuntimeException('Unexpected or partial project history.');
+            // Only the exact observed prefix (username and page already applied) is resumable.
+            $resume=array_slice($expected,0,3);
+            if ($actual && $actual!==$expected && $actual!==$resume) {
+                throw new RuntimeException('Unexpected project history.');
             }
             if ($db->schema->getTableSchema($history,true) && !$actual) {
                 throw new RuntimeException('Empty project history requires inspection.');
             }
+            $stage='reference schema and data verification';
             $this->verifyReferenceFixture($db);
-            if ($record && !$actual) {
+            if ($actual===$resume) {
+                $this->stdout("Verified partial project history: username and page recorded; reference version pending.\n");
+            }
+            if ($record && $actual!==$expected) {
+                $stage='project migration inventory';
                 $path=Yii::getAlias('@common/migrations/project/db');
                 $files=array_map(static fn($v)=>$path.'/'.$v.'.php',array_slice($expected,1));
                 if (glob($path.'/m*.php')!==$files) {
                     $this->stderr("Unexpected project migration inventory; expected username, page and reference migrations.\n");
                     return ExitCode::UNSPECIFIED_ERROR;
                 }
-                $this->stdout("Verify restorable backup and stop concurrent writers. Only the three already verified schema migrations may be recorded.\n");
+                $pending=$actual===$resume ? 1 : 3;
+                $this->stdout("Verify restorable backup and stop concurrent writers. Pending verified project migrations: $pending.\n");
                 if (!$this->confirm('Reconcile verified project schema history?',false)) {
                     return ExitCode::UNSPECIFIED_ERROR;
                 }
+                $stage='verified project migration execution';
                 $runner=new ProjectMigrateController('project-migrate',Yii::$app,[
                     'db'=>$db,'migrationPath'=>$path,'migrationTable'=>$history,'interactive'=>false,
                 ]);
-                if ((int)$runner->runAction('up',[3])!==0) {
+                if ((int)$runner->runAction('up',[$pending])!==0) {
                     throw new RuntimeException('Project history reconciliation failed.');
                 }
+                $stage='resulting project history verification';
                 $actual=(new \yii\db\Query())->select('version')->from($history)->orderBy('version')->column($db);
                 if ($actual!==$expected) {
                     throw new RuntimeException('Unexpected resulting project history.');
@@ -749,10 +761,12 @@ class ProjectController extends Controller
             $this->stdout('PROJECT_HISTORY '.count($actual)."\n");
             $this->stdout($actual===$expected
                 ? "Batch 09 fixture verification passed; project schema history reconciled.\n"
-                : "Batch 09 reference schema verified; project history not yet recorded.\n");
+                : ($actual===$resume
+                    ? "Batch 09 reference schema verified; one project migration pending.\n"
+                    : "Batch 09 reference schema verified; project history not yet recorded.\n"));
             return ExitCode::OK;
         } catch (Throwable $e) {
-            $this->stderr("Batch 09 verification or history reconciliation refused or failed. Inspect fixture and history before retrying.\n");
+            $this->stderr("Batch 09 refused or failed at $stage (".get_class($e)."). Inspect fixture and history before retrying.\n");
             return ExitCode::UNSPECIFIED_ERROR;
         } finally {
             if ($db!==null) {

@@ -7,7 +7,7 @@ require_once __DIR__.'/../ReferenceSchema.php';
 /** Create fresh references or verify the already converted legacy contract. */
 class m261213_140000_create_reference_tables extends ReferenceSchema
 {
-    public function safeUp()
+    public function up()
     {
         $names=array_keys(self::BUSINESS);
         $existing=[];
@@ -33,7 +33,7 @@ class m261213_140000_create_reference_tables extends ReferenceSchema
         return true;
     }
 
-    public function safeDown()
+    public function down()
     {
         echo "Reference rollback is disabled because the tables may contain retained legacy records.\n";
         return false;

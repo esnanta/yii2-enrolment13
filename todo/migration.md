@@ -77,6 +77,7 @@ See [roadmap](roadmap.md) and [console architecture](../docs/console_project.md)
 - [x] Implement guarded final verification and project history reconciliation.
 - [x] Owner verified final reference schema twice at 2b3441a7; history refused before mutation due to missing username migration in expected inventory.
 - [x] Correct inventory to three migrations and verify username width before reconciliation.
+- [x] Owner reported username/page applied but reference migration aborted; correct inherited up() dispatch and support exact verified partial prefix.
 - [ ] Owner verify final history (four rows) and closeout; carry fresh creation and parity testing forward.
 
 ## Batch 10 — Migrate applicant and details
@@ -102,3 +103,4 @@ See [roadmap](roadmap.md) and [console architecture](../docs/console_project.md)
 ## Batch 15 — Database migration closeout
 - [ ] Test empty installation and populated fixture upgrade, compare schema and aggregate data.
 - [ ] Record local verification and unresolved production prerequisites.
+
