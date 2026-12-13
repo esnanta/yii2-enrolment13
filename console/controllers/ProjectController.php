@@ -473,7 +473,7 @@ class ProjectController extends Controller
                 'LEGACY_VERSIONS' => '5', 'OLD_HISTORY' => '8', 'USERS' => '1114', 'INACTIVE' => '756',
                 'ACTIVE' => '358', 'DELETED' => '0', 'PROFILES' => '1114',
                 'MISSING_PROFILES' => '0', 'ORPHAN_PROFILES' => '0', 'PAGES' => '7',
-                'DRAFT_PAGES' => '7', 
+                'DRAFT_PAGES' => '7',
                 'DUPLICATE_SLUGS' => '0', 'PAGE_BODY_LONGTEXT' => '1',
                 'KEY_SETTINGS' => '5', 'EXPECTED_SETTINGS' => '5', 'NEWS' => '1',
                 'MENU' => '1', 'WELCOME' => '1', 'CAROUSEL' => '1', 'CAROUSEL_ITEMS' => '0',
