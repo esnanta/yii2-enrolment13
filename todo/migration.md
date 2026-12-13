@@ -46,7 +46,8 @@ See [roadmap](roadmap.md) and [console architecture](../docs/console_project.md)
 - [ ] Carry forward repeatability and recovery verification; no production execution authorized.
 
 ## Batch 07 — Migrate user and user_profile
-- [ ] Preserve IDs and compatible hashes; rename and adapt profile; map status and authentication metadata.
+- [x] Implement strict starter-kit identity migrations, status mapping tests and guarded fixture command; see [Batch 07](migration-batch-07.md).
+- [ ] Resolve seven overlength usernames; owner verify lint and tests before migration.
 - [ ] Validate user references, profile uniqueness and login compatibility.
 
 ## Batch 08 — Reconcile starter-kit schema/history
