@@ -1,6 +1,6 @@
 # Enrolment database migration checklist
 
-**Branch:** dev-template. **Status:** approved architecture; implementation and audit not started.
+**Branch:** dev-template. **Status:** Batch 01 preliminary static audit recorded; review and live verification pending.
 
 ## Decisions
 
@@ -17,9 +17,10 @@
 - [ ] Review documentation commit locally.
 
 ## Batch 01 — Audit and classify legacy tables
-- [ ] Inspect legacy SQL, source usage and foreign keys.
-- [ ] Classify every table: retain, adapt, rename, create, remove or pending decision.
-- [ ] Evaluate document, educational_stage and other dependencies; obtain owner decisions before removal.
+- [x] Inspect legacy SQL, foreign keys and targeted source usage.
+- [x] Provisionally classify every dump table in [Batch 01 audit](migration-batch-01.md).
+- [ ] Complete source dependency checks for unresolved modules and verify actual database schema.
+- [ ] Review recommendations for document, educational_stage, almamater, residence, transportation, event and other dependencies; obtain owner decisions before removal.
 
 ## Batch 02 — Map legacy and target schema
 - [ ] Compare columns, types, defaults, indexes, keys, status values and data constraints.
