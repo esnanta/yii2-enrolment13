@@ -1,6 +1,6 @@
 # Enrolment migration and refactor roadmap
 
-**Branch:** dev-template. **Status:** owner retention decisions recorded; guarded fixture import and clearing verified locally; Batch 06 fixture conversion verified; Batch 07 mapping started.
+**Branch:** dev-template. **Status:** owner retention decisions recorded; guarded fixture import and clearing verified locally; Batch 06 fixture conversion verified; Batch 10 legacy fixture verified; Batch 11 pending.
 
 ## Approved architecture
 
@@ -35,7 +35,7 @@
 | 07 | Migrate user and user_profile | Mapping started; account policy decisions pending |
 | 08 | Reconcile starter-kit schema/history | Fixture verified; carry-forward gates and Batch 12 RBAC remain |
 | 09 | Migrate reference tables | Legacy fixture verified; project history reconciled; fresh creation/parity pending |
-| 10 | Migrate applicant and details | Legacy conversion verified; final verification/history pending |
+| 10 | Migrate applicant and details | Legacy fixture verified; project history reconciled; fresh creation/parity pending |
 | 11 | Optional project seed | Pending |
 | 12 | Migrate RBAC | Pending |
 | 13 | Remove obsolete legacy tables | Pending |

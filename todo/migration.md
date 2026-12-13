@@ -91,9 +91,11 @@ See [roadmap](roadmap.md) and [console architecture](../docs/console_project.md)
 - [x] Owner approved widening 12 TINYTEXT columns; implement target capacity and guarded conversion.
 - [x] Owner verified d7594224: preflight and guarded legacy conversion succeeded; 16735 rows preserved.
 - [x] Implement final verification and exact one-version project history reconciliation.
-- [ ] Owner verify final runtime and closeout.
-- [ ] Define fresh schema and in-place alterations preserving relationships and metadata.
-- [ ] Verify event/office/reference links and record integrity.
+- [x] Owner verified 1680e7bd: final verification, one pending project migration applied, legacy history 8 and project history 5.
+- [x] Define fresh schema and in-place alterations preserving relationships and metadata.
+- [x] Verify event/office/reference links and record integrity on legacy fixture.
+- [x] Close out legacy fixture Batch 10.
+- [ ] Carry forward fresh creation, schema parity, recovery and deployment isolation to Batches 15 and 38–39.
 
 ## Batch 11 — Optional project seed
 - [ ] Create independent reference seed migrations; never use legacy dump as normal seed.
