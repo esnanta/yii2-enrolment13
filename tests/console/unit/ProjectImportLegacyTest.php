@@ -57,6 +57,18 @@ class ProjectImportLegacyTest extends Unit
         );
     }
 
+    public function testMysqlDiagnosticDoesNotExposeErrorText(): void
+    {
+        $this->assertSame(
+            'MySQL error code: 1062, SQL line: 42',
+            ImportTargetProbe::diagnostic("ERROR 1062 (23000) at line 42: Duplicate entry 'private value'")
+        );
+        $this->assertSame('MySQL error code: 1045', ImportTargetProbe::diagnostic(
+            "ERROR 1045 (28000): Access denied for user 'private user'"
+        ));
+        $this->assertSame('', ImportTargetProbe::diagnostic('unrecognized private output'));
+    }
+
     public function testRejectsNoninteractiveInvocation(): void
     {
         $controller = new ProjectController('project', new Module('test'), [
@@ -69,6 +81,11 @@ class ProjectImportLegacyTest extends Unit
 
 class ImportTargetProbe extends ProjectController
 {
+    public static function diagnostic(string $stderr): string
+    {
+        return parent::mysqlDiagnostic($stderr);
+    }
+
     public static function target(string $testDsn, string $applicationDsn): array
     {
         return parent::validateTarget($testDsn, $applicationDsn);

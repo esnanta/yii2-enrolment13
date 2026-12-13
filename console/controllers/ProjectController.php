@@ -42,6 +42,7 @@ class ProjectController extends Controller
         }
 
         $started = false;
+        $stage = 'SQL execution';
 
         try {
             [$target, $arguments, $password] = $this->testConnection();
@@ -56,7 +57,7 @@ class ProjectController extends Controller
             $this->stdout("Use only an isolated disposable database with no concurrent writers.\n");
             $this->stdout("The fixture contains sensitive legacy data; restrict access.\n");
 
-            if ($this->prompt('Type the exact target database name to import:') !== $target['dbname']) {
+            if (!$this->confirm('Import legacy fixture into this database?', false)) {
                 $this->stderr("Import cancelled.\n");
                 return ExitCode::UNSPECIFIED_ERROR;
             }
@@ -65,13 +66,14 @@ class ProjectController extends Controller
             $this->assertEmptyTarget($arguments, $password, $target['dbname']);
             $started = true;
             $this->runMysql($arguments, $password, $sql, false);
+            $stage = 'schema verification';
             $this->verifyImport($arguments, $password, $target['dbname']);
 
             return ExitCode::OK;
         } catch (Throwable $exception) {
             // Never print driver/process exceptions, SQL, child output or credentials.
             if ($started) {
-                $this->stderr("Import or verification failed. Inspect the disposable target; do not retry on partial data.\n");
+                $this->stderr("Import failed during {$stage}. Inspect the disposable target; do not retry on partial data.\n");
             } else {
                 $this->stderr("Import refused: check the test DSN, credentials, audited fixture, mysql client and empty target.\n");
             }
@@ -101,7 +103,7 @@ class ProjectController extends Controller
             $this->stdout("Target: {$target['host']}:{$target['port']}/{$database}\n");
             $this->stdout('Objects to remove: ' . count($objects) . "\n");
             $this->stdout("All data will be lost. Back up if needed; stop all concurrent writers.\n");
-            if ($this->prompt('Type the exact target database name to clear:') !== $database) {
+            if (!$this->confirm('Clear all objects from this database?', false)) {
                 $this->stderr("Clear cancelled.\n");
                 return ExitCode::UNSPECIFIED_ERROR;
             }
@@ -284,7 +286,20 @@ class ProjectController extends Controller
     }
 
     /**
-     * Use the same CLI connection for checks and import; never echo child output.
+     * Extract only numeric MySQL diagnostics, never raw SQL or error text.
+     */
+    protected static function mysqlDiagnostic(string $stderr): string
+    {
+        if (!preg_match('/^ERROR ([0-9]{1,5})(?: \([A-Z0-9]{5}\))?(?: at line ([0-9]+))?:/m', $stderr, $matches)) {
+            return '';
+        }
+
+        return 'MySQL error code: ' . $matches[1]
+            . (isset($matches[2]) ? ', SQL line: ' . $matches[2] : '');
+    }
+
+    /**
+     * Use the same CLI connection for checks and import; never echo raw child output.
      */
     protected function runMysql(array $arguments, string $password, string $input, bool $capture = true): string
     {
@@ -295,11 +310,11 @@ class ProjectController extends Controller
         $process->setInput($input);
         $process->setTimeout(300);
 
-        if (!$capture) {
-            $process->disableOutput();
-        }
-
         if ($process->run() !== 0) {
+            $diagnostic = self::mysqlDiagnostic($process->getErrorOutput());
+            if ($diagnostic !== '') {
+                $this->stderr($diagnostic . "\n");
+            }
             throw new RuntimeException('MySQL command failed.');
         }
 

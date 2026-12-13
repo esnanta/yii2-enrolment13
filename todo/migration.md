@@ -19,6 +19,8 @@ See [roadmap](roadmap.md) and [console architecture](../docs/console_project.md)
 - [x] Add console unit coverage for DSN guards and noninteractive rejection (execution pending).
 - [x] Owner reported PHP lint, import command discovery, mysql availability and noninteractive refusal; six tests stopped before assertions due to missing tests/config/unit.php.
 - [x] Correct console unit configuration and implement project/clear-db with shared target guards and focused unit coverage (runtime pending).
+- [x] Owner reported clear-db verified an empty target (0 objects); import failed after confirmation, cause not yet verified.
+- [x] Revise both confirmations to yes/no (default No) and add stage-specific import failure diagnostics with numeric MySQL error code/line only.
 - [ ] Verify console bootstrap fix, both unit tests, cancellation, unsafe target refusal, clearing populated disposable schema and empty-schema repeat; verify no changes outside target.
 - [ ] Check bootstrap, rejection of nonempty/unsafe targets, import success/failure, 38 tables, aggregate counts and constraints; no secrets in logs.
 
