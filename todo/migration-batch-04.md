@@ -1,6 +1,6 @@
 # Batch 04 — Legacy to target schema mapping
 
-**Status:** static mapping prepared; owner decisions and read-only runtime checks pending. No database change is authorized by this document.
+**Status:** static mapping prepared and owner read-only fixture checks reported; mapping decisions and target runtime checks carried forward before affected migrations. No database change is authorized by this document.
 
 Source: pinned legacy SQL blob `deb28745cbbc77d4b8ba4ed1bba2410f43bbc096`; target starter-kit snapshot `e553252e235998ae5aadad9d211399ca10160360`. Batch 03 owner-observed baseline: 38 tables, 39 declared FKs, 21,689 rows, six missing RBAC child references. Counts are observations, not an independent reconstruction of INSERT rows. See [Batch 01](migration-batch-01.md) for retention decisions.
 
@@ -147,7 +147,12 @@ Use [Batch 04 read-only SQL](migration-batch-04-check.sql) on the existing isola
 - [x] Inventory all 38 source tables, source PK/charset/audit type/FK counts and 16 base / 3 RBAC migrations.
 - [x] Document proposed table and field mapping, source DDL preservation rules, dependency order and baseline hazards.
 - [x] Prepare aggregate read-only verification SQL.
-- [ ] Owner run queries and report counts; compare target runtime metadata against starter-kit migrations on a separate database if available.
+- [x] Owner ran read-only SQL and reported counts on commit 73c505e9.
+- [ ] Compare actual target runtime metadata against starter-kit migrations on a separate database if available.
 - [ ] Owner approve proposed username width, status mapping, authentication rotation, name/locale mapping, metadata retention, charset/audit/soft-delete approach and page mapping before affected migrations.
 - [ ] Resolve remaining source status constants, storage paths, vendor migration effects and data exceptions in relevant implementation batches.
-- [ ] Finalize Batch 04 mapping and proceed to Batch 05 after review; no migration executed in this batch.
+- [x] Record owner direction to proceed with Batch 05 configuration only; carry pending decisions to affected migrations. No data-changing migration executed in Batch 04.
+
+## 9. Owner-reported fixture verification (commit 73c505e9)
+
+38 tables, 39 FKs. Users 1,114; seven usernames longer than 32 (maximum 37); 756 unconfirmed, zero blocked/deleted/2FA enabled; zero missing profiles. Applicant non-null user orphan count and RBAC assignment user orphan count both zero. Six RBAC child orphans; one occupied seed user ID among 1–3. Seven pages, two NULL contents, two bodies over TEXT byte limit, maximum 133,473 bytes: retain LONGTEXT or equivalent non-truncating target. Standing zero rows; legacy history eight rows. No null/negative verlock in checked domain tables. UUID missing counts include applicant 932, almamater 1,094, document 1,235, family 1,810, grade 8,700 and user 1,114; no duplicate nonempty UUIDs reported by checks. Detail context mismatch counts: almamater 279, document 12, family 389, grade 1,980 (2,660 total detail rows); do not assume which office/event value is correct. Event status values include NULL, 1 and 2: do not coerce to boolean. These findings strengthen the proposed non-truncating mapping; owner instruction to proceed with Batch 05 does not approve status conversion, context repair, UUID backfill or destructive operations. Reconcile in Batches 06–12 before applicable changes.

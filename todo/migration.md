@@ -33,11 +33,13 @@ See [roadmap](roadmap.md) and [console architecture](../docs/console_project.md)
 ## Batch 04 — Map legacy and target schema
 - [x] Owner synchronized final Batch 03 documentation; git show --check and working tree clean.
 - [x] Prepare [static mapping and proposed decisions](migration-batch-04.md), table inventory, baseline hazards and [read-only SQL checks](migration-batch-04-check.sql).
-- [ ] Verify imported metadata and aggregate checks; confirm target schema and owner mapping decisions before affected migrations.
+- [x] Owner reported imported metadata and aggregate checks; record findings in Batch 04 mapping.
+- [ ] Carry forward target runtime schema verification and explicit mapping decisions before affected migrations; no destructive change authorized.
 
 ## Batch 05 — Configure migration streams
-- [ ] Add thin project controllers/configuration and independent histories; preserve AppController.
-- [ ] Verify discovery and bootstrap; separate seeds.
+- [x] Implement four thin project controllers and controllerMap entries with independent histories and separate directories; preserve AppController and base streams; reject project fresh.
+- [x] Add no-DDL configuration and fresh-refusal unit tests.
+- [ ] Owner verify console help, PHP lint, stream tests and unchanged fixture; defer history creation and migrations to approved later batches.
 
 ## Batch 06 — Convert prefix tx_ to t_
 - [ ] Preflight collisions, rename retained tables in place, preserve FK/index/history evidence; explicitly resolve legacy prefix independently from target configuration.

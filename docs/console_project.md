@@ -1,6 +1,6 @@
 # Project Console Extensions
 
-This document defines the approved enrolment console architecture. **Status: legacy fixture import and guarded clearing implemented and owner-verified locally. Other project routes remain planned.** See [migration checklist](../todo/migration.md) for progress. The existing [base console documentation](console.md), starter-kit migration files and `console/controllers/AppController.php` remain unchanged.
+This document defines the approved enrolment console architecture. **Status: legacy fixture import and guarded clearing implemented and owner-verified locally. Four independent project migration streams implemented; local discovery/bootstrap verification pending. Project setup/update remain planned.** See [migration checklist](../todo/migration.md) for progress. The existing [base console documentation](console.md), starter-kit migration files and `console/controllers/AppController.php` remain unchanged.
 
 ## Migration streams
 
@@ -15,13 +15,13 @@ This document defines the approved enrolment console architecture. **Status: leg
 
 Use independent histories and the configured DB_TABLE_PREFIX (target t_). Schema, optional reference seed, RBAC and one-time legacy conversion remain separate. Required data corrections belong to schema or legacy migrations. Project schema must work on both a fresh base schema and a converted legacy database without replacing retained data.
 
-## Planned controllers
+## Project controllers
 
 - ProjectController: setup/update orchestration and guarded legacy fixture import.
 - ProjectMigrateController, ProjectSeedMigrateController, ProjectLegacyMigrateController: thin Yii console MigrateController extensions following yii2-demographic's ProjectMigrateController.
 - ProjectRbacMigrateController: project RBAC stream using existing RBAC conventions.
 
-Keep default controllers unchanged. Configure paths and histories through the existing console configuration hierarchy; avoid new abstraction layers.
+The four project controllers and controllerMap entries are implemented. Each has exactly one migration directory and independent prefix-aware history; project RBAC inherits the existing RBAC controller and template. Directories are initially empty of PHP migrations. The legacy SQL under seed/sql is not a PHP migration and is never applied automatically. Each project controller rejects fresh before database access. Default controllers and AppController are unchanged.
 
 ## New installation (planned project commands)
 
@@ -79,9 +79,9 @@ Order:
 
 Never invoke app/setup or optional project seeds from update. On subsequent updates skip completed legacy work. Reject ambiguous database states and stop on nonzero child exit status. Do not regenerate existing keys. Preserve user IDs and compatible password hashes; do not assign administrative roles based on IDs. The default seed migration includes fixed user IDs and non-user seed effects; resolve these and starter-kit RBAC assignments before running or baselining affected migrations. Exact baseline mapping is pending audit. Use the existing template user, profile, authentication, RBAC, session and token mechanisms; do not port Dektrium. Do not transfer legacy session or token contents. Evaluate legacy social-account references before removal. No new dependency is required solely to replace Dektrium.
 
-## Individual migration commands (planned project routes)
+## Individual migration commands (streams implemented; migrations pending)
 
-Use native Yii up, history and new actions to inspect and apply each stream independently. Example after implementation:
+Use native Yii up, history and new actions to inspect and apply each stream independently after the corresponding migrations are implemented and approved. The history/new actions may create history tables; do not run them on the preserved fixture during Batch 05. For discovery use help and the ProjectMigrationStreamsTest only. Examples for later batches:
 
 ```bash
 php console/yii project-migrate/history
