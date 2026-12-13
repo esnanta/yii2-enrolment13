@@ -164,3 +164,7 @@ Missing historical UUIDs are acceptable because UUID support was introduced late
 ## 11. Batch 07 owner decision on unconfirmed accounts
 
 Owner approved conversion of confirmed_at IS NULL to STATUS_NOT_ACTIVE (1). Expected fixture distribution with proposed deleted/blocked precedence: 756 inactive, 358 active, zero deleted. No user records are removed. Other authentication and profile mapping decisions remain pending; no migration executed.
+
+## 12. Owner decision: strict starter-kit identity schema (Batch 07)
+
+This decision supersedes earlier proposals to retain extra legacy user/profile columns, wider username, legacy unique indexes or legacy audit metadata in the target identity tables. Match m140703_123000_user.php: 12 user columns, 8 profile columns, starter-kit types/nullability/defaults/indexes and fk_user cascade/cascade. Preserve IDs and compatible password hashes; map status, logged_at and firstname before dropping legacy-only columns. Retain a verified protected backup outside the repository for unmapped legacy metadata (including file_name); avatar migration remains a storage follow-up. Seven usernames exceed 32 characters in the audited fixture: reject before DDL until explicit collision-free replacements are agreed; do not truncate. No changes to historical starter-kit migrations. Column order and inherited table collation are not normalized by the current in-place conversion; runtime schema verification remains pending.
