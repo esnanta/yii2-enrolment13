@@ -130,3 +130,7 @@ Batch 08 final fixture verification passed per owner report at ba6ded15. Preserv
 Batch 09 recovery accepts only the exact observed project history prefix (base marker, username width, page width), verifies the complete fixture and runs only the pending reference migration after backup confirmation. Other partial histories refuse. Reference migration explicitly overrides up()/down() to avoid the abstract-in-practice parent guard. No history deletion or manual mark.
 
 Batch 09 legacy fixture closeout: owner verified d59fd18d, 14 schema contracts, 86 retained records, four project history rows and successful controlled history recovery. Preserve fixture for Batch 10. Fresh creation and parity remain separate verification gates.
+
+## Batch 10 applicant audit
+
+`project/audit-applicants` verifies the complete Batch 09 fixture and exact project DB history before running SELECT-only metadata and aggregate checks on TEST_DB. See [Batch 10](../todo/migration-batch-10.md) for output interpretation and unresolved mapping decisions. No applicant schema or data changes are authorized in this audit.

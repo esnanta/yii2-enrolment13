@@ -835,6 +835,47 @@ class ProjectController extends Controller
         $this->stdout("REFERENCE_TOTAL $total; UUID and metadata verified; 14 schema contracts passed.\n");
     }
 
+
+    /**
+     * Audit applicant and detail tables on the verified Batch 09 fixture without writes.
+     */
+    public function actionAuditApplicants(): int
+    {
+        if (!in_array(YII_ENV, ['dev', 'test'], true)) {
+            $this->stderr("Audit requires dev/test.\n");
+            return ExitCode::UNSPECIFIED_ERROR;
+        }
+        $stage='fixture guards';
+        try {
+            [$target,$arguments,$password]=$this->testConnection();
+            if (env('DB_TABLE_PREFIX')!=='t_' || env('DB_CHARSET','utf8mb4')!=='utf8mb4') {
+                throw new RuntimeException('Unexpected fixture configuration.');
+            }
+            $this->inventory($arguments,$password,$target['dbname']);
+            $stage='Batch 09 prerequisite verification';
+            if ($this->actionVerifyReferences()!==ExitCode::OK) {
+                return ExitCode::UNSPECIFIED_ERROR;
+            }
+            $history=$this->runMysql($arguments,$password,
+                'SELECT version FROM t_system_project_migration ORDER BY version;');
+            if ($history!==implode("\n",['m000000_000000_base','m261213_123000_expand_user_username',
+                'm261213_124000_expand_page_body','m261213_140000_create_reference_tables'])) {
+                throw new RuntimeException('Expected complete Batch 09 project history.');
+            }
+            $stage='applicant metadata and aggregates';
+            $sql=file_get_contents(Yii::getAlias('@common/../todo/migration-batch-10-check.sql'));
+            if ($sql===false) {
+                throw new RuntimeException('Audit SQL unavailable.');
+            }
+            $this->stdout($this->runMysql($arguments,$password,$sql)."\n");
+            $this->stdout("Batch 10 applicant audit completed; no schema or data changed.\n");
+            return ExitCode::OK;
+        } catch (Throwable $e) {
+            $this->stderr("Applicant audit refused or failed at $stage (".get_class($e)."). No migration executed.\n");
+            return ExitCode::UNSPECIFIED_ERROR;
+        }
+    }
+
     private function testConnection(): array
     {
         $target = self::validateTarget((string) env('TEST_DB_DSN'), (string) env('DB_DSN'));

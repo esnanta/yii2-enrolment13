@@ -1,0 +1,59 @@
+# Batch 10A–10B — Applicant and detail audit and target schema
+
+Status: owner approved read-only audit and contract scope; static DDL mapping complete; runtime audit pending. Issue #4. Preserve Batch 09 fixture. No DDL/data/history mutation in this stage.
+
+## Static source mapping
+
+Source: pinned legacy SQL blob deb28745cbbc77d4b8ba4ed1bba2410f43bbc096, Batch 04 audit and verified Batch 09. All five source tables use InnoDB, latin1_swedish_ci, signed integer auto-increment id, nullable business fields, nullable DATETIME audit dates, nullable INT audit actors, BIGINT verlock and VARCHAR(36) uuid. None has is_deleted.
+
+| Table | Columns | Declared outgoing FKs | Source next ID |
+|---|---:|---:|---:|
+| applicant | 50 | 3 | 1266 |
+| applicant_almamater | 34 | 6 | 1434 |
+| applicant_document | 18 | 4 | 1391 |
+| applicant_family | 29 | 7 | 2200 |
+| applicant_grade | 17 | 5 | 10681 |
+
+Retain source business columns, types, lengths, defaults, nullability, comments, indexes and IDs unless an explicit mapping is approved. Preserve grade DECIMAL(18,2), record_number VARCHAR(15), family_card_number/identity_number/birth_certificate_number VARCHAR(50), school registration identifiers as strings, file_name widths 100/200, business dates, and all status values. Preserve existing FK names/actions (25 declared outgoing FKs, plus incoming standing relation until Batch 13); do not bypass FK checks. Index names containing FK are not proof of a foreign key. applicant.user_id is indexed but unconstrained; approved_by is unconstrained. No declared unique email/record_number. Existing document filename is not proof of file storage availability (Batch 30). Do not touch applicant_standing in this batch.
+
+## Target contract
+
+Use approved Batch 09 standard for all five domain tables: InnoDB, utf8mb4_unicode_ci for table and text columns; DATETIME nullable created_at/updated_at/deleted_at; nullable signed INT created_by/updated_by/deleted_by; TINYINT(1) NOT NULL DEFAULT 0 is_deleted; BIGINT NOT NULL DEFAULT 0 verlock; CHAR(36) NOT NULL UUID with unique index per table. Preserve valid UUID exactly, replace missing/malformed UUID with new values; refuse duplicate valid UUID pending review. Derive is_deleted from consistent deletion evidence; do not silently reactivate records. Preserve nonnegative verlock, NULL to 0; reject negatives. Actor FK SET NULL/RESTRICT only after checking references. Existing data remains in protected restorable backup. Unknown audit dates use a genuinely equivalent source date or NULL; never infer business dates. Convert text columns individually to preserve capacity, compare decoded values, and verify IDs, all existing FKs, indexes and auto-increment positions.
+
+Fresh project and one-time legacy migrations use the same pinned contract. Create applicant before its four details, after Batch 09 reference tables and starter-kit user. Legacy changes in place. Record project history through verified normal migration execution, not blanket mark. Use separate tests for fresh and legacy branches.
+
+## Decision gates
+
+| ID | Question | Recommendation/status |
+|---|---|---|
+| K10-01 | Shared metadata | Already approved Batch 09 |
+| K10-02 | Missing/malformed UUID | Already approved regeneration |
+| K10-03 | Unknown audit dates | Already approved equivalent source date or NULL |
+| K10-04 | Detail office/event disagreement | Audit null and nonnull mismatches separately; preserve values until owner approves mapping. Previous Batch 04 total 2660 affected detail rows, not current verified counts. |
+| K10-05 | applicant.user_id FK | Audit nonnull orphans and repeated user/event associations; propose nullable FK only after owner review, no uniqueness assumption. |
+| K10-07 | approved_by FK and date_approval | Audit actor links, integer epoch range, status/date consistency; date_approval is a business workflow timestamp, do not apply audit fallback blindly. |
+| K10-08 | Invalid business dates / duplicate identifiers | Report aggregate counts; do not alter business values or add uniqueness without approval. |
+
+## Runtime audit output
+
+Run project/audit-applicants on the unchanged post-Batch-09 isolated TEST_DB. It invokes the existing read-only reference verifier and checks exact complete project history before SELECT-only SQL. No individual applicant values, identities, tokens, filenames or paths printed.
+
+- TABLE/COLUMN/INDEX/FK: metadata and incoming/outgoing declared relationships.
+- ROWS: count, null/negative/max verlock, missing UUID, duplicate excess, malformed UUID count.
+- AUDIT: null created/updated, nonnull deleted_at, deleted_by without deleted_at, zero-date counts created/updated/deleted.
+- LINK: table.column, total rows, null links, nonnull orphan links; all 25 declared links, two undeclared applicant user/approval links and 15 audit actors.
+- CONTEXT: matched parent rows, office mismatch, event mismatch, either mismatch, detail-null/parent-nonnull office/event, conflicting nonnull office/event, detail-nonnull/parent-null office/event. Null parent links are separately counted in LINK. MULTI_PARENT_CONTEXT counts applicant groups with multiple nonnull detail office/event IDs.
+- APPROVAL_DATES: null/min/max integer approval date, count outside conservative 2000–2038 epoch range, null/zero final date. APPROVAL_CONTEXT: status distribution and populated approval date/actor counts.
+- USER_DUPLICATES/USER_EVENT_DUPLICATES and IDENTIFIER_DUPLICATES count duplicate groups, not excess rows; no individual identifiers displayed. Identifier comparison uses target collation.
+- FILES: nonempty file references only, not actual file inventory. GRADE: aggregate count/null/min/max, no grade records. STANDING: count only. STATUS/BUSINESS_DATE: aggregate status and null/zero date counts.
+
+## Gates
+
+- [x] Owner verified Batch 09 closeout 64bd63a3 and approved 10A–10B.
+- [x] Static DDL and dependency mapping.
+- [x] Document shared target metadata contract and decision gates.
+- [x] Implement read-only audit command and SQL.
+- [ ] Owner verify audit output; resolve data/relationship decisions before 10C–10D.
+- [ ] Fresh and legacy schema migrations, data preservation, integrity verification and project history reconciliation (10C–10G).
+
+No production approval; do not run migration streams, fresh, reset, reimport or manual history changes during audit. Actual encoding fidelity and fresh-schema parity still require runtime verification.

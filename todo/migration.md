@@ -83,6 +83,8 @@ See [roadmap](roadmap.md) and [console architecture](../docs/console_project.md)
 - [ ] Carry forward fresh creation, parity, deployment isolation and recovery testing to Batches 15 and 38.
 
 ## Batch 10 — Migrate applicant and details
+- [x] Owner approved 10A–10B; static mapping, shared contract and guarded read-only audit implemented. See [Batch 10](migration-batch-10.md).
+- [ ] Owner verify audit and resolve office/event context, user/approval relationships and business-date decisions.
 - [ ] Define fresh schema and in-place alterations preserving relationships and metadata.
 - [ ] Verify event/office/reference links and record integrity.
 
