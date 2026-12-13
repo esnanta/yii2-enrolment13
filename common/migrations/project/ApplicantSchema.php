@@ -235,6 +235,13 @@ class ApplicantSchema extends Migration
                 $columns['date_approval']='int NULL';
             }
         }
+        if (!$legacy) {
+            foreach ($columns as $field=>$definition) {
+                if (str_starts_with($definition,'tinytext ')) {
+                    $columns[$field]='text '.substr($definition,9);
+                }
+            }
+        }
         return $columns;
     }
 

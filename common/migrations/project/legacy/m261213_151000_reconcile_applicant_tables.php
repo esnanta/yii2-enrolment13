@@ -125,7 +125,7 @@ class m261213_151000_reconcile_applicant_tables extends ApplicantSchema
                     throw new RuntimeException('Applicant orphan link: '.$name.'.'.$field);
                 }
             }
-            foreach (self::columns($name,true) as $field=>$definition) {
+            foreach (self::columns($name) as $field=>$definition) {
                 if (preg_match('/^(tinytext|text) /',$definition,$match)) {
                     $limit=$match[1]==='tinytext'?255:65535;
                     $overflow=$this->db->createCommand("SELECT COUNT(*) FROM ".self::table($name)." WHERE OCTET_LENGTH(CONVERT([[$field]] USING utf8mb4))>:limit",[':limit'=>$limit])->queryScalar();
@@ -174,6 +174,10 @@ class m261213_151000_reconcile_applicant_tables extends ApplicantSchema
             }
             $this->execute("ALTER TABLE $table DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
             foreach (self::columns($name,true) as $field=>$definition) {
+                // Keep the source UUID nullable until replacement, but use approved target TEXT widths.
+                if ($field!=='uuid') {
+                    $definition=self::columns($name)[$field];
+                }
                 if (preg_match('/^(varchar\(\d+\)|tinytext|text) (.+)$/',$definition,$match)) {
                     $this->alterColumn($table,$field,$match[1].' CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci '.$match[2]);
                 }

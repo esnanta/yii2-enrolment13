@@ -882,6 +882,23 @@ class ProjectController extends Controller
      */
     public function actionPreflightApplicants(): int
     {
+        return $this->runApplicantConversion(false);
+    }
+
+    /**
+     * Convert only the verified post-Batch-09 isolated fixture.
+     */
+    public function actionReconcileApplicants(): int
+    {
+        return $this->runApplicantConversion(true);
+    }
+
+    private function runApplicantConversion(bool $execute): int
+    {
+        if ($execute && (!$this->interactive || !defined('STDIN') || !stream_isatty(STDIN))) {
+            $this->stderr("Applicant conversion requires an interactive terminal.\n");
+            return ExitCode::UNSPECIFIED_ERROR;
+        }
         $db=null;
         $stage='fixture guards';
         try {
@@ -910,10 +927,46 @@ class ProjectController extends Controller
             $migration=new \m261213_151000_reconcile_applicant_tables(['db'=>$db]);
             $migration->preflight();
             $this->stdout("Applicant preflight passed; no data or schema changed.\n");
+            if (!$execute) {
+                return ExitCode::OK;
+            }
+            $stage='legacy migration inventory';
+            $historyTable='{{%system_project_legacy_migration}}';
+            $expected=['m000000_000000_base','m261213_120000_convert_legacy_prefix','m261213_121000_adapt_legacy_user',
+                'm261213_122000_adapt_legacy_profile','m261213_125000_reconcile_legacy_page',
+                'm261213_130000_reconcile_starter_kit_seed','m261213_141000_reconcile_reference_tables'];
+            $next='m261213_151000_reconcile_applicant_tables';
+            $path=Yii::getAlias('@common/migrations/project/legacy');
+            $actual=(new \yii\db\Query())->select('version')->from($historyTable)->orderBy('version')->column($db);
+            $files=array_map(static fn($v)=>$path.'/'.$v.'.php',array_merge(array_slice($expected,1),[$next]));
+            if ($actual!==$expected || glob($path.'/m*.php')!==$files) {
+                throw new RuntimeException('Unexpected legacy migration inventory.');
+            }
+            $this->stdout("Target: {$target['host']}:{$target['port']}/{$target['dbname']}\n");
+            $this->stdout("Confirm a protected restorable backup and stop all concurrent writers. MySQL DDL is not transactional.\n");
+            if (!$this->confirm('Convert five applicant tables and 16735 rows?',false)) {
+                return ExitCode::UNSPECIFIED_ERROR;
+            }
+            $stage='legacy migration execution';
+            $runner=new ProjectLegacyMigrateController('project-legacy-migrate',Yii::$app,[
+                'db'=>$db,'migrationPath'=>$path,'migrationTable'=>$historyTable,'interactive'=>false,
+            ]);
+            if ((int)$runner->runAction('up',[1])!==0) {
+                throw new RuntimeException('Applicant conversion failed.');
+            }
+            $stage='legacy history verification';
+            $actual=(new \yii\db\Query())->select('version')->from($historyTable)->orderBy('version')->column($db);
+            if ($actual!==array_merge($expected,[$next])) {
+                throw new RuntimeException('Unexpected resulting legacy history.');
+            }
+            $this->stdout("Batch 10 legacy applicants reconciled; 16735 rows preserved.\n");
             return ExitCode::OK;
         } catch (Throwable $e) {
             // These messages contain only schema identifiers, never row values.
-            $this->stderr("Applicant preflight refused at $stage (".get_class($e).").\n");
+            $this->stderr("Applicant operation refused or failed at $stage (".get_class($e).").\n");
+            if ($execute) {
+                $this->stderr("Inspect fixture and history; after partial DDL restore backup, do not retry blindly.\n");
+            }
             if ($stage==='approved applicant mapping' && $e instanceof RuntimeException && !($e instanceof \yii\db\Exception)) {
                 $this->stderr($e->getMessage()."\n");
             }

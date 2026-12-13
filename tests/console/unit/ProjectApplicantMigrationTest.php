@@ -24,6 +24,22 @@ class ProjectApplicantMigrationTest extends Unit
         $this->assertSame(['approved_by','user','SET NULL','RESTRICT'],$class::foreignKeys('applicant')['fk_applicant_approved_by']);
     }
 
+    public function testTextCapacityMapping(): void
+    {
+        $class=\m261213_151000_reconcile_applicant_tables::class;
+        $count=0;
+        foreach ($class::BUSINESS as $name=>$fields) {
+            foreach ($fields as $field=>$definition) {
+                if ($definition==='tinytext NULL') {
+                    $this->assertSame('tinytext NULL',$class::columns($name,true)[$field]);
+                    $this->assertSame('text NULL',$class::columns($name)[$field]);
+                    ++$count;
+                }
+            }
+        }
+        $this->assertSame(12,$count);
+    }
+
     public function testApprovedMappings(): void
     {
         $class=\m261213_151000_reconcile_applicant_tables::class;

@@ -87,7 +87,9 @@ See [roadmap](roadmap.md) and [console architecture](../docs/console_project.md)
 - [x] Correct standing audit table name to deferred tx_applicant_standing after owner reported MySQL 1146 at line 77.
 - [x] Owner verified ca62817f audit; approved office/event, user/approval and business-date decisions.
 - [x] Implement pinned fresh and legacy applicant migration candidates and read-only preflight.
-- [ ] Owner verify lint, unit tests and preflight before guarded conversion.
+- [x] Owner verified lint and unit tests; preflight refused almamater text overflow.
+- [x] Owner approved widening 12 TINYTEXT columns; implement target capacity and guarded conversion.
+- [ ] Owner verify revised preflight before executing guarded conversion.
 - [ ] Define fresh schema and in-place alterations preserving relationships and metadata.
 - [ ] Verify event/office/reference links and record integrity.
 

@@ -138,3 +138,5 @@ Batch 09 legacy fixture closeout: owner verified d59fd18d, 14 schema contracts, 
 The standing count in Batch 10 reads deferred `tx_applicant_standing`, not `t_applicant_standing`; the table remains unchanged until Batch 13.
 
 `project/preflight-applicants` verifies the approved post-Batch-09 fixture mapping without writes. The applicant migration candidates require successful preflight and a subsequent guarded execution workflow; do not run project migration streams directly on the retained fixture. See Batch 10 contract.
+
+`project/reconcile-applicants` is interactive dev/test only, revalidates the complete post-Batch-09 fixture and exact legacy migration inventory, requires verified backup and stopped concurrent writers, then runs one pending legacy migration. Run the revised read-only `project/preflight-applicants` first. Approved TINYTEXT-to-TEXT mapping covers all 12 applicant columns. On partial DDL restore backup; do not retry blindly.
