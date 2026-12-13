@@ -47,7 +47,8 @@ See [roadmap](roadmap.md) and [console architecture](../docs/console_project.md)
 
 ## Batch 07 — Migrate user and user_profile
 - [x] Implement strict starter-kit identity migrations, status mapping tests and guarded fixture command; see [Batch 07](migration-batch-07.md).
-- [ ] Resolve seven overlength usernames; owner verify lint and tests before migration.
+- [x] Owner approved username VARCHAR(255); implement legacy and fresh-install width alignment.
+- [ ] Owner verify lint and tests before migration.
 - [ ] Validate user references, profile uniqueness and login compatibility.
 
 ## Batch 08 — Reconcile starter-kit schema/history
