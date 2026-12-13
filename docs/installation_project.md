@@ -6,6 +6,14 @@ Project-specific deployment instructions. For general starter-kit installation a
 
 The project-specific commands below are approved design, **not yet implemented or verified**. Follow [Project Console Extensions](console_project.md) and [migration progress](../todo/migration.md) before executing them.
 
+Set the target prefix in the local, untracked `.env`:
+
+```dotenv
+DB_TABLE_PREFIX=t_
+```
+
+The legacy SQL fixture uses tx_ names. For isolated migration testing, provision an empty disposable development/test database and use the planned `php console/yii project/import-legacy` command after implementation; see [console documentation](console_project.md). Never import the fixture into production. Existing deployments are upgraded in place, with explicit prefix conversion and collision checks.
+
 For a new empty database, retain the default `php console/yii app/setup` workflow, then run `php console/yii project/setup` after implementation. Apply optional reference seeds separately using `php console/yii project-seed-migrate/up` only when needed.
 
 For an existing enrolment database, preserve the database and records in place; do not run `app/setup`. After backing up, testing on a disposable copy and restricting application writes, use the planned `php console/yii project/update`. Confirm successful migration and validate retained records, authentication and permissions before publication. The update does not run optional project seeds or regenerate existing keys.

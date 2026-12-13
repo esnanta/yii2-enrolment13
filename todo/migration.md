@@ -1,83 +1,64 @@
 # Enrolment database migration checklist
 
-**Branch:** dev-template. **Status:** Batch 01 preliminary static audit recorded; review and live verification pending.
+See [roadmap](roadmap.md) and [console architecture](../docs/console_project.md). Planned work is not implemented until verified. Each batch requires approved scope, focused diff review and recorded local verification.
 
-## Decisions
+## Batch 01 — Audit legacy tables
+- [x] Record revised 38-table inventory and FK dependencies in [Batch 01 audit](migration-batch-01.md).
+- [ ] Obtain owner retention decisions.
+- [ ] Verify unresolved source references; defer imported schema checks to Batch 03.
 
-- Upgrade the existing database in place. Prefer ALTER for unchanged table names, RENAME + ALTER for renamed tables; preserve IDs, compatible password hashes and retained data. No legacy data transfer to a new production database.
-- Preserve `user`, `profile` (rename to `user_profile`), `applicant`, `applicant_family`, `applicant_grade`, `applicant_document`, `religion`, `occupation`, `income`, `semester`, `course`. Keep `document` and `educational_stage` pending dependency evaluation. Evaluate all other tables before deletion. Blog, theme, product, pricing and album data need not be retained, subject to dependency checks.
-- Preserve default AppController and historical migrations. Separate six migration streams; optional project seeds have their own history and never run automatically. Use project/setup for fresh project setup after app/setup, project/update for existing installations. See [console architecture](../docs/console_project.md).
-- Backup, test on a disposable copy, maintain existing prefix, validate dependencies and stop on failures. No destructive fresh command on existing databases. Baseline only verified migration effects; resolve fixed seed IDs and RBAC assignment conflicts without granting privileges by ID.
-- Use native Yii2 optimistic locking (verlock) for project domain tables; no Mootensai. Audit/soft-delete columns only where justified.
+## Batch 02 — Update documentation and checklists
+- [x] Record authoritative SQL, target prefix and approved roadmap.
+- [ ] Review documentation locally; reconcile inherited guidance.
 
-## Preparation (before Batch 01)
+## Batch 03 — Implement project/import-legacy
+- [ ] Add guarded action to ProjectController using MySQL CLI and the authoritative SQL; require explicit disposable empty target, interactive confirmation, dev/test only, distinct from production; no automatic drop or migrations.
+- [ ] Check bootstrap, rejection of nonempty/unsafe targets, import success/failure, 38 tables, aggregate counts and constraints; no secrets in logs.
 
-- [x] Agree migration architecture and data retention scope.
-- [x] Update agent, console and installation documentation.
-- [ ] Review documentation commit locally.
+## Batch 04 — Map legacy and target schema
+- [ ] Compare types/defaults/indexes/FKs/statuses, user/profile, audit/uuid and storage fields; define verified baseline and owner-approved retention.
+- [ ] Verify imported schema and mapping; resolve office and other dependencies.
 
-## Batch 01 — Audit and classify legacy tables
-- [x] Inspect legacy SQL, foreign keys and targeted source usage.
-- [x] Provisionally classify every dump table in [Batch 01 audit](migration-batch-01.md).
-- [ ] Complete source dependency checks for unresolved modules and verify actual database schema.
-- [ ] Review recommendations for document, educational_stage, almamater, residence, transportation, event and other dependencies; obtain owner decisions before removal.
+## Batch 05 — Configure migration streams
+- [ ] Add thin project controllers/configuration and independent histories; preserve AppController.
+- [ ] Verify discovery and bootstrap; separate seeds.
 
-## Batch 02 — Map legacy and target schema
-- [ ] Compare columns, types, defaults, indexes, keys, status values and data constraints.
-- [ ] Define target schema, user/profile mapping and verified baseline plan.
-- [ ] Review mapping with owner.
+## Batch 06 — Convert prefix tx_ to t_
+- [ ] Preflight collisions, rename retained tables in place, preserve FK/index/history evidence; explicitly resolve legacy prefix independently from target configuration.
+- [ ] Verify repeatability, partial failure recovery and data counts.
 
-## Batch 03 — Refine documentation and project rules
-- [ ] Record audit decisions and approved target schema.
-- [ ] Resolve conflicting inherited project-specific guidance.
+## Batch 07 — Migrate user and user_profile
+- [ ] Preserve IDs and compatible hashes; rename and adapt profile; map status and authentication metadata.
+- [ ] Validate user references, profile uniqueness and login compatibility.
 
-## Batch 04 — Configure console migration streams
-- [ ] Add project controllers and separate paths/history configuration.
-- [ ] Verify bootstrap and migration discovery without modifying default controllers.
+## Batch 08 — Reconcile starter-kit schema/history
+- [ ] Resolve page and other collisions, fixed-ID seed and RBAC effects; baseline only verified effects.
+- [ ] Verify pending base migrations and required seed equivalents.
 
-## Batch 05 — Legacy user/profile migration
-- [ ] Preserve IDs and compatible hashes; map status and required fields.
-- [ ] Rename profile and align schema; verify applicant references.
+## Batch 09 — Migrate reference tables
+- [ ] Define fresh schema and in-place changes for approved reference tables.
+- [ ] Verify constraints, verlock and retained rows.
 
-## Batch 06 — Base schema and migration baseline
-- [ ] Resolve existing schema collisions, fixed seed IDs and all baseline effects.
-- [ ] Verify starter-kit history and authorization prerequisites.
+## Batch 10 — Migrate applicant and details
+- [ ] Define fresh schema and in-place alterations preserving relationships and metadata.
+- [ ] Verify event/office/reference links and record integrity.
 
-## Batch 07 — Reference tables
-- [ ] Define fresh schema and in-place alterations.
-- [ ] Validate retained data and dependencies.
+## Batch 11 — Optional project seed
+- [ ] Create independent reference seed migrations; never use legacy dump as normal seed.
+- [ ] Verify isolation and no unintended overwrite.
 
-## Batch 08 — Applicant and detail tables
-- [ ] Define fresh schema and in-place alterations; preserve records and relations.
-- [ ] Verify verlock and required constraints.
+## Batch 12 — Migrate RBAC
+- [ ] Map roles and assignments through authManager; preserve least privilege.
+- [ ] Verify no numeric-ID privilege escalation.
 
-## Batch 09 — Optional seed migrations
-- [ ] Create independently executable reference seeds.
-- [ ] Verify seed isolation and no unintended overwrite or duplication.
+## Batch 13 — Remove obsolete legacy tables
+- [ ] Obtain explicit approval and verify dependencies; remove only approved tables in dependency order.
+- [ ] Verify backups and retained data.
 
-## Batch 10 — RBAC
-- [ ] Map legacy roles and permissions using configured authManager.
-- [ ] Verify least privilege and existing account access.
+## Batch 14 — Implement project/setup and project/update
+- [ ] Orchestrate approved streams; no seed auto-run or key regeneration; stop on failure.
+- [ ] Verify preflight, exit codes, repeat update and recovery.
 
-## Batch 11 — Legacy cleanup
-- [ ] Review dependencies and owner-approved removal list.
-- [ ] Back up and remove only approved obsolete tables.
-
-## Batch 12 — Project orchestrators
-- [ ] Implement project/setup and project/update.
-- [ ] Verify preflight, sequencing, exit codes, failure recovery and seed exclusion.
-
-## Batch 13 — Fresh installation verification
-- [ ] Verify base and project setup on empty disposable database.
-- [ ] Verify optional seeds separately.
-
-## Batch 14 — Existing database upgrade verification
-- [ ] Test on populated disposable copy; compare IDs, row counts, foreign keys and login/RBAC.
-- [ ] Verify repeated update and interrupted migration recovery.
-
-## Batch 15 — Closeout
-- [ ] Review diffs, runtime results and full regression suite.
-- [ ] Finalize installation/upgrade documentation and report remaining risks.
-- [ ] Obtain owner approval for integration into dev.
-
-Each batch requires owner-approved scope, focused changes, diff review and recorded local verification before advancing. Do not mark unexecuted tests as passed.
+## Batch 15 — Database migration closeout
+- [ ] Test empty installation and populated fixture upgrade, compare schema and aggregate data.
+- [ ] Record local verification and unresolved production prerequisites.

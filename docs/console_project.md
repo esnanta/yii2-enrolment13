@@ -13,11 +13,11 @@ This document defines the approved enrolment console architecture. **Status: pla
 | project-rbac-migrate | project/rbac/ | `{{%system_project_rbac_migration}}` |
 | project-legacy-migrate | project/legacy/ | `{{%system_project_legacy_migration}}` |
 
-Use independent histories and the configured DB_TABLE_PREFIX. Schema, optional reference seed, RBAC and one-time legacy conversion remain separate. Required data corrections belong to schema or legacy migrations. Project schema must work on both a fresh base schema and a converted legacy database without replacing retained data.
+Use independent histories and the configured DB_TABLE_PREFIX (target t_). Schema, optional reference seed, RBAC and one-time legacy conversion remain separate. Required data corrections belong to schema or legacy migrations. Project schema must work on both a fresh base schema and a converted legacy database without replacing retained data.
 
 ## Planned controllers
 
-- ProjectController: setup/update orchestration only.
+- ProjectController: setup/update orchestration and guarded legacy fixture import.
 - ProjectMigrateController, ProjectSeedMigrateController, ProjectLegacyMigrateController: thin Yii console MigrateController extensions following yii2-demographic's ProjectMigrateController.
 - ProjectRbacMigrateController: project RBAC stream using existing RBAC conventions.
 
@@ -38,6 +38,16 @@ Project setup applies project schema, project RBAC and validation. Optional refe
 php console/yii project-seed-migrate/up
 ```
 
+## Legacy test fixture (planned)
+
+The authoritative schema and dataset is [zttrhcuc_psb.sql](../common/migrations/project/seed/sql/zttrhcuc_psb.sql) on dev-template (38 tables, tx_ prefix). Earlier dumps are not a migration baseline.
+
+```bash
+php console/yii project/import-legacy
+```
+
+Import using MySQL CLI into an explicitly verified empty disposable development/test database, with interactive confirmation and production-target rejection. Preserve tx_ names; do not automatically create/drop/reset populated databases or apply migrations. The target database must be provisioned separately. Stop on import failure and inspect partial state before retrying. Never log credentials or personal records. This is not a migration stream and must never be run by setup/update or optional seeds. Protect the dump and prefer sanitized/private fixtures.
+
 ## Existing installation (planned)
 
 ```bash
@@ -47,7 +57,7 @@ php console/yii project/update
 Order:
 
 1. Preflight: confirm target database, prefix, schema/history state, backup and maintenance prerequisites.
-2. Apply pending one-time legacy conversions if required.
+2. Apply pending one-time legacy conversions if required, including tx_ to t_ prefix transition with collision checks and preserved history evidence.
 3. Reconcile starter-kit migration history only after verifying all corresponding effects are present or explicitly replaced.
 4. Apply pending starter-kit database migrations.
 5. Apply pending starter-kit RBAC migrations.

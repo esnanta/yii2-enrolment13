@@ -1,0 +1,73 @@
+# Enrolment migration and refactor roadmap
+
+**Branch:** dev-template. **Status:** documentation and revised preliminary inventory; implementation not started.
+
+## Approved architecture
+
+- In-place database upgrade; preserve owner-approved data and IDs. Source of truth: [legacy SQL](../common/migrations/project/seed/sql/zttrhcuc_psb.sql) (38 tables, tx_). Target DB_TABLE_PREFIX=t_; use Yii table placeholders in regular code. Rename profile to user_profile.
+- Preserve starter-kit AppController, historical migrations and Bootstrap 4; follow demographic project extensions and generator. Native Yii2 ActiveRecord/verlock, no Mootensai; Symfony Mailer instead of Swiftmailer.
+- Separate base DB/RBAC, project DB/RBAC, optional seed and legacy migration histories. Project/setup for fresh installs after app/setup; project/update for existing database; project/import-legacy for isolated fixture preparation only.
+- Never auto-run optional seeds or fixture import. Preserve personal data confidentiality, backup before upgrade, reject unexpected schema states; no destructive resets on production.
+- Owner-approved retention: user, profile, applicant, applicant_family, applicant_grade, applicant_document, religion, occupation, income, semester, course. Additional decisions in [audit](migration-batch-01.md).
+- Work on dev-template; integration into dev and final release branch requires separate owner approval. Verify actual branch names at integration.
+
+## Stages
+
+| Stage | Batches | Checklist |
+| --- | --- | --- |
+| Preparation and audit | 01–05 | [migration](migration.md) |
+| Database migration | 06–15 | [migration](migration.md) |
+| Models and generator | 16–24 | [refactor model](refactor-model.md) |
+| MVC and presentation | 25–35 | [refactor MVC](refactor-mvc.md) |
+| Closeout | 36–44 | [finalization](finalization.md) |
+
+## Batch index
+
+| Batch | Work | Status |
+| --- | --- | --- |
+| 01 | Audit legacy tables | In review |
+| 02 | Update documentation and checklists | Documentation updated; local review pending |
+| 03 | Implement project/import-legacy | Pending |
+| 04 | Map legacy and target schema | Pending |
+| 05 | Configure migration streams | Pending |
+| 06 | Convert prefix tx_ to t_ | Pending |
+| 07 | Migrate user and user_profile | Pending |
+| 08 | Reconcile starter-kit schema/history | Pending |
+| 09 | Migrate reference tables | Pending |
+| 10 | Migrate applicant and details | Pending |
+| 11 | Optional project seed | Pending |
+| 12 | Migrate RBAC | Pending |
+| 13 | Remove obsolete legacy tables | Pending |
+| 14 | Implement project/setup and project/update | Pending |
+| 15 | Database migration closeout | Pending |
+| 16 | Audit dependencies | Pending |
+| 17 | Adopt console generator | Pending |
+| 18 | Shared foundation model and query | Pending |
+| 19 | Generate base models | Pending |
+| 20 | Refactor extended models | Pending |
+| 21 | Refactor search models | Pending |
+| 22 | Optimistic locking, audit and validation | Pending |
+| 23 | Remove Mootensai dependency | Pending |
+| 24 | Model verification | Pending |
+| 25 | Authentication and profile MVC | Pending |
+| 26 | Master data MVC | Pending |
+| 27 | Event MVC | Pending |
+| 28 | Applicant backend MVC | Pending |
+| 29 | Applicant frontend MVC | Pending |
+| 30 | Upload and storage | Pending |
+| 31 | Reports and statistics | Pending |
+| 32 | Menu and RBAC integration | Pending |
+| 33 | Bootstrap 4 | Pending |
+| 34 | Symfony Mailer | Pending |
+| 35 | Functional verification | Pending |
+| 36 | Audit unused legacy source | Pending |
+| 37 | Clean up dependencies and code | Pending |
+| 38 | Fresh installation verification | Pending |
+| 39 | Existing database upgrade verification | Pending |
+| 40 | Shared hosting verification | Pending |
+| 41 | Full regression testing | Pending |
+| 42 | Finalize documentation | Pending |
+| 43 | Integrate dev-template into dev | Pending |
+| 44 | Review and integrate dev into main | Pending |
+
+Batch numbers are logical work units, not mandatory commit counts. Test each migration batch on the imported fixture; reset only an explicitly verified disposable target. Do not mark unexecuted tests as passed.

@@ -1,95 +1,76 @@
 # Batch 01 — Legacy database audit
 
-Status: preliminary static audit complete; owner decisions and live-schema verification pending. No SQL or application changes.
+**Status:** revised static inventory complete; owner review, source dependency checks and imported database verification pending.
 
-## Sources and limits
+## Authoritative source
 
-- Legacy master commit `3cae97f5d96040bbc79c9433b88d7600a5791e94`: [SQL dump](https://github.com/esnanta/yii2-enrolment13/blob/3cae97f5d96040bbc79c9433b88d7600a5791e94/sql/01-main/zttrhcuc_psb.sql).
-- Legacy repository tree (not truncated), model/controller filenames and targeted source inspection: common/models/Applicant.php, base/Applicant.php, ApplicantAlmamater.php, base/ApplicantFamily.php, base/ApplicantDocument.php, base/ApplicantGrade.php, ApplicantSearch.php, Event.php, base/Event.php, Lookup.php, User.php; backend/controllers/ApplicantController.php, ApplicantReportController.php, ReportController.php, ChartApplicantAlmamaterController.php, ImportDataController.php; frontend/controllers/ApplicantController.php.
-- Target dev-template commit `544bd24211fb5cd54497b1507992fa036be314d2`; approved architecture in [migration checklist](migration.md) and [console project documentation](../docs/console_project.md).
-- SQL has 64 CREATE TABLE entries and 49 foreign-key declarations. INSERT presence below is not a live row count. No personal records reproduced.
-- The main branch lookup returned 404; master is the legacy source specified by the owner. Source inspection is targeted, not an exhaustive call graph. No access to live schema, data counts or uploaded files. No absence of usage is inferred from a missing filename.
+The owner selected [zttrhcuc_psb.sql](../common/migrations/project/seed/sql/zttrhcuc_psb.sql) on dev-template as the sole schema and data baseline. Snapshot commit `775f0bf8f42423d7974bf8810a9509cc28c28152`, SQL blob `deb28745cbbc77d4b8ba4ed1bba2410f43bbc096`. Earlier master SQL inventories are superseded, not merged into this baseline.
+
+Static inspection found 38 CREATE TABLE entries, 39 foreign-key declarations and 106 INSERT statements. INSERT presence is not a row count. No personal records are reproduced here. Previous targeted source inspection on master provides contextual evidence only; it does not override this schema.
 
 ## Classification
 
-All names below omit physical prefix tx_. retain = owner-approved data; adapt = preserve/reconcile with template; rename = owner-approved; recommend = additional retention pending owner approval; remove = candidate obsolete module, not authorization to drop; pending = further investigation. Counts: retain 9, adapt 6, rename 1, recommend 6, remove 17, pending 25.
+Source prefix tx_; target prefix t_. All retained or adapted legacy tables need prefix conversion, except where an explicitly approved alternative applies. Classification: retain = owner-approved domain data; adapt = reconcile template/history; rename = owner-approved profile rename; recommend = additional retention pending approval; pending = undecided. No drop is authorized by this audit.
+
+Counts: retain 9, adapt 6, rename 1, recommend 7, pending 15.
 
 | Legacy table | Classification | INSERT in dump | Evidence / next step |
 | --- | --- | --- | --- |
-| academic_year | pending | Yes | No direct dump FK to applicant; confirm current usage |
-| album | remove | No | Referenced by photo |
-| applicant | retain | Yes | FK user/religion; event_id expected by code but absent in dump |
-| applicant_almamater | recommend | Yes | Frontend actionAlmamater/summary; applicant creation, reporting; FK educational_stage/residence/transportation |
-| applicant_document | retain | Yes | FK applicant/document; initialized by Applicant |
-| applicant_family | retain | Yes | FK applicant/religion/educational_stage/occupation/income |
-| applicant_grade | retain | Yes | FK applicant/course/semester |
-| applicant_standing | pending | No | Applicant status getters and backend delete reference missing backend model; status also on applicant |
-| archive | pending | No | Backend/frontend archive controllers; confirm document/file storage dependencies |
-| area | pending | No | Referenced by customer and village |
-| author | remove | Yes | FK user; referenced by blog |
-| auth_assignment | adapt | Yes | Map assignments by identity, not fixed IDs |
-| auth_item | adapt | Yes | Map roles and permissions |
-| auth_item_child | adapt | Yes | Review hierarchy |
-| auth_rule | adapt | No | Review rule compatibility |
-| blog | remove | Yes | FK author/category |
-| category | remove | Yes | Referenced by blog/comment-related module |
-| comment | remove | No | FK blog and lookup |
-| counter | pending | Yes | Module/retention review before removal; no verified core dependency in inspected sources. |
-| course | retain | Yes | Module/retention review before removal; no verified core dependency in inspected sources. |
-| customer | pending | No | FK area/village |
-| dashblock | pending | No | Module/retention review before removal; no verified core dependency in inspected sources. |
-| document | recommend | Yes | Applicant initialization and frontend document action |
-| educational_stage | recommend | Yes | Family and almamater FK; frontend stage constants |
-| employment | pending | Yes | Module/retention review before removal; no verified core dependency in inspected sources. |
-| event | recommend | No | Active registration and event_id relations in code; missing columns in dump |
-| feature | remove | Yes | Referenced by product_feature/pricing_detail |
-| import_attribute | pending | Yes | FK import_data; conversion rules |
-| import_data | pending | Yes | ImportDataController contains legacy generic import routes |
-| income | retain | Yes | Module/retention review before removal; no verified core dependency in inspected sources. |
-| lookup | pending | Yes | ApplicantReportController token lookup; import conversions; verify status mapping |
-| measure | remove | Yes | Referenced by pricing |
-| migration | adapt | Yes | Preserve history for evidence; baseline only after effects verified |
-| note | pending | No | FK staff; note_type_id has no declared FK in dump |
-| note_type | pending | No | Module/retention review before removal; no verified core dependency in inspected sources. |
-| notification | pending | No | User-related fields without declared FK; confirm usage |
-| occupation | retain | Yes | Module/retention review before removal; no verified core dependency in inspected sources. |
-| office | pending | Yes | Module/retention review before removal; no verified core dependency in inspected sources. |
-| page | pending | Yes | Name collision with template page; content retention decision and schema baseline |
-| page_type | pending | Yes | Referenced by page |
-| photo | remove | No | Module/retention review before removal; no verified core dependency in inspected sources. |
-| pricing | remove | No | Referenced by pricing_detail |
-| pricing_detail | remove | No | Module/retention review before removal; no verified core dependency in inspected sources. |
-| product | remove | No | Referenced by pricing/product_feature/product_image |
-| product_feature | remove | Yes | Module/retention review before removal; no verified core dependency in inspected sources. |
-| product_image | remove | No | Module/retention review before removal; no verified core dependency in inspected sources. |
-| product_type | remove | Yes | Referenced by product |
-| profile | rename | Yes | Rename user_profile; preserve legacy fields until mapping |
-| quote | pending | No | Module/retention review before removal; no verified core dependency in inspected sources. |
-| ranking | pending | Yes | Model and CRUD exist; enrolment use not established |
-| religion | retain | Yes | Module/retention review before removal; no verified core dependency in inspected sources. |
-| residence | recommend | Yes | Almamater FK and form |
-| semester | retain | Yes | Module/retention review before removal; no verified core dependency in inspected sources. |
-| session | pending | No | Review configured session storage; existing sessions may be invalidated |
-| social_account | pending | No | Check OAuth compatibility |
-| staff | pending | Yes | FK employment; frontend staff controller |
-| subscriber | pending | No | Module/retention review before removal; no verified core dependency in inspected sources. |
-| tag | remove | Yes | Module/retention review before removal; no verified core dependency in inspected sources. |
-| theme | remove | Yes | Referenced by theme_detail |
-| theme_detail | remove | Yes | Module/retention review before removal; no verified core dependency in inspected sources. |
-| token | pending | Yes | Old authentication token semantics; do not copy blindly |
-| transportation | recommend | Yes | Almamater FK and form |
-| user | adapt | Yes | Preserve IDs and hashes; FK from applicant; map authentication |
-| village | pending | No | FK area; referenced by customer |
+| tx_applicant | retain | Yes | FK office/event/religion; user_id is present without declared FK; validate orphans before adding one. |
+| tx_applicant_almamater | recommend | Yes | FK applicant, office, event, educational_stage, residence, transportation; frontend and reports. |
+| tx_applicant_document | retain | Yes | FK applicant, office, event, document; file_name requires storage review. |
+| tx_applicant_family | retain | Yes | FK applicant, office, event, educational_stage, income, occupation, religion. |
+| tx_applicant_grade | retain | Yes | FK applicant, office, event, course, semester. |
+| tx_applicant_standing | pending | No | FK applicant; no INSERT in dump; status fields also on applicant. Review behavior before removal. |
+| tx_asset | pending | Yes | FK asset_category; populated; review asset paths and document/storage usage. |
+| tx_asset_category | pending | Yes | Parent of asset; populated. |
+| tx_auth_assignment | adapt | Yes | Map assignments by identity, not fixed IDs |
+| tx_auth_item | adapt | Yes | Map roles and permissions |
+| tx_auth_item_child | adapt | Yes | Review hierarchy |
+| tx_auth_rule | adapt | No | Review rule compatibility |
+| tx_counter | pending | Yes | Module/retention review before removal; no verified core dependency in inspected sources. |
+| tx_course | retain | Yes | Parent of applicant_grade. |
+| tx_dashblock | pending | No | Module/retention review before removal; no verified core dependency in inspected sources. |
+| tx_document | recommend | Yes | FK parent of applicant_document; creation workflow. |
+| tx_educational_stage | recommend | Yes | FK parent of family and almamater. |
+| tx_employment | pending | Yes | FK office; parent of staff. |
+| tx_event | recommend | Yes | Active-registration fields including is_active exist; FK parent of applicant and four detail tables. |
+| tx_import_attribute | pending | Yes | FK import_data; review legacy import workflow. |
+| tx_import_data | pending | Yes | ImportDataController contains legacy generic import routes |
+| tx_income | retain | Yes | Parent of applicant_family. |
+| tx_migration | adapt | Yes | Preserve history for evidence; baseline only after effects verified |
+| tx_notification | pending | No | User fields without declared FK; review workflow. |
+| tx_occupation | retain | Yes | Parent of applicant_family. |
+| tx_office | recommend | Yes | Required by five applicant tables, staff and employment; recommend retain pending owner approval. |
+| tx_page | pending | Yes | Name collision with starter-kit page; schema/content mapping pending. |
+| tx_profile | rename | Yes | Rename tx_profile to t_user_profile, adapt fields; FK user. |
+| tx_religion | retain | Yes | Parent of applicant and family. |
+| tx_residence | recommend | Yes | FK parent of almamater. |
+| tx_semester | retain | Yes | Parent of applicant_grade. |
+| tx_session | pending | Yes | Contains INSERTs; imported session data must not be exposed or reused in production. |
+| tx_site_link | pending | Yes | Populated; evaluate menu/navigation replacement. |
+| tx_social_account | pending | No | Check OAuth compatibility |
+| tx_staff | pending | Yes | FK employment, office, user; populated; verify operational need. |
+| tx_token | pending | Yes | Legacy authentication tokens; review invalidation and target semantics. |
+| tx_transportation | recommend | Yes | FK parent of almamater. |
+| tx_user | adapt | Yes | Preserve IDs and compatible hashes; legacy deleted_at/deleted_by/verlock/uuid require explicit mapping. |
 
-## Findings requiring decisions
+## Findings and open decisions
 
-1. Keep document and educational_stage: direct foreign keys and active applicant workflows. Recommend also retaining applicant_almamater, residence, transportation and event. Event is used for active registration, filtering, reporting and model relations.
-2. Dump/source mismatch: event lacks is_active and other registration flags expected by Event.php; applicant and its detail tables lack event_id expected by base/Event.php. ApplicantStanding is referenced by Applicant and backend ApplicantController but backend/models/ApplicantStanding.php is absent at this revision; applicant already contains final/approval fields. Preserve standing until history and status semantics are established. CitizenshipController also exists without a matching citizenship table in dump; confirm actual schema.
-3. Lookup is used in ApplicantReportController for YES/family tokens and in import conversions; retain until mapping verified. Ranking and academic_year require usage/data confirmation. Do not remove archive or file references until storage dependencies are understood.
-4. Page collides with starter-kit table name; reconcile separately. Existing user/profile and RBAC require verified mapping and baseline, not blind replay of fixed-ID seed migrations. No existing permission grants may be inferred from numeric user IDs.
-5. Candidate obsolete module removals include related children, but only the owner-approved module data may be discarded after dependency review. Drop children before parents. Remaining tables stay pending.
-6. Before Batch 02 implementation, obtain a current schema-only export or local read-only inspection (tables, columns, indexes, foreign keys, row counts and migration histories). Do not send credentials, password hashes or applicant personal data. Compare schema with this snapshot; investigate tables present only in current schema.
+- All eleven owner-approved tables exist. Recommend seven additional domain tables: document, educational_stage, applicant_almamater, residence, transportation, event, and office. Office is a newly verified FK parent of applicant and four detail tables; retain until approved mapping.
+- Event has is_active, is_open_registration and is_using_comingsoon; event_id and office_id are present on applicant and its four detail tables. Earlier missing-column findings are superseded.
+- Applicant has user_id but no declared FK to user in this dump; validate references before creating a constraint. Preserve uuid, audit and deletion metadata until mapped.
+- Applicant_standing, asset and asset_category exist; decide retention based on status semantics, populated assets and storage dependencies. Do not infer actual file availability from SQL.
+- Lookup, academic_year, ranking, blog, theme, product, pricing and album are absent; do not create or drop them solely on the basis of older dumps. Previously inspected report code references Lookup; resolve the mismatch during mapping/refactor.
+- Preserve migration history evidence and resolve fixed-ID starter-kit seed and RBAC collisions. Do not grant roles based on IDs.
+- The SQL includes user, applicant, session and token data. Restrict access, never print data or secrets, never import into production or automatically seed it. Prefer sanitized/private fixtures; review tracked dump exposure separately with owner.
+- Before approval of destructive operations, verify actual deployment schema against the authoritative fixture; stop on unrecognized differences. No additional tables are assumed.
 
-## Verification status
+## Checklist
 
-Static inventory coverage checked against all CREATE TABLE entries. Targeted source evidence recorded. Live verification, exhaustive source reference scan and owner approval for additional retention/removal remain open. No migration executed.
+- [x] Read authoritative SQL and classify all 38 tables.
+- [x] Identify declared FK dependencies and revised findings.
+- [ ] Complete source checks for unresolved modules and obtain owner retention decisions.
+- [ ] Verify imported schema and aggregate counts in Batch 03; verify actual deployment before production update.
+
+No SQL executed, no schema changed, no runtime verification performed.
