@@ -138,7 +138,7 @@ Follow Yii2 MVC conventions and the detailed design guidance in `.agents/se_prin
 
 ## Database and migration streams
 
-Keep the four starter-kit and project database/RBAC migration streams separate.
+Keep the starter-kit and project migration streams separate. The approved enrolment migration architecture is planned in [todo/migration.md](todo/migration.md); do not assume its commands are implemented until verified.
 
 - Run the starter-kit setup first:
 
@@ -156,7 +156,10 @@ Keep the four starter-kit and project database/RBAC migration streams separate.
 - `app/setup` remains responsible for the existing starter-kit setup flow, including writable/executable paths, generated keys, database migrations, and RBAC migrations.
 - Starter-kit database migrations remain under `common/migrations/db/`.
 - Starter-kit RBAC migrations remain under `common/migrations/rbac/`.
-- Project database schema migrations belong under `common/migrations/project/db/`; seed migrations belong under `common/migrations/project/seed/`. Both use `project-migrate` and share the existing project database history. Keep small seed datasets directly in PHP migrations.
+- Preserve `console/controllers/AppController.php` and historical starter-kit migrations unchanged. New project console behavior belongs in project controllers and configuration.
+- Project database schema migrations belong under `common/migrations/project/db/` and use `project-migrate`. Optional seed migrations belong under `common/migrations/project/seed/` and use `project-seed-migrate` with independent history; never run project seeds automatically in setup/update. Keep small seed datasets directly in PHP migrations. Required data transformations belong in schema or legacy migrations, not optional seeds.
+- One-time in-place legacy conversion belongs under `common/migrations/project/legacy/` and uses `project-legacy-migrate` with independent history. Preserve existing data and primary keys; prefer ALTER and RENAME over replacing tables. Never drop legacy tables until dependencies and retention decisions are verified.
+- Planned `project/setup` orchestrates project schema and RBAC after `app/setup` on a new installation. Planned `project/update` orchestrates existing-database preflight, legacy conversion and verified baseline where needed, then pending base and project schema/RBAC migrations and validation. Do not call `app/setup` on legacy databases. Stop on any failed step; never baseline unverified effects. Back up and test on a disposable copy before production updates.
 - Project RBAC migrations belong under `common/migrations/project/rbac/` and use `project-rbac-migrate` (independent project RBAC history).
 - Never mix schema changes and permission changes in the same migration.
 - Database migrations extend `yii\db\Migration`, use `safeUp()`/`safeDown()`, Yii schema builders, and reverse dependency order on rollback.
@@ -167,20 +170,20 @@ Keep the four starter-kit and project database/RBAC migration streams separate.
 - Do not rewrite historical starter-kit migrations merely to introduce project functionality.
 - Use Yii2 migration APIs for table, index, and foreign-key changes.
 - Keep migrations incremental and reversible when practical.
-- Never use `project-migrate/fresh` or `project-rbac-migrate/fresh`; it would drop the full schema before applying only project migrations.
+- Never use `fresh` on any project migration stream; it would drop the full schema before applying only project migrations.
 - For a destructive development reset, follow `docs/console_project.md` and rebuild in this order: `migrate/fresh`, `rbac-migrate/up`, then `project-migrate/up`, then `project-rbac-migrate/up`.
 - The test database remains a separate target configured through `TEST_DB_*` values.
 
 ## Project optimistic locking
 
-- All demographic domain tables, including project reference and junction tables, must have a non-null integer `verlock` column with database default 0. Apply this only to project domain tables; do not modify starter-kit, RBAC, migration-history or infrastructure tables.
-- Use native Yii2 optimistic locking in the shared demographic model contract; do not add Mootensai dependencies. Treat the submitted version as an expected version, not a user-editable business attribute. Reject missing or malformed versions for versioned HTTP mutations and preserve the original expected version until final persistence. Do not silently replace it with a newly loaded version or automatically retry a stale submission.
+- All enrolment domain tables, including project reference and junction tables, must have a non-null integer `verlock` column with database default 0. Apply this only to project domain tables; do not modify starter-kit, RBAC, migration-history or infrastructure tables.
+- Use native Yii2 optimistic locking in the shared enrolment model contract; do not add Mootensai dependencies. Treat the submitted version as an expected version, not a user-editable business attribute. Reject missing or malformed versions for versioned HTTP mutations and preserve the original expected version until final persistence. Do not silently replace it with a newly loaded version or automatically retry a stale submission.
 - Treat verlock and audit metadata as persistence responsibilities, not business logic. Prefer native instance persistence and existing model extension points; direct writes are permitted when necessary, with explicit atomic version predicate/increment and audit handling. Do not globally override updateAll or introduce duplicate locking behavior. Keep tested persistence implementations intact unless a demonstrated need justifies refactoring.
 - Preserve transaction boundaries, locked-state domain validation, history protection, audit and status synchronization. Audit all project write paths, including soft delete/restore, conditional/bulk updates and derived state writes, so successful changes invalidate earlier versions and failed transactions restore both database and object state.
 - Keep `verlock` out of normal editable fields, search filters and business displays; render it explicitly as a hidden expected-version field where required. Preserve RBAC, CSRF and input validation. Handle stale conflicts without exposing internal exceptions.
 - Update the console project `_gii` generator before previewing regeneration. Regenerate only schema base models after owner review; never overwrite existing extended models, query classes, controllers, views or search models for this revision. Adapt existing files in place, preserving custom behavior. Starter-kit Gii remains unchanged.
 - Generated base models are schema-owned; extended models, query classes, search models, controllers and views are application-owned. Console model commands may regenerate base models after a dedicated confirmation and create missing extended, query and search files under separate confirmations. Never overwrite existing extended/query/search models, including search files during explicit CRUD overwrite. Dry runs never write; noninteractive writes are rejected. Review each generated diff before committing.
-- Follow [the verlock revision checklist](todo/verlock.md) for project-specific scope and progress. Planned behavior is not implemented until verified.
+- Follow [the migration checklist](todo/migration.md) for project-specific scope and progress. Planned behavior is not implemented until verified.
 
 ## Testing and verification
 

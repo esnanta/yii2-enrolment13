@@ -2,6 +2,14 @@
 
 Project-specific deployment instructions. For general starter-kit installation and dependencies, see [installation.md](installation.md).
 
+## Database installation and upgrade
+
+The project-specific commands below are approved design, **not yet implemented or verified**. Follow [Project Console Extensions](console_project.md) and [migration progress](../todo/migration.md) before executing them.
+
+For a new empty database, retain the default `php console/yii app/setup` workflow, then run `php console/yii project/setup` after implementation. Apply optional reference seeds separately using `php console/yii project-seed-migrate/up` only when needed.
+
+For an existing enrolment database, preserve the database and records in place; do not run `app/setup`. After backing up, testing on a disposable copy and restricting application writes, use the planned `php console/yii project/update`. Confirm successful migration and validate retained records, authentication and permissions before publication. The update does not run optional project seeds or regenerate existing keys.
+
 ## Apache on Linux: single-domain development setup
 
 For a local checkout of this project, Apache can expose the three web roots under one
@@ -148,7 +156,7 @@ Use a Linux hosting account with PHP CLI and web 8.4+, Apache 2.4 with rewrite
 and symlink support, Bash and standard Linux utilities. Apache must permit the
 deployed .htaccess directives, including Options, SetHandler and Require.
 
-Keep the private checkout at `$HOME/repositories/yii2-demographic`. The deployment
+Keep the private checkout at `$HOME/repositories/yii2-enrolment13`. The deployment
 prompts for a dedicated public directory relative to HOME. It supports a subdomain root or a subdirectory below public_html and refreshes a compatible existing target. The API is not published.
 
 Follow the [README hosting installation steps](../README.md#first-hosting-installation).
@@ -158,7 +166,7 @@ Follow the [README hosting installation steps](../README.md#first-hosting-instal
 Run the CLI bootstrap as the hosting account, without sudo:
 
 ```bash
-cd "$HOME/repositories/yii2-demographic"
+cd "$HOME/repositories/yii2-enrolment13"
 bash scripts/hosting/install-tools.sh
 export PATH="$HOME/.local/bin:$PATH"
 ```
@@ -192,8 +200,7 @@ checks the full dependency platform requirements during application preparation.
 
 Follow the [README steps](../README.md#first-hosting-installation): create the database
 manually, configure production .env, install dependencies, initialize the application,
-then publish. Use the same starter-kit setup and separate project migrations as local
-development. Validate the database connection with `php scripts/hosting/check-env.php install`
+then publish. Use the database installation or upgrade workflow above as appropriate; never run initial setup against a populated legacy database. Validate the database connection with `php scripts/hosting/check-env.php install`
 before setup. The inherited app/setup does not propagate every child exit status;
 confirm all migrations succeeded before publishing.
 
@@ -205,8 +212,8 @@ taskctl -c taskctl.hosting.yaml deploy
 
 Without Taskctl, run `bash scripts/hosting/deploy.sh`.
 
-Enter a dedicated DocumentRoot relative to HOME, such as `/demographic.example.com`
-or `/public_html/demographic`. Confirm the target and calculated index depth.
+Enter a dedicated DocumentRoot relative to HOME, such as `/enrolment.example.com`
+or `/public_html/enrolment`. Confirm the target and calculated index depth.
 The interactive Taskctl task runs the Yii2 News-style phases in one Bash process to
 keep the target consistent: prepare, permissions, publish, replace indexes and link storage.
 Set public base URLs in .env independently of the filesystem path; use an empty
