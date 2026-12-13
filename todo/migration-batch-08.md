@@ -1,6 +1,6 @@
 # Batch 08 — Reconcile starter-kit schema/history
 
-Status: owner approved scope; owner verified initial audit; page conversion implemented; runtime verification pending. Issue #2.
+Status: owner approved scope; owner verified initial audit; page conversion owner verified; DB/seed reconciliation implemented; runtime pending. Issue #2.
 
 ## Gate A — Read-only audit
 
@@ -16,8 +16,9 @@ The owner confirmed Batch 07 history and resulting schema. The next legacy migra
 
 - [x] Implement project migration m261213_124000_expand_page_body for the approved LONGTEXT exception on a reconciled or fresh page table.
 - [x] Audit: seven pages, no NULL titles, two NULL contents, two over TEXT limit, max 133473 bytes, zero populated file_name; integer timestamps; page types 1/2 counts 3/4. No declared page FK.
-- [x] Implement in-place page migration and guarded project/reconcile-page; deterministic legacy-page-ID slugs, all draft, NULL body becomes empty string, refuse missing/blank title or attachment. Preserve original values in protected backup. UTF-8 target text fields; compare decoded content before and after dropping legacy-only columns. Targeted mapping tests added; execution pending.
-- [ ] Verify fresh and legacy page schemas, row IDs and content equivalence. Do not run project-migrate yet on the converted fixture.
+- [x] Implement in-place page migration and guarded project/reconcile-page; deterministic legacy-page-ID slugs, all draft, NULL body becomes empty string, refuse missing/blank title or attachment. Preserve original values in protected backup. UTF-8 target text fields; compare decoded content before and after dropping legacy-only columns. Owner verified 040150af: three lints, 4 tests/9 assertions, one migration, seven pages preserved and decoded content comparison passed.
+- [x] Owner verified legacy page conversion and content comparison.
+- [ ] Compare fresh schema separately. Do not run project-migrate yet on the converted fixture.
 
 ## Gates C–G — Remaining implementation
 
@@ -37,3 +38,7 @@ After syncing dev-template, lint the two PHP files, discover project/audit-start
 ## Page execution
 
 After backup and local lint/tests, run `php console/yii project/reconcile-page` on the same isolated fixture. MySQL DDL is not transactional. Stop on failure; restore backup rather than manually marking history. The original audit SQL is pre-conversion only. Do not run base migrations, seed or project-migrate until the next reconciliation stage. A repeat command refuses completed history without writing.
+
+## DB/seed reconciliation implementation
+
+Guarded `project/reconcile-starter-kit` validates the post-page fixture and exact migration inventory, records only the verified user/page versions, invokes 13 historical DB migrations using Yii migration machinery, and replaces the unsafe seed with m261213_130000. Vendor log and RBAC DB targets are temporarily rebound to TEST_DB. The original timeline migration inserts three fictitious signups; remove only those verified newly created demo events. No legacy RBAC assignment changes. Required defaults: news category, empty frontend menu, welcome text, inactive carousel, five key-storage settings. Omit demo users, ads, carousel image and invented about page; identify real about page before publishing. Baseline seed only after replacement history is present. No rollback or automatic resume; restore backup on partial failure. Local execution and fresh-schema comparison pending. Never run base down/redo on baselined data.

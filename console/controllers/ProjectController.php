@@ -353,6 +353,98 @@ class ProjectController extends Controller
         }
     }
 
+
+    /**
+     * Reconcile starter-kit DB history and seed on the isolated post-page fixture.
+     */
+    public function actionReconcileStarterKit(): int
+    {
+        if (!in_array(YII_ENV, ['dev','test'], true) || !$this->interactive
+            || !defined('STDIN') || !stream_isatty(STDIN)) {
+            $this->stderr("Reconciliation requires dev/test and an interactive terminal.\n");
+            return ExitCode::UNSPECIFIED_ERROR;
+        }
+        $db = null;
+        $targets = [];
+        $auth = null;
+        $oldAuthDb = null;
+        try {
+            [$target,$arguments,$password] = $this->testConnection();
+            if (env('DB_TABLE_PREFIX') !== 't_') {
+                throw new RuntimeException('Expected target prefix t_.');
+            }
+            $this->inventory($arguments,$password,$target['dbname']);
+            $db = new \yii\db\Connection([
+                'dsn'=>(string)env('TEST_DB_DSN'),'username'=>(string)env('TEST_DB_USERNAME'),
+                'password'=>$password,'charset'=>'utf8mb4','tablePrefix'=>'t_',
+            ]);
+            if ($db->createCommand('SELECT DATABASE()')->queryScalar() !== $target['dbname']) {
+                throw new RuntimeException('Unexpected database.');
+            }
+            $expected = ['m000000_000000_base','m261213_120000_convert_legacy_prefix',
+                'm261213_121000_adapt_legacy_user','m261213_122000_adapt_legacy_profile',
+                'm261213_125000_reconcile_legacy_page'];
+            $actual = (new \yii\db\Query())->select('version')->from('{{%system_project_legacy_migration}}')->orderBy('version')->column($db);
+            $path = Yii::getAlias('@common/migrations/project/legacy');
+            $files = array_map(static fn ($v)=>$path.'/'.$v.'.php',array_slice($expected,1));
+            $files[] = $path.'/m261213_130000_reconcile_starter_kit_seed.php';
+            if ($actual !== $expected || glob($path.'/m*.php') !== $files) {
+                throw new RuntimeException('Unexpected legacy history or inventory.');
+            }
+            $runner = new \console\components\StarterKitReconciler('reconcile-starter-kit',Yii::$app,[
+                'db'=>$db,'migrationPath'=>Yii::getAlias('@common/migrations/db'),
+                'migrationTable'=>'{{%system_db_migration}}','interactive'=>false,
+            ]);
+            $runner->preflight();
+            $auth = Yii::$app->getAuthManager();
+            if (!$auth instanceof \yii\rbac\DbManager || $auth->ruleTable !== '{{%rbac_auth_rule}}'
+                || $auth->itemTable !== '{{%rbac_auth_item}}' || $auth->itemChildTable !== '{{%rbac_auth_item_child}}'
+                || $auth->assignmentTable !== '{{%rbac_auth_assignment}}') {
+                throw new RuntimeException('Unexpected RBAC configuration.');
+            }
+            foreach (Yii::$app->getLog()->targets as $logTarget) {
+                if ($logTarget instanceof \yii\log\DbTarget) {
+                    if ($logTarget->logTable !== '{{%system_log}}') {
+                        throw new RuntimeException('Unexpected DB log target.');
+                    }
+                    $targets[] = [$logTarget,$logTarget->db,$logTarget->enabled];
+                }
+            }
+            if (!$targets) {
+                throw new RuntimeException('Missing DB log target.');
+            }
+            $this->stdout("Target: {$target['host']}:{$target['port']}/{$target['dbname']}\n");
+            $this->stdout("Verify protected restorable backup and stop all concurrent writers. No legacy RBAC assignments will be migrated.\n");
+            if (!$this->confirm('Reconcile starter-kit DB and seed?',false)) {
+                return ExitCode::UNSPECIFIED_ERROR;
+            }
+            // Vendor migrations resolve these components rather than their own db.
+            $oldAuthDb = $auth->db;
+            $auth->db = $db;
+            foreach ($targets as [$logTarget]) {
+                $logTarget->db = $db;
+                $logTarget->enabled = false;
+            }
+            $runner->reconcile();
+            $this->stdout("Starter-kit DB reconciliation complete: 16 versions; RBAC assignments deferred.\n");
+            return ExitCode::OK;
+        } catch (Throwable $exception) {
+            $this->stderr("Reconciliation refused or failed. Inspect fixture and history; restore backup after partial DDL. Do not retry blindly.\n");
+            return ExitCode::UNSPECIFIED_ERROR;
+        } finally {
+            if ($auth !== null && $oldAuthDb !== null) {
+                $auth->db = $oldAuthDb;
+            }
+            foreach ($targets as [$logTarget,$oldDb,$enabled]) {
+                $logTarget->db = $oldDb;
+                $logTarget->enabled = $enabled;
+            }
+            if ($db !== null) {
+                $db->close();
+            }
+        }
+    }
+
     private function testConnection(): array
     {
         $target = self::validateTarget((string) env('TEST_DB_DSN'), (string) env('DB_DSN'));
