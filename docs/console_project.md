@@ -108,3 +108,5 @@ Generator adoption is a later refactor phase, not part of the database migration
 ## Batch 08 starter-kit audit
 
 `php console/yii project/audit-starter-kit` is a read-only dev/test command targeting the guarded isolated TEST_DB fixture after Batch 07. It prints metadata and aggregate counts from `todo/migration-batch-08-check.sql`, not page bodies or user records. It does not create history tables or apply migrations. See [Batch 08](../todo/migration-batch-08.md) for remaining gates. The project page body width migration is intended for fresh or reconciled starter-kit page schemas; do not execute it on the intermediate legacy fixture.
+
+`php console/yii project/reconcile-page` runs only the Batch 08 page conversion on the isolated fixture after completed Batch 07 history and interactive backup confirmation. It retains page IDs and decoded content (NULL becomes empty), uses stable legacy-page-ID slugs and draft status. Legacy-only fields are removed after mapping verification; preserve them in a protected restorable backup. No starter-kit history is written. Stop on partial failure.

@@ -53,7 +53,8 @@ See [roadmap](roadmap.md) and [console architecture](../docs/console_project.md)
 
 ## Batch 08 — Reconcile starter-kit schema/history
 - [x] Owner approved scope; implement initial read-only audit and project page LONGTEXT migration; see [Batch 08](migration-batch-08.md).
-- [ ] Owner verify Batch 07 and run the read-only audit before adding legacy migrations or recording history.
+- [x] Owner reported completed Batch 07 history and read-only audit; implement guarded page conversion and mapping tests.
+- [ ] Verify page conversion locally before baseline or seed changes.
 - [ ] Resolve page and other collisions, fixed-ID seed and RBAC effects; baseline only verified effects.
 - [ ] Verify pending base migrations and required seed equivalents.
 

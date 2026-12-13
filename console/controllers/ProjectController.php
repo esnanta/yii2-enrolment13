@@ -289,6 +289,70 @@ class ProjectController extends Controller
         }
     }
 
+
+    /**
+     * Convert only legacy pages on the isolated Batch 07 fixture.
+     */
+    public function actionReconcilePage(): int
+    {
+        if (!in_array(YII_ENV, ['dev', 'test'], true) || !$this->interactive
+            || !defined('STDIN') || !stream_isatty(STDIN)) {
+            $this->stderr("Page conversion requires dev/test and an interactive terminal.\n");
+            return ExitCode::UNSPECIFIED_ERROR;
+        }
+        try {
+            [$target, $arguments, $password] = $this->testConnection();
+            if (env('DB_TABLE_PREFIX') !== 't_') {
+                throw new RuntimeException('Expected target prefix t_.');
+            }
+            $this->inventory($arguments, $password, $target['dbname']);
+            $path = Yii::getAlias('@common/migrations/project/legacy');
+            $expected = ['m000000_000000_base', 'm261213_120000_convert_legacy_prefix',
+                'm261213_121000_adapt_legacy_user', 'm261213_122000_adapt_legacy_profile'];
+            $files = array_map(static fn ($v) => $path . '/' . $v . '.php', array_slice($expected, 1));
+            $files[] = $path . '/m261213_125000_reconcile_legacy_page.php';
+            if (glob($path . '/m*.php') !== $files) {
+                throw new RuntimeException('Unexpected legacy migration inventory.');
+            }
+            $db = new \yii\db\Connection([
+                'dsn' => (string) env('TEST_DB_DSN'),
+                'username' => (string) env('TEST_DB_USERNAME'),
+                'password' => $password,
+                'charset' => 'utf8mb4',
+                'tablePrefix' => 't_',
+            ]);
+            try {
+                if ($db->createCommand('SELECT DATABASE()')->queryScalar() !== $target['dbname']) {
+                    throw new RuntimeException('Unexpected database.');
+                }
+                $history = '{{%system_project_legacy_migration}}';
+                $versions = (new \yii\db\Query())->select('version')->from($history)->orderBy('version')->column($db);
+                if ($versions !== $expected) {
+                    throw new RuntimeException('Expected exactly completed Batch 07.');
+                }
+                foreach (['{{%system_db_migration}}', '{{%system_rbac_migration}}'] as $table) {
+                    if ($db->schema->getTableSchema($table, true)) {
+                        throw new RuntimeException('Unexpected starter-kit history.');
+                    }
+                }
+                $this->stdout("Target: {$target['host']}:{$target['port']}/{$target['dbname']}\n");
+                $this->stdout("Verify a protected restorable backup, stop concurrent writers. Legacy-only page fields will be removed; all pages become draft.\n");
+                if (!$this->confirm('Convert legacy pages with verified backup?', false)) {
+                    return ExitCode::UNSPECIFIED_ERROR;
+                }
+                $controller = new ProjectLegacyMigrateController('project-legacy-migrate', Yii::$app, [
+                    'db' => $db, 'migrationPath' => $path, 'migrationTable' => $history, 'interactive' => false,
+                ]);
+                return (int) $controller->runAction('up', [1]);
+            } finally {
+                $db->close();
+            }
+        } catch (Throwable $exception) {
+            $this->stderr("Page conversion refused or failed. Inspect partial state; do not retry blindly.\n");
+            return ExitCode::UNSPECIFIED_ERROR;
+        }
+    }
+
     private function testConnection(): array
     {
         $target = self::validateTarget((string) env('TEST_DB_DSN'), (string) env('DB_DSN'));

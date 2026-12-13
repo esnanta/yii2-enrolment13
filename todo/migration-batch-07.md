@@ -18,3 +18,5 @@ Run targeted lint and ProjectIdentityMigrationTest first. Use project/convert-id
 - [ ] Owner local lint, unit tests and guarded command discovery.
 - [ ] Owner fixture execution: preserve 1,114 users and 1,114 profiles; verify status counts, FK cascade/cascade, exact target columns/types/defaults/indexes (username width 255), user references, password compatibility and no legacy-only columns.
 - [ ] Verify login using a controlled test account without exposing credentials; reconcile starter-kit history only in Batch 08.
+
+Owner reported post-conversion audit at 0faaa5ba: three legacy migrations recorded, 1,114 users/profiles, expected status distribution, no missing/orphan profiles, username max 37, exact column counts and profile CASCADE/CASCADE FK. Controlled login, original targeted lint/tests and fresh-schema runtime comparison remain unreported.
