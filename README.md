@@ -180,3 +180,7 @@ costs nothing and matters just as much. Thank you for taking the time.
 > Ukraine, do everything you can to urge your governments to be on the right side of history.
 > Ukraine will prevail! Good triumph over evil! Русский военный корабль, иди нах#й!
 
+
+## Enrolment migration
+
+Development takes place on `dev-template`, with separately approved integration into `dev` and then `master`. See [the roadmap](todo/roadmap.md) and [planned project console architecture](docs/console_project.md). Prefer the existing template authentication, RBAC and dependencies; do not adopt legacy Dektrium or Mootensai. Project migration routes remain planned until implemented and verified.

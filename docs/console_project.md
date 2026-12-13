@@ -65,7 +65,7 @@ Order:
 7. Apply pending project RBAC migrations.
 8. Validate schema, retained records, relationships and authorization.
 
-Never invoke app/setup or optional project seeds from update. On subsequent updates skip completed legacy work. Reject ambiguous database states and stop on nonzero child exit status. Do not regenerate existing keys. Preserve user IDs and compatible password hashes; do not assign administrative roles based on IDs. The default seed migration includes fixed user IDs and non-user seed effects; resolve these and starter-kit RBAC assignments before running or baselining affected migrations. Exact baseline mapping is pending audit.
+Never invoke app/setup or optional project seeds from update. On subsequent updates skip completed legacy work. Reject ambiguous database states and stop on nonzero child exit status. Do not regenerate existing keys. Preserve user IDs and compatible password hashes; do not assign administrative roles based on IDs. The default seed migration includes fixed user IDs and non-user seed effects; resolve these and starter-kit RBAC assignments before running or baselining affected migrations. Exact baseline mapping is pending audit. Use the existing template user, profile, authentication, RBAC, session and token mechanisms; do not port Dektrium. Do not transfer legacy session or token contents. Evaluate legacy social-account references before removal. No new dependency is required solely to replace Dektrium.
 
 ## Individual migration commands (planned project routes)
 

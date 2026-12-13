@@ -6,6 +6,7 @@
 
 - In-place database upgrade; preserve owner-approved data and IDs. Source of truth: [legacy SQL](../common/migrations/project/seed/sql/zttrhcuc_psb.sql) (38 tables, tx_). Target DB_TABLE_PREFIX=t_; use Yii table placeholders in regular code. Rename profile to user_profile.
 - Preserve starter-kit AppController, historical migrations and Bootstrap 4; follow demographic project extensions and generator. Native Yii2 ActiveRecord/verlock, no Mootensai; Symfony Mailer instead of Swiftmailer.
+- Use existing template authentication, user/profile, RBAC, OAuth (if needed), session and token features; do not adopt Dektrium. All dependency additions, removals, replacements and upgrades require prior owner approval.
 - Separate base DB/RBAC, project DB/RBAC, optional seed and legacy migration histories. Project/setup for fresh installs after app/setup; project/update for existing database; project/import-legacy for isolated fixture preparation only.
 - Never auto-run optional seeds or fixture import. Preserve personal data confidentiality, backup before upgrade, reject unexpected schema states; no destructive resets on production.
 - Owner-approved retention: user, profile, applicant, applicant_family, applicant_grade, applicant_document, religion, occupation, income, semester, course. Additional owner-approved retention and drop candidates in [audit](migration-batch-01.md).
@@ -26,7 +27,7 @@
 | Batch | Work | Status |
 | --- | --- | --- |
 | 01 | Audit legacy tables | Retention approved; targeted static review complete; runtime checks pending |
-| 02 | Update documentation and checklists | Documentation updated; local review pending |
+| 02 | Update documentation and checklists | Documentation reconciled; owner local review pending |
 | 03 | Implement project/import-legacy | Pending |
 | 04 | Map legacy and target schema | Pending |
 | 05 | Configure migration streams | Pending |
@@ -47,7 +48,7 @@
 | 20 | Refactor extended models | Pending |
 | 21 | Refactor search models | Pending |
 | 22 | Optimistic locking, audit and validation | Pending |
-| 23 | Remove Mootensai dependency | Pending |
+| 23 | Verify Dektrium/Mootensai exclusion | Pending |
 | 24 | Model verification | Pending |
 | 25 | Authentication and profile MVC | Pending |
 | 26 | Master data MVC | Pending |

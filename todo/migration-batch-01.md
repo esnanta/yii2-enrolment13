@@ -10,9 +10,9 @@ Static inspection found 38 CREATE TABLE entries, 39 foreign-key declarations and
 
 ## Classification
 
-Source prefix tx_; target prefix t_. All retained or adapted legacy tables need prefix conversion, except where an explicitly approved alternative applies. Classification: retain = owner-approved domain data; adapt = reconcile template/history; rename = owner-approved profile rename; conditional retain = preserve until storage review; consolidate = replace obsolete status workflow; drop candidate = eligible for later approved removal only; exclude contents = do not migrate authentication state; evaluate OAuth = compatibility decision deferred. No drop is authorized by this audit.
+Source prefix tx_; target prefix t_. All retained or adapted legacy tables need prefix conversion, except where an explicitly approved alternative applies. Classification: retain = owner-approved domain data; adapt = reconcile template/history; rename = owner-approved profile rename; conditional retain = preserve until storage review; consolidate = replace obsolete status workflow; drop candidate = eligible for later approved removal only; exclude contents = do not migrate authentication state. No drop is authorized by this audit.
 
-Counts: retain 20, adapt 7, rename 1, conditional retain 2, consolidate 1, drop candidate 4, exclude contents 2, evaluate OAuth 1.
+Counts: retain 20, adapt 7, rename 1, conditional retain 2, consolidate 1, drop candidate 5, exclude contents 2.
 
 | Legacy table | Classification | INSERT in dump | Evidence / next step |
 | --- | --- | --- | --- |
@@ -49,7 +49,7 @@ Counts: retain 20, adapt 7, rename 1, conditional retain 2, consolidate 1, drop 
 | tx_semester | retain | Yes | Parent of applicant_grade. |
 | tx_session | exclude contents | Yes | Do not reuse legacy session contents; verify target session configuration and invalidate old sessions. |
 | tx_site_link | retain | Yes | Populated; backend SiteLinkController implements CRUD. Map navigation in Batch 32. |
-| tx_social_account | evaluate OAuth | No | No INSERT in dump; legacy common/config/main.php configures Dektrium and OAuth clients. Verify target compatibility before deciding schema disposition. |
+| tx_social_account | drop candidate | No | Owner approved removal of Dektrium in favor of existing template features; verify account linking, dependencies and obtain Batch 13 removal approval before dropping. |
 | tx_staff | retain | Yes | Populated; frontend and backend StaffController, FK employment/office/user. Check missing legacy relations and storage paths. |
 | tx_token | exclude contents | Yes | Do not reuse legacy authentication tokens; verify target token semantics and invalidate old tokens. |
 | tx_transportation | retain | Yes | FK parent of almamater. |
@@ -84,13 +84,15 @@ Source snapshots remain master `3cae97f5d96040bbc79c9433b88d7600a5791e94` and ta
 | Dashblock and notification | No matching dedicated PHP model/controller path in recursive master inventory; targeted backend SiteController and selected layouts show no matching references. | Not proof of absence: check indirect references, deployment and database before removal. |
 | Session | Legacy common/config/main.php:90 configures session; target common/config/web.php and frontend/backend web.php have no explicit session component override in inspected files. | Verify effective runtime configuration, invalidate old sessions and do not transfer session contents. |
 | Token | Target common/models/UserToken.php:26–36 defines activation/password_reset/login_pass and user_token table; target migration m160203_095604_user_token.php creates its schema. | Issue new tokens through target workflow; do not copy legacy tokens. |
-| OAuth | Target frontend/config/web.php:15–24 configures Yii AuthClient (GitHub/Facebook); SignInController.php:289–303 uses oauth_client and oauth_client_user_id on User. Legacy uses Dektrium Google/Twitter clients. | Confirm required providers and account linking; do not assume legacy identities map automatically. Decide social_account disposition after owner review. |
+| OAuth | Target frontend/config/web.php:15–24 configures Yii AuthClient (GitHub/Facebook); SignInController.php:289–303 uses oauth_client and oauth_client_user_id on User. Legacy uses Dektrium Google/Twitter clients. | Confirm required providers and account linking; do not assume legacy identities map automatically. Verify social_account drop-candidate gates; do not add providers or packages without approval. |
 | Storage | Target common/config/base.php:111–120 defines fileStorage under storage/web/source; FileStorageItem.php:29 maps file_storage_item. Legacy ApplicantDocument uses UploadedFile and /uploads/document. | Inventory real files, paths and metadata; retain asset/category until Batch 30 review. |
 | Page | Target m140703_123104_page.php:12 creates page; legacy Page uses PageType absent from fixture. | Reconcile schema, content and references in Batch 08. |
 
-Static preparation is sufficient to plan the next batch; database counts, effective configuration and destructive-operation checks remain unverified. No retention decision is changed.
+Static preparation is sufficient to plan the next batch; database counts, effective configuration and destructive-operation checks remain unverified. Follow-up owner decision: do not adopt Dektrium User or RBAC; use existing template features. Legacy social_account is a drop candidate subject to dependency and account-link verification. Target composer.json and composer.lock contain no Dektrium or Mootensai packages; no dependency edit is necessary. Swiftmailer remains pending Batch 34.
 
 ## Checklist
+
+- [x] Record owner-approved template-first dependency policy and Dektrium exclusion.
 
 - [x] Read authoritative SQL and classify all 38 tables.
 - [x] Identify declared FK dependencies and revised findings.

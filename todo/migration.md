@@ -11,7 +11,8 @@ See [roadmap](roadmap.md) and [console architecture](../docs/console_project.md)
 
 ## Batch 02 — Update documentation and checklists
 - [x] Record authoritative SQL, target prefix and approved roadmap.
-- [ ] Review documentation locally; reconcile inherited guidance.
+- [x] Reconcile repository instructions, README, console architecture and roadmap with approved dependency policy and branch names.
+- [ ] Owner local documentation review.
 
 ## Batch 03 — Implement project/import-legacy
 - [ ] Add guarded action to ProjectController using MySQL CLI and the authoritative SQL; require explicit disposable empty target, interactive confirmation, dev/test only, distinct from production; no automatic drop or migrations.

@@ -23,14 +23,14 @@ Docker stack and a Codeception suite. Contributor rules: [CONTRIBUTING.md](CONTR
 ## Standards
 - PSR-12 and Yii 2 conventions; `.editorconfig` for whitespace. No formatter configured.
 - Conventional Commits, enforced by `commitlint.config.js`: lower-case scope, header up to 100
-  characters. Commits on `main` are signed.
+  characters. Follow release-branch signing requirements.
 - Branches: `feat/`, `fix/`, `chore/`, `docs/`, `ci/`.
 - The version lives in the git tag only. Never add a `version` field to `composer.json` or
   `package.json`.
 - `docs/` describes the code: update the page when the behaviour it documents changes.
 
 ## Boundaries
-- Never: commit `.env`, push to `main`, or edit `CHANGELOG.md` outside a release pull request.
+- Never: commit `.env`, push directly to `master`, or edit `CHANGELOG.md` outside a release pull request.
 - Ask first: adding, removing or upgrading Composer or npm packages; migrations; CI workflows;
   `docker-compose.yml` services.
 
@@ -71,7 +71,8 @@ Before changing code:
 ## Repository workflow
 
 - Work only on the `dev-template` branch unless explicitly instructed otherwise.
-- Verify the target branch before making changes.
+- Verify the target branch before making changes. Integrate dev-template into dev, then dev into master, only with separate owner approval.
+- Prefer existing template features and dependencies. Do not introduce Dektrium or Mootensai into the target application. Use the template user, profile, authentication, session, token and RBAC mechanisms. Any Composer or npm package addition, removal, replacement or upgrade requires prior owner approval.
 - Preserve existing behavior, starter-kit scripts, bootstrap, configuration hierarchy, and framework conventions. Prefer existing extension points and narrowly scoped configuration over modifying inherited code. Change inherited scripts only when necessary to satisfy a verified requirement or fix a demonstrated defect; explain why less invasive alternatives are insufficient and add regression coverage where practical.
 - Prefer small, focused, reversible changes over broad refactors.
 - Do not modify unrelated files.
@@ -206,7 +207,7 @@ Keep the starter-kit and project migration streams separate. The approved enrolm
 
 - Use targeted lint and tests relevant to the current batch. Defer full regression testing to final implementation closeout.
 - If verification cannot be completed, state the limitation clearly.
-- Always present `git pull --ff-only origin dev` in its own shell code block, separate from verification, migration and testing commands. Present all verification commands relevant to the current batch together in one copyable shell code block in execution order: PHP lint, migration when applicable, and targeted tests. Include full regression commands in the final closeout batch only. Keep lint commands compact, one command per line without blank lines between lint commands; combine with related execution commands when practical. Keep destructive operations separately gated by confirmed database targets. Keep the explicit PHP CLI buffering option for functional tests.
+- Always present `git pull --ff-only origin dev-template` in its own shell code block, separate from verification, migration and testing commands. Present all verification commands relevant to the current batch together in one copyable shell code block in execution order: PHP lint, migration when applicable, and targeted tests. Include full regression commands in the final closeout batch only. Keep lint commands compact, one command per line without blank lines between lint commands; combine with related execution commands when practical. Keep destructive operations separately gated by confirmed database targets. Keep the explicit PHP CLI buffering option for functional tests.
 - Review the final diff for unintended changes before committing.
 
 ## Documentation
