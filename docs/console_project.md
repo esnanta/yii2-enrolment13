@@ -21,7 +21,7 @@ Use independent histories and the configured DB_TABLE_PREFIX (target t_). Schema
 - ProjectMigrateController, ProjectSeedMigrateController, ProjectLegacyMigrateController: thin Yii console MigrateController extensions following yii2-demographic's ProjectMigrateController.
 - ProjectRbacMigrateController: project RBAC stream using existing RBAC conventions.
 
-The four project controllers and controllerMap entries are implemented. Each has exactly one migration directory and independent prefix-aware history; project RBAC inherits the existing RBAC controller and template. The legacy stream contains the owner-verified Batch 06 prefix migration. Other project streams have no PHP migrations yet. The legacy SQL under seed/sql is not a PHP migration and is never applied automatically. Each project controller rejects fresh before database access. Default controllers and AppController are unchanged.
+The four project controllers and controllerMap entries are implemented. Each has exactly one migration directory and independent prefix-aware history; project RBAC inherits the existing RBAC controller and template. The project DB and legacy streams contain the Batch 06–10 migrations; the optional seed stream has no PHP migrations yet. The legacy SQL under seed/sql is not a PHP migration and is never applied automatically. Each project controller rejects fresh before database access. Default controllers and AppController are unchanged.
 
 ## New installation (planned project commands)
 
@@ -144,3 +144,7 @@ The standing count in Batch 10 reads deferred `tx_applicant_standing`, not `t_ap
 `project/verify-applicants` and `project/reconcile-applicant-history` verify the converted Batch 10 fixture, exact eight legacy versions and four or five project versions. They reuse reference fixture checks without the earlier Batch 09 history guard. Reconciliation records only m261213_150000_create_applicant_tables through verified existing schema execution, with interactive backup confirmation. No legacy rerun or manual history marks. Earlier Batch 09 commands intentionally refuse later history.
 
 Batch 10 legacy fixture closeout: owner verified 1680e7bd, 16735 applicant records, five schema contracts, 42 outgoing FKs and one standing FK, zero context mismatches/orphans, eight legacy and five project history rows. Preserve the fixture for Batch 11; fresh creation, parity and recovery remain separate gates.
+
+## Batch 11 optional seed contract (approved; implementation pending)
+
+See [Batch 11](../todo/migration-batch-11.md). One planned optional seed migration covers eight reference tables and 62 curated rows. Only physically empty tables are eligible; populated and soft-deleted-only tables are skipped without modification. Use a stopped-writer maintenance window, one InnoDB DML transaction, auto-increment IDs, fresh unique UUIDs, UTC timestamps and NULL actors. No legacy dump runtime dependency, DDL, automatic rollback or setup/update execution. A successful all-skipped migration still records seed history. Fixed-ID dependency review and isolated runtime tests are required before closeout. The companion SELECT-only audit is intended for the preserved isolated t_ fixture; do not run seed up/new/history during 11A–11B.

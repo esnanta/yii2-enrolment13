@@ -98,8 +98,12 @@ See [roadmap](roadmap.md) and [console architecture](../docs/console_project.md)
 - [ ] Carry forward fresh creation, schema parity, recovery and deployment isolation to Batches 15 and 38–39.
 
 ## Batch 11 — Optional project seed
-- [ ] Create independent reference seed migrations; never use legacy dump as normal seed.
-- [ ] Verify isolation and no unintended overwrite.
+- [x] 11A: audit seed stream, reference datasets and owner-verified fixture baseline.
+- [x] 11B: record owner-approved 62-row/eight-table dataset and technical contract; prepare [read-only audit](migration-batch-11-check.sql). See [Batch 11](migration-batch-11.md).
+- [ ] Owner verify read-only audit locally.
+- [ ] 11C: review fixed-ID dependencies and implement independent seed migration; never use legacy dump as normal seed.
+- [ ] 11D: verify isolation and no unintended overwrite on separate disposable targets.
+- [ ] 11E: close out recorded runtime verification.
 
 ## Batch 12 — Migrate RBAC
 - [ ] Map roles and assignments through authManager; reconcile audited legacy RBAC orphan references before assigning privileges; preserve least privilege.
