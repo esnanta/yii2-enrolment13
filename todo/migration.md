@@ -31,8 +31,9 @@ See [roadmap](roadmap.md) and [console architecture](../docs/console_project.md)
 - [ ] Carry-forward safety gate (before destructive deployment operations): independently verify isolation/no changes outside target, live unsafe-target refusal where appropriate, actual deployment schema and backup. Do not treat fixture preparation as production approval.
 
 ## Batch 04 — Map legacy and target schema
-- [ ] Compare types/defaults/indexes/FKs/statuses, user/profile, audit/uuid and storage fields; define verified baseline and owner-approved retention.
-- [ ] Verify imported schema and mapping; resolve office and other dependencies.
+- [x] Owner synchronized final Batch 03 documentation; git show --check and working tree clean.
+- [x] Prepare [static mapping and proposed decisions](migration-batch-04.md), table inventory, baseline hazards and [read-only SQL checks](migration-batch-04-check.sql).
+- [ ] Verify imported metadata and aggregate checks; confirm target schema and owner mapping decisions before affected migrations.
 
 ## Batch 05 — Configure migration streams
 - [ ] Add thin project controllers/configuration and independent histories; preserve AppController.

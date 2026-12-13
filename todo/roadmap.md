@@ -29,7 +29,7 @@
 | 01 | Audit legacy tables | Retention approved; targeted static review complete; runtime checks pending |
 | 02 | Update documentation and checklists | Complete; owner local verification reported |
 | 03 | Implement guarded fixture import and clearing | Complete; owner verified 38 tables, 39 FKs, 21,689 rows and six RBAC orphans |
-| 04 | Map legacy and target schema | Pending |
+| 04 | Map legacy and target schema | Static mapping documented; owner verification and decisions pending |
 | 05 | Configure migration streams | Pending |
 | 06 | Convert prefix tx_ to t_ | Pending |
 | 07 | Migrate user and user_profile | Pending |
