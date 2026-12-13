@@ -34,6 +34,6 @@ See [roadmap](roadmap.md). Planned work is not implemented until verified. Each 
 - [ ] Obtain owner approval and verify branch state.
 - [ ] Review integration and regression.
 
-## Batch 44 — Review and integrate dev into main
-- [ ] Obtain explicit release approval and verify actual target branch; no direct agent push to main.
+## Batch 44 — Review and integrate dev into master
+- [ ] Obtain explicit release approval and verify actual target branch; no direct agent push to master.
 - [ ] Record final integration status.

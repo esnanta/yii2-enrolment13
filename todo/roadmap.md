@@ -1,6 +1,6 @@
 # Enrolment migration and refactor roadmap
 
-**Branch:** dev-template. **Status:** documentation and revised preliminary inventory; implementation not started.
+**Branch:** dev-template. **Status:** owner retention decisions recorded; remaining technical verification pending; implementation not started.
 
 ## Approved architecture
 
@@ -8,8 +8,8 @@
 - Preserve starter-kit AppController, historical migrations and Bootstrap 4; follow demographic project extensions and generator. Native Yii2 ActiveRecord/verlock, no Mootensai; Symfony Mailer instead of Swiftmailer.
 - Separate base DB/RBAC, project DB/RBAC, optional seed and legacy migration histories. Project/setup for fresh installs after app/setup; project/update for existing database; project/import-legacy for isolated fixture preparation only.
 - Never auto-run optional seeds or fixture import. Preserve personal data confidentiality, backup before upgrade, reject unexpected schema states; no destructive resets on production.
-- Owner-approved retention: user, profile, applicant, applicant_family, applicant_grade, applicant_document, religion, occupation, income, semester, course. Additional decisions in [audit](migration-batch-01.md).
-- Work on dev-template; integration into dev and final release branch requires separate owner approval. Verify actual branch names at integration.
+- Owner-approved retention: user, profile, applicant, applicant_family, applicant_grade, applicant_document, religion, occupation, income, semester, course. Additional owner-approved retention and drop candidates in [audit](migration-batch-01.md).
+- Work on dev-template; integration into dev and then master requires separate owner approval. Verify branch state at integration.
 
 ## Stages
 
@@ -25,7 +25,7 @@
 
 | Batch | Work | Status |
 | --- | --- | --- |
-| 01 | Audit legacy tables | In review |
+| 01 | Audit legacy tables | Retention approved; technical verification pending |
 | 02 | Update documentation and checklists | Documentation updated; local review pending |
 | 03 | Implement project/import-legacy | Pending |
 | 04 | Map legacy and target schema | Pending |
@@ -68,6 +68,6 @@
 | 41 | Full regression testing | Pending |
 | 42 | Finalize documentation | Pending |
 | 43 | Integrate dev-template into dev | Pending |
-| 44 | Review and integrate dev into main | Pending |
+| 44 | Review and integrate dev into master | Pending |
 
 Batch numbers are logical work units, not mandatory commit counts. Test each migration batch on the imported fixture; reset only an explicitly verified disposable target. Do not mark unexecuted tests as passed.
