@@ -65,7 +65,9 @@ See [roadmap](roadmap.md) and [console architecture](../docs/console_project.md)
 
 ## Batch 09 — Migrate reference tables
 - [x] Record owner-approved normalization and static 14-table contract; add guarded read-only audit. See [Batch 09](migration-batch-09.md).
-- [ ] Owner verify fixture audit and resolve remaining mapping gates before schema migrations.
+- [x] Owner verified fixture audit; approved normalization contract.
+- [x] Implement fresh and strict legacy reference migration candidates and read-only preflight.
+- [ ] Resolve five invalid UUIDs and ambiguous counter epoch values before executing legacy DDL.
 - [ ] Define fresh schema and in-place changes for approved reference tables.
 - [ ] Verify constraints, verlock and retained rows.
 

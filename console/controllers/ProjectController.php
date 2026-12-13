@@ -549,6 +549,47 @@ class ProjectController extends Controller
         }
     }
 
+
+    /**
+     * Read-only preflight for Batch 09 legacy conversion; report mapping blockers.
+     */
+    public function actionPreflightReferences(): int
+    {
+        if (!in_array(YII_ENV,['dev','test'],true)) {
+            return ExitCode::UNSPECIFIED_ERROR;
+        }
+        $db=null;
+        try {
+            [$target,$arguments,$password]=$this->testConnection();
+            if (env('DB_TABLE_PREFIX')!=='t_' || env('DB_CHARSET','utf8mb4')!=='utf8mb4') {
+                throw new RuntimeException('Unexpected fixture configuration.');
+            }
+            $this->inventory($arguments,$password,$target['dbname']);
+            $db=new \yii\db\Connection(['dsn'=>(string)env('TEST_DB_DSN'),'username'=>(string)env('TEST_DB_USERNAME'),
+                'password'=>$password,'charset'=>'utf8mb4','tablePrefix'=>'t_']);
+            if ($db->createCommand('SELECT DATABASE()')->queryScalar()!==$target['dbname']) {
+                throw new RuntimeException('Unexpected database.');
+            }
+            $versions=(new \yii\db\Query())->select('version')->from('{{%system_project_legacy_migration}}')->orderBy('version')->column($db);
+            if ($versions!==['m000000_000000_base','m261213_120000_convert_legacy_prefix','m261213_121000_adapt_legacy_user',
+                'm261213_122000_adapt_legacy_profile','m261213_125000_reconcile_legacy_page','m261213_130000_reconcile_starter_kit_seed']) {
+                throw new RuntimeException('Expected exact Batch 08 history.');
+            }
+            require_once Yii::getAlias('@common/migrations/project/legacy/m261213_141000_reconcile_reference_tables.php');
+            $migration=new \m261213_141000_reconcile_reference_tables(['db'=>$db]);
+            $migration->preflight();
+            $this->stdout("Reference preflight passed; no data or schema changed.\n");
+            return ExitCode::OK;
+        } catch (Throwable $e) {
+            $this->stderr("Reference preflight refused or blocked. No migration executed.\n");
+            return ExitCode::UNSPECIFIED_ERROR;
+        } finally {
+            if ($db!==null) {
+                $db->close();
+            }
+        }
+    }
+
     private function testConnection(): array
     {
         $target = self::validateTarget((string) env('TEST_DB_DSN'), (string) env('DB_DSN'));

@@ -1,6 +1,6 @@
 # Batch 09A–09B — Reference table audit and target contract
 
-Status: static source audit complete; owner-approved normalization recorded; fixture audit and remaining mapping gates pending. Issue #3. No DDL or data migration in this stage.
+Status: static source audit complete; owner-approved normalization recorded; fixture audit owner verified; target contract approved; legacy data blockers pending. Issue #3. No DDL or data migration in this stage.
 
 ## Scope and authoritative sources
 
@@ -32,12 +32,12 @@ Applies to the 14 project tables only, not starter-kit user/profile/page, RBAC o
 | Column/setting | Target |
 |---|---|
 | Charset | utf8mb4, explicit table/column conversion; connection charset alone is insufficient |
-| Collation | proposed utf8mb4_unicode_ci (not specified by .env.dist); verify collisions and deployment compatibility before DDL |
+| Collation | approved utf8mb4_unicode_ci (not specified by .env.dist); verify collisions and deployment compatibility before DDL |
 | created_at, updated_at, deleted_at | DATETIME NULL initially to preserve unknown legacy timestamps; existing DATETIME values unchanged |
 | created_by, updated_by, deleted_by | signed INT NULL; preserve actor IDs |
-| is_deleted | proposed TINYINT(1) NOT NULL DEFAULT 0; add to nine tables lacking it, derive from deleted_at after consistency checks |
+| is_deleted | approved TINYINT(1) NOT NULL DEFAULT 0; add to nine tables lacking it, derive from deleted_at after consistency checks |
 | verlock | BIGINT NOT NULL DEFAULT 0; preserve nonnegative existing values, NULL becomes 0, reject negative |
-| uuid | proposed CHAR(36) NOT NULL with unique index per table; retain valid existing UUIDs, generate missing UUIDs once, reject malformed/duplicate nonempty values |
+| uuid | approved CHAR(36) NOT NULL with unique index per table; retain valid existing UUIDs, generate missing UUIDs once, reject malformed/duplicate nonempty values |
 
 Counter's audit fields are currently integer epochs: convert only after confirming epoch units, range and timezone. Proposed UTC conversion, not silently dependent on MySQL session time zone. Do not reinterpret business dates. Existing soft-delete flags: preserve 0/1 semantics only if audit confirms; refuse conflicting flags/timestamps, nonbinary values or ambiguous NULL rows until resolved. Never restore deleted rows implicitly. Missing created_at is not fabricated. Actor FKs following demographic SET NULL/RESTRICT are proposed only after orphan and retention review; do not null legacy actor IDs silently.
 
@@ -50,8 +50,12 @@ Run project/audit-reference-tables after Batch 08 against the same isolated TEST
 - [x] Static DDL inventory and business-column mapping for 14 tables.
 - [x] Record owner-approved utf8mb4, UUID, DATETIME, soft delete and verlock.
 - [x] Implement guarded read-only audit command and SQL.
-- [ ] Owner run audit and provide output; reconcile row counts, UUIDs, actors, flags, timestamps, collation and FK findings.
-- [ ] Confirm proposed collation, timezone conversion, UUID uniqueness and audit FK/nullable policies after audit, before 09C–09D.
+- [x] Owner verified audit 18e065b6: 86 rows, 81 missing UUIDs, five invalid UUIDs (event 3, counter 2), zero duplicate UUIDs, zero actor/organization orphans, zero negative/null verlock, zero audit zero dates, seven NULL deletion flags with no deletion evidence, zero target collation collisions. Counter epoch min 2025 for created/updated; unresolved.
+- [x] Owner approved utf8mb4_unicode_ci and remaining proposed contract (UTC epoch, nullable audit dates, UUID unique, actor SET NULL/RESTRICT, BIGINT verlock).
 - [ ] Implement fresh and legacy schema migrations, verify parity and preservation (09C–09G).
 
 Do not execute project-migrate, project-legacy-migrate, fresh, base rollback, or RBAC migrations during this audit. Preserve the Batch 08 fixture and backup. No production approval.
+
+## 09C–09D implementation
+
+Shared ReferenceSchema pins business column definitions and metadata for both fresh and legacy paths. Fresh migration creates all 14 tables in dependency order or verifies an already converted complete set; refuses mixed inventory and destructive rollback. Legacy migration preflights all tables before DDL, refuses invalid nonempty UUIDs and ambiguous epochs (conservative 2000–2038 range), and normalizes missing UUIDs and deletion flags only when safe. It retains existing IDs/business data and verifies mapped rows and target indexes/FKs. `project/preflight-references` is read-only and expected to refuse this fixture with aggregate UUID and epoch blockers. No conversion wrapper or mutation authorized until explicit resolutions, then verify schema parity and all incoming FK/auto-increment preservation. Do not run project-migrate or project-legacy-migrate on this fixture yet. Existing wrappers for earlier batches intentionally refuse expanded migration inventory. No fresh or legacy runtime tests yet.
