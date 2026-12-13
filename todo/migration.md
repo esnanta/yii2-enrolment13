@@ -21,8 +21,11 @@ See [roadmap](roadmap.md) and [console architecture](../docs/console_project.md)
 - [x] Correct console unit configuration and implement project/clear-db with shared target guards and focused unit coverage (runtime pending).
 - [x] Owner reported clear-db verified an empty target (0 objects); import failed after confirmation, cause not yet verified.
 - [x] Revise both confirmations to yes/no (default No) and add stage-specific import failure diagnostics with numeric MySQL error code/line only.
-- [ ] Verify console bootstrap fix, both unit tests, cancellation, unsafe target refusal, clearing populated disposable schema and empty-schema repeat; verify no changes outside target.
-- [ ] Check bootstrap, rejection of nonempty/unsafe targets, import success/failure, 38 tables, aggregate counts and constraints; no secrets in logs.
+- [x] Owner verified 068c76fc: lint and git checks clean; console bootstrap fixed; import tests 7/10 assertions and clear tests 5/5 assertions passed; clear removed 38 objects and verified empty; yes/no confirmed.
+- [x] Owner reported MySQL 1452 at fixture line 23415; static review identified tx_auth_item_child parent/child foreign keys.
+- [x] Implement session-scoped foreign key checks suspension/restoration and explicit orphan audit for all 39 declared foreign keys; preserve source SQL and records (runtime pending).
+- [ ] Verify cancellation, unsafe target refusal, empty-schema repeat and no changes outside target; rerun revised unit tests.
+- [ ] Check bootstrap, rejection of nonempty/unsafe targets, import success/failure, 38 tables, aggregate counts and 39 constraints, restored session checks and all orphan audit counts; no secrets in logs. Record affected constraints and defer remediation to the relevant batches.
 
 ## Batch 04 — Map legacy and target schema
 - [ ] Compare types/defaults/indexes/FKs/statuses, user/profile, audit/uuid and storage fields; define verified baseline and owner-approved retention.
@@ -57,7 +60,7 @@ See [roadmap](roadmap.md) and [console architecture](../docs/console_project.md)
 - [ ] Verify isolation and no unintended overwrite.
 
 ## Batch 12 — Migrate RBAC
-- [ ] Map roles and assignments through authManager; preserve least privilege.
+- [ ] Map roles and assignments through authManager; reconcile audited legacy RBAC orphan references before assigning privileges; preserve least privilege.
 - [ ] Verify no numeric-ID privilege escalation.
 
 ## Batch 13 — Remove obsolete legacy tables

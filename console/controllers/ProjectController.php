@@ -56,6 +56,7 @@ class ProjectController extends Controller
             $this->stdout("Target: {$target['host']}:{$target['port']}/{$target['dbname']}\n");
             $this->stdout("Use only an isolated disposable database with no concurrent writers.\n");
             $this->stdout("The fixture contains sensitive legacy data; restrict access.\n");
+            $this->stdout("Legacy foreign key violations will be preserved and audited; do not use this schema operationally.\n");
 
             if (!$this->confirm('Import legacy fixture into this database?', false)) {
                 $this->stderr("Import cancelled.\n");
@@ -65,9 +66,13 @@ class ProjectController extends Controller
             // Recheck after confirmation using exactly the same CLI connection options.
             $this->assertEmptyTarget($arguments, $password, $target['dbname']);
             $started = true;
-            $this->runMysql($arguments, $password, $sql, false);
+            if ($this->runMysql($arguments, $password, self::fixtureImportSql($sql)) !== '1') {
+                throw new RuntimeException('Foreign key checks were not verified as restored.');
+            }
             $stage = 'schema verification';
             $this->verifyImport($arguments, $password, $target['dbname']);
+            $stage = 'foreign key orphan audit';
+            $this->auditOrphans($arguments, $password);
 
             return ExitCode::OK;
         } catch (Throwable $exception) {
@@ -282,7 +287,108 @@ class ProjectController extends Controller
             throw new RuntimeException('Fixture schema verification failed.');
         }
 
-        $this->stdout("Import verified: 38 tables, 39 foreign keys, {$rowCount} total rows.\n");
+        $this->stdout("Fixture schema verified: 38 tables, 39 foreign keys, {$rowCount} total rows.\n");
+    }
+
+    /**
+     * Preserve the audited fixture bytes; change foreign key checks only in the import session.
+     */
+    protected static function fixtureImportSql(string $sql): string
+    {
+        return "SET SESSION FOREIGN_KEY_CHECKS=0;\n" . $sql
+            . "\nSET SESSION FOREIGN_KEY_CHECKS=1;\nSELECT @@SESSION.FOREIGN_KEY_CHECKS;\n";
+    }
+
+    /**
+     * Re-enabling foreign key checks does not validate existing rows.
+     * Audit every declared relationship, including nullable reference columns.
+     */
+    private function auditOrphans(array $arguments, string $password): void
+    {
+        $metadata = 'SELECT CONSTRAINT_NAME, TABLE_NAME, COLUMN_NAME, REFERENCED_TABLE_NAME, REFERENCED_COLUMN_NAME'
+            . ' FROM information_schema.KEY_COLUMN_USAGE WHERE TABLE_SCHEMA = DATABASE()'
+            . ' AND REFERENCED_TABLE_SCHEMA = DATABASE() ORDER BY CONSTRAINT_NAME, TABLE_NAME, ORDINAL_POSITION;';
+        $definitions = explode("\n", $this->runMysql($arguments, $password, $metadata));
+        $query = self::orphanAuditSql($definitions);
+        $results = explode("\n", $this->runMysql($arguments, $password, $query));
+        $counts = self::orphanAuditCounts($definitions, $results);
+        $affected = 0;
+        $total = 0;
+
+        foreach ($counts as $constraint => $count) {
+            if ($count > 0) {
+                $this->stdout("Orphan references: {$constraint}: {$count}\n");
+                $affected++;
+                $total += $count;
+            }
+        }
+
+        $this->stdout("Orphan audit: 39 foreign keys, {$affected} affected constraints, {$total} orphan references.\n");
+        if ($affected > 0) {
+            $this->stderr("WARNING: Legacy inconsistencies preserved. Resolve before operational use; do not assign privileges from this fixture.\n");
+        }
+        $this->stdout("Fixture import and audit completed.\n");
+    }
+
+    /**
+     * The pinned fixture has exactly 39 single-column, local foreign keys.
+     * Reject unexpected metadata instead of silently skipping a relationship.
+     */
+    protected static function orphanAuditSql(array $definitions): string
+    {
+        if (count($definitions) !== 39) {
+            throw new RuntimeException('Unexpected foreign key metadata count.');
+        }
+
+        $queries = [];
+        foreach ($definitions as $definition) {
+            $parts = explode("\t", $definition);
+            if (count($parts) !== 5) {
+                throw new RuntimeException('Invalid foreign key metadata.');
+            }
+            foreach ($parts as $part) {
+                if (!preg_match('/^[A-Za-z0-9_]+$/D', $part)) {
+                    throw new RuntimeException('Unexpected foreign key identifier.');
+                }
+            }
+
+            [$constraint, $child, $column, $parent, $reference] = $parts;
+            if (isset($queries[$constraint]) || !in_array($child, self::TABLES, true)
+                || !in_array($parent, self::TABLES, true)) {
+                throw new RuntimeException('Unexpected or composite foreign key.');
+            }
+
+            $childColumn = 'c.' . self::quoteIdentifier($column);
+            $parentColumn = 'p.' . self::quoteIdentifier($reference);
+            $queries[$constraint] = "SELECT '{$constraint}', COUNT(*) FROM "
+                . self::quoteIdentifier($child) . ' AS c WHERE ' . $childColumn . ' IS NOT NULL'
+                . ' AND NOT EXISTS (SELECT 1 FROM ' . self::quoteIdentifier($parent)
+                . ' AS p WHERE ' . $parentColumn . ' = ' . $childColumn . ');';
+        }
+
+        return implode("\n", $queries);
+    }
+
+    /**
+     * Accept one numeric count for each audited constraint and no other output.
+     */
+    protected static function orphanAuditCounts(array $definitions, array $results): array
+    {
+        $expected = array_map(static fn (string $definition): string => explode("\t", $definition)[0], $definitions);
+        $counts = [];
+        if (count($results) !== count($expected)) {
+            throw new RuntimeException('Incomplete orphan audit.');
+        }
+        foreach ($results as $index => $result) {
+            $parts = explode("\t", $result);
+            if (count($parts) !== 2 || $parts[0] !== $expected[$index]
+                || !ctype_digit($parts[1]) || isset($counts[$parts[0]])) {
+                throw new RuntimeException('Invalid orphan audit result.');
+            }
+            $counts[$parts[0]] = (int) $parts[1];
+        }
+
+        return $counts;
     }
 
     /**

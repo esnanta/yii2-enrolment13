@@ -28,7 +28,7 @@
 | --- | --- | --- |
 | 01 | Audit legacy tables | Retention approved; targeted static review complete; runtime checks pending |
 | 02 | Update documentation and checklists | Complete; owner local verification reported |
-| 03 | Implement guarded fixture import and clearing | Implemented; local verification pending |
+| 03 | Implement guarded fixture import and clearing | Clear and initial unit tests verified; import orphan audit verification pending |
 | 04 | Map legacy and target schema | Pending |
 | 05 | Configure migration streams | Pending |
 | 06 | Convert prefix tx_ to t_ | Pending |

@@ -101,4 +101,4 @@ Static preparation is sufficient to plan the next batch; database counts, effect
 - [ ] Complete remaining runtime, indirect dependency and target compatibility checks in the relevant batches before destructive changes.
 - [ ] Verify imported schema and aggregate counts in Batch 03; verify actual deployment before production update.
 
-No SQL executed, no schema changed, no runtime verification performed.
+Static audit did not execute SQL. Subsequent owner runtime verification in Batch 03 reached MySQL error 1452 at fixture line 23415 (tx_auth_item_child foreign keys). Preserve original RBAC records in the disposable fixture, audit all declared foreign keys, and resolve RBAC inconsistencies in Batch 12; actual orphan counts remain pending.
