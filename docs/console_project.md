@@ -1,6 +1,6 @@
 # Project Console Extensions
 
-This document defines the approved enrolment console architecture. **Status: legacy fixture import and guarded clearing implemented and owner-verified locally. Four independent project migration streams implemented; local discovery/bootstrap verification pending. Project setup/update remain planned.** See [migration checklist](../todo/migration.md) for progress. The existing [base console documentation](console.md), starter-kit migration files and `console/controllers/AppController.php` remain unchanged.
+This document defines the approved enrolment console architecture. **Status: legacy fixture import and guarded clearing implemented and owner-verified locally. Four independent project migration streams implemented and owner-verified (3 tests, 37 assertions). Project setup/update remain planned.** See [migration checklist](../todo/migration.md) for progress. The existing [base console documentation](console.md), starter-kit migration files and `console/controllers/AppController.php` remain unchanged.
 
 ## Migration streams
 

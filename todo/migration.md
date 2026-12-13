@@ -39,7 +39,7 @@ See [roadmap](roadmap.md) and [console architecture](../docs/console_project.md)
 ## Batch 05 — Configure migration streams
 - [x] Implement four thin project controllers and controllerMap entries with independent histories and separate directories; preserve AppController and base streams; reject project fresh.
 - [x] Add no-DDL configuration and fresh-refusal unit tests.
-- [ ] Owner verify console help, PHP lint, stream tests and unchanged fixture; defer history creation and migrations to approved later batches.
+- [x] Owner verified 0706c2ed: git check, six PHP lints, four console help routes and 3 tests/37 assertions passed. No migration execution reported; fixture inventory will be checked in Batch 06.
 
 ## Batch 06 — Convert prefix tx_ to t_
 - [ ] Preflight collisions, rename retained tables in place, preserve FK/index/history evidence; explicitly resolve legacy prefix independently from target configuration.
