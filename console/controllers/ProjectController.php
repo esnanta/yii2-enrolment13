@@ -445,6 +445,73 @@ class ProjectController extends Controller
         }
     }
 
+
+    /**
+     * Verify the completed Batch 08 fixture without creating history or changing RBAC.
+     */
+    public function actionVerifyStarterKit(): int
+    {
+        if (!in_array(YII_ENV, ['dev', 'test'], true)) {
+            $this->stderr("Verification requires dev/test.\n");
+            return ExitCode::UNSPECIFIED_ERROR;
+        }
+        try {
+            [$target, $arguments, $password] = $this->testConnection();
+            if (env('DB_TABLE_PREFIX') !== 't_') {
+                throw new RuntimeException('Expected target prefix t_.');
+            }
+            $this->inventory($arguments, $password, $target['dbname']);
+            $sql = file_get_contents(Yii::getAlias('@common/../todo/migration-batch-08-verify.sql'));
+            if ($sql === false) {
+                throw new RuntimeException('Verification SQL unavailable.');
+            }
+            $output = $this->runMysql($arguments, $password, $sql);
+            $this->stdout("Target: {$target['host']}:{$target['port']}/{$target['dbname']}\n");
+            $this->stdout($output . "\n");
+            $expected = [
+                'BASE_HISTORY' => '17', 'BASE_VERSIONS' => '16', 'LEGACY_HISTORY' => '6',
+                'LEGACY_VERSIONS' => '5', 'OLD_HISTORY' => '8', 'USERS' => '1114', 'INACTIVE' => '756',
+                'ACTIVE' => '358', 'DELETED' => '0', 'PROFILES' => '1114',
+                'MISSING_PROFILES' => '0', 'ORPHAN_PROFILES' => '0', 'PAGES' => '7',
+                'DRAFT_PAGES' => '7', 
+                'DUPLICATE_SLUGS' => '0', 'PAGE_BODY_LONGTEXT' => '1',
+                'KEY_SETTINGS' => '5', 'EXPECTED_SETTINGS' => '5', 'NEWS' => '1',
+                'MENU' => '1', 'WELCOME' => '1', 'CAROUSEL' => '1', 'CAROUSEL_ITEMS' => '0',
+                'ADS' => '0', 'TIMELINE' => '0', 'USER_TOKEN' => '0',
+                'RBAC_RULES' => '0', 'RBAC_ITEMS' => '0', 'RBAC_CHILDREN' => '0',
+                'RBAC_ASSIGNMENTS' => '0', 'RBAC_HISTORY_TABLE' => '0',
+                'LEGACY_RBAC_CHILD_ORPHANS' => '6', 'LEGACY_RBAC_PARENT_ORPHANS' => '0',
+                'LEGACY_RBAC_ASSIGNMENT_ORPHANS' => '0', 'REQUIRED_INDEXES' => '5',
+                'PROFILE_FK' => '1', 'RBAC_FKS' => '4',
+            ];
+            $actual = [];
+            foreach (explode("\n", $output) as $line) {
+                $parts = explode("\t", $line);
+                if (count($parts) !== 2 || isset($actual[$parts[0]])) {
+                    throw new RuntimeException('Unexpected verification output.');
+                }
+                $actual[$parts[0]] = $parts[1];
+            }
+            foreach ($expected as $key => $value) {
+                if (($actual[$key] ?? null) !== $value) {
+                    $this->stderr("Verification mismatch: {$key} (expected {$value}).\n");
+                    return ExitCode::UNSPECIFIED_ERROR;
+                }
+            }
+            if (!isset($actual['EMPTY_BODIES'], $actual['LARGE_BODIES'])
+                || !ctype_digit($actual['EMPTY_BODIES']) || (int)$actual['EMPTY_BODIES'] < 2
+                || !ctype_digit($actual['LARGE_BODIES']) || (int)$actual['LARGE_BODIES'] < 2
+                || count($actual) !== count($expected) + 2) {
+                throw new RuntimeException('Unexpected verification metrics.');
+            }
+            $this->stdout("Batch 08 fixture verification passed; RBAC migration deferred to Batch 12.\n");
+            return ExitCode::OK;
+        } catch (Throwable $exception) {
+            $this->stderr("Verification refused or failed. Inspect the isolated fixture; no migration executed.\n");
+            return ExitCode::UNSPECIFIED_ERROR;
+        }
+    }
+
     private function testConnection(): array
     {
         $target = self::validateTarget((string) env('TEST_DB_DSN'), (string) env('DB_DSN'));
