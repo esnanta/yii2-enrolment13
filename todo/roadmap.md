@@ -35,7 +35,7 @@
 | 07 | Migrate user and user_profile | Mapping started; account policy decisions pending |
 | 08 | Reconcile starter-kit schema/history | Fixture verified; carry-forward gates and Batch 12 RBAC remain |
 | 09 | Migrate reference tables | Legacy fixture verified; project history reconciled; fresh creation/parity pending |
-| 10 | Migrate applicant and details | Static mapping and contract documented; fixture audit pending |
+| 10 | Migrate applicant and details | Audit verified and mapping approved; migration candidates and preflight pending runtime |
 | 11 | Optional project seed | Pending |
 | 12 | Migrate RBAC | Pending |
 | 13 | Remove obsolete legacy tables | Pending |

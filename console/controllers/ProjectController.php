@@ -876,6 +876,55 @@ class ProjectController extends Controller
         }
     }
 
+
+    /**
+     * Verify the approved applicant mapping without executing migrations.
+     */
+    public function actionPreflightApplicants(): int
+    {
+        $db=null;
+        $stage='fixture guards';
+        try {
+            if (!in_array(YII_ENV,['dev','test'],true)) {
+                throw new RuntimeException('Expected dev/test.');
+            }
+            [$target,$arguments,$password]=$this->testConnection();
+            if (env('DB_TABLE_PREFIX')!=='t_' || env('DB_CHARSET','utf8mb4')!=='utf8mb4') {
+                throw new RuntimeException('Unexpected fixture configuration.');
+            }
+            $this->inventory($arguments,$password,$target['dbname']);
+            if ($this->actionVerifyReferences()!==ExitCode::OK) {
+                return ExitCode::UNSPECIFIED_ERROR;
+            }
+            $db=new \yii\db\Connection(['dsn'=>(string)env('TEST_DB_DSN'),'username'=>(string)env('TEST_DB_USERNAME'),
+                'password'=>$password,'charset'=>'utf8mb4','tablePrefix'=>'t_']);
+            if ($db->createCommand('SELECT DATABASE()')->queryScalar()!==$target['dbname']) {
+                throw new RuntimeException('Unexpected database.');
+            }
+            $history=(new \yii\db\Query())->select('version')->from('{{%system_project_migration}}')->orderBy('version')->column($db);
+            if ($history!==['m000000_000000_base','m261213_123000_expand_user_username','m261213_124000_expand_page_body','m261213_140000_create_reference_tables']) {
+                throw new RuntimeException('Expected complete Batch 09 project history.');
+            }
+            $stage='approved applicant mapping';
+            require_once Yii::getAlias('@common/migrations/project/legacy/m261213_151000_reconcile_applicant_tables.php');
+            $migration=new \m261213_151000_reconcile_applicant_tables(['db'=>$db]);
+            $migration->preflight();
+            $this->stdout("Applicant preflight passed; no data or schema changed.\n");
+            return ExitCode::OK;
+        } catch (Throwable $e) {
+            // These messages contain only schema identifiers, never row values.
+            $this->stderr("Applicant preflight refused at $stage (".get_class($e).").\n");
+            if ($stage==='approved applicant mapping' && $e instanceof RuntimeException && !($e instanceof \yii\db\Exception)) {
+                $this->stderr($e->getMessage()."\n");
+            }
+            return ExitCode::UNSPECIFIED_ERROR;
+        } finally {
+            if ($db!==null) {
+                $db->close();
+            }
+        }
+    }
+
     private function testConnection(): array
     {
         $target = self::validateTarget((string) env('TEST_DB_DSN'), (string) env('DB_DSN'));

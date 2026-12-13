@@ -1,6 +1,6 @@
 # Batch 10A–10B — Applicant and detail audit and target schema
 
-Status: owner approved read-only audit and contract scope; static DDL mapping complete; runtime audit pending. Issue #4. Preserve Batch 09 fixture. No DDL/data/history mutation in this stage.
+Status: owner approved read-only audit and contract scope; static DDL mapping complete; runtime audit owner verified; mappings approved; migration candidates implemented. Issue #4. Preserve Batch 09 fixture. No DDL/data/history mutation in this stage.
 
 ## Static source mapping
 
@@ -53,7 +53,7 @@ Run project/audit-applicants on the unchanged post-Batch-09 isolated TEST_DB. It
 - [x] Static DDL and dependency mapping.
 - [x] Document shared target metadata contract and decision gates.
 - [x] Implement read-only audit command and SQL.
-- [ ] Owner verify audit output; resolve data/relationship decisions before 10C–10D.
+- [x] Owner verified ca62817f audit and approved all mapping decisions.
 - [ ] Fresh and legacy schema migrations, data preservation, integrity verification and project history reconciliation (10C–10G).
 
 No production approval; do not run migration streams, fresh, reset, reimport or manual history changes during audit. Actual encoding fidelity and fresh-schema parity still require runtime verification.
@@ -61,3 +61,7 @@ No production approval; do not run migration streams, fresh, reset, reimport or 
 ## Audit correction
 
 Owner verified 5002d8c7 PHP lint, command discovery and complete Batch 09 prerequisite. SQL failed at line 77 (MySQL 1146): the standing table is deferred by m261213_120000_convert_legacy_prefix and retains tx_ prefix. Corrected SELECT to tx_applicant_standing; no schema/data/history change. Runtime retry pending.
+
+## Approved 10B and 10C–10D candidates
+
+Owner approved K10-04A/B, K10-05A/B, K10-07A/B/C and K10-08A/B/C. Audited counts 1113/1373/1370/2199/10680 = 16735, UUID missing 13771 and malformed 2964; zero valid duplicates, negative/null verlock or orphan links, all audit dates populated and no deletions. Preserve all status/grade/file/identifier values except approved mapping. Fill 2648 missing offices and 389 missing events; align 12 conflicting document events with parent; total 3049 column values across 2660 detail rows. Convert 229 valid approval epochs to UTC DATETIME, two zero birth dates to NULL, leave duplicate record_number and grade 9594.00 unchanged. Add user RESTRICT/RESTRICT and approval SET NULL/RESTRICT without unique user index. 15 audit FKs and 25 old outgoing FKs, plus incoming standing FK preserved. Shared ApplicantSchema pinned from source DDL, fresh create/verify-existing migration and strict legacy candidate added. Preflight verifies exact counts, schema, FK/index metadata, UUID, audit/approval/context counts, text capacity, and auto-increment. Legacy mutation verifies canonical mapped rows and incoming FK definitions. No guarded execution command yet; do not execute migrations directly. MySQL DDL is nontransactional; backup and controlled execution required. Fresh creation/runtime and parity remain pending. No production approval.

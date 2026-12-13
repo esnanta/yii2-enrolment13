@@ -136,3 +136,5 @@ Batch 09 legacy fixture closeout: owner verified d59fd18d, 14 schema contracts, 
 `project/audit-applicants` verifies the complete Batch 09 fixture and exact project DB history before running SELECT-only metadata and aggregate checks on TEST_DB. See [Batch 10](../todo/migration-batch-10.md) for output interpretation and unresolved mapping decisions. No applicant schema or data changes are authorized in this audit.
 
 The standing count in Batch 10 reads deferred `tx_applicant_standing`, not `t_applicant_standing`; the table remains unchanged until Batch 13.
+
+`project/preflight-applicants` verifies the approved post-Batch-09 fixture mapping without writes. The applicant migration candidates require successful preflight and a subsequent guarded execution workflow; do not run project migration streams directly on the retained fixture. See Batch 10 contract.

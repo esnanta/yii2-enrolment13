@@ -85,7 +85,9 @@ See [roadmap](roadmap.md) and [console architecture](../docs/console_project.md)
 ## Batch 10 — Migrate applicant and details
 - [x] Owner approved 10A–10B; static mapping, shared contract and guarded read-only audit implemented. See [Batch 10](migration-batch-10.md).
 - [x] Correct standing audit table name to deferred tx_applicant_standing after owner reported MySQL 1146 at line 77.
-- [ ] Owner verify audit and resolve office/event context, user/approval relationships and business-date decisions.
+- [x] Owner verified ca62817f audit; approved office/event, user/approval and business-date decisions.
+- [x] Implement pinned fresh and legacy applicant migration candidates and read-only preflight.
+- [ ] Owner verify lint, unit tests and preflight before guarded conversion.
 - [ ] Define fresh schema and in-place alterations preserving relationships and metadata.
 - [ ] Verify event/office/reference links and record integrity.
 
