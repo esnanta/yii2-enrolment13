@@ -89,7 +89,9 @@ See [roadmap](roadmap.md) and [console architecture](../docs/console_project.md)
 - [x] Implement pinned fresh and legacy applicant migration candidates and read-only preflight.
 - [x] Owner verified lint and unit tests; preflight refused almamater text overflow.
 - [x] Owner approved widening 12 TINYTEXT columns; implement target capacity and guarded conversion.
-- [ ] Owner verify revised preflight before executing guarded conversion.
+- [x] Owner verified d7594224: preflight and guarded legacy conversion succeeded; 16735 rows preserved.
+- [x] Implement final verification and exact one-version project history reconciliation.
+- [ ] Owner verify final runtime and closeout.
 - [ ] Define fresh schema and in-place alterations preserving relationships and metadata.
 - [ ] Verify event/office/reference links and record integrity.
 

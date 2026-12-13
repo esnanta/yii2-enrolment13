@@ -978,6 +978,206 @@ class ProjectController extends Controller
         }
     }
 
+
+    /**
+     * Read-only final verification of the converted Batch 10 fixture.
+     */
+    public function actionVerifyApplicants(): int
+    {
+        return $this->finishApplicantBatch(false);
+    }
+
+    /**
+     * Record only the verified applicant schema migration on TEST_DB.
+     */
+    public function actionReconcileApplicantHistory(): int
+    {
+        return $this->finishApplicantBatch(true);
+    }
+
+    private function finishApplicantBatch(bool $record): int
+    {
+        if (!in_array(YII_ENV,['dev','test'],true) || ($record && (!$this->interactive
+            || !defined('STDIN') || !stream_isatty(STDIN)))) {
+            $this->stderr("Applicant verification requires dev/test; recording requires an interactive terminal.\n");
+            return ExitCode::UNSPECIFIED_ERROR;
+        }
+        $db=null;
+        $stage='fixture guards';
+        try {
+            [$target,$arguments,$password]=$this->testConnection();
+            if (env('DB_TABLE_PREFIX')!=='t_' || env('DB_CHARSET','utf8mb4')!=='utf8mb4') {
+                throw new RuntimeException('Unexpected fixture configuration.');
+            }
+            $this->inventory($arguments,$password,$target['dbname']);
+            $db=new \yii\db\Connection(['dsn'=>(string)env('TEST_DB_DSN'),'username'=>(string)env('TEST_DB_USERNAME'),
+                'password'=>$password,'charset'=>'utf8mb4','tablePrefix'=>'t_']);
+            if ($db->createCommand('SELECT DATABASE()')->queryScalar()!==$target['dbname']) {
+                throw new RuntimeException('Unexpected database.');
+            }
+            $this->stdout("Target: {$target['host']}:{$target['port']}/{$target['dbname']}\n");
+            $stage='migration history inspection';
+            $legacy=['m000000_000000_base','m261213_120000_convert_legacy_prefix','m261213_121000_adapt_legacy_user',
+                'm261213_122000_adapt_legacy_profile','m261213_125000_reconcile_legacy_page',
+                'm261213_130000_reconcile_starter_kit_seed','m261213_141000_reconcile_reference_tables',
+                'm261213_151000_reconcile_applicant_tables'];
+            $actualLegacy=(new \yii\db\Query())->select('version')->from('{{%system_project_legacy_migration}}')->orderBy('version')->column($db);
+            $base=(new \yii\db\Query())->select('version')->from('{{%system_db_migration}}')->orderBy('version')->column($db);
+            if ($actualLegacy!==$legacy || $base!==array_merge(['m000000_000000_base'],\console\components\StarterKitReconciler::versions())
+                || $db->schema->getTableSchema('{{%system_rbac_migration}}',true)) {
+                throw new RuntimeException('Unexpected legacy or base history.');
+            }
+            $history='{{%system_project_migration}}';
+            $previous=['m000000_000000_base','m261213_123000_expand_user_username','m261213_124000_expand_page_body',
+                'm261213_140000_create_reference_tables'];
+            $expected=array_merge($previous,['m261213_150000_create_applicant_tables']);
+            $actual=(new \yii\db\Query())->select('version')->from($history)->orderBy('version')->column($db);
+            if ($actual!==$previous && $actual!==$expected) {
+                throw new RuntimeException('Unexpected project history.');
+            }
+            $stage='reference fixture verification';
+            $this->verifyReferenceFixture($db);
+            $stage='applicant fixture verification';
+            $this->verifyApplicantFixture($db);
+            if ($record && $actual===$previous) {
+                $stage='project migration inventory';
+                $path=Yii::getAlias('@common/migrations/project/db');
+                $files=array_map(static fn($v)=>$path.'/'.$v.'.php',array_slice($expected,1));
+                if (glob($path.'/m*.php')!==$files) {
+                    throw new RuntimeException('Unexpected project migration inventory.');
+                }
+                $this->stdout("Confirm a protected restorable backup and stop concurrent writers. Only one verified schema migration is pending.\n");
+                if (!$this->confirm('Reconcile verified applicant project history?',false)) {
+                    return ExitCode::UNSPECIFIED_ERROR;
+                }
+                $stage='project migration execution';
+                $runner=new ProjectMigrateController('project-migrate',Yii::$app,[
+                    'db'=>$db,'migrationPath'=>$path,'migrationTable'=>$history,'interactive'=>false,
+                ]);
+                if ((int)$runner->runAction('up',[1])!==0) {
+                    throw new RuntimeException('Applicant project history reconciliation failed.');
+                }
+                $stage='resulting history verification';
+                $actual=(new \yii\db\Query())->select('version')->from($history)->orderBy('version')->column($db);
+                if ($actual!==$expected) {
+                    throw new RuntimeException('Unexpected resulting project history.');
+                }
+                $stage='post-history fixture verification';
+                $this->verifyReferenceFixture($db);
+                $this->verifyApplicantFixture($db);
+            }
+            $this->stdout('LEGACY_HISTORY '.count($actualLegacy)."\n");
+            $this->stdout('PROJECT_HISTORY '.count($actual)."\n");
+            $this->stdout($actual===$expected
+                ? "Batch 10 fixture verification passed; project schema history reconciled.\n"
+                : "Batch 10 fixture verified; one project migration pending.\n");
+            return ExitCode::OK;
+        } catch (Throwable $e) {
+            $this->stderr("Batch 10 refused or failed at $stage (".get_class($e)."). Inspect fixture and history before retrying.\n");
+            return ExitCode::UNSPECIFIED_ERROR;
+        } finally {
+            if ($db!==null) {
+                $db->close();
+            }
+        }
+    }
+
+    private function verifyApplicantFixture(\yii\db\Connection $db): void
+    {
+        require_once Yii::getAlias('@common/migrations/project/ApplicantSchema.php');
+        $schema=new \common\migrations\project\ApplicantSchema(['db'=>$db]);
+        $total=0;
+        $parents=[];
+        $actorNulls=[
+            'applicant'=>[1113,382,1113],
+            'applicant_almamater'=>[370,126,1373],
+            'applicant_document'=>[0,0,1370],
+            'applicant_family'=>[0,0,2199],
+            'applicant_grade'=>[0,0,10680],
+        ];
+        foreach ($schema::COUNTS as $name=>$count) {
+            $schema->assertSchema($name);
+            $table=$schema::table($name);
+            $next=(int)$db->createCommand('SELECT AUTO_INCREMENT FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=:t',
+                [':t'=>$db->schema->getRawTableName($table)])->queryScalar();
+            $rows=(new \yii\db\Query())->from($table)->all($db);
+            $seen=[];
+            $max=0;
+            $nulls=[0,0,0];
+            foreach ($rows as $row) {
+                $uuid=strtolower((string)$row['uuid']);
+                if (!preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/D',$uuid)
+                    || isset($seen[$uuid]) || $row['verlock']===null || (int)$row['verlock']<0
+                    || (string)$row['is_deleted']!=='0' || $row['deleted_at']!==null || $row['deleted_by']!==null
+                    || $row['created_at']===null || $row['updated_at']===null
+                    || str_starts_with((string)$row['created_at'],'0000-') || str_starts_with((string)$row['updated_at'],'0000-')) {
+                    throw new RuntimeException('Unexpected applicant metadata.');
+                }
+                $seen[$uuid]=true;
+                $max=max($max,(int)$row['verlock']);
+                foreach (['created_by','updated_by','deleted_by'] as $i=>$field) {
+                    $nulls[$i]+=(int)($row[$field]===null);
+                }
+                if ($name==='applicant') {
+                    if ($row['office_id']===null || $row['event_id']===null || $row['user_id']===null) {
+                        throw new RuntimeException('Missing applicant context.');
+                    }
+                    $parents[$row['id']]=[$row['office_id'],$row['event_id']];
+                } elseif (!isset($parents[$row['applicant_id']]) || $parents[$row['applicant_id']]!==[$row['office_id'],$row['event_id']]) {
+                    throw new RuntimeException('Applicant detail context mismatch.');
+                }
+            }
+            if (count($rows)!==$count || $max!==$schema::MAX_VERLOCK[$name]
+                || $next!==$schema::NEXT_ID[$name] || $nulls!==$actorNulls[$name]) {
+                throw new RuntimeException('Applicant aggregate mismatch.');
+            }
+            foreach ($schema::foreignKeys($name) as [$field,$parent]) {
+                $orphans=(new \yii\db\Query())->from(['d'=>$table])
+                    ->leftJoin(['p'=>$schema::table($parent)],"[[d.$field]]=[[p.id]]")
+                    ->where(['and',['not',['d.'.$field=>null]],['p.id'=>null]])->count('*',$db);
+                if ((int)$orphans!==0) {
+                    throw new RuntimeException('Applicant orphan reference.');
+                }
+            }
+            $total+=count($rows);
+            $this->stdout("APPLICANT $name $count max_verlock=$max next_id=$next\n");
+        }
+        $metrics=[
+            'APPROVAL_DATES'=>["SELECT COUNT(*) FROM {{%applicant}} WHERE date_approval IS NOT NULL",229],
+            'APPROVAL_ACTORS'=>["SELECT COUNT(*) FROM {{%applicant}} WHERE approved_by IS NOT NULL",229],
+            'APPROVAL_MIN'=>["SELECT MIN(date_approval) FROM {{%applicant}}",'2022-02-23 13:40:47'],
+            'APPROVAL_MAX'=>["SELECT MAX(date_approval) FROM {{%applicant}}",'2022-03-03 03:47:32'],
+            'BIRTH_NULL'=>["SELECT COUNT(*) FROM {{%applicant}} WHERE date_birth IS NULL",62],
+            'BIRTH_ZERO'=>["SELECT COUNT(*) FROM {{%applicant}} WHERE CAST(date_birth AS CHAR) LIKE '0000-%'",0],
+            'FILE_APPLICANT'=>["SELECT COUNT(*) FROM {{%applicant}} WHERE file_name IS NOT NULL AND TRIM(file_name)<>''",600],
+            'FILE_DOCUMENT'=>["SELECT COUNT(*) FROM {{%applicant_document}} WHERE file_name IS NOT NULL AND TRIM(file_name)<>''",309],
+            'GRADE_NULL'=>["SELECT COUNT(*) FROM {{%applicant_grade}} WHERE grade IS NULL",3],
+            'GRADE_MIN'=>["SELECT MIN(grade) FROM {{%applicant_grade}}",'0.00'],
+            'GRADE_MAX'=>["SELECT MAX(grade) FROM {{%applicant_grade}}",'9594.00'],
+            'RECORD_NUMBER_DUPLICATE_GROUPS'=>["SELECT COUNT(*) FROM (SELECT record_number FROM {{%applicant}} WHERE record_number IS NOT NULL AND TRIM(record_number)<>'' GROUP BY record_number HAVING COUNT(*)>1) q",1],
+            'EMAIL_DUPLICATE_GROUPS'=>["SELECT COUNT(*) FROM (SELECT email FROM {{%applicant}} WHERE email IS NOT NULL AND TRIM(email)<>'' GROUP BY email HAVING COUNT(*)>1) q",0],
+            'USER_DUPLICATE_GROUPS'=>["SELECT COUNT(*) FROM (SELECT user_id FROM {{%applicant}} WHERE user_id IS NOT NULL GROUP BY user_id HAVING COUNT(*)>1) q",0],
+            'STANDING_ROWS'=>["SELECT COUNT(*) FROM tx_applicant_standing",0],
+        ];
+        foreach ($metrics as $label=>[$sql,$expected]) {
+            if ((string)$db->createCommand($sql)->queryScalar()!==(string)$expected) {
+                throw new RuntimeException('Applicant business aggregate mismatch.');
+            }
+            $this->stdout("$label $expected\n");
+        }
+        $groups=$db->createCommand('SELECT final_status,approval_status,COUNT(*) AS n,COUNT(date_approval) AS dates,COUNT(approved_by) AS actors FROM {{%applicant}} GROUP BY final_status,approval_status ORDER BY final_status,approval_status')->queryAll();
+        $actual=array_map(static fn($row)=>array_map('intval',array_values($row)),$groups);
+        if ($actual!==[[1,1,450,0,0],[1,2,1,1,1],[1,3,1,1,1],[2,1,435,1,1],[2,2,221,221,221],[2,3,5,5,5]]) {
+            throw new RuntimeException('Approval status aggregate mismatch.');
+        }
+        $standing=(int)$db->createCommand("SELECT COUNT(*) FROM information_schema.KEY_COLUMN_USAGE k JOIN information_schema.REFERENTIAL_CONSTRAINTS r ON r.CONSTRAINT_SCHEMA=k.CONSTRAINT_SCHEMA AND r.CONSTRAINT_NAME=k.CONSTRAINT_NAME AND r.TABLE_NAME=k.TABLE_NAME WHERE k.TABLE_SCHEMA=DATABASE() AND k.REFERENCED_TABLE_SCHEMA=DATABASE() AND k.TABLE_NAME='tx_applicant_standing' AND k.CONSTRAINT_NAME='FK_tx_applicant_standing_applicant' AND k.COLUMN_NAME='applicant_id' AND k.REFERENCED_TABLE_NAME=:t AND k.REFERENCED_COLUMN_NAME='id' AND r.UPDATE_RULE='NO ACTION' AND r.DELETE_RULE='NO ACTION'",
+            [':t'=>$db->schema->getRawTableName('{{%applicant}}')])->queryScalar();
+        if ($standing!==1) {
+            throw new RuntimeException('Deferred standing FK mismatch.');
+        }
+        $this->stdout("APPLICANT_TOTAL $total; 5 schema contracts, 42 outgoing FKs, 1 standing FK, zero context mismatches and orphans.\n");
+    }
+
     private function testConnection(): array
     {
         $target = self::validateTarget((string) env('TEST_DB_DSN'), (string) env('DB_DSN'));
