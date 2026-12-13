@@ -590,6 +590,79 @@ class ProjectController extends Controller
         }
     }
 
+
+    /**
+     * Convert the isolated post-Batch-08 reference fixture only.
+     */
+    public function actionReconcileReferences(): int
+    {
+        if (!in_array(YII_ENV,['dev','test'],true) || !$this->interactive
+            || !defined('STDIN') || !stream_isatty(STDIN)) {
+            $this->stderr("Reference conversion requires dev/test and an interactive terminal.\n");
+            return ExitCode::UNSPECIFIED_ERROR;
+        }
+        $db=null;
+        try {
+            [$target,$arguments,$password]=$this->testConnection();
+            if (env('DB_TABLE_PREFIX')!=='t_' || env('DB_CHARSET','utf8mb4')!=='utf8mb4') {
+                throw new RuntimeException('Unexpected fixture configuration.');
+            }
+            $this->inventory($arguments,$password,$target['dbname']);
+            $db=new \yii\db\Connection(['dsn'=>(string)env('TEST_DB_DSN'),'username'=>(string)env('TEST_DB_USERNAME'),
+                'password'=>$password,'charset'=>'utf8mb4','tablePrefix'=>'t_']);
+            if ($db->createCommand('SELECT DATABASE()')->queryScalar()!==$target['dbname']) {
+                throw new RuntimeException('Unexpected database.');
+            }
+            $expected=['m000000_000000_base','m261213_120000_convert_legacy_prefix','m261213_121000_adapt_legacy_user',
+                'm261213_122000_adapt_legacy_profile','m261213_125000_reconcile_legacy_page','m261213_130000_reconcile_starter_kit_seed'];
+            $versions=(new \yii\db\Query())->select('version')->from('{{%system_project_legacy_migration}}')->orderBy('version')->column($db);
+            $path=Yii::getAlias('@common/migrations/project/legacy');
+            $next='m261213_141000_reconcile_reference_tables';
+            $files=array_map(static fn($v)=>$path.'/'.$v.'.php',array_merge(array_slice($expected,1),[$next]));
+            if ($versions!==$expected || glob($path.'/m*.php')!==$files
+                || (int)(new \yii\db\Query())->from('{{%system_db_migration}}')->count('*',$db)!==17
+                || $db->schema->getTableSchema('{{%system_rbac_migration}}',true)
+                || $db->schema->getTableSchema('{{%system_project_migration}}',true)) {
+                throw new RuntimeException('Unexpected fixture history or inventory.');
+            }
+            require_once $path.'/'.$next.'.php';
+            $migration=new \m261213_141000_reconcile_reference_tables(['db'=>$db]);
+            $snapshots=$migration->preflight();
+            $counts=array_map('count',$snapshots);
+            $expectedCounts=['religion'=>7,'residence'=>6,'transportation'=>9,'occupation'=>14,'income'=>6,
+                'educational_stage'=>12,'course'=>5,'semester'=>3,'document'=>6,'office'=>1,'event'=>8,
+                'counter'=>7,'employment'=>1,'staff'=>1];
+            if ($counts!==$expectedCounts) {
+                throw new RuntimeException('Unexpected fixture row counts.');
+            }
+            unset($snapshots);
+            $this->stdout("Target: {$target['host']}:{$target['port']}/{$target['dbname']}\n");
+            $this->stdout("Verify a protected restorable backup and stop concurrent writers. UUID and unknown audit dates will be normalized.\n");
+            if (!$this->confirm('Reconcile 14 reference tables with verified backup?',false)) {
+                return ExitCode::UNSPECIFIED_ERROR;
+            }
+            $runner=new ProjectLegacyMigrateController('project-legacy-migrate',Yii::$app,[
+                'db'=>$db,'migrationPath'=>$path,'migrationTable'=>'{{%system_project_legacy_migration}}','interactive'=>false,
+            ]);
+            if ((int)$runner->runAction('up',[1])!==0) {
+                throw new RuntimeException('Reference migration failed.');
+            }
+            $versions=(new \yii\db\Query())->select('version')->from('{{%system_project_legacy_migration}}')->orderBy('version')->column($db);
+            if ($versions!==array_merge($expected,[$next])) {
+                throw new RuntimeException('Unexpected resulting legacy history.');
+            }
+            $this->stdout("Batch 09 legacy references reconciled; 86 rows preserved.\n");
+            return ExitCode::OK;
+        } catch (Throwable $e) {
+            $this->stderr("Reference conversion refused or failed. Inspect fixture and history; restore backup after partial DDL. Do not retry blindly.\n");
+            return ExitCode::UNSPECIFIED_ERROR;
+        } finally {
+            if ($db!==null) {
+                $db->close();
+            }
+        }
+    }
+
     private function testConnection(): array
     {
         $target = self::validateTarget((string) env('TEST_DB_DSN'), (string) env('DB_DSN'));

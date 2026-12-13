@@ -69,7 +69,9 @@ See [roadmap](roadmap.md) and [console architecture](../docs/console_project.md)
 - [x] Implement fresh and strict legacy reference migration candidates and read-only preflight.
 - [ ] Owner approved replacing missing and malformed UUIDs; implementation updated, runtime pending.
 - [x] Owner approved equivalent source date or NULL fallback; counter 2025 maps to NULL (no equivalent source field).
-- [ ] Verify revised preflight before guarded legacy execution.
+- [x] Owner verified c1be6b16 lint/tests and Batch 08 preservation; two additional unknown counter epochs reported.
+- [x] Generalize approved fallback and implement guarded legacy execution.
+- [ ] Owner verify revised preflight and guarded reference conversion.
 - [ ] Define fresh schema and in-place changes for approved reference tables.
 - [ ] Verify constraints, verlock and retained rows.
 

@@ -122,3 +122,5 @@ Batch 08 final fixture verification passed per owner report at ba6ded15. Preserv
 `php console/yii project/audit-reference-tables` reads the isolated post-Batch-08 fixture using TEST_DB, validates t_ and utf8mb4 configuration and prints only metadata/aggregates. See [Batch 09](../todo/migration-batch-09.md) for mapping and audit interpretation. It does not modify schema or history.
 
 `project/preflight-references` checks the Batch 09 legacy conversion without mutation; the audited fixture is expected to report approved counter 2025-to-NULL mappings and UUID replacements; unexpected values still refuse. Do not run legacy or project migrations on the fixture before those gates. See Batch 09 checklist.
+
+`project/reconcile-references` is the interactive post-Batch-08 fixture conversion for exactly 14 reference tables and 86 audited rows. Run preflight first and confirm a restorable backup; partial DDL requires recovery, not blind retry. Unknown counter creation/update timestamps become NULL; deletion ambiguity blocks conversion.

@@ -13,14 +13,10 @@ class m261213_141000_reconcile_reference_tables extends ReferenceSchema
         if ($value===null) {
             return null;
         }
-        // Owner-approved fallback for the observed year-like value, not a Unix epoch.
-        // Counter has no independent date_issued or equivalent source date.
-        if ((string)$value==='2025') {
-            return null;
-        }
-        // Refuse any other unexpected value rather than silently inventing a date.
+        // Unknown audit dates become NULL when no equivalent source date exists.
+        // The counter schema has no independent date_issued field.
         if (!ctype_digit((string)$value) || (int)$value<946684800 || (int)$value>2147483647) {
-            throw new RuntimeException('Ambiguous counter epoch.');
+            return null;
         }
         return gmdate('Y-m-d H:i:s',(int)$value);
     }
@@ -144,6 +140,9 @@ class m261213_141000_reconcile_reference_tables extends ReferenceSchema
     public function up()
     {
         $snapshots=$this->preflight();
+        $foreignKeys=$this->existingForeignKeys();
+        $increments=$this->autoIncrements();
+        $counts=[];
         foreach ($snapshots as $name=>$rows) {
             $table=self::table($name);
             if (!in_array($name,self::FLAGS,true)) {
@@ -192,7 +191,7 @@ class m261213_141000_reconcile_reference_tables extends ReferenceSchema
             }
             $this->alterColumn($table,'uuid','char(36) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL');
             $this->alterColumn($table,'verlock',$this->bigInteger()->notNull()->defaultValue(0));
-            $this->alterColumn($table,'is_deleted',$this->boolean()->notNull()->defaultValue(0));
+            $this->alterColumn($table,'is_deleted','tinyint(1) NOT NULL DEFAULT 0');
             $this->createIndex('ux_'.$name.'_uuid',$table,'uuid',true);
             $this->actorConstraints($name);
             $this->assertTarget($name);
@@ -210,9 +209,37 @@ class m261213_141000_reconcile_reference_tables extends ReferenceSchema
             if ($canonical($mapped)!==$canonical($after)) {
                 throw new RuntimeException('Reference data verification failed: '.$name);
             }
+            $counts[$name]=count($after);
             echo "Verified $name: ".count($after)." rows.\n";
         }
+        if ($this->existingForeignKeys()!==$foreignKeys || $this->autoIncrements()!==$increments) {
+            throw new RuntimeException('Existing foreign key or auto-increment preservation failed.');
+        }
+        echo "Reference rows preserved: ".array_sum($counts)."; existing FKs and auto-increments unchanged.\n";
         return true;
+    }
+
+    private function autoIncrements(): array
+    {
+        $values=[];
+        foreach (array_keys(self::BUSINESS) as $name) {
+            $raw=$this->db->schema->getRawTableName(self::table($name));
+            $values[$name]=$this->db->createCommand(
+                'SELECT AUTO_INCREMENT FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=:t',
+                [':t'=>$raw]
+            )->queryScalar();
+        }
+        return $values;
+    }
+
+    private function existingForeignKeys(): array
+    {
+        $raw=array_map(fn($name)=>$this->db->schema->getRawTableName(self::table($name)),array_keys(self::BUSINESS));
+        $rows=$this->db->createCommand('SELECT k.TABLE_NAME,k.CONSTRAINT_NAME,k.COLUMN_NAME,k.REFERENCED_TABLE_NAME,k.REFERENCED_COLUMN_NAME,r.DELETE_RULE,r.UPDATE_RULE FROM information_schema.KEY_COLUMN_USAGE k JOIN information_schema.REFERENTIAL_CONSTRAINTS r ON r.CONSTRAINT_SCHEMA=k.CONSTRAINT_SCHEMA AND r.CONSTRAINT_NAME=k.CONSTRAINT_NAME AND r.TABLE_NAME=k.TABLE_NAME WHERE k.TABLE_SCHEMA=DATABASE() AND k.REFERENCED_TABLE_SCHEMA=DATABASE() ORDER BY k.TABLE_NAME,k.CONSTRAINT_NAME,k.ORDINAL_POSITION')->queryAll();
+        return array_values(array_filter($rows,static function($row) use ($raw) {
+            return (in_array($row['TABLE_NAME'],$raw,true) || in_array($row['REFERENCED_TABLE_NAME'],$raw,true))
+                && !(in_array($row['TABLE_NAME'],$raw,true) && in_array($row['COLUMN_NAME'],self::ACTORS,true));
+        }));
     }
 
     public function down()

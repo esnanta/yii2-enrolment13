@@ -4,7 +4,6 @@ namespace common\migrations\project;
 
 use RuntimeException;
 use yii\db\Migration;
-use yii\db\Query;
 
 /** Shared, pinned Batch 09 contract for the fresh and legacy paths. */
 class ReferenceSchema extends Migration
@@ -192,6 +191,12 @@ class ReferenceSchema extends Migration
         }
     }
 
+    public static function normalizedType(string $type): string
+    {
+        $type=strtolower($type);
+        return preg_replace('/^(int|bigint)\(\d+\)$/','$1',$type);
+    }
+
     public function assertTarget(string $name): void
     {
         $table=self::table($name);
@@ -200,10 +205,13 @@ class ReferenceSchema extends Migration
         if (!$schema || $schema->primaryKey !== ['id'] || count($schema->columns)!==count($columns)) {
             throw new RuntimeException('Target columns or key mismatch: '.$name);
         }
+        $raw=$schema->name;
+        $types=$this->db->createCommand('SELECT COLUMN_NAME,COLUMN_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=:t',[':t'=>$raw])->queryAll();
+        $types=array_column($types,'COLUMN_TYPE','COLUMN_NAME');
         foreach ($columns as $field=>$definition) {
             $col=$schema->columns[$field]??null;
             $type=explode(' ',$definition)[0];
-            if (!$col || strtolower($col->dbType)!==$type || $col->allowNull===str_contains($definition,'NOT NULL')
+            if (!$col || self::normalizedType($types[$field]??'')!==$type || $col->allowNull===str_contains($definition,'NOT NULL')
                 || $col->autoIncrement!==str_contains($definition,'AUTO_INCREMENT')) {
                 throw new RuntimeException('Target column mismatch: '.$name.'.'.$field);
             }
@@ -211,7 +219,6 @@ class ReferenceSchema extends Migration
                 throw new RuntimeException('Target default mismatch: '.$name.'.'.$field);
             }
         }
-        $raw=$schema->name;
         $collation=$this->db->createCommand('SELECT TABLE_COLLATION FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=:t',[':t'=>$raw])->queryScalar();
         $wrong=$this->db->createCommand("SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=:t AND CHARACTER_SET_NAME IS NOT NULL AND COLLATION_NAME<>'utf8mb4_unicode_ci'",[':t'=>$raw])->queryScalar();
         if ($collation!=='utf8mb4_unicode_ci' || (int)$wrong!==0) {

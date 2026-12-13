@@ -1,6 +1,6 @@
 # Batch 09A–09B — Reference table audit and target contract
 
-Status: static source audit complete; owner-approved normalization recorded; fixture audit owner verified; target contract approved; timestamp policy approved; preflight verification pending. Issue #3. No DDL or data migration in this stage.
+Status: static source audit complete; owner-approved normalization recorded; fixture audit owner verified; target contract approved; timestamp fallback generalized; guarded legacy execution implemented; runtime pending. Issue #3. No DDL or data migration in this stage.
 
 ## Scope and authoritative sources
 
@@ -62,8 +62,12 @@ Shared ReferenceSchema pins business column definitions and metadata for both fr
 
 ## 09E — UUID decision
 
-Owner explicitly approved replacement of missing and malformed UUIDs. Audit predicts 86 replacements (81 missing, five malformed). Retain valid UUIDs exactly; refuse duplicate valid UUIDs. Preserve original values in the required protected backup. Preflight now reports UUID replacement counts without blocking on malformed UUIDs. Counter epoch 2025 resolution is approved: use an equivalent source date if available, otherwise NULL. The audited counter schema has no independent source date; map 2025 to NULL for created/updated. Preserve valid epochs in UTC and refuse other unexpected epochs or ambiguous deletion dates. Do not run either migration stream on the fixture yet.
+Owner explicitly approved replacement of missing and malformed UUIDs. Audit predicts 86 replacements (81 missing, five malformed). Retain valid UUIDs exactly; refuse duplicate valid UUIDs. Preserve original values in the required protected backup. Preflight now reports UUID replacement counts without blocking on malformed UUIDs. Counter epoch 2025 resolution is approved: use an equivalent source date if available, otherwise NULL. The audited counter schema has no independent source date; map 2025 to NULL for created/updated. Preserve valid epochs in UTC; all unknown created/updated dates become NULL, ambiguous deletion dates remain blocked. Do not run either migration stream on the fixture yet.
 
 ## 09E — K09-01 timestamp decision
 
-Owner approved using an equivalent existing source date (e.g. date_issued) when genuinely applicable, otherwise NULL. Counter has only the three audit dates, not an independent source date. The observed 2025 value therefore becomes NULL; valid epochs remain UTC. Do not fabricate a calendar date or use another audit field without evidence. Unexpected epochs and ambiguous deletion dates still refuse conversion. Preflight prints aggregate NULL mappings. Original values must remain in the protected backup. Runtime preflight and guarded conversion remain pending.
+Owner approved using an equivalent existing source date (e.g. date_issued) when genuinely applicable, otherwise NULL. Counter has only the three audit dates, not an independent source date. The observed 2025 value therefore becomes NULL; valid epochs remain UTC. Do not fabricate a calendar date or use another audit field without evidence. Unknown creation/update epochs become NULL; ambiguous deletion dates still refuse conversion. Preflight prints aggregate NULL mappings. Original values must remain in the protected backup. Runtime preflight and guarded conversion remain pending.
+
+## Owner verification c1be6b16 and guarded execution
+
+Owner verified five PHP lints, clean git check, seven tests/16 assertions and unchanged Batch 08 metrics. Preflight counted 86 UUID replacements, one approved 2025-to-NULL per creation/update field, and one additional ambiguous epoch per field. Under the owner's general source-date-or-NULL policy, all unknown counter creation/update epochs map to NULL (no independent source date); deletion ambiguity still blocks. `project/reconcile-references` checks exact legacy inventory/history, 17 base history rows, absent project DB/RBAC history, fixture row counts and interactive backup confirmation. Legacy migration verifies mapped data, old FK definitions and auto-increment positions. No production approval. Runtime verification pending; fresh migration and project DB history verification remain separate. After partial DDL restore backup; do not retry blindly.
