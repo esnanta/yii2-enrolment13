@@ -1,0 +1,88 @@
+<?php
+
+use yii\db\Migration;
+use yii\db\Query;
+
+/**
+ * Preserve the original profile rows while adapting the starter-kit contract.
+ */
+class m261213_122000_adapt_legacy_profile extends Migration
+{
+    public function up()
+    {
+        $schema = $this->db->schema;
+        $history = '{{%system_project_legacy_migration}}';
+        $target = '{{%user_profile}}';
+        if ($this->db->driverName !== 'mysql' || $this->db->tablePrefix !== 't_'
+            || !$schema->getTableSchema($history, true)
+            || !(new Query())->from($history)->where(['version' => 'm261213_121000_adapt_legacy_user'])->exists($this->db)) {
+            throw new RuntimeException('Verified user migration required.');
+        }
+        $source = $schema->getTableSchema('tx_profile', true);
+        $expected = ['user_id','name','public_email','gravatar_email','gravatar_id','location','website','timezone','bio','file_name'];
+        $actual = $source ? array_keys($source->columns) : [];
+        sort($expected);
+        sort($actual);
+        if ($expected !== $actual || $schema->getTableSchema($target, true)
+            || $source->primaryKey !== ['user_id']) {
+            throw new RuntimeException('Unexpected profile schema or partial migration.');
+        }
+
+        $locale = Yii::$app->language;
+        if (!is_string($locale) || strlen($locale) > 32
+            || !isset(Yii::$app->params['availableLocales'][$locale])) {
+            throw new RuntimeException('Application locale is not configured for profiles.');
+        }
+        $before = (new Query())->from('tx_profile')->orderBy('user_id')->all($this->db);
+        $users = (new Query())->select('id')->from('{{%user}}')->orderBy('id')->column($this->db);
+        if (array_map('strval', array_column($before, 'user_id')) !== array_map('strval', $users)) {
+            throw new RuntimeException('Missing or orphan profile; review before conversion.');
+        }
+
+        $this->renameTable('tx_profile', $target);
+        $this->addColumn($target, 'firstname', $this->string());
+        $this->addColumn($target, 'middlename', $this->string());
+        $this->addColumn($target, 'lastname', $this->string());
+        $this->addColumn($target, 'avatar_path', $this->string());
+        $this->addColumn($target, 'avatar_base_url', $this->string());
+        $this->addColumn($target, 'locale', $this->string(32));
+        $this->addColumn($target, 'gender', $this->smallInteger(1));
+        $this->db->createCommand()->update($target, [
+            'firstname' => new \yii\db\Expression('[[name]]'),
+            'locale' => $locale,
+        ])->execute();
+        $this->alterColumn($target, 'locale', $this->string(32)->notNull());
+
+        // Keep old name and file metadata until storage and retention review.
+        $after = (new Query())->select(array_keys($source->columns))->from($target)
+            ->orderBy('user_id')->all($this->db);
+        if ($before !== $after) {
+            throw new RuntimeException('Original profile data changed; inspect partial schema.');
+        }
+        $mismatches = $this->db->createCommand(
+            'SELECT COUNT(*) FROM {{%user_profile}} WHERE NOT ([[firstname]] <=> [[name]]) OR [[locale]] IS NULL'
+        )->queryScalar();
+        if ((int) $mismatches !== 0) {
+            throw new RuntimeException('Profile mapping verification failed.');
+        }
+        // Verify the original FK still links to the renamed user table.
+        $fkCount = $this->db->createCommand(
+            'SELECT COUNT(*) FROM information_schema.KEY_COLUMN_USAGE WHERE TABLE_SCHEMA=DATABASE()'
+            . ' AND TABLE_NAME=:profile AND COLUMN_NAME=:column AND REFERENCED_TABLE_SCHEMA=DATABASE()'
+            . ' AND REFERENCED_TABLE_NAME=:user AND REFERENCED_COLUMN_NAME=:id',
+            [':profile' => $schema->getRawTableName($target), ':column' => 'user_id',
+             ':user' => $schema->getRawTableName('{{%user}}'), ':id' => 'id']
+        )->queryScalar();
+        if ((int) $fkCount !== 1) {
+            throw new RuntimeException('Profile foreign key verification failed.');
+        }
+        echo "Profiles preserved: " . count($before) . "; locale initialized; original names and file metadata retained.\n";
+        return true;
+    }
+
+    public function down()
+    {
+        echo "Restore the verified backup; automatic profile rollback is unsupported.\n";
+        return false;
+    }
+}
