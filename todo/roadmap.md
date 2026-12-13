@@ -1,6 +1,6 @@
 # Enrolment migration and refactor roadmap
 
-**Branch:** dev-template. **Status:** owner retention decisions recorded; guarded fixture import and clearing verified locally; Batch 05 verified; Batch 06 next.
+**Branch:** dev-template. **Status:** owner retention decisions recorded; guarded fixture import and clearing verified locally; Batch 06 fixture conversion verified; Batch 07 mapping started.
 
 ## Approved architecture
 
@@ -31,8 +31,8 @@
 | 03 | Implement guarded fixture import and clearing | Complete; owner verified 38 tables, 39 FKs, 21,689 rows and six RBAC orphans |
 | 04 | Map legacy and target schema | Fixture checks recorded; mapping decisions carried forward |
 | 05 | Configure migration streams | Complete; owner verified 3 tests/37 assertions and four routes |
-| 06 | Convert prefix tx_ to t_ | Pending |
-| 07 | Migrate user and user_profile | Pending |
+| 06 | Convert prefix tx_ to t_ | Fixture conversion verified; repeatability/recovery pending |
+| 07 | Migrate user and user_profile | Mapping started; account policy decisions pending |
 | 08 | Reconcile starter-kit schema/history | Pending |
 | 09 | Migrate reference tables | Pending |
 | 10 | Migrate applicant and details | Pending |

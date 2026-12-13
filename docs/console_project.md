@@ -21,7 +21,7 @@ Use independent histories and the configured DB_TABLE_PREFIX (target t_). Schema
 - ProjectMigrateController, ProjectSeedMigrateController, ProjectLegacyMigrateController: thin Yii console MigrateController extensions following yii2-demographic's ProjectMigrateController.
 - ProjectRbacMigrateController: project RBAC stream using existing RBAC conventions.
 
-The four project controllers and controllerMap entries are implemented. Each has exactly one migration directory and independent prefix-aware history; project RBAC inherits the existing RBAC controller and template. Directories are initially empty of PHP migrations. The legacy SQL under seed/sql is not a PHP migration and is never applied automatically. Each project controller rejects fresh before database access. Default controllers and AppController are unchanged.
+The four project controllers and controllerMap entries are implemented. Each has exactly one migration directory and independent prefix-aware history; project RBAC inherits the existing RBAC controller and template. The legacy stream contains the owner-verified Batch 06 prefix migration. Other project streams have no PHP migrations yet. The legacy SQL under seed/sql is not a PHP migration and is never applied automatically. Each project controller rejects fresh before database access. Default controllers and AppController are unchanged.
 
 ## New installation (planned project commands)
 
@@ -59,6 +59,10 @@ This separate destructive command uses the same TEST_DB_* target guards and MySQ
 ## Recorded fixture verification
 
 Owner verified commit `3c350e06`: 17 unit tests, 23 assertions; clear of 38 objects, successful import with 38 tables, 39 foreign keys and 21,689 rows, six orphan references in `tx_auth_item_child_ibfk_2`, nonempty import refusal and clear cancellation. Preserve the populated fixture for Batch 04; do not run app/setup or clear-db against it. See [migration checklist](../todo/migration.md) for remaining deployment safety gates.
+
+## Prefix conversion (owner-verified)
+
+`project/convert-prefix` uses the isolated TEST_DB connection, interactive confirmation and the Batch 06 legacy migration. Owner verified 24 renamed tables, 39 FKs and 21,689 preserved legacy rows. See [Batch 06](../todo/migration-batch-06.md). Preserve the converted fixture; repeatability and recovery checks remain pending. Do not run setup or other streams on this intermediate schema.
 
 ## Existing installation (planned)
 

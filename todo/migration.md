@@ -42,8 +42,8 @@ See [roadmap](roadmap.md) and [console architecture](../docs/console_project.md)
 - [x] Owner verified 0706c2ed: git check, six PHP lints, four console help routes and 3 tests/37 assertions passed. No migration execution reported; fixture inventory will be checked in Batch 06.
 
 ## Batch 06 — Convert prefix tx_ to t_
-- [ ] Preflight collisions, rename retained tables in place, preserve FK/index/history evidence; explicitly resolve legacy prefix independently from target configuration.
-- [ ] Verify repeatability, partial failure recovery and data counts.
+- [x] Implement and owner-verify prefix conversion: 24 renamed tables, 38 legacy tables, 39 FKs, 21,689 rows preserved; 26 tests/73 assertions passed. See [Batch 06](migration-batch-06.md).
+- [ ] Carry forward repeatability and recovery verification; no production execution authorized.
 
 ## Batch 07 — Migrate user and user_profile
 - [ ] Preserve IDs and compatible hashes; rename and adapt profile; map status and authentication metadata.
