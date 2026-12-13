@@ -258,6 +258,37 @@ class ProjectController extends Controller
         }
     }
 
+
+    /**
+     * Read-only Batch 08 audit on the isolated fixture.
+     */
+    public function actionAuditStarterKit(): int
+    {
+        if (!in_array(YII_ENV, ['dev', 'test'], true)) {
+            $this->stderr("Audit requires dev/test.\n");
+            return ExitCode::UNSPECIFIED_ERROR;
+        }
+
+        try {
+            [$target, $arguments, $password] = $this->testConnection();
+            if (env('DB_TABLE_PREFIX') !== 't_') {
+                throw new RuntimeException('Expected target prefix t_.');
+            }
+            // Also reject cross-schema foreign keys before reading fixture metadata.
+            $this->inventory($arguments, $password, $target['dbname']);
+            $sql = file_get_contents(Yii::getAlias('@common/../todo/migration-batch-08-check.sql'));
+            if ($sql === false) {
+                throw new RuntimeException('Audit SQL unavailable.');
+            }
+            $this->stdout("Target: {$target['host']}:{$target['port']}/{$target['dbname']}\n");
+            $this->stdout($this->runMysql($arguments, $password, $sql) . "\n");
+            return ExitCode::OK;
+        } catch (Throwable $exception) {
+            $this->stderr("Audit failed: inspect the isolated fixture and Batch 07 prerequisites. No migrations executed.\n");
+            return ExitCode::UNSPECIFIED_ERROR;
+        }
+    }
+
     private function testConnection(): array
     {
         $target = self::validateTarget((string) env('TEST_DB_DSN'), (string) env('DB_DSN'));

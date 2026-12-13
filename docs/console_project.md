@@ -104,3 +104,7 @@ Before running project commands, verify implementation and console bootstrap. Fo
 ## Project code generation
 
 Generator adoption is a later refactor phase, not part of the database migration implementation. Use the demographic generator as reference; review generated diffs and never overwrite application-owned custom models, queries, search models, controllers or views automatically.
+
+## Batch 08 starter-kit audit
+
+`php console/yii project/audit-starter-kit` is a read-only dev/test command targeting the guarded isolated TEST_DB fixture after Batch 07. It prints metadata and aggregate counts from `todo/migration-batch-08-check.sql`, not page bodies or user records. It does not create history tables or apply migrations. See [Batch 08](../todo/migration-batch-08.md) for remaining gates. The project page body width migration is intended for fresh or reconciled starter-kit page schemas; do not execute it on the intermediate legacy fixture.
