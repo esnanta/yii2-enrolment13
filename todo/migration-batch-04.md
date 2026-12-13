@@ -91,7 +91,7 @@ Target source: m140703_123000_user.php, User.php and UserProfile.php.
 | auth_key varchar(32) NOT NULL | Target same length; proposed rotate to invalidate old sessions; create independent random access_token (40 chars) per user, never copy legacy token. |
 | created_at, updated_at int NOT NULL | Target nullable int; preserve values. |
 | last_login_at int nullable | Map to logged_at int nullable. |
-| confirmed_at, blocked_at, deleted_at | Target status: NOT_ACTIVE=1, ACTIVE=2, DELETED=3. Proposed precedence deleted -> 3; blocked or unconfirmed -> 1; confirmed and unblocked -> 2. Review conflicting states and legacy confirmation bypass rules before approval. |
+| confirmed_at, blocked_at, deleted_at | Target status: NOT_ACTIVE=1, ACTIVE=2, DELETED=3. Owner-approved unconfirmed -> 1; recommended precedence deleted -> 3; blocked -> 1; confirmed and unblocked -> 2. Preserve legacy metadata and review other account-policy decisions before migration. |
 | unconfirmed_email, registration_ip, flags, auth_tf_key, auth_tf_enabled, deleted_by, verlock, uuid | No direct template equivalents. Preserve restricted evidence until retention/2FA/metadata policy approved; never transfer 2FA secret into unrelated field, never activate a blocked user. |
 | social_account provider/client_id | Target oauth_client/oauth_client_user_id nullable; do not link by email or copy arbitrary provider data. Confirm supported providers and identities separately. |
 | profile.user_id PK AUTO_INCREMENT | Rename to user_profile, retain user_id as PK/FK. Target migration primaryKey also auto-increments; application always links explicitly by user ID; verify no independent identity generation. Target FK adds ON UPDATE CASCADE. |
@@ -160,3 +160,7 @@ Use [Batch 04 read-only SQL](migration-batch-04-check.sql) on the existing isola
 ## 10. Owner UUID decision
 
 Missing historical UUIDs are acceptable because UUID support was introduced later. Preserve existing NULL/empty and nonempty values; no mandatory backfill or new NOT NULL constraint. Other pending mapping decisions remain separate.
+
+## 11. Batch 07 owner decision on unconfirmed accounts
+
+Owner approved conversion of confirmed_at IS NULL to STATUS_NOT_ACTIVE (1). Expected fixture distribution with proposed deleted/blocked precedence: 756 inactive, 358 active, zero deleted. No user records are removed. Other authentication and profile mapping decisions remain pending; no migration executed.
