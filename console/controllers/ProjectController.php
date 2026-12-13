@@ -663,6 +663,156 @@ class ProjectController extends Controller
         }
     }
 
+
+    /**
+     * Read-only final reference verification, before or after project history reconciliation.
+     */
+    public function actionVerifyReferences(): int
+    {
+        return $this->finishReferenceBatch(false);
+    }
+
+    /**
+     * Record the two verified project schema migrations on the converted fixture.
+     */
+    public function actionReconcileReferenceHistory(): int
+    {
+        return $this->finishReferenceBatch(true);
+    }
+
+    private function finishReferenceBatch(bool $record): int
+    {
+        if (!in_array(YII_ENV,['dev','test'],true) || ($record && (!$this->interactive
+            || !defined('STDIN') || !stream_isatty(STDIN)))) {
+            $this->stderr("Reference history requires dev/test; recording requires an interactive terminal.\n");
+            return ExitCode::UNSPECIFIED_ERROR;
+        }
+        $db=null;
+        try {
+            [$target,$arguments,$password]=$this->testConnection();
+            if (env('DB_TABLE_PREFIX')!=='t_' || env('DB_CHARSET','utf8mb4')!=='utf8mb4') {
+                throw new RuntimeException('Unexpected fixture configuration.');
+            }
+            $this->inventory($arguments,$password,$target['dbname']);
+            $db=new \yii\db\Connection(['dsn'=>(string)env('TEST_DB_DSN'),'username'=>(string)env('TEST_DB_USERNAME'),
+                'password'=>$password,'charset'=>'utf8mb4','tablePrefix'=>'t_']);
+            if ($db->createCommand('SELECT DATABASE()')->queryScalar()!==$target['dbname']) {
+                throw new RuntimeException('Unexpected database.');
+            }
+            $this->stdout("Target: {$target['host']}:{$target['port']}/{$target['dbname']}\n");
+            $legacy=['m000000_000000_base','m261213_120000_convert_legacy_prefix','m261213_121000_adapt_legacy_user',
+                'm261213_122000_adapt_legacy_profile','m261213_125000_reconcile_legacy_page',
+                'm261213_130000_reconcile_starter_kit_seed','m261213_141000_reconcile_reference_tables'];
+            $versions=(new \yii\db\Query())->select('version')->from('{{%system_project_legacy_migration}}')->orderBy('version')->column($db);
+            if ($versions!==$legacy) {
+                throw new RuntimeException('Unexpected legacy history.');
+            }
+            $base=(new \yii\db\Query())->select('version')->from('{{%system_db_migration}}')->orderBy('version')->column($db);
+            if ($base!==array_merge(['m000000_000000_base'],\console\components\StarterKitReconciler::versions())
+                || $db->schema->getTableSchema('{{%system_rbac_migration}}',true)) {
+                throw new RuntimeException('Unexpected base history.');
+            }
+            $history='{{%system_project_migration}}';
+            $expected=['m000000_000000_base','m261213_124000_expand_page_body','m261213_140000_create_reference_tables'];
+            $actual=$db->schema->getTableSchema($history,true)
+                ? (new \yii\db\Query())->select('version')->from($history)->orderBy('version')->column($db) : [];
+            if ($actual && $actual!==$expected) {
+                throw new RuntimeException('Unexpected or partial project history.');
+            }
+            if ($db->schema->getTableSchema($history,true) && !$actual) {
+                throw new RuntimeException('Empty project history requires inspection.');
+            }
+            $this->verifyReferenceFixture($db);
+            if ($record && !$actual) {
+                $path=Yii::getAlias('@common/migrations/project/db');
+                $files=array_map(static fn($v)=>$path.'/'.$v.'.php',array_slice($expected,1));
+                if (glob($path.'/m*.php')!==$files) {
+                    throw new RuntimeException('Unexpected project migration inventory.');
+                }
+                $this->stdout("Verify restorable backup and stop concurrent writers. Only the two already verified schema migrations may be recorded.\n");
+                if (!$this->confirm('Reconcile verified project schema history?',false)) {
+                    return ExitCode::UNSPECIFIED_ERROR;
+                }
+                $runner=new ProjectMigrateController('project-migrate',Yii::$app,[
+                    'db'=>$db,'migrationPath'=>$path,'migrationTable'=>$history,'interactive'=>false,
+                ]);
+                if ((int)$runner->runAction('up',[2])!==0) {
+                    throw new RuntimeException('Project history reconciliation failed.');
+                }
+                $actual=(new \yii\db\Query())->select('version')->from($history)->orderBy('version')->column($db);
+                if ($actual!==$expected) {
+                    throw new RuntimeException('Unexpected resulting project history.');
+                }
+                $this->verifyReferenceFixture($db);
+            }
+            $this->stdout('PROJECT_HISTORY '.count($actual)."\n");
+            $this->stdout($actual===$expected
+                ? "Batch 09 fixture verification passed; project schema history reconciled.\n"
+                : "Batch 09 reference schema verified; project history not yet recorded.\n");
+            return ExitCode::OK;
+        } catch (Throwable $e) {
+            $this->stderr("Batch 09 verification or history reconciliation refused or failed. Inspect fixture and history before retrying.\n");
+            return ExitCode::UNSPECIFIED_ERROR;
+        } finally {
+            if ($db!==null) {
+                $db->close();
+            }
+        }
+    }
+
+    private function verifyReferenceFixture(\yii\db\Connection $db): void
+    {
+        require_once Yii::getAlias('@common/migrations/project/ReferenceSchema.php');
+        $schema=new \common\migrations\project\ReferenceSchema(['db'=>$db]);
+        $expected=['religion'=>[7,0],'residence'=>[6,0],'transportation'=>[9,0],
+            'occupation'=>[14,0],'income'=>[6,1],'educational_stage'=>[12,1],
+            'course'=>[5,0],'semester'=>[3,1],'document'=>[6,9],'office'=>[1,6],
+            'event'=>[8,19],'counter'=>[7,370],'employment'=>[1,0],'staff'=>[1,4]];
+        $total=0;
+        foreach ($expected as $name=>[$count,$max]) {
+            $schema->assertTarget($name);
+            $table=$schema::table($name);
+            $rows=(new \yii\db\Query())->select(['uuid','verlock','is_deleted','deleted_at','deleted_by'])->from($table)->all($db);
+            $uuids=[];
+            $highest=0;
+            foreach ($rows as $row) {
+                $uuid=strtolower((string)$row['uuid']);
+                if (!preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/D',$uuid)
+                    || isset($uuids[$uuid]) || $row['verlock']===null || (int)$row['verlock']<0
+                    || (string)$row['is_deleted']!=='0' || $row['deleted_at']!==null || $row['deleted_by']!==null) {
+                    throw new RuntimeException('Unexpected reference metadata: '.$name);
+                }
+                $uuids[$uuid]=true;
+                $highest=max($highest,(int)$row['verlock']);
+            }
+            if (count($rows)!==$count || $highest!==$max) {
+                throw new RuntimeException('Unexpected reference aggregate: '.$name);
+            }
+            $total+=count($rows);
+            $this->stdout("REFERENCE $name $count max_verlock=$max\n");
+        }
+        foreach (['created_at','updated_at'] as $field) {
+            if ((int)(new \yii\db\Query())->from('{{%counter}}')->where([$field=>null])->count('*',$db)!==2) {
+                throw new RuntimeException('Unexpected counter timestamp mapping.');
+            }
+        }
+        $page=$db->schema->getTableSchema('{{%page}}',true);
+        if (!$page || $page->primaryKey!==['id'] || count($page->columns)!==8
+            || strtolower($page->columns['body']->dbType)!=='longtext' || $page->columns['body']->allowNull) {
+            throw new RuntimeException('Unexpected page contract.');
+        }
+        foreach (['user'=>1114,'user_profile'=>1114,'page'=>7,'key_storage_item'=>5,'timeline_event'=>0,
+            'user_token'=>0,'rbac_auth_rule'=>0,'rbac_auth_item'=>0,'rbac_auth_item_child'=>0,'rbac_auth_assignment'=>0] as $name=>$count) {
+            if ((int)(new \yii\db\Query())->from('{{%'.$name.'}}')->count('*',$db)!==$count) {
+                throw new RuntimeException('Unexpected starter-kit aggregate: '.$name);
+            }
+        }
+        if ((int)(new \yii\db\Query())->from('{{%page}}')->where(['status'=>0])->count('*',$db)!==7) {
+            throw new RuntimeException('Unexpected page status.');
+        }
+        $this->stdout("REFERENCE_TOTAL $total; UUID and metadata verified; 14 schema contracts passed.\n");
+    }
+
     private function testConnection(): array
     {
         $target = self::validateTarget((string) env('TEST_DB_DSN'), (string) env('DB_DSN'));

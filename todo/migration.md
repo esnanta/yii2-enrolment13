@@ -67,13 +67,15 @@ See [roadmap](roadmap.md) and [console architecture](../docs/console_project.md)
 - [x] Record owner-approved normalization and static 14-table contract; add guarded read-only audit. See [Batch 09](migration-batch-09.md).
 - [x] Owner verified fixture audit; approved normalization contract.
 - [x] Implement fresh and strict legacy reference migration candidates and read-only preflight.
-- [ ] Owner approved replacing missing and malformed UUIDs; implementation updated, runtime pending.
+- [x] Owner verified UUID normalization on legacy fixture.
 - [x] Owner approved equivalent source date or NULL fallback; counter 2025 maps to NULL (no equivalent source field).
 - [x] Owner verified c1be6b16 lint/tests and Batch 08 preservation; two additional unknown counter epochs reported.
 - [x] Generalize approved fallback and implement guarded legacy execution.
-- [ ] Owner verify revised preflight and guarded reference conversion.
-- [ ] Define fresh schema and in-place changes for approved reference tables.
-- [ ] Verify constraints, verlock and retained rows.
+- [x] Owner verified f36a51af: 7 tests/18 assertions, preflight and conversion passed; 86 rows, existing FKs and auto-increments preserved.
+- [x] Define fresh schema and in-place changes for approved reference tables.
+- [x] Verify constraints, verlock and retained rows during legacy migration.
+- [x] Implement guarded final verification and project history reconciliation.
+- [ ] Owner verify final history and closeout; carry fresh creation and parity testing forward.
 
 ## Batch 10 — Migrate applicant and details
 - [ ] Define fresh schema and in-place alterations preserving relationships and metadata.

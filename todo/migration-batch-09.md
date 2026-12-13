@@ -1,6 +1,6 @@
 # Batch 09A–09B — Reference table audit and target contract
 
-Status: static source audit complete; owner-approved normalization recorded; fixture audit owner verified; target contract approved; timestamp fallback generalized; guarded legacy execution implemented; runtime pending. Issue #3. No DDL or data migration in this stage.
+Status: static source audit complete; owner-approved normalization recorded; fixture audit owner verified; target contract approved; legacy execution owner verified; final project history verification pending. Issue #3. No DDL or data migration in this stage.
 
 ## Scope and authoritative sources
 
@@ -71,3 +71,7 @@ Owner approved using an equivalent existing source date (e.g. date_issued) when 
 ## Owner verification c1be6b16 and guarded execution
 
 Owner verified five PHP lints, clean git check, seven tests/16 assertions and unchanged Batch 08 metrics. Preflight counted 86 UUID replacements, one approved 2025-to-NULL per creation/update field, and one additional ambiguous epoch per field. Under the owner's general source-date-or-NULL policy, all unknown counter creation/update epochs map to NULL (no independent source date); deletion ambiguity still blocks. `project/reconcile-references` checks exact legacy inventory/history, 17 base history rows, absent project DB/RBAC history, fixture row counts and interactive backup confirmation. Legacy migration verifies mapped data, old FK definitions and auto-increment positions. No production approval. Runtime verification pending; fresh migration and project DB history verification remain separate. After partial DDL restore backup; do not retry blindly.
+
+## 09G — Final verification and project schema history
+
+Owner verified f36a51af: five PHP lints, 7 tests/18 assertions, preflight passed, 86 UUID replacements, two NULL mappings each for counter created_at and updated_at, one legacy migration applied in 7.899 seconds. All 86 rows preserved, prior FK definitions and auto-increment positions unchanged. `project/verify-references` checks exact base/legacy histories, 14 target schema contracts, per-table counts/max verlock, UUID validity and uniqueness, deletion metadata, counter NULL counts and selected starter-kit aggregates. `project/reconcile-reference-history` uses isolated TEST_DB, requires interactive backup confirmation, checks exact project migration inventory and runs only the two existing project migrations in verify-existing mode. Page already LONGTEXT and reference tables all exist; no duplicate creation or blanket mark. Expected project history three rows including base marker. Repeat on complete history is read-only. Partial history refuses. Fresh creation branch remains untested; actual schema parity, recovery and independent deployment isolation carried forward. No production approval. Final closeout requires owner runtime result.
