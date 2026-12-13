@@ -75,7 +75,9 @@ See [roadmap](roadmap.md) and [console architecture](../docs/console_project.md)
 - [x] Define fresh schema and in-place changes for approved reference tables.
 - [x] Verify constraints, verlock and retained rows during legacy migration.
 - [x] Implement guarded final verification and project history reconciliation.
-- [ ] Owner verify final history and closeout; carry fresh creation and parity testing forward.
+- [x] Owner verified final reference schema twice at 2b3441a7; history refused before mutation due to missing username migration in expected inventory.
+- [x] Correct inventory to three migrations and verify username width before reconciliation.
+- [ ] Owner verify final history (four rows) and closeout; carry fresh creation and parity testing forward.
 
 ## Batch 10 — Migrate applicant and details
 - [ ] Define fresh schema and in-place alterations preserving relationships and metadata.

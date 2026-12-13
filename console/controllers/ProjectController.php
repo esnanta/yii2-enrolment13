@@ -673,7 +673,7 @@ class ProjectController extends Controller
     }
 
     /**
-     * Record the two verified project schema migrations on the converted fixture.
+     * Record the three verified project schema migrations on the converted fixture.
      */
     public function actionReconcileReferenceHistory(): int
     {
@@ -713,7 +713,7 @@ class ProjectController extends Controller
                 throw new RuntimeException('Unexpected base history.');
             }
             $history='{{%system_project_migration}}';
-            $expected=['m000000_000000_base','m261213_124000_expand_page_body','m261213_140000_create_reference_tables'];
+            $expected=['m000000_000000_base','m261213_123000_expand_user_username','m261213_124000_expand_page_body','m261213_140000_create_reference_tables'];
             $actual=$db->schema->getTableSchema($history,true)
                 ? (new \yii\db\Query())->select('version')->from($history)->orderBy('version')->column($db) : [];
             if ($actual && $actual!==$expected) {
@@ -727,16 +727,17 @@ class ProjectController extends Controller
                 $path=Yii::getAlias('@common/migrations/project/db');
                 $files=array_map(static fn($v)=>$path.'/'.$v.'.php',array_slice($expected,1));
                 if (glob($path.'/m*.php')!==$files) {
-                    throw new RuntimeException('Unexpected project migration inventory.');
+                    $this->stderr("Unexpected project migration inventory; expected username, page and reference migrations.\n");
+                    return ExitCode::UNSPECIFIED_ERROR;
                 }
-                $this->stdout("Verify restorable backup and stop concurrent writers. Only the two already verified schema migrations may be recorded.\n");
+                $this->stdout("Verify restorable backup and stop concurrent writers. Only the three already verified schema migrations may be recorded.\n");
                 if (!$this->confirm('Reconcile verified project schema history?',false)) {
                     return ExitCode::UNSPECIFIED_ERROR;
                 }
                 $runner=new ProjectMigrateController('project-migrate',Yii::$app,[
                     'db'=>$db,'migrationPath'=>$path,'migrationTable'=>$history,'interactive'=>false,
                 ]);
-                if ((int)$runner->runAction('up',[2])!==0) {
+                if ((int)$runner->runAction('up',[3])!==0) {
                     throw new RuntimeException('Project history reconciliation failed.');
                 }
                 $actual=(new \yii\db\Query())->select('version')->from($history)->orderBy('version')->column($db);
@@ -796,6 +797,13 @@ class ProjectController extends Controller
                 throw new RuntimeException('Unexpected counter timestamp mapping.');
             }
         }
+        $user=$db->schema->getTableSchema('{{%user}}',true);
+        $username=$user ? ($user->columns['username']??null) : null;
+        if (!$username || $username->type!=='string' || !$username->allowNull || (int)$username->size!==255) {
+            $this->stderr("Username VARCHAR(255) nullable contract not verified.\n");
+            throw new RuntimeException('Unexpected username contract.');
+        }
+        $this->stdout("USERNAME_WIDTH 255\n");
         $page=$db->schema->getTableSchema('{{%page}}',true);
         if (!$page || $page->primaryKey!==['id'] || count($page->columns)!==8
             || strtolower($page->columns['body']->dbType)!=='longtext' || $page->columns['body']->allowNull) {
