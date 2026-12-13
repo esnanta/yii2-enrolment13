@@ -130,6 +130,61 @@ class ProjectController extends Controller
         }
     }
 
+    /**
+     * Run the Batch 06 migration on the isolated fixture, not the application DB.
+     */
+    public function actionConvertPrefix(): int
+    {
+        if (!in_array(YII_ENV, ['dev', 'test'], true) || !$this->interactive
+            || !defined('STDIN') || !stream_isatty(STDIN)) {
+            $this->stderr("Conversion requires a dev/test environment and an interactive terminal.\n");
+            return ExitCode::UNSPECIFIED_ERROR;
+        }
+
+        try {
+            [$target, , $password] = $this->testConnection();
+            if (env('DB_TABLE_PREFIX') !== 't_') {
+                throw new RuntimeException('Expected target prefix t_.');
+            }
+            $path = Yii::getAlias('@common/migrations/project/legacy');
+            if (glob($path . '/m*.php') !== [$path . '/m261213_120000_convert_legacy_prefix.php']) {
+                throw new RuntimeException('Unexpected legacy migration inventory.');
+            }
+
+            $this->stdout("Target: {$target['host']}:{$target['port']}/{$target['dbname']}\n");
+            $this->stdout("Back up the fixture and stop concurrent writers. Only Batch 06 will run.\n");
+            if (!$this->confirm('Convert retained legacy table prefixes?', false)) {
+                $this->stderr("Conversion cancelled.\n");
+                return ExitCode::UNSPECIFIED_ERROR;
+            }
+
+            $db = new \yii\db\Connection([
+                'dsn' => (string) env('TEST_DB_DSN'),
+                'username' => (string) env('TEST_DB_USERNAME'),
+                'password' => $password,
+                'charset' => 'utf8mb4',
+                'tablePrefix' => env('DB_TABLE_PREFIX'),
+            ]);
+            try {
+                if ($db->createCommand('SELECT DATABASE()')->queryScalar() !== $target['dbname']) {
+                    throw new RuntimeException('Unexpected database.');
+                }
+                $controller = new ProjectLegacyMigrateController('project-legacy-migrate', Yii::$app, [
+                    'db' => $db,
+                    'migrationPath' => $path,
+                    'migrationTable' => '{{%system_project_legacy_migration}}',
+                    'interactive' => false,
+                ]);
+                return (int) $controller->runAction('up', [1]);
+            } finally {
+                $db->close();
+            }
+        } catch (Throwable $exception) {
+            $this->stderr("Conversion refused or failed. Inspect the fixture and migration history before retrying.\n");
+            return ExitCode::UNSPECIFIED_ERROR;
+        }
+    }
+
     private function testConnection(): array
     {
         $target = self::validateTarget((string) env('TEST_DB_DSN'), (string) env('DB_DSN'));
