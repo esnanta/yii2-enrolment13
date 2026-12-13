@@ -25,7 +25,7 @@
 
 | Batch | Work | Status |
 | --- | --- | --- |
-| 01 | Audit legacy tables | Retention approved; technical verification pending |
+| 01 | Audit legacy tables | Retention approved; targeted static review complete; runtime checks pending |
 | 02 | Update documentation and checklists | Documentation updated; local review pending |
 | 03 | Implement project/import-legacy | Pending |
 | 04 | Map legacy and target schema | Pending |

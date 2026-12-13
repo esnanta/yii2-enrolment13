@@ -6,7 +6,8 @@ See [roadmap](roadmap.md) and [console architecture](../docs/console_project.md)
 - [x] Record revised 38-table inventory and FK dependencies in [Batch 01 audit](migration-batch-01.md).
 - [x] Obtain owner retention decisions (see Batch 01 audit).
 - [x] Record targeted source dependency findings.
-- [ ] Verify remaining unresolved source/target references before destructive changes; imported schema checks deferred to Batch 03.
+- [x] Record targeted follow-up source and target configuration review.
+- [ ] Verify remaining indirect references and runtime compatibility before destructive changes; imported schema checks deferred to Batch 03.
 
 ## Batch 02 — Update documentation and checklists
 - [x] Record authoritative SQL, target prefix and approved roadmap.

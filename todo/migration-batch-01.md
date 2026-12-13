@@ -72,14 +72,31 @@ Owner confirmed D01–D11 with one amendment: import_data and import_attribute a
 
 Targeted source evidence: master snapshot `3cae97f5d96040bbc79c9433b88d7600a5791e94`; target inventory dev-template `c104a66272c1c562c8eb25c9ee884bff51d032c2`. Master is the release branch; main does not exist. Branch integration remains separately approved.
 
-Remaining checks: complete unresolved reference review before removal; map page/user/session/token/OAuth in Batches 07–08 and 25, storage in Batch 30, navigation in Batch 32, obsolete modules in Batches 13 and 36. Target configuration retrieval was incomplete (GitHub 404); no exhaustive absence-of-reference claim. Verify counter continuity and uniqueness in Batches 09–10 and 29.
+Remaining checks: complete unresolved reference review before removal; map page/user/session/token/OAuth in Batches 07–08 and 25, storage in Batch 30, navigation in Batch 32, obsolete modules in Batches 13 and 36. Follow-up target configuration retrieval succeeded using base.php and web.php rather than main.php; no exhaustive absence-of-reference claim. Verify counter continuity and uniqueness in Batches 09–10 and 29.
+
+## Follow-up technical review
+
+Source snapshots remain master `3cae97f5d96040bbc79c9433b88d7600a5791e94` and target dev-template `d4448e96c4b1777286b6055c594b85e5ee820b06`.
+
+| Area | Verified static evidence | Remaining gate |
+| --- | --- | --- |
+| Import module | Legacy base ImportAttribute.php:99 and ImportData.php:101 establish child/parent relation; backend ImportDataController.php:86 reads attributes; backend dmstr layout left.php:238 has a commented import menu item. | Check routes, RBAC, stored files and deployment dependencies; remove child before parent only after Batch 13 approval. |
+| Dashblock and notification | No matching dedicated PHP model/controller path in recursive master inventory; targeted backend SiteController and selected layouts show no matching references. | Not proof of absence: check indirect references, deployment and database before removal. |
+| Session | Legacy common/config/main.php:90 configures session; target common/config/web.php and frontend/backend web.php have no explicit session component override in inspected files. | Verify effective runtime configuration, invalidate old sessions and do not transfer session contents. |
+| Token | Target common/models/UserToken.php:26–36 defines activation/password_reset/login_pass and user_token table; target migration m160203_095604_user_token.php creates its schema. | Issue new tokens through target workflow; do not copy legacy tokens. |
+| OAuth | Target frontend/config/web.php:15–24 configures Yii AuthClient (GitHub/Facebook); SignInController.php:289–303 uses oauth_client and oauth_client_user_id on User. Legacy uses Dektrium Google/Twitter clients. | Confirm required providers and account linking; do not assume legacy identities map automatically. Decide social_account disposition after owner review. |
+| Storage | Target common/config/base.php:111–120 defines fileStorage under storage/web/source; FileStorageItem.php:29 maps file_storage_item. Legacy ApplicantDocument uses UploadedFile and /uploads/document. | Inventory real files, paths and metadata; retain asset/category until Batch 30 review. |
+| Page | Target m140703_123104_page.php:12 creates page; legacy Page uses PageType absent from fixture. | Reconcile schema, content and references in Batch 08. |
+
+Static preparation is sufficient to plan the next batch; database counts, effective configuration and destructive-operation checks remain unverified. No retention decision is changed.
 
 ## Checklist
 
 - [x] Read authoritative SQL and classify all 38 tables.
 - [x] Identify declared FK dependencies and revised findings.
 - [x] Record targeted source dependency review and owner retention decisions.
-- [ ] Complete remaining source and target compatibility checks in the relevant batches before destructive changes.
+- [x] Complete targeted follow-up review of candidate modules and template configuration.
+- [ ] Complete remaining runtime, indirect dependency and target compatibility checks in the relevant batches before destructive changes.
 - [ ] Verify imported schema and aggregate counts in Batch 03; verify actual deployment before production update.
 
 No SQL executed, no schema changed, no runtime verification performed.
