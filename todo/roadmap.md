@@ -1,6 +1,6 @@
 # Enrolment migration and refactor roadmap
 
-**Branch:** dev-template. **Status:** owner retention decisions recorded; remaining technical verification pending; implementation not started.
+**Branch:** dev-template. **Status:** owner retention decisions recorded; guarded fixture import implemented; local runtime verification pending.
 
 ## Approved architecture
 
@@ -27,8 +27,8 @@
 | Batch | Work | Status |
 | --- | --- | --- |
 | 01 | Audit legacy tables | Retention approved; targeted static review complete; runtime checks pending |
-| 02 | Update documentation and checklists | Documentation reconciled; owner local review pending |
-| 03 | Implement project/import-legacy | Pending |
+| 02 | Update documentation and checklists | Complete; owner local verification reported |
+| 03 | Implement project/import-legacy | Implemented; local verification pending |
 | 04 | Map legacy and target schema | Pending |
 | 05 | Configure migration streams | Pending |
 | 06 | Convert prefix tx_ to t_ | Pending |

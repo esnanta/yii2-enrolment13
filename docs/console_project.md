@@ -1,6 +1,6 @@
 # Project Console Extensions
 
-This document defines the approved enrolment console architecture. **Status: planned, not implemented or runtime verified.** See [migration checklist](../todo/migration.md) for progress. The existing [base console documentation](console.md), starter-kit migration files and `console/controllers/AppController.php` remain unchanged.
+This document defines the approved enrolment console architecture. **Status: legacy fixture import implemented; local runtime verification pending. Other project routes remain planned.** See [migration checklist](../todo/migration.md) for progress. The existing [base console documentation](console.md), starter-kit migration files and `console/controllers/AppController.php` remain unchanged.
 
 ## Migration streams
 
@@ -38,7 +38,7 @@ Project setup applies project schema, project RBAC and validation. Optional refe
 php console/yii project-seed-migrate/up
 ```
 
-## Legacy test fixture (planned)
+## Legacy test fixture (implemented; runtime verification pending)
 
 The authoritative schema and dataset is [zttrhcuc_psb.sql](../common/migrations/project/seed/sql/zttrhcuc_psb.sql) on dev-template (38 tables, tx_ prefix). Earlier dumps are not a migration baseline.
 
@@ -46,7 +46,7 @@ The authoritative schema and dataset is [zttrhcuc_psb.sql](../common/migrations/
 php console/yii project/import-legacy
 ```
 
-Import using MySQL CLI into an explicitly verified empty disposable development/test database, with interactive confirmation and production-target rejection. Preserve tx_ names; do not automatically create/drop/reset populated databases or apply migrations. The target database must be provisioned separately. Stop on import failure and inspect partial state before retrying. Never log credentials or personal records. This is not a migration stream and must never be run by setup/update or optional seeds. Protect the dump and prefer sanitized/private fixtures.
+The command uses the existing TEST_DB_DSN, TEST_DB_USERNAME and TEST_DB_PASSWORD rather than the application database. Provision an isolated empty schema with a name ending in -test or _test, different from the DB_DSN database name, and a dedicated account restricted to that schema. Temporarily point TEST_DB_* to this disposable fixture target; do not reuse the regular populated test database. Both DSNs must use MySQL TCP host, optional port and dbname only. Run from an interactive terminal in dev/test and type the exact target database name. The command uses the existing Symfony Process and MySQL CLI (mysql on PATH) for both preflight and import; it rejects nonempty schemas, verifies the pinned fixture Git blob hash, and checks exact table names, 39 foreign keys and an aggregate row count afterward. The count is reported, not compared against an independently verified row-count baseline. The database account must have visibility of all schema objects and sufficient privileges for the import; the name/environment checks are safeguards, not proof of isolation. No concurrent writers are allowed. The password is passed through the child process environment, not command arguments; run on a trusted host. Preserve tx_ names; do not automatically create/drop/reset populated databases or apply migrations. The target database must be provisioned separately. Stop on import failure and inspect partial state before retrying. Never log credentials or personal records. This is not a migration stream and must never be run by setup/update or optional seeds. Protect the dump and prefer sanitized/private fixtures.
 
 ## Existing installation (planned)
 
@@ -83,7 +83,7 @@ Legacy conversion is normally invoked only through project/update after prefligh
 
 ## Verification
 
-Before running project commands, verify implementation and console bootstrap. Test clean installation, populated legacy update, repeat update, optional seed isolation, failure propagation and preservation of record IDs, counts, foreign keys, passwords and permissions. Runtime verification is performed locally by the owner. No destructive reset on production. For general base console commands see [console.md](console.md).
+Before running project commands, verify implementation and console bootstrap. For the fixture import run php console/yii help project/import-legacy and the console unit test ProjectImportLegacyTest. Verify noninteractive rejection, incorrect confirmation, successful import on an isolated empty fixture schema and rejection on a repeat invocation. Restore TEST_DB_* before other tests. Test clean installation, populated legacy update, repeat update, optional seed isolation, failure propagation and preservation of record IDs, counts, foreign keys, passwords and permissions. Runtime verification is performed locally by the owner. No destructive reset on production. For general base console commands see [console.md](console.md).
 
 ## Project code generation
 
