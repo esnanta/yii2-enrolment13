@@ -216,8 +216,24 @@ Enter a dedicated DocumentRoot relative to HOME, such as `/enrolment.example.com
 or `/public_html/enrolment`. Confirm the target and calculated index depth.
 The interactive Taskctl task runs the Yii2 News-style phases in one Bash process to
 keep the target consistent: prepare, permissions, publish, replace indexes and link storage.
-Set public base URLs in .env independently of the filesystem path; use an empty
-frontend base URL for a root domain, then /backend and /storage. Existing hosting
+Set public base URLs in `.env` independently of the filesystem path. For a dedicated
+HTTPS subdomain with the frontend at the domain root, configure the following in the
+local, untracked `.env` (replace the example hostname with the deployment hostname):
+
+```dotenv
+# Urls
+# ----
+FRONTEND_HOST_INFO=https://demographic.daraspace.com
+FRONTEND_BASE_URL=
+BACKEND_HOST_INFO=https://demographic.daraspace.com
+BACKEND_BASE_URL=/backend
+STORAGE_HOST_INFO=https://demographic.daraspace.com
+STORAGE_BASE_URL=/storage
+```
+
+The frontend base URL is intentionally empty, not `/`. The backend and storage
+are published under `/backend` and `/storage` on the same HTTPS hostname. For a
+subdirectory deployment, adjust all three base URLs to match the public URL prefix. Existing hosting
 PHP configuration and certificate challenge directories are preserved; conflicting
 custom rewrite rules require manual review. Cleanup is scoped to managed static directories.
 Host-generated regular error_log files at web roots are preserved and blocked from HTTP
