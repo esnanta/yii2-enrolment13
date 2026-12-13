@@ -74,7 +74,7 @@ SELECT 'IDENTIFIER_DUPLICATES','email',COUNT(*) FROM (SELECT CONVERT(email USING
 SELECT 'FILES','applicant',COALESCE(SUM(file_name IS NOT NULL AND TRIM(file_name)<>''),0) FROM t_applicant;
 SELECT 'FILES','applicant_document',COALESCE(SUM(file_name IS NOT NULL AND TRIM(file_name)<>''),0) FROM t_applicant_document;
 SELECT 'GRADE',COUNT(*),COALESCE(SUM(grade IS NULL),0),MIN(grade),MAX(grade) FROM t_applicant_grade;
-SELECT 'STANDING',COUNT(*) FROM t_applicant_standing;
+SELECT 'STANDING',COUNT(*) FROM tx_applicant_standing;
 SELECT 'STATUS','applicant.gender_status',gender_status,COUNT(*) FROM t_applicant GROUP BY gender_status ORDER BY gender_status;
 SELECT 'STATUS','applicant.citizenship_status',citizenship_status,COUNT(*) FROM t_applicant GROUP BY citizenship_status ORDER BY citizenship_status;
 SELECT 'STATUS','applicant.blood_type',blood_type,COUNT(*) FROM t_applicant GROUP BY blood_type ORDER BY blood_type;

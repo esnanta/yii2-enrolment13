@@ -14,7 +14,7 @@ Source: pinned legacy SQL blob deb28745cbbc77d4b8ba4ed1bba2410f43bbc096, Batch 0
 | applicant_family | 29 | 7 | 2200 |
 | applicant_grade | 17 | 5 | 10681 |
 
-Retain source business columns, types, lengths, defaults, nullability, comments, indexes and IDs unless an explicit mapping is approved. Preserve grade DECIMAL(18,2), record_number VARCHAR(15), family_card_number/identity_number/birth_certificate_number VARCHAR(50), school registration identifiers as strings, file_name widths 100/200, business dates, and all status values. Preserve existing FK names/actions (25 declared outgoing FKs, plus incoming standing relation until Batch 13); do not bypass FK checks. Index names containing FK are not proof of a foreign key. applicant.user_id is indexed but unconstrained; approved_by is unconstrained. No declared unique email/record_number. Existing document filename is not proof of file storage availability (Batch 30). Do not touch applicant_standing in this batch.
+Retain source business columns, types, lengths, defaults, nullability, comments, indexes and IDs unless an explicit mapping is approved. Preserve grade DECIMAL(18,2), record_number VARCHAR(15), family_card_number/identity_number/birth_certificate_number VARCHAR(50), school registration identifiers as strings, file_name widths 100/200, business dates, and all status values. Preserve existing FK names/actions (25 declared outgoing FKs, plus incoming standing relation until Batch 13); do not bypass FK checks. Index names containing FK are not proof of a foreign key. applicant.user_id is indexed but unconstrained; approved_by is unconstrained. No declared unique email/record_number. Existing document filename is not proof of file storage availability (Batch 30). Do not touch tx_applicant_standing in this batch; it remains under the legacy prefix because Batch 06 explicitly deferred it.
 
 ## Target contract
 
@@ -45,7 +45,7 @@ Run project/audit-applicants on the unchanged post-Batch-09 isolated TEST_DB. It
 - CONTEXT: matched parent rows, office mismatch, event mismatch, either mismatch, detail-null/parent-nonnull office/event, conflicting nonnull office/event, detail-nonnull/parent-null office/event. Null parent links are separately counted in LINK. MULTI_PARENT_CONTEXT counts applicant groups with multiple nonnull detail office/event IDs.
 - APPROVAL_DATES: null/min/max integer approval date, count outside conservative 2000–2038 epoch range, null/zero final date. APPROVAL_CONTEXT: status distribution and populated approval date/actor counts.
 - USER_DUPLICATES/USER_EVENT_DUPLICATES and IDENTIFIER_DUPLICATES count duplicate groups, not excess rows; no individual identifiers displayed. Identifier comparison uses target collation.
-- FILES: nonempty file references only, not actual file inventory. GRADE: aggregate count/null/min/max, no grade records. STANDING: count only. STATUS/BUSINESS_DATE: aggregate status and null/zero date counts.
+- FILES: nonempty file references only, not actual file inventory. GRADE: aggregate count/null/min/max, no grade records. STANDING: count only, from deferred tx_applicant_standing. STATUS/BUSINESS_DATE: aggregate status and null/zero date counts.
 
 ## Gates
 
@@ -57,3 +57,7 @@ Run project/audit-applicants on the unchanged post-Batch-09 isolated TEST_DB. It
 - [ ] Fresh and legacy schema migrations, data preservation, integrity verification and project history reconciliation (10C–10G).
 
 No production approval; do not run migration streams, fresh, reset, reimport or manual history changes during audit. Actual encoding fidelity and fresh-schema parity still require runtime verification.
+
+## Audit correction
+
+Owner verified 5002d8c7 PHP lint, command discovery and complete Batch 09 prerequisite. SQL failed at line 77 (MySQL 1146): the standing table is deferred by m261213_120000_convert_legacy_prefix and retains tx_ prefix. Corrected SELECT to tx_applicant_standing; no schema/data/history change. Runtime retry pending.
