@@ -35,6 +35,14 @@ class ProjectReferenceMigrationTest extends Unit
         $this->assertSame(0,\m261213_141000_reconcile_reference_tables::deletionFlag(['is_deleted'=>null,'deleted_at'=>null,'deleted_by'=>null]));
     }
 
+    public function testApprovedUuidReplacementPolicy(): void
+    {
+        $this->assertTrue(\m261213_141000_reconcile_reference_tables::needsUuid(null));
+        $this->assertTrue(\m261213_141000_reconcile_reference_tables::needsUuid(''));
+        $this->assertTrue(\m261213_141000_reconcile_reference_tables::needsUuid('invalid'));
+        $this->assertFalse(\m261213_141000_reconcile_reference_tables::needsUuid('12345678-1234-1234-1234-123456789abc'));
+    }
+
     public function testConflictingDeletionRefused(): void
     {
         $this->expectException(\RuntimeException::class);

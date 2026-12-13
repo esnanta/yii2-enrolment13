@@ -25,6 +25,11 @@ class m261213_141000_reconcile_reference_tables extends ReferenceSchema
         return preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iD',$value)===1;
     }
 
+    public static function needsUuid($value): bool
+    {
+        return $value === null || !self::validUuid((string) $value);
+    }
+
     public static function deletionFlag(array $row): int
     {
         $flag=$row['is_deleted']??null;
@@ -48,6 +53,7 @@ class m261213_141000_reconcile_reference_tables extends ReferenceSchema
         }
         $snapshots=[];
         $issues=[];
+        $uuidReplacements=[];
         foreach (self::BUSINESS as $name=>$business) {
             $table=self::table($name);
             $schema=$this->db->schema->getTableSchema($table,true);
@@ -68,10 +74,12 @@ class m261213_141000_reconcile_reference_tables extends ReferenceSchema
                     $issues[$name.'.negative_verlock']=($issues[$name.'.negative_verlock']??0)+1;
                 }
                 $uuid=$row['uuid'];
-                if ($uuid!==null && trim($uuid)!=='') {
+                if (self::needsUuid($uuid)) {
+                    $uuidReplacements[$name]=($uuidReplacements[$name]??0)+1;
+                } else {
                     $key=strtolower($uuid);
-                    if (!self::validUuid($uuid) || isset($seen[$key])) {
-                        $issues[$name.'.uuid']=($issues[$name.'.uuid']??0)+1;
+                    if (isset($seen[$key])) {
+                        $issues[$name.'.duplicate_valid_uuid']=($issues[$name.'.duplicate_valid_uuid']??0)+1;
                     }
                     $seen[$key]=true;
                 }
@@ -106,6 +114,9 @@ class m261213_141000_reconcile_reference_tables extends ReferenceSchema
                 $issues[$name.'.collation_collision']=(int)$count;
             }
         }
+        foreach ($uuidReplacements as $name=>$count) {
+            echo "UUID replacements $name: $count\n";
+        }
         foreach ($issues as $key=>$count) {
             echo "BLOCKER $key: $count\n";
         }
@@ -139,7 +150,7 @@ class m261213_141000_reconcile_reference_tables extends ReferenceSchema
             $mapped=[];
             foreach ($rows as $row) {
                 $uuid=$row['uuid'];
-                if ($uuid===null || trim($uuid)==='') {
+                if (self::needsUuid($uuid)) {
                     $uuid=$this->db->createCommand('SELECT UUID()')->queryScalar();
                 }
                 $updates=['uuid'=>$uuid,'verlock'=>$row['verlock']??0,'is_deleted'=>self::deletionFlag($row)];

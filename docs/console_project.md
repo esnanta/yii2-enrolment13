@@ -121,4 +121,4 @@ Batch 08 final fixture verification passed per owner report at ba6ded15. Preserv
 
 `php console/yii project/audit-reference-tables` reads the isolated post-Batch-08 fixture using TEST_DB, validates t_ and utf8mb4 configuration and prints only metadata/aggregates. See [Batch 09](../todo/migration-batch-09.md) for mapping and audit interpretation. It does not modify schema or history.
 
-`project/preflight-references` checks the Batch 09 legacy conversion without mutation; the audited fixture is expected to refuse until invalid UUID and counter epoch mappings are resolved. Do not run legacy or project migrations on the fixture before those gates. See Batch 09 checklist.
+`project/preflight-references` checks the Batch 09 legacy conversion without mutation; the audited fixture is expected to refuse until counter epoch mapping is resolved. Do not run legacy or project migrations on the fixture before those gates. See Batch 09 checklist.
