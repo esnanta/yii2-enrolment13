@@ -44,9 +44,9 @@ class m261213_121000_adapt_legacy_user extends Migration
         }
         $before = (new Query())->select(['id','username','email','password_hash','last_login_at','created_at','updated_at'])
             ->from($table)->orderBy('id')->all($this->db);
-        $tooLong = (new Query())->from($table)->where('CHAR_LENGTH([[username]]) > 32')->count('*', $this->db);
+        $tooLong = (new Query())->from($table)->where('CHAR_LENGTH([[username]]) > 255')->count('*', $this->db);
         if ((int) $tooLong !== 0) {
-            throw new RuntimeException("{$tooLong} usernames exceed the starter-kit limit of 32 characters; approve replacements before migration.");
+            throw new RuntimeException("{$tooLong} usernames exceed the approved limit of 255 characters.");
         }
         // Refuse unsupported hash formats before any DDL.
         foreach ($before as $row) {
@@ -99,7 +99,7 @@ class m261213_121000_adapt_legacy_user extends Migration
 
         $this->alterColumn($table, 'access_token', $this->string(40)->notNull());
         $this->alterColumn($table, 'status', $this->smallInteger()->notNull()->defaultValue(User::STATUS_ACTIVE));
-        $this->alterColumn($table, 'username', $this->string(32));
+        $this->alterColumn($table, 'username', $this->string(255));
         $this->alterColumn($table, 'created_at', $this->integer());
         $this->alterColumn($table, 'updated_at', $this->integer());
         $this->dropIndex('idx_user_username', $table);

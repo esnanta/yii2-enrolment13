@@ -237,9 +237,9 @@ class ProjectController extends Controller
                 if ($versions !== $expected) {
                     throw new RuntimeException('Expected only completed Batch 06; inspect history.');
                 }
-                $tooLong = (new \yii\db\Query())->from('{{%user}}')->where('CHAR_LENGTH([[username]]) > 32')->count('*', $db);
+                $tooLong = (new \yii\db\Query())->from('{{%user}}')->where('CHAR_LENGTH([[username]]) > 255')->count('*', $db);
                 if ((int) $tooLong !== 0) {
-                    $this->stderr("{$tooLong} usernames exceed 32 characters. No migration executed.\n");
+                    $this->stderr("{$tooLong} usernames exceed 255 characters. No migration executed.\n");
                     return ExitCode::UNSPECIFIED_ERROR;
                 }
                 $controller = new ProjectLegacyMigrateController('project-legacy-migrate', Yii::$app, [
