@@ -64,6 +64,8 @@ See [roadmap](roadmap.md) and [console architecture](../docs/console_project.md)
 - [x] Verify base migrations and required seed equivalents on fixture.
 
 ## Batch 09 — Migrate reference tables
+- [x] Record owner-approved normalization and static 14-table contract; add guarded read-only audit. See [Batch 09](migration-batch-09.md).
+- [ ] Owner verify fixture audit and resolve remaining mapping gates before schema migrations.
 - [ ] Define fresh schema and in-place changes for approved reference tables.
 - [ ] Verify constraints, verlock and retained rows.
 

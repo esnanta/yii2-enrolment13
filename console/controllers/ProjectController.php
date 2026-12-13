@@ -512,6 +512,43 @@ class ProjectController extends Controller
         }
     }
 
+
+    /**
+     * Audit the 14 retained Batch 09 reference tables on the isolated fixture.
+     */
+    public function actionAuditReferenceTables(): int
+    {
+        if (!in_array(YII_ENV, ['dev', 'test'], true)) {
+            $this->stderr("Audit requires dev/test.\n");
+            return ExitCode::UNSPECIFIED_ERROR;
+        }
+        try {
+            [$target, $arguments, $password] = $this->testConnection();
+            if (env('DB_TABLE_PREFIX') !== 't_' || env('DB_CHARSET', 'utf8mb4') !== 'utf8mb4') {
+                throw new RuntimeException('Expected t_ prefix and utf8mb4 charset.');
+            }
+            $this->inventory($arguments, $password, $target['dbname']);
+            $history = $this->runMysql($arguments, $password,
+                'SELECT COUNT(*) FROM t_system_db_migration;'
+                . 'SELECT COUNT(*) FROM t_system_project_legacy_migration;'
+                . "SELECT COUNT(*) FROM t_system_project_legacy_migration WHERE version='m261213_130000_reconcile_starter_kit_seed';");
+            if ($history !== "17\n6\n1") {
+                throw new RuntimeException('Expected completed Batch 08 fixture history.');
+            }
+            $sql = file_get_contents(Yii::getAlias('@common/../todo/migration-batch-09-check.sql'));
+            if ($sql === false) {
+                throw new RuntimeException('Audit SQL unavailable.');
+            }
+            $this->stdout("Target: {$target['host']}:{$target['port']}/{$target['dbname']}\n");
+            $this->stdout($this->runMysql($arguments, $password, $sql) . "\n");
+            $this->stdout("Batch 09 reference audit completed; no schema or data changed.\n");
+            return ExitCode::OK;
+        } catch (Throwable $exception) {
+            $this->stderr("Reference audit refused or failed. Inspect the isolated fixture and Batch 08 history.\n");
+            return ExitCode::UNSPECIFIED_ERROR;
+        }
+    }
+
     private function testConnection(): array
     {
         $target = self::validateTarget((string) env('TEST_DB_DSN'), (string) env('DB_DSN'));

@@ -116,3 +116,7 @@ Generator adoption is a later refactor phase, not part of the database migration
 `project/verify-starter-kit` performs the read-only post-Batch-08 fixture checks before Batch 09. The starter-kit RBAC history remains absent until Batch 12, which follows the yii2-demographic permission migration pattern (module.action, role constants, DbManager transaction, collision checks and cache invalidation). Do not run the original fixed-ID role migration on legacy users.
 
 Batch 08 final fixture verification passed per owner report at ba6ded15. Preserve the fixture for Batch 09; do not run base rollback or RBAC streams. Fresh schema comparison and deployment safety remain outstanding.
+
+## Batch 09 reference audit
+
+`php console/yii project/audit-reference-tables` reads the isolated post-Batch-08 fixture using TEST_DB, validates t_ and utf8mb4 configuration and prints only metadata/aggregates. See [Batch 09](../todo/migration-batch-09.md) for mapping and audit interpretation. It does not modify schema or history.
