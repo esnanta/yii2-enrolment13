@@ -1,6 +1,6 @@
 # Batch 01 — Legacy database audit
 
-**Status:** static inventory and owner retention decisions complete; targeted source review recorded; remaining technical checks and imported database verification pending.
+**Status:** static inventory and owner retention decisions complete; targeted source review recorded; imported fixture verified by owner; remaining deployment and compatibility checks pending.
 
 ## Authoritative source
 
@@ -88,7 +88,7 @@ Source snapshots remain master `3cae97f5d96040bbc79c9433b88d7600a5791e94` and ta
 | Storage | Target common/config/base.php:111–120 defines fileStorage under storage/web/source; FileStorageItem.php:29 maps file_storage_item. Legacy ApplicantDocument uses UploadedFile and /uploads/document. | Inventory real files, paths and metadata; retain asset/category until Batch 30 review. |
 | Page | Target m140703_123104_page.php:12 creates page; legacy Page uses PageType absent from fixture. | Reconcile schema, content and references in Batch 08. |
 
-Static preparation is sufficient to plan the next batch; database counts, effective configuration and destructive-operation checks remain unverified. Follow-up owner decision: do not adopt Dektrium User or RBAC; use existing template features. Legacy social_account is a drop candidate subject to dependency and account-link verification. Target composer.json and composer.lock contain no Dektrium or Mootensai packages; no dependency edit is necessary. Swiftmailer remains pending Batch 34.
+Static preparation is sufficient to plan the next batch; fixture counts are now owner-verified; effective deployment configuration and destructive-operation checks remain unverified. Follow-up owner decision: do not adopt Dektrium User or RBAC; use existing template features. Legacy social_account is a drop candidate subject to dependency and account-link verification. Target composer.json and composer.lock contain no Dektrium or Mootensai packages; no dependency edit is necessary. Swiftmailer remains pending Batch 34.
 
 ## Checklist
 
@@ -99,6 +99,7 @@ Static preparation is sufficient to plan the next batch; database counts, effect
 - [x] Record targeted source dependency review and owner retention decisions.
 - [x] Complete targeted follow-up review of candidate modules and template configuration.
 - [ ] Complete remaining runtime, indirect dependency and target compatibility checks in the relevant batches before destructive changes.
-- [ ] Verify imported schema and aggregate counts in Batch 03; verify actual deployment before production update.
+- [x] Verify imported schema and aggregate counts in Batch 03 (owner reported 38 tables, 39 FKs, 21,689 rows).
+- [ ] Verify actual deployment before production update.
 
-Static audit did not execute SQL. Subsequent owner runtime verification in Batch 03 reached MySQL error 1452 at fixture line 23415 (tx_auth_item_child foreign keys). Preserve original RBAC records in the disposable fixture, audit all declared foreign keys, and resolve RBAC inconsistencies in Batch 12; actual orphan counts remain pending.
+Static audit did not execute SQL. Subsequent owner runtime verification in Batch 03 reached MySQL error 1452 at fixture line 23415 (tx_auth_item_child foreign keys). Preserve original RBAC records in the disposable fixture, audit all declared foreign keys, and resolve RBAC inconsistencies in Batch 12; owner subsequently verified six orphan references in tx_auth_item_child_ibfk_2 (child -> tx_auth_item.name), one affected constraint out of 39. No orphan remediation performed. Counts are observed runtime baseline, not an independent comparison to SQL row totals.

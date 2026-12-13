@@ -183,4 +183,4 @@ costs nothing and matters just as much. Thank you for taking the time.
 
 ## Enrolment migration
 
-Development takes place on `dev-template`, with separately approved integration into `dev` and then `master`. See [the roadmap](todo/roadmap.md) and [planned project console architecture](docs/console_project.md). Prefer the existing template authentication, RBAC and dependencies; do not adopt legacy Dektrium or Mootensai. The guarded legacy fixture import is implemented with local runtime verification pending; other project migration routes remain planned.
+Development takes place on `dev-template`, with separately approved integration into `dev` and then `master`. See [the roadmap](todo/roadmap.md) and [planned project console architecture](docs/console_project.md). Prefer the existing template authentication, RBAC and dependencies; do not adopt legacy Dektrium or Mootensai. Guarded legacy fixture import and clearing are implemented and owner-verified locally; other project migration routes remain planned.

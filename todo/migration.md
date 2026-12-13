@@ -14,7 +14,7 @@ See [roadmap](roadmap.md) and [console architecture](../docs/console_project.md)
 - [x] Reconcile repository instructions, README, console architecture and roadmap with approved dependency policy and branch names.
 - [x] Owner reported c9223b86 synchronized, git show --check clean, composer validate valid and Yii 2.0.55 console bootstrap successful.
 
-## Batch 03 — Implement guarded fixture import and clearing
+## Batch 03 — Implement guarded fixture import and clearing (complete; remaining safety gates carried forward)
 - [x] Add guarded action to ProjectController using MySQL CLI and the authoritative SQL; require explicit disposable empty target, interactive confirmation, dev/test only, distinct from production; no automatic drop or migrations.
 - [x] Add console unit coverage for DSN guards and noninteractive rejection (execution pending).
 - [x] Owner reported PHP lint, import command discovery, mysql availability and noninteractive refusal; six tests stopped before assertions due to missing tests/config/unit.php.
@@ -24,8 +24,11 @@ See [roadmap](roadmap.md) and [console architecture](../docs/console_project.md)
 - [x] Owner verified 068c76fc: lint and git checks clean; console bootstrap fixed; import tests 7/10 assertions and clear tests 5/5 assertions passed; clear removed 38 objects and verified empty; yes/no confirmed.
 - [x] Owner reported MySQL 1452 at fixture line 23415; static review identified tx_auth_item_child parent/child foreign keys.
 - [x] Implement session-scoped foreign key checks suspension/restoration and explicit orphan audit for all 39 declared foreign keys; preserve source SQL and records (runtime pending).
-- [ ] Verify cancellation, unsafe target refusal, empty-schema repeat and no changes outside target; rerun revised unit tests.
-- [ ] Check bootstrap, rejection of nonempty/unsafe targets, import success/failure, 38 tables, aggregate counts and 39 constraints, restored session checks and all orphan audit counts; no secrets in logs. Record affected constraints and defer remediation to the relevant batches.
+- [x] Owner verified commit 3c350e06: git show --check and both PHP lints clean; ProjectImportLegacyTest 12 tests/18 assertions, ProjectClearDbTest 5 tests/5 assertions passed.
+- [x] Owner verified clear of 38 objects, empty target, successful import of 38 tables, 39 FKs, 21,689 total rows; audit found six orphan references in tx_auth_item_child_ibfk_2 only. Session restoration check passed through successful import. No raw records in reported output.
+- [x] Owner verified nonempty import refusal and negative clear confirmation; earlier empty clear succeeded. Unsafe DSN and noninteractive guards covered by unit tests.
+- [x] Record observed counts as fixture baseline (not independently reconciled with SQL row counts); carry RBAC remediation into Batch 12 and undeclared relationships into Batch 04.
+- [ ] Carry-forward safety gate (before destructive deployment operations): independently verify isolation/no changes outside target, live unsafe-target refusal where appropriate, actual deployment schema and backup. Do not treat fixture preparation as production approval.
 
 ## Batch 04 — Map legacy and target schema
 - [ ] Compare types/defaults/indexes/FKs/statuses, user/profile, audit/uuid and storage fields; define verified baseline and owner-approved retention.

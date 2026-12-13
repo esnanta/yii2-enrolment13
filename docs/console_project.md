@@ -1,6 +1,6 @@
 # Project Console Extensions
 
-This document defines the approved enrolment console architecture. **Status: legacy fixture import implemented; local runtime verification pending. Guarded disposable database clearing is implemented; local runtime verification pending. Other project routes remain planned.** See [migration checklist](../todo/migration.md) for progress. The existing [base console documentation](console.md), starter-kit migration files and `console/controllers/AppController.php` remain unchanged.
+This document defines the approved enrolment console architecture. **Status: legacy fixture import and guarded clearing implemented and owner-verified locally. Other project routes remain planned.** See [migration checklist](../todo/migration.md) for progress. The existing [base console documentation](console.md), starter-kit migration files and `console/controllers/AppController.php` remain unchanged.
 
 ## Migration streams
 
@@ -38,7 +38,7 @@ Project setup applies project schema, project RBAC and validation. Optional refe
 php console/yii project-seed-migrate/up
 ```
 
-## Legacy test fixture (implemented; runtime verification pending)
+## Legacy test fixture (implemented; owner-verified locally)
 
 The authoritative schema and dataset is [zttrhcuc_psb.sql](../common/migrations/project/seed/sql/zttrhcuc_psb.sql) on dev-template (38 tables, tx_ prefix). Earlier dumps are not a migration baseline.
 
@@ -55,6 +55,10 @@ php console/yii project/clear-db
 ```
 
 This separate destructive command uses the same TEST_DB_* target guards and MySQL CLI connection as import. It refuses the DB_DSN schema, noninteractive execution, and cross-schema foreign keys visible to the account. It lists the target and object count, requires an explicit yes/no confirmation (default No), and rechecks the inventory before deleting events, triggers, views, routines and tables. It preserves the schema and grants, verifies emptiness, and does not run setup, migrations or import. Use a dedicated account restricted to the disposable schema with full object visibility; stop concurrent writers and schedulers, and ensure no external dependencies. MySQL DDL is not atomic: inspect partial failure before retrying. Never point the command at valuable data. If app/setup populated DB_DSN instead, provision a separate TEST_DB schema; this command intentionally refuses DB_DSN.
+
+## Recorded fixture verification
+
+Owner verified commit `3c350e06`: 17 unit tests, 23 assertions; clear of 38 objects, successful import with 38 tables, 39 foreign keys and 21,689 rows, six orphan references in `tx_auth_item_child_ibfk_2`, nonempty import refusal and clear cancellation. Preserve the populated fixture for Batch 04; do not run app/setup or clear-db against it. See [migration checklist](../todo/migration.md) for remaining deployment safety gates.
 
 ## Existing installation (planned)
 
