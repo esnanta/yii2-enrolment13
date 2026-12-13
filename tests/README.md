@@ -160,6 +160,10 @@ docker compose exec console php -S 127.0.0.1:8080 -t /app
 
 Keep the server running while executing the acceptance suites. CI and the taskctl workflow provide their own server setup.
 
+## Console fixture command tests
+
+Run `php vendor/bin/codecept run -c tests/console unit ProjectImportLegacyTest` and `php vendor/bin/codecept run -c tests/console unit ProjectClearDbTest` against the dedicated test configuration. These unit tests do not perform destructive database operations. Manual clearing/import verification requires a separate disposable schema as described in [project console documentation](../docs/console_project.md).
+
 ## Troubleshooting
 
 | Error | What to check |

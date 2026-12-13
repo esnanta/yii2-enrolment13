@@ -44,27 +44,12 @@ class ProjectController extends Controller
         $started = false;
 
         try {
-            $target = self::validateTarget((string) env('TEST_DB_DSN'), (string) env('DB_DSN'));
-            $username = (string) env('TEST_DB_USERNAME');
-            $password = env('TEST_DB_PASSWORD');
-
-            if ($username === '' || !is_string($password) || preg_match('/[\x00\r\n]/', $username . $password)) {
-                throw new InvalidArgumentException('Invalid test database credentials.');
-            }
-
+            [$target, $arguments, $password] = $this->testConnection();
             $fixture = Yii::getAlias(self::FIXTURE);
             $sql = is_readable($fixture) ? file_get_contents($fixture) : false;
             if ($sql === false || sha1('blob ' . strlen($sql) . "\0" . $sql) !== self::FIXTURE_BLOB) {
                 throw new RuntimeException('Audited fixture is missing or has changed.');
             }
-
-            $arguments = [
-                'mysql', '--no-defaults', '--protocol=TCP',
-                '--host=' . $target['host'], '--port=' . $target['port'],
-                '--user=' . $username, '--database=' . $target['dbname'],
-                '--connect-timeout=5', '--skip-reconnect', '--default-character-set=utf8mb4',
-                '--batch', '--skip-column-names', '--raw', '--binary-mode', '--local-infile=0',
-            ];
 
             $this->assertEmptyTarget($arguments, $password, $target['dbname']);
             $this->stdout("Target: {$target['host']}:{$target['port']}/{$target['dbname']}\n");
@@ -93,6 +78,128 @@ class ProjectController extends Controller
 
             return ExitCode::UNSPECIFIED_ERROR;
         }
+    }
+
+    /**
+     * Removes all objects from an isolated disposable TEST_DB schema.
+     */
+    public function actionClearDb(): int
+    {
+        if (!in_array(YII_ENV, ['dev', 'test'], true) || !$this->interactive
+            || !defined('STDIN') || !stream_isatty(STDIN)) {
+            $this->stderr("Clear requires a dev/test environment and an interactive terminal.\n");
+            return ExitCode::UNSPECIFIED_ERROR;
+        }
+
+        $started = false;
+        try {
+            [$target, $arguments, $password] = $this->testConnection();
+            $database = $target['dbname'];
+            $objects = $this->inventory($arguments, $password, $database);
+            $sql = self::clearSql($database, $objects);
+
+            $this->stdout("Target: {$target['host']}:{$target['port']}/{$database}\n");
+            $this->stdout('Objects to remove: ' . count($objects) . "\n");
+            $this->stdout("All data will be lost. Back up if needed; stop all concurrent writers.\n");
+            if ($this->prompt('Type the exact target database name to clear:') !== $database) {
+                $this->stderr("Clear cancelled.\n");
+                return ExitCode::UNSPECIFIED_ERROR;
+            }
+
+            if ($objects !== $this->inventory($arguments, $password, $database)) {
+                throw new RuntimeException('Target inventory changed.');
+            }
+            $started = true;
+            $this->runMysql($arguments, $password, $sql, false);
+            $this->assertEmptyTarget($arguments, $password, $database);
+            $this->stdout("Target verified empty.\n");
+
+            return ExitCode::OK;
+        } catch (Throwable $exception) {
+            $this->stderr($started
+                ? "Clear or verification failed. Inspect partial state before retrying.\n"
+                : "Clear refused: check the isolated test target, privileges and schema inventory.\n");
+            return ExitCode::UNSPECIFIED_ERROR;
+        }
+    }
+
+    private function testConnection(): array
+    {
+        $target = self::validateTarget((string) env('TEST_DB_DSN'), (string) env('DB_DSN'));
+        $username = (string) env('TEST_DB_USERNAME');
+        $password = env('TEST_DB_PASSWORD');
+
+        if ($username === '' || !is_string($password) || preg_match('/[\x00\r\n]/', $username . $password)) {
+            throw new InvalidArgumentException('Invalid test database credentials.');
+        }
+
+        $arguments = [
+            'mysql', '--no-defaults', '--protocol=TCP',
+            '--host=' . $target['host'], '--port=' . $target['port'],
+            '--user=' . $username, '--database=' . $target['dbname'],
+            '--connect-timeout=5', '--skip-reconnect', '--default-character-set=utf8mb4',
+            '--batch', '--skip-column-names', '--raw', '--binary-mode', '--local-infile=0',
+        ];
+
+        return [$target, $arguments, $password];
+    }
+
+    /**
+     * Inventory with hex-encoded names to avoid interpreting mysql output delimiters.
+     * Refuse foreign keys from or to another schema.
+     */
+    private function inventory(array $arguments, string $password, string $database): array
+    {
+        $query = 'SELECT DATABASE();'
+            . 'SELECT COUNT(*) FROM information_schema.KEY_COLUMN_USAGE'
+            . ' WHERE REFERENCED_TABLE_SCHEMA IS NOT NULL AND ('
+            . ' (TABLE_SCHEMA = DATABASE() AND REFERENCED_TABLE_SCHEMA <> DATABASE()) OR'
+            . ' (TABLE_SCHEMA <> DATABASE() AND REFERENCED_TABLE_SCHEMA = DATABASE()));'
+            . "SELECT CONCAT(TABLE_TYPE, ':', HEX(TABLE_NAME)) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE()"
+            . " UNION ALL SELECT CONCAT(ROUTINE_TYPE, ':', HEX(ROUTINE_NAME)) FROM information_schema.ROUTINES WHERE ROUTINE_SCHEMA = DATABASE()"
+            . " UNION ALL SELECT CONCAT('EVENT:', HEX(EVENT_NAME)) FROM information_schema.EVENTS WHERE EVENT_SCHEMA = DATABASE()"
+            . " UNION ALL SELECT CONCAT('TRIGGER:', HEX(TRIGGER_NAME)) FROM information_schema.TRIGGERS WHERE TRIGGER_SCHEMA = DATABASE()"
+            . ' ORDER BY 1;';
+        $lines = explode("\n", $this->runMysql($arguments, $password, $query));
+        if (array_shift($lines) !== $database || array_shift($lines) !== '0') {
+            throw new RuntimeException('Unexpected target or cross-schema foreign keys.');
+        }
+
+        return $lines;
+    }
+
+    /**
+     * Build only schema-qualified DDL for recognized object types.
+     */
+    protected static function clearSql(string $database, array $objects): string
+    {
+        $types = [
+            'EVENT' => 'EVENT', 'TRIGGER' => 'TRIGGER', 'VIEW' => 'VIEW',
+            'PROCEDURE' => 'PROCEDURE', 'FUNCTION' => 'FUNCTION', 'BASE TABLE' => 'TABLE',
+        ];
+        $statements = array_fill_keys(array_keys($types), []);
+        foreach ($objects as $object) {
+            $parts = explode(':', $object, 2);
+            if (count($parts) !== 2 || !isset($types[$parts[0]])
+                || !ctype_xdigit($parts[1]) || strlen($parts[1]) % 2 !== 0) {
+                throw new RuntimeException('Unrecognized schema object.');
+            }
+            $name = hex2bin($parts[1]);
+            if ($name === false || $name === '' || preg_match('/[\x00-\x1f\x7f]/', $name)) {
+                throw new RuntimeException('Unsupported schema object name.');
+            }
+            $qualified = self::quoteIdentifier($database) . '.' . self::quoteIdentifier($name);
+            $statements[$parts[0]][] = 'DROP ' . $types[$parts[0]] . ' ' . $qualified . ';';
+        }
+
+        return "SET SESSION FOREIGN_KEY_CHECKS=0;\n"
+            . implode("\n", array_merge(...array_values($statements)))
+            . "\nSET SESSION FOREIGN_KEY_CHECKS=1;\n";
+    }
+
+    private static function quoteIdentifier(string $name): string
+    {
+        return chr(96) . str_replace(chr(96), str_repeat(chr(96), 2), $name) . chr(96);
     }
 
     /**
@@ -143,7 +250,8 @@ class ProjectController extends Controller
         $query = 'SELECT DATABASE();'
             . 'SELECT (SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE())'
             . ' + (SELECT COUNT(*) FROM information_schema.ROUTINES WHERE ROUTINE_SCHEMA = DATABASE())'
-            . ' + (SELECT COUNT(*) FROM information_schema.EVENTS WHERE EVENT_SCHEMA = DATABASE());';
+            . ' + (SELECT COUNT(*) FROM information_schema.EVENTS WHERE EVENT_SCHEMA = DATABASE())'
+            . ' + (SELECT COUNT(*) FROM information_schema.TRIGGERS WHERE TRIGGER_SCHEMA = DATABASE());';
 
         if ($this->runMysql($arguments, $password, $query) !== $database . "\n0") {
             throw new RuntimeException('Target is not empty or cannot be verified.');

@@ -14,9 +14,12 @@ See [roadmap](roadmap.md) and [console architecture](../docs/console_project.md)
 - [x] Reconcile repository instructions, README, console architecture and roadmap with approved dependency policy and branch names.
 - [x] Owner reported c9223b86 synchronized, git show --check clean, composer validate valid and Yii 2.0.55 console bootstrap successful.
 
-## Batch 03 — Implement project/import-legacy
+## Batch 03 — Implement guarded fixture import and clearing
 - [x] Add guarded action to ProjectController using MySQL CLI and the authoritative SQL; require explicit disposable empty target, interactive confirmation, dev/test only, distinct from production; no automatic drop or migrations.
 - [x] Add console unit coverage for DSN guards and noninteractive rejection (execution pending).
+- [x] Owner reported PHP lint, import command discovery, mysql availability and noninteractive refusal; six tests stopped before assertions due to missing tests/config/unit.php.
+- [x] Correct console unit configuration and implement project/clear-db with shared target guards and focused unit coverage (runtime pending).
+- [ ] Verify console bootstrap fix, both unit tests, cancellation, unsafe target refusal, clearing populated disposable schema and empty-schema repeat; verify no changes outside target.
 - [ ] Check bootstrap, rejection of nonempty/unsafe targets, import success/failure, 38 tables, aggregate counts and constraints; no secrets in logs.
 
 ## Batch 04 — Map legacy and target schema
