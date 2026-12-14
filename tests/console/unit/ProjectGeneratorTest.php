@@ -4,6 +4,7 @@ namespace tests\console\unit;
 
 use Codeception\Test\Unit;
 use console\components\generator\_gii\model\Generator;
+use console\components\generator\BaseGenerator;
 use console\components\generator\GeneratedFiles;
 use console\controllers\GeneratorController;
 use RuntimeException;
@@ -17,6 +18,33 @@ use yii\helpers\FileHelper;
 
 class ProjectGeneratorTest extends Unit
 {
+    public function testFoundationPreviewIsIndependentOfTheDatabase(): void
+    {
+        $db = Yii::$app->db;
+        $root = Yii::getAlias('@common');
+        $files = (new BaseGenerator())->preview();
+        $this->assertSame([
+            "$root/behaviors/AuditBehavior.php",
+            "$root/behaviors/UuidBehavior.php",
+            "$root/base/BaseQuery.php",
+            "$root/base/BaseActiveRecord.php",
+            "$root/base/BaseController.php",
+        ], array_keys($files));
+        $before = [];
+        foreach ($files as $path => $content) {
+            $this->assertNotEmpty(token_get_all($content, TOKEN_PARSE));
+            $before[$path] = is_file($path) ? hash_file('sha256', $path) : null;
+        }
+
+        $controller = new GeneratorController('generator', Yii::$app, ['interactive' => false]);
+        $this->assertSame(ExitCode::UNSPECIFIED_ERROR, $controller->runAction('base'));
+        $this->assertSame(ExitCode::OK, $controller->runAction('base', ['dry-run' => true]));
+        foreach ($before as $path => $hash) {
+            $this->assertSame($hash, is_file($path) ? hash_file('sha256', $path) : null);
+        }
+        $this->assertFalse($db->getIsActive());
+    }
+
     public function testPreviewRendersNativeRulesAndCanonicalRelationsWithoutWriting(): void
     {
         $religion = $this->table('t_religion');
