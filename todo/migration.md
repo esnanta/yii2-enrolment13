@@ -113,8 +113,9 @@ See [roadmap](roadmap.md) and [console architecture](../docs/console_project.md)
 - [x] 11E: close out recorded runtime verification and carry-forward gates; see Batch 11 record.
 
 ## Batch 12 — Migrate RBAC
-- [ ] Map roles and assignments through authManager; reconcile audited legacy RBAC orphan references before assigning privileges; preserve least privilege.
-- [ ] Verify no numeric-ID privilege escalation.
+- [x] Implement [Batch 12](migration-batch-12.md) fixture replay guards and owner-approved RBAC rebuild through authManager. Discard obsolete permissions and six orphan links during legacy cleanup.
+- [x] Test synthetic access, numeric-ID escalation refusal, invalid admin confirmation and bounded migration selection.
+- [ ] Owner to replay the fixture, verify the rebuild, cleanup, repeat refusal and controlled account access.
 
 ## Batch 13 — Remove obsolete legacy tables
 - [ ] Obtain explicit approval and verify dependencies; remove only approved tables in dependency order.
