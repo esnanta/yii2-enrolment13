@@ -165,3 +165,22 @@ The default output summarizes eight stages. Use `php console/yii project/replay-
 The fixture commands validate the full approved migration file inventory and the history required by each stage. Later approved files may be present. Repeating prefix conversion with existing history is refused.
 
 After the complete Batch 10 fixture has been rebuilt, use `project/audit-rbac` for the read-only checks. The interactive `project/rebuild-rbac` targets isolated TEST_DB in dev/test only. It asks one yes/no question using the same administrator confirmation as replay. Both write commands require terminal input and output. The ID and escaped username appear only in the interactive prompt. The command checks the approved identity and assignments again before history creation and under lock. A missing, ambiguous or inactive administrator blocks execution. Verify the backup and stop writers before approving. It replaces the fixed-ID role migration on this path, reuses both starter-kit permission migrations, verifies the hierarchy and assignments through authManager and records the three equivalent versions in the starter-kit RBAC history. A separate legacy migration then drops the four obsolete auth tables. Existing user and profile data stay in place. See [Batch 12](../todo/migration-batch-12.md) for the replay sequence, irreversible step and recovery limits. The owner verified the standalone rebuild using the earlier manual ID prompt. Full single-command replay with the new confirmation remains pending.
+
+## Batch 13 — obsolete fixture tables
+
+Replay stops at Batch 12. Use this separate sequence only on the isolated MySQL 8 dev/test fixture.
+Review the printed TEST_DB target and [eight candidates](../todo/migration-batch-13.md).
+Verify a restore of the pre-cleanup backup and stop all writers before answering yes.
+The command asks once (default no). It cannot verify the backup or stop writers for you.
+
+```bash
+php console/yii project/audit-legacy-cleanup &&
+php console/yii project/cleanup-legacy &&
+php console/yii project/audit-legacy-cleanup
+```
+
+The audit is read-only and supports both states. Cleanup refuses a repeat or noninteractive execution.
+Expect 56 tables before cleanup and 48 afterward, including 10 rows in the legacy migration history.
+Use the Batch 13 audit after cleanup because the Batch 10 checks need the removed standing table.
+MySQL commits the DROP separately from the Yii history insert. On failure inspect both schema and
+history before further writes. Restore the verified backup to recover. There is no down migration.
