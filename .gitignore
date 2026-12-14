@@ -46,3 +46,4 @@ tests/*/_support/_generated/
 .kilo/agent-manager.json
 .kilo/worktrees/
 .kilocode/agent-manager.json
+/migrasi_&_refactor_template_baru.md
