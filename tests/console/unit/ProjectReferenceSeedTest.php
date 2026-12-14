@@ -57,7 +57,11 @@ class ProjectReferenceSeedTest extends Unit
 
     public function testRollbackRefusedWithoutDatabaseAccess(): void
     {
-        $db = new Connection();
+        $db = $this->getMockBuilder(Connection::class)
+            ->setConstructorArgs([['dsn' => 'mysql:host=unused.invalid;dbname=unused_test']])
+            ->onlyMethods(['open'])
+            ->getMock();
+        $db->expects($this->never())->method('open');
         $migration = new \m261214_120000_seed_reference_tables(['db' => $db]);
         $this->assertFalse($migration->safeDown());
         $this->assertFalse($db->getIsActive());
