@@ -9,6 +9,8 @@ use yii\console\controllers\MigrateController;
  */
 class ProjectMigrateController extends MigrateController
 {
+    use \console\components\FixtureOutput;
+
     /**
      * Refuse a full-schema reset on a project migration stream.
      */

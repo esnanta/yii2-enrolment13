@@ -13,6 +13,8 @@ use yii\console\controllers\MigrateController;
  */
 final class StarterKitReconciler extends MigrateController
 {
+    use \console\components\FixtureOutput;
+
     public const USER = 'm140703_123000_user';
     public const PAGE = 'm140703_123104_page';
     public const SEED = 'm150725_192740_seed_data';
@@ -146,6 +148,7 @@ final class StarterKitReconciler extends MigrateController
 
         $path = Yii::getAlias('@common/migrations/project/legacy');
         $legacy = new \console\controllers\ProjectLegacyMigrateController('project-legacy-migrate', Yii::$app, [
+            'quietFixture' => $this->quietFixture,
             'db'=>$this->db,'migrationPath'=>$path,'migrationTable'=>'{{%system_project_legacy_migration}}','interactive'=>false,
         ]);
         if ((int)$legacy->runAction('up',[1]) !== 0) {

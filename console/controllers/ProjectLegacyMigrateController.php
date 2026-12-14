@@ -9,6 +9,8 @@ use yii\console\controllers\MigrateController;
  */
 class ProjectLegacyMigrateController extends MigrateController
 {
+    use \console\components\FixtureOutput;
+
     /** Set only by the interactive RBAC rebuild after verifying its committed baseline. */
     public bool $rbacRebuilt = false;
 

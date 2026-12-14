@@ -16,6 +16,8 @@ use yii\console\ExitCode;
  */
 class ProjectController extends Controller
 {
+    use \console\components\FixtureOutput;
+
     private const FIXTURE = '@common/migrations/project/seed/sql/zttrhcuc_psb.sql';
     private const FIXTURE_BLOB = 'deb28745cbbc77d4b8ba4ed1bba2410f43bbc096';
     private const TABLES = [
@@ -30,6 +32,71 @@ class ProjectController extends Controller
         'tx_session', 'tx_site_link', 'tx_social_account', 'tx_staff',
         'tx_token', 'tx_transportation', 'tx_user',
     ];
+
+    /**
+     * @var bool Show detailed migration output during fixture replay.
+     */
+    public bool $verbose = false;
+    private ?array $replayTarget = null;
+
+    public function options($actionID)
+    {
+        $options = parent::options($actionID);
+        if ($actionID === 'replay-legacy') {
+            $options[] = 'verbose';
+        }
+        return $options;
+    }
+
+    /**
+     * Import and convert an empty disposable TEST_DB, then request RBAC approval.
+     */
+    public function actionReplayLegacy(): int
+    {
+        if (!in_array(YII_ENV, ['dev', 'test'], true) || !$this->interactive
+            || !defined('STDIN') || !stream_isatty(STDIN) || $this->replayTarget !== null
+            || env('DB_TABLE_PREFIX') !== 't_' || env('DB_CHARSET', 'utf8mb4') !== 'utf8mb4') {
+            $this->stderr("Replay requires interactive dev/test, t_ prefix and utf8mb4.\n");
+            return ExitCode::UNSPECIFIED_ERROR;
+        }
+
+        try {
+            [$target, $arguments, $password] = $this->testConnection();
+            $this->assertEmptyTarget($arguments, $password, $target['dbname']);
+        } catch (Throwable $e) {
+            $this->stderr("Replay requires a verified empty, isolated TEST_DB. No changes made.\n");
+            return ExitCode::UNSPECIFIED_ERROR;
+        }
+
+        $this->stdout("Environment: " . YII_ENV . "\nTarget: {$target['host']}:{$target['port']}/{$target['dbname']}\n");
+        $this->stdout("Prefix: tx_ -> t_\n");
+        $runner = new \console\components\LegacyFixtureRunner();
+        return $runner->run($this, function (string $action, ?string $adminId) use ($target): int {
+            $this->replayTarget = $target;
+            $this->quietFixture = !$this->verbose;
+            $level = ob_get_level();
+            try {
+                if ($this->quietFixture) {
+                    // Yii migrations also print DDL progress with echo.
+                    ob_start(static fn ($output) => '', 8192);
+                }
+                return $action === 'rebuild-rbac'
+                    ? $this->runRbac(true, $adminId)
+                    : ($this->runAction($action) ?? ExitCode::UNSPECIFIED_ERROR);
+            } finally {
+                $this->replayTarget = null;
+                $this->quietFixture = false;
+                while (ob_get_level() > $level) {
+                    ob_end_clean();
+                }
+            }
+        });
+    }
+
+    private function confirmFixture(string $message): bool
+    {
+        return $this->replayTarget !== null || $this->confirm($message, false);
+    }
 
     /**
      * Imports the audited legacy fixture into an empty, isolated TEST_DB database.
@@ -59,7 +126,7 @@ class ProjectController extends Controller
             $this->stdout("The fixture contains sensitive legacy data; restrict access.\n");
             $this->stdout("Legacy foreign key violations will be preserved and audited; do not use this schema operationally.\n");
 
-            if (!$this->confirm('Import legacy fixture into this database?', false)) {
+            if (!$this->confirmFixture('Import legacy fixture into this database?')) {
                 $this->stderr("Import cancelled.\n");
                 return ExitCode::UNSPECIFIED_ERROR;
             }
@@ -154,7 +221,7 @@ class ProjectController extends Controller
 
             $this->stdout("Target: {$target['host']}:{$target['port']}/{$target['dbname']}\n");
             $this->stdout("Back up the fixture and stop concurrent writers. Only Batch 06 will run.\n");
-            if (!$this->confirm('Convert retained legacy table prefixes?', false)) {
+            if (!$this->confirmFixture('Convert retained legacy table prefixes?')) {
                 $this->stderr("Conversion cancelled.\n");
                 return ExitCode::UNSPECIFIED_ERROR;
             }
@@ -174,6 +241,7 @@ class ProjectController extends Controller
                     throw new RuntimeException('Prefix conversion requires an imported fixture without history.');
                 }
                 $controller = new ProjectLegacyMigrateController('project-legacy-migrate', Yii::$app, [
+                    'quietFixture' => $this->quietFixture,
                     'db' => $db,
                     'migrationPath' => $path,
                     'migrationTable' => '{{%system_project_legacy_migration}}',
@@ -216,7 +284,7 @@ class ProjectController extends Controller
 
             $this->stdout("Target: {$target['host']}:{$target['port']}/{$target['dbname']}\n");
             $this->stdout("Back up the fixture and stop concurrent writers. Only Batch 07 will run; legacy-only identity columns will be removed.\n");
-            if (!$this->confirm('Convert user and profile to starter-kit schema?', false)) {
+            if (!$this->confirmFixture('Convert user and profile to starter-kit schema?')) {
                 $this->stderr("Conversion cancelled.\n");
                 return ExitCode::UNSPECIFIED_ERROR;
             }
@@ -247,6 +315,7 @@ class ProjectController extends Controller
                     return ExitCode::UNSPECIFIED_ERROR;
                 }
                 $controller = new ProjectLegacyMigrateController('project-legacy-migrate', Yii::$app, [
+                    'quietFixture' => $this->quietFixture,
                     'db' => $db,
                     'migrationPath' => $path,
                     'migrationTable' => '{{%system_project_legacy_migration}}',
@@ -341,10 +410,11 @@ class ProjectController extends Controller
                 }
                 $this->stdout("Target: {$target['host']}:{$target['port']}/{$target['dbname']}\n");
                 $this->stdout("Verify a protected restorable backup, stop concurrent writers. Legacy-only page fields will be removed; all pages become draft.\n");
-                if (!$this->confirm('Convert legacy pages with verified backup?', false)) {
+                if (!$this->confirmFixture('Convert legacy pages with verified backup?')) {
                     return ExitCode::UNSPECIFIED_ERROR;
                 }
                 $controller = new ProjectLegacyMigrateController('project-legacy-migrate', Yii::$app, [
+                    'quietFixture' => $this->quietFixture,
                     'db' => $db, 'migrationPath' => $path, 'migrationTable' => $history, 'interactive' => false,
                 ]);
                 return (int) $controller->runAction('up', [1]);
@@ -396,6 +466,7 @@ class ProjectController extends Controller
                 throw new RuntimeException('Unexpected legacy history or inventory.');
             }
             $runner = new \console\components\StarterKitReconciler('reconcile-starter-kit',Yii::$app,[
+                'quietFixture' => $this->quietFixture,
                 'db'=>$db,'migrationPath'=>Yii::getAlias('@common/migrations/db'),
                 'migrationTable'=>'{{%system_db_migration}}','interactive'=>false,
             ]);
@@ -419,7 +490,7 @@ class ProjectController extends Controller
             }
             $this->stdout("Target: {$target['host']}:{$target['port']}/{$target['dbname']}\n");
             $this->stdout("Verify protected restorable backup and stop all concurrent writers. No legacy RBAC assignments will be migrated.\n");
-            if (!$this->confirm('Reconcile starter-kit DB and seed?',false)) {
+            if (!$this->confirmFixture('Reconcile starter-kit DB and seed?')) {
                 return ExitCode::UNSPECIFIED_ERROR;
             }
             // Vendor migrations resolve these components rather than their own db.
@@ -642,10 +713,11 @@ class ProjectController extends Controller
             unset($snapshots);
             $this->stdout("Target: {$target['host']}:{$target['port']}/{$target['dbname']}\n");
             $this->stdout("Verify a protected restorable backup and stop concurrent writers. UUID and unknown audit dates will be normalized.\n");
-            if (!$this->confirm('Reconcile 14 reference tables with verified backup?',false)) {
+            if (!$this->confirmFixture('Reconcile 14 reference tables with verified backup?')) {
                 return ExitCode::UNSPECIFIED_ERROR;
             }
             $runner=new ProjectLegacyMigrateController('project-legacy-migrate',Yii::$app,[
+                'quietFixture' => $this->quietFixture,
                 'db'=>$db,'migrationPath'=>$path,'migrationTable'=>'{{%system_project_legacy_migration}}','interactive'=>false,
             ]);
             if ((int)$runner->runAction('up',[1])!==0) {
@@ -745,11 +817,12 @@ class ProjectController extends Controller
                 }
                 $pending=$actual===$resume ? 1 : 3;
                 $this->stdout("Verify restorable backup and stop concurrent writers. Pending verified project migrations: $pending.\n");
-                if (!$this->confirm('Reconcile verified project schema history?',false)) {
+                if (!$this->confirmFixture('Reconcile verified project schema history?')) {
                     return ExitCode::UNSPECIFIED_ERROR;
                 }
                 $stage='verified project migration execution';
                 $runner=new ProjectMigrateController('project-migrate',Yii::$app,[
+                    'quietFixture' => $this->quietFixture,
                     'db'=>$db,'migrationPath'=>$path,'migrationTable'=>$history,'interactive'=>false,
                 ]);
                 if ((int)$runner->runAction('up',[$pending])!==0) {
@@ -948,11 +1021,12 @@ class ProjectController extends Controller
             }
             $this->stdout("Target: {$target['host']}:{$target['port']}/{$target['dbname']}\n");
             $this->stdout("Confirm a protected restorable backup and stop all concurrent writers. MySQL DDL is not transactional.\n");
-            if (!$this->confirm('Convert five applicant tables and 16735 rows?',false)) {
+            if (!$this->confirmFixture('Convert five applicant tables and 16735 rows?')) {
                 return ExitCode::UNSPECIFIED_ERROR;
             }
             $stage='legacy migration execution';
             $runner=new ProjectLegacyMigrateController('project-legacy-migrate',Yii::$app,[
+                'quietFixture' => $this->quietFixture,
                 'db'=>$db,'migrationPath'=>$path,'migrationTable'=>$historyTable,'interactive'=>false,
             ]);
             if ((int)$runner->runAction('up',[1])!==0) {
@@ -1051,11 +1125,12 @@ class ProjectController extends Controller
                     throw new RuntimeException('Unexpected project migration inventory.');
                 }
                 $this->stdout("Confirm a protected restorable backup and stop concurrent writers. Only one verified schema migration is pending.\n");
-                if (!$this->confirm('Reconcile verified applicant project history?',false)) {
+                if (!$this->confirmFixture('Reconcile verified applicant project history?')) {
                     return ExitCode::UNSPECIFIED_ERROR;
                 }
                 $stage='project migration execution';
                 $runner=new ProjectMigrateController('project-migrate',Yii::$app,[
+                    'quietFixture' => $this->quietFixture,
                     'db'=>$db,'migrationPath'=>$path,'migrationTable'=>$history,'interactive'=>false,
                 ]);
                 if ((int)$runner->runAction('up',[1])!==0) {
@@ -1198,7 +1273,7 @@ class ProjectController extends Controller
         return $this->runRbac(true);
     }
 
-    private function runRbac(bool $execute): int
+    private function runRbac(bool $execute, ?string $approvedAdminId = null): int
     {
         if (!in_array(YII_ENV, ['dev', 'test'], true) || env('DB_TABLE_PREFIX') !== 't_'
             || ($execute && (!$this->interactive || !defined('STDIN') || !stream_isatty(STDIN)))) {
@@ -1230,6 +1305,7 @@ class ProjectController extends Controller
                 throw new RuntimeException('Unexpected legacy inventory.');
             }
             $runner = new \console\components\LegacyRbacReconciler('legacy-rbac', Yii::$app, [
+                'quietFixture' => $this->quietFixture,
                 'db' => $db, 'migrationPath' => Yii::getAlias('@common/migrations/rbac'),
                 'migrationTable' => '{{%system_rbac_migration}}', 'interactive' => false,
             ]);
@@ -1242,8 +1318,9 @@ class ProjectController extends Controller
             if (!$execute) {
                 return ExitCode::OK;
             }
-            $id = $this->prompt('Enter the independently verified active legacy admin ID:');
-            if (!$this->confirm('Backup verified and writers stopped? Rebuild RBAC and DROP four tx_auth_* tables?', false)) {
+            $id = $approvedAdminId ?? $this->prompt('Enter the independently verified active legacy admin ID:');
+            if ($approvedAdminId === null
+                && !$this->confirm('Backup verified and writers stopped? Rebuild RBAC and DROP four tx_auth_* tables?', false)) {
                 return ExitCode::UNSPECIFIED_ERROR;
             }
             $stage = 'administrator confirmation and RBAC baseline';
@@ -1252,6 +1329,7 @@ class ProjectController extends Controller
             $history = '{{%system_project_legacy_migration}}';
             FixtureMigrations::requireHistory($db, $history, FixtureMigrations::LEGACY);
             $cleanup = new ProjectLegacyMigrateController('project-legacy-migrate', Yii::$app, [
+                'quietFixture' => $this->quietFixture,
                 'db' => $db, 'migrationPath' => $path, 'migrationTable' => $history,
                 'interactive' => false, 'rbacRebuilt' => true,
             ]);
@@ -1272,6 +1350,9 @@ class ProjectController extends Controller
     private function testConnection(): array
     {
         $target = self::validateTarget((string) env('TEST_DB_DSN'), (string) env('DB_DSN'));
+        if ($this->replayTarget !== null && $target !== $this->replayTarget) {
+            throw new RuntimeException('Replay target changed.');
+        }
         $username = (string) env('TEST_DB_USERNAME');
         $password = env('TEST_DB_PASSWORD');
 
