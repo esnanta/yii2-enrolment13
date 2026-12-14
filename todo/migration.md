@@ -115,7 +115,9 @@ See [roadmap](roadmap.md) and [console architecture](../docs/console_project.md)
 ## Batch 12 — Migrate RBAC
 - [x] Implement [Batch 12](migration-batch-12.md) fixture replay guards and owner-approved RBAC rebuild through authManager. Discard obsolete permissions and six orphan links during legacy cleanup.
 - [x] Test synthetic access, numeric-ID escalation refusal, invalid admin confirmation and bounded migration selection.
-- [ ] Owner to replay the fixture, verify the rebuild, cleanup, repeat refusal and controlled account access.
+- [x] Owner verified the individual replay through the RBAC audit. The Batch 10 fixture is populated.
+- [x] Add two-prompt fixture replay with compact output and optional verbose mode.
+- [ ] Verify the rebuild, cleanup, repeat refusal and controlled account access. Verify single-command replay on a future empty fixture.
 
 ## Batch 13 — Remove obsolete legacy tables
 - [ ] Obtain explicit approval and verify dependencies; remove only approved tables in dependency order.
