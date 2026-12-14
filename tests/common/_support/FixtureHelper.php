@@ -40,6 +40,8 @@ class FixtureHelper extends Module
         getFixture as protected;
     }
 
+    private bool $fixturesLoaded = false;
+
     /**
      * Method called before any suite tests run. Loads User fixture login user
      * to use in acceptance and functional tests.
@@ -48,7 +50,17 @@ class FixtureHelper extends Module
     public function _beforeSuite($settings = [])
     {
         $this->ensureApplication();
+        // ActiveFixture resets tables before loading. Never reset the converted legacy fixture.
+        $db = \Yii::$app->db;
+        if (!YII_ENV_TEST || $db->dsn !== env('TEST_DB_DSN')
+            || !preg_match('/(?:^mysql:|;)dbname=([^;]+)/i', (string) env('DB_DSN'), $application)
+            || strcasecmp((string) $db->createCommand('SELECT DATABASE()')->queryScalar(), $application[1]) === 0
+            || $db->schema->getTableSchema('{{%system_project_legacy_migration}}', true)
+            || $db->schema->getTableSchema('tx_migration', true)) {
+            throw new \RuntimeException('A dedicated non-legacy TEST_DB is required for fixture loading.');
+        }
         $this->initFixtures();
+        $this->fixturesLoaded = true;
     }
 
     /**
@@ -73,7 +85,10 @@ class FixtureHelper extends Module
      */
     public function _afterSuite()
     {
-        $this->unloadFixtures();
+        if ($this->fixturesLoaded) {
+            $this->unloadFixtures();
+            $this->fixturesLoaded = false;
+        }
     }
 
     /**
