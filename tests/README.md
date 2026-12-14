@@ -237,3 +237,33 @@ keys, exercises refusal and removal, and leaves 48 synthetic tables. DDL require
 ```bash
 RUN_LEGACY_CLEANUP_TEST=1 php -d variables_order=EGPCS vendor/bin/codecept run -c tests/console unit ProjectLegacyCleanupIsolationTest -o "modules: config: Yii2: transaction: false"
 ```
+
+## Batch 14 setup and update test
+
+Point `TEST_DB_*` at the dedicated empty MySQL database `enrolment_setup_test`. It must differ
+from the application DSN. The suite applies schema and RBAC changes and leaves synthetic state.
+Use a fresh disposable schema for each run.
+
+```bash
+php tests/bin/yii migrate/up --interactive=0 &&
+php tests/bin/yii rbac-migrate/up --interactive=0 &&
+RUN_PROJECT_SETUP_TEST=1 php -d variables_order=EGPCS vendor/bin/codecept run -c tests/console unit ProjectSetupIsolationTest -o "modules: config: Yii2: transaction: false"
+```
+
+## Batch 17 generator verification
+
+The focused test uses synthetic schema metadata and temporary paths. It covers dry runs,
+schema-owned regeneration, preservation of application-owned files, stale previews and
+symlink refusal.
+
+```bash
+php vendor/bin/codecept run -c tests/console unit ProjectGeneratorTest
+```
+
+On an isolated test database with project migrations already applied, check both template
+families with read-only previews.
+
+```bash
+php tests/bin/yii generator/model-all --dry-run --interactive=0
+php tests/bin/yii generator/search-all --dry-run --interactive=0
+```
