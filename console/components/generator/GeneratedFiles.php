@@ -91,7 +91,7 @@ final class GeneratedFiles
         $parts = explode(DIRECTORY_SEPARATOR, $this->relative($path));
         $current = rtrim($this->root, DIRECTORY_SEPARATOR);
         foreach ($parts as $index => $part) {
-            if (!preg_match('/^[a-zA-Z0-9_]+(?:\.php)?$/D', $part)) {
+            if (!preg_match('/^[a-zA-Z0-9_-]+(?:\.php)?$/D', $part)) {
                 throw new RuntimeException('Invalid generator target path.');
             }
             $current .= DIRECTORY_SEPARATOR . $part;

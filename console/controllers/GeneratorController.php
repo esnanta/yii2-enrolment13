@@ -3,6 +3,8 @@
 namespace console\controllers;
 
 use console\components\generator\_gii\model\Generator;
+use console\components\generator\_gii\crud\Generator as CrudGenerator;
+use console\components\generator\BaseGenerator;
 use console\components\generator\GeneratedFiles;
 use RuntimeException;
 use Throwable;
@@ -15,6 +17,8 @@ use yii\db\ActiveRecord;
 /** Generate enrolment models with the project Gii templates. */
 class GeneratorController extends Controller
 {
+    private const FOUNDATION = 'Shared foundation';
+
     public bool $dryRun = false;
     public bool $showCode = false;
     public string $tables = '';
@@ -25,7 +29,16 @@ class GeneratorController extends Controller
         if ($actionID === 'model-list') {
             return $options;
         }
+        if ($actionID === 'base') {
+            return [...$options, 'dryRun', 'showCode'];
+        }
         return [...$options, 'dryRun', 'showCode', 'tables'];
+    }
+
+    /** Preview or create the missing project base classes and persistence behaviors. */
+    public function actionBase(): int
+    {
+        return $this->generate(fn (): array => [self::FOUNDATION => (new BaseGenerator())->preview()]);
     }
 
     /** List the logical project tables eligible for model generation. */
@@ -76,27 +89,67 @@ class GeneratorController extends Controller
         return $this->runGeneration($group, $this->tables, true);
     }
 
+    /** Preview or create backend MVC files for a simple reference table. */
+    public function actionCrud(string $table): int
+    {
+        return $this->runCrud($table);
+    }
+
+    /** Preview or create backend MVC for all configured simple reference tables. */
+    public function actionCrudReference(): int
+    {
+        return $this->runCrud($this->tables);
+    }
+
+    private function runCrud(string $selection): int
+    {
+        if (!$this->giiAvailable()) {
+            return ExitCode::UNSPECIFIED_ERROR;
+        }
+        return $this->generate(function () use ($selection): array {
+            $this->verifyFoundation();
+            $crud = new CrudGenerator([
+                'template' => 'project',
+                'templates' => ['project' => '@console/components/generator/_gii/crud/templates'],
+            ]);
+            return $crud->renderBackend($this->modelGenerator(), $selection);
+        });
+    }
+
     private function runGeneration(?string $group, string $selection, bool $searchOnly): int
     {
         if (!$this->giiAvailable()) {
             return ExitCode::UNSPECIFIED_ERROR;
         }
+        return $this->generate(function () use ($group, $selection, $searchOnly): array {
+            $generator = $this->modelGenerator();
+            $tables = $generator->selectTables($group, $selection);
+            $groups = $generator->renderModels($tables, $searchOnly);
+            return $searchOnly ? $groups : [self::FOUNDATION => (new BaseGenerator())->preview(), ...$groups];
+        });
+    }
+
+    private function modelGenerator(): Generator
+    {
+        return new Generator([
+            'template' => 'project',
+            'templates' => ['project' => '@console/components/generator/_gii/model/templates'],
+            'useSchemaName' => false,
+            'useClassConstant' => true,
+        ]);
+    }
+
+    private function generate(callable $render): int
+    {
         if (($this->showCode && !$this->dryRun)
             || (!$this->dryRun && (!$this->interactive || !stream_isatty(STDIN) || !stream_isatty(STDOUT)))) {
             $this->stderr("Writes require an interactive terminal. Use --dry-run to preview, with --show-code to print the PHP.\n");
             return ExitCode::UNSPECIFIED_ERROR;
         }
         try {
-            $generator = new Generator([
-                'template' => 'project',
-                'templates' => ['project' => '@console/components/generator/_gii/model/templates'],
-                'useSchemaName' => false,
-                'useClassConstant' => true,
-            ]);
-            $tables = $generator->selectTables($group, $selection);
             $writer = new GeneratedFiles(Yii::getAlias('@base'));
             $plans = [];
-            foreach ($generator->renderModels($tables, $searchOnly) as $category => $files) {
+            foreach ($render() as $category => $files) {
                 $plan = $writer->plan($files, $category === 'Base models');
                 foreach ($plan as $path => $item) {
                     $this->stdout("[{$item['operation']}] " . $writer->relative($path) . PHP_EOL);
@@ -112,8 +165,8 @@ class GeneratorController extends Controller
             if ($this->dryRun || !$plans) {
                 return ExitCode::OK;
             }
-            $this->verifyFoundation();
-            if ($searchOnly) {
+            if (isset($plans['Search models'])) {
+                $this->verifyFoundation();
                 $this->verifySearchDependencies(array_keys($plans['Search models']));
             }
             foreach ($plans as $category => $plan) {
@@ -122,7 +175,14 @@ class GeneratorController extends Controller
                     return ExitCode::UNSPECIFIED_ERROR;
                 }
             }
-            $writer->write(array_merge(...array_values($plans)));
+            if (isset($plans[self::FOUNDATION])) {
+                $writer->write($plans[self::FOUNDATION]);
+                unset($plans[self::FOUNDATION]);
+            }
+            if ($plans !== []) {
+                $this->verifyFoundation();
+                $writer->write(array_merge(...array_values($plans)));
+            }
             $this->stdout("Generation complete. Review the generated PHP before committing.\n");
             return ExitCode::OK;
         } catch (RuntimeException $exception) {
@@ -147,7 +207,7 @@ class GeneratorController extends Controller
         if (!is_subclass_of(Generator::FOUNDATION, ActiveRecord::class)
             || !is_subclass_of(Generator::QUERY_FOUNDATION, ActiveQuery::class)
             || !method_exists(Generator::QUERY_FOUNDATION, 'withDeleted')) {
-            throw new RuntimeException('Install the shared persistence classes before writing generated files.');
+            throw new RuntimeException('Run generator/base and review the shared persistence classes before generating models.');
         }
     }
 
