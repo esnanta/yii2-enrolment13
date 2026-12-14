@@ -42,16 +42,16 @@
 | 14 | Implement project/setup and project/update | Setup and repeat update tested. Full raw conversion remains unverified. |
 | 15 | [Database migration closeout](migration-batch-15.md) | Fresh and converted database comparison complete. Raw conversion rehearsal remains open. |
 | 16 | [Audit dependencies](refactor-batch-16.md) | Complete. Generator can reuse Yii Gii. Dependency remediation requires separate approval. |
-| 17 | Adopt console generator | Model and search previews verified. Writes require the Batch 18 foundation. |
-| 18 | Shared foundation model and query | Pending |
-| 19 | Generate base models | Pending |
+| 17 | Adopt console generator | Model and search previews verified. The generator can create the shared foundation. |
+| 18 | Shared foundation model, query and controller | Foundation templates tested and generated. |
+| 19 | Generate base models | 19 base models, canonical models and queries generated and linted. |
 | 20 | Refactor extended models | Pending |
 | 21 | Refactor search models | Pending |
 | 22 | Optimistic locking, audit and validation | Pending |
 | 23 | Verify Dektrium/Mootensai exclusion | Pending |
 | 24 | Model verification | Pending |
 | 25 | Authentication and profile MVC | Pending |
-| 26 | Master data MVC | Pending |
+| 26 | Master data MVC | Nine simple reference scaffolds generated. Role mapping and authorized flows pending. |
 | 27 | Event MVC | Pending |
 | 28 | Applicant backend MVC | Pending |
 | 29 | Applicant frontend MVC | Pending |
