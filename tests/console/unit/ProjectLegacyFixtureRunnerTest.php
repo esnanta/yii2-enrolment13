@@ -90,6 +90,32 @@ class ProjectLegacyFixtureRunnerTest extends Unit
         $this->assertSame([], $io->questions);
         $this->assertSame([], $io->steps);
     }
+
+    public function testApprovedConversionStartsWithExistingTablesAndEndsWithCleanup(): void
+    {
+        $io = new ReplayConsole('project', Yii::$app);
+        $steps = [];
+        $result = (new LegacyFixtureRunner())->convert($io, static function (string $action) use (&$steps): int {
+            $steps[] = $action;
+            return ExitCode::OK;
+        });
+        $this->assertSame(ExitCode::OK, $result);
+        $this->assertSame([...array_slice(self::ACTIONS, 1), 'cleanup-legacy'], $steps);
+        $this->assertSame([], $io->questions);
+    }
+
+    public function testFailedRbacConversionSkipsObsoleteTableRemoval(): void
+    {
+        $io = new ReplayConsole('project', Yii::$app);
+        $steps = [];
+        $result = (new LegacyFixtureRunner())->convert($io, static function (string $action) use (&$steps): int {
+            $steps[] = $action;
+            return $action === 'rebuild-rbac' ? ExitCode::UNSPECIFIED_ERROR : ExitCode::OK;
+        });
+        $this->assertSame(ExitCode::UNSPECIFIED_ERROR, $result);
+        $this->assertSame(array_slice(self::ACTIONS, 1), $steps);
+        $this->assertStringContainsString('FAILED at project/rebuild-rbac', $io->output);
+    }
 }
 
 final class ReplayConsole extends ProjectController

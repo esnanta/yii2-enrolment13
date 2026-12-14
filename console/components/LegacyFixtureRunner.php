@@ -6,7 +6,7 @@ use Throwable;
 use yii\console\Controller;
 use yii\console\ExitCode;
 
-/** Fixed replay order for an empty, isolated TEST_DB. Never clears or resumes a database. */
+/** Shared conversion order. Fixture import and final cleanup belong to different entry points. */
 final class LegacyFixtureRunner
 {
     private const STAGES = [
@@ -42,9 +42,29 @@ final class LegacyFixtureRunner
             return ExitCode::UNSPECIFIED_ERROR;
         }
 
+        $result = $this->execute($io, $execute, self::STAGES);
+        if ($result === ExitCode::OK) {
+            $io->stdout("Replay complete. Verified 86 reference rows, 16735 applicant/detail rows and 1114 assignments.\n");
+        }
+        return $result;
+    }
+
+    /** Called only after source verification and both interactive approvals. */
+    public function convert(Controller $io, callable $execute): int
+    {
+        if (!$io->interactive) {
+            return ExitCode::UNSPECIFIED_ERROR;
+        }
+        $stages = array_slice(self::STAGES, 1);
+        $stages['Remove obsolete legacy tables'] = ['cleanup-legacy'];
+        return $this->execute($io, $execute, $stages);
+    }
+
+    private function execute(Controller $io, callable $execute, array $stages): int
+    {
         $index = 0;
-        foreach (self::STAGES as $label => $actions) {
-            $progress = sprintf('[%02d/%02d] %-38s', ++$index, count(self::STAGES), $label);
+        foreach ($stages as $label => $actions) {
+            $progress = sprintf('[%02d/%02d] %-38s', ++$index, count($stages), $label);
             foreach ($actions as $action) {
                 try {
                     $result = $execute($action);
@@ -52,13 +72,12 @@ final class LegacyFixtureRunner
                     $result = ExitCode::UNSPECIFIED_ERROR;
                 }
                 if ($result !== ExitCode::OK) {
-                    $io->stderr("$progress FAILED at project/$action. Inspect the fixture before retrying.\n");
+                    $io->stderr("$progress FAILED at project/$action. Inspect the database before retrying.\n");
                     return ExitCode::UNSPECIFIED_ERROR;
                 }
             }
             $io->stdout("$progress OK\n");
         }
-        $io->stdout("Replay complete. Verified 86 reference rows, 16735 applicant/detail rows and 1114 assignments.\n");
         return ExitCode::OK;
     }
 }
