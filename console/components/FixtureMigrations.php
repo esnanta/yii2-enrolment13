@@ -22,6 +22,10 @@ final class FixtureMigrations
 
     public const CLEANUP = 'm261214_120000_drop_legacy_rbac';
 
+    public const OBSOLETE = 'm261214_130000_drop_obsolete_legacy_tables';
+    public const AFTER_RBAC = [...self::LEGACY, self::CLEANUP];
+    public const AFTER_CLEANUP = [...self::AFTER_RBAC, self::OBSOLETE];
+
     public const PROJECT = [
         'm261213_123000_expand_user_username',
         'm261213_124000_expand_page_body',
@@ -32,7 +36,7 @@ final class FixtureMigrations
     public static function matches(string $path, array $stageFiles): bool
     {
         $versions = match ($path) {
-            Yii::getAlias('@common/migrations/project/legacy') => [...self::LEGACY, self::CLEANUP],
+            Yii::getAlias('@common/migrations/project/legacy') => self::AFTER_CLEANUP,
             Yii::getAlias('@common/migrations/project/db') => self::PROJECT,
             default => throw new RuntimeException('Unknown fixture migration path.'),
         };

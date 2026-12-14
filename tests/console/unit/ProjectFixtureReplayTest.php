@@ -56,5 +56,8 @@ class ProjectFixtureReplayTest extends Unit
             $this->assertSame(array_slice(FixtureMigrations::LEGACY, 0, $end), $runner->applied);
         }
         $this->assertNotContains(FixtureMigrations::CLEANUP, $runner->applied);
+        $this->assertSame(ExitCode::OK, $runner->runAction('up', [1]));
+        $this->assertSame(FixtureMigrations::AFTER_RBAC, $runner->applied);
+        $this->assertNotContains(FixtureMigrations::OBSOLETE, $runner->applied);
     }
 }

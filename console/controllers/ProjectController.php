@@ -1311,7 +1311,7 @@ class ProjectController extends Controller
             $this->stdout("Target: {$target['host']}:{$target['port']}/{$target['dbname']}\n");
             $stage = 'Batch 10 verification';
             $path = Yii::getAlias('@common/migrations/project/legacy');
-            $versions = [...FixtureMigrations::LEGACY, FixtureMigrations::CLEANUP];
+            $versions = FixtureMigrations::AFTER_RBAC;
             $files = array_map(static fn ($v) => "$path/$v.php", $versions);
             if (!FixtureMigrations::matches($path, $files)) {
                 throw new RuntimeException('Unexpected legacy inventory.');
@@ -1353,6 +1353,96 @@ class ProjectController extends Controller
             return ExitCode::OK;
         } catch (Throwable $e) {
             $this->stderr("RBAC refused or failed at $stage. Inspect history before retrying.\n");
+            return ExitCode::UNSPECIFIED_ERROR;
+        } finally {
+            $db?->close();
+        }
+    }
+
+    /**
+     * Inspect the post-RBAC fixture before or after legacy cleanup without applying migrations.
+     */
+    public function actionAuditLegacyCleanup(): int
+    {
+        return $this->runLegacyCleanup(false);
+    }
+
+    /**
+     * Remove only the eight obsolete tables on the isolated, backed-up Batch 12 fixture.
+     */
+    public function actionCleanupLegacy(): int
+    {
+        return $this->runLegacyCleanup(true);
+    }
+
+    private function runLegacyCleanup(bool $execute): int
+    {
+        if (!in_array(YII_ENV, ['dev', 'test'], true) || env('DB_TABLE_PREFIX') !== 't_'
+            || ($execute && (!$this->interactive || !defined('STDIN') || !stream_isatty(STDIN)))) {
+            $this->stderr("Cleanup requires dev/test with t_ prefix and an interactive terminal for writes.\n");
+            return ExitCode::UNSPECIFIED_ERROR;
+        }
+        $db = null;
+        $stage = 'fixture isolation';
+        try {
+            [$target, $arguments, $password] = $this->testConnection();
+            $db = new \yii\db\Connection([
+                'dsn' => (string) env('TEST_DB_DSN'), 'username' => (string) env('TEST_DB_USERNAME'),
+                'password' => $password, 'charset' => 'utf8mb4', 'tablePrefix' => env('DB_TABLE_PREFIX'),
+            ]);
+            if ($db->createCommand('SELECT DATABASE()')->queryScalar() !== $target['dbname']
+                || $db->createCommand('SELECT @@server_uuid')->queryScalar()
+                    !== $this->runMysql($arguments, $password, 'SELECT @@server_uuid;')) {
+                throw new RuntimeException('Unexpected fixture connection.');
+            }
+            $this->stdout("Target: {$target['host']}:{$target['port']}/{$target['dbname']}\n");
+            $stage = 'migration inventory and history';
+            $path = Yii::getAlias('@common/migrations/project/legacy');
+            $files = array_map(static fn ($v) => "$path/$v.php", FixtureMigrations::AFTER_CLEANUP);
+            if (!FixtureMigrations::matches($path, $files)) {
+                throw new RuntimeException('Unexpected legacy migration inventory.');
+            }
+            $history = '{{%system_project_legacy_migration}}';
+            FixtureMigrations::requireHistory($db, '{{%system_db_migration}}', \console\components\StarterKitReconciler::versions());
+            FixtureMigrations::requireHistory($db, '{{%system_project_migration}}', FixtureMigrations::PROJECT);
+            FixtureMigrations::requireHistory($db, '{{%system_rbac_migration}}', \console\components\LegacyRbacReconciler::VERSIONS);
+            $done = (new \yii\db\Query())->from($history)->where(['version' => FixtureMigrations::OBSOLETE])->exists($db);
+            FixtureMigrations::requireHistory($db, $history, $done ? FixtureMigrations::AFTER_CLEANUP : FixtureMigrations::AFTER_RBAC);
+            $stage = 'schema, dependencies and row counts';
+            $class = FixtureMigrations::OBSOLETE;
+            require_once "$path/$class.php";
+            $migration = new $class(['db' => $db]);
+            $snapshot = $migration->snapshot($done, $done);
+            if ($done) {
+                $this->stdout("Cleanup already recorded. Verified 48 retained tables and 10 legacy history rows.\n");
+                return $execute ? ExitCode::UNSPECIFIED_ERROR : ExitCode::OK;
+            }
+            foreach ($class::CANDIDATES as $table => $rows) {
+                $this->stdout("DROP candidate $table ($rows rows)\n");
+            }
+            $this->stdout("Verified 56 tables. Retain tx_migration, all target tables and physical files.\n");
+            if (!$execute) {
+                return ExitCode::OK;
+            }
+            if (!$this->confirm('Restorable backup verified and all writers stopped? DROP 8 tables (1211 rows)?', false)) {
+                $this->stderr("Cleanup cancelled. No tables changed.\n");
+                return ExitCode::UNSPECIFIED_ERROR;
+            }
+            $stage = 'final history check';
+            FixtureMigrations::requireHistory($db, $history, FixtureMigrations::AFTER_RBAC);
+            $runner = new ProjectLegacyMigrateController('project-legacy-migrate', Yii::$app, [
+                'db' => $db, 'migrationPath' => $path, 'migrationTable' => $history,
+                'interactive' => false, 'cleanupSnapshot' => $snapshot,
+            ]);
+            $stage = 'cleanup and retained data verification';
+            if ($runner->runAction('up', [1]) !== ExitCode::OK) {
+                throw new RuntimeException('Cleanup refused.');
+            }
+            FixtureMigrations::requireHistory($db, $history, FixtureMigrations::AFTER_CLEANUP);
+            $this->stdout("Removed 8 obsolete tables. Verified 48 retained tables and 10 legacy history rows.\n");
+            return ExitCode::OK;
+        } catch (Throwable $e) {
+            $this->stderr("Cleanup refused or failed at $stage. Inspect schema and history before retrying.\n");
             return ExitCode::UNSPECIFIED_ERROR;
         } finally {
             $db?->close();
