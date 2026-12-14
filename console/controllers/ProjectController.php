@@ -2,6 +2,7 @@
 
 namespace console\controllers;
 
+use console\components\FixtureMigrations;
 use RuntimeException;
 use InvalidArgumentException;
 use Symfony\Component\Process\Process;
@@ -147,7 +148,7 @@ class ProjectController extends Controller
                 throw new RuntimeException('Expected target prefix t_.');
             }
             $path = Yii::getAlias('@common/migrations/project/legacy');
-            if (glob($path . '/m*.php') !== [$path . '/m261213_120000_convert_legacy_prefix.php']) {
+            if (!FixtureMigrations::matches($path, [$path . '/m261213_120000_convert_legacy_prefix.php'])) {
                 throw new RuntimeException('Unexpected legacy migration inventory.');
             }
 
@@ -168,6 +169,9 @@ class ProjectController extends Controller
             try {
                 if ($db->createCommand('SELECT DATABASE()')->queryScalar() !== $target['dbname']) {
                     throw new RuntimeException('Unexpected database.');
+                }
+                if ($db->schema->getTableSchema('{{%system_project_legacy_migration}}', true)) {
+                    throw new RuntimeException('Prefix conversion requires an imported fixture without history.');
                 }
                 $controller = new ProjectLegacyMigrateController('project-legacy-migrate', Yii::$app, [
                     'db' => $db,
@@ -202,11 +206,11 @@ class ProjectController extends Controller
                 throw new RuntimeException('Expected target prefix t_.');
             }
             $path = Yii::getAlias('@common/migrations/project/legacy');
-            if (glob($path . '/m*.php') !== [
+            if (!FixtureMigrations::matches($path, [
                 $path . '/m261213_120000_convert_legacy_prefix.php',
                 $path . '/m261213_121000_adapt_legacy_user.php',
                 $path . '/m261213_122000_adapt_legacy_profile.php',
-            ]) {
+            ])) {
                 throw new RuntimeException('Unexpected legacy migration inventory.');
             }
 
@@ -311,7 +315,7 @@ class ProjectController extends Controller
                 'm261213_121000_adapt_legacy_user', 'm261213_122000_adapt_legacy_profile'];
             $files = array_map(static fn ($v) => $path . '/' . $v . '.php', array_slice($expected, 1));
             $files[] = $path . '/m261213_125000_reconcile_legacy_page.php';
-            if (glob($path . '/m*.php') !== $files) {
+            if (!FixtureMigrations::matches($path, $files)) {
                 throw new RuntimeException('Unexpected legacy migration inventory.');
             }
             $db = new \yii\db\Connection([
@@ -388,7 +392,7 @@ class ProjectController extends Controller
             $path = Yii::getAlias('@common/migrations/project/legacy');
             $files = array_map(static fn ($v)=>$path.'/'.$v.'.php',array_slice($expected,1));
             $files[] = $path.'/m261213_130000_reconcile_starter_kit_seed.php';
-            if ($actual !== $expected || glob($path.'/m*.php') !== $files) {
+            if ($actual !== $expected || !FixtureMigrations::matches($path, $files)) {
                 throw new RuntimeException('Unexpected legacy history or inventory.');
             }
             $runner = new \console\components\StarterKitReconciler('reconcile-starter-kit',Yii::$app,[
@@ -619,7 +623,7 @@ class ProjectController extends Controller
             $path=Yii::getAlias('@common/migrations/project/legacy');
             $next='m261213_141000_reconcile_reference_tables';
             $files=array_map(static fn($v)=>$path.'/'.$v.'.php',array_merge(array_slice($expected,1),[$next]));
-            if ($versions!==$expected || glob($path.'/m*.php')!==$files
+            if ($versions!==$expected || !FixtureMigrations::matches($path, $files)
                 || (int)(new \yii\db\Query())->from('{{%system_db_migration}}')->count('*',$db)!==17
                 || $db->schema->getTableSchema('{{%system_rbac_migration}}',true)
                 || $db->schema->getTableSchema('{{%system_project_migration}}',true)) {
@@ -735,7 +739,7 @@ class ProjectController extends Controller
                 $stage='project migration inventory';
                 $path=Yii::getAlias('@common/migrations/project/db');
                 $files=array_map(static fn($v)=>$path.'/'.$v.'.php',array_slice($expected,1));
-                if (glob($path.'/m*.php')!==$files) {
+                if (!FixtureMigrations::matches($path, $files)) {
                     $this->stderr("Unexpected project migration inventory; expected username, page and reference migrations.\n");
                     return ExitCode::UNSPECIFIED_ERROR;
                 }
@@ -939,7 +943,7 @@ class ProjectController extends Controller
             $path=Yii::getAlias('@common/migrations/project/legacy');
             $actual=(new \yii\db\Query())->select('version')->from($historyTable)->orderBy('version')->column($db);
             $files=array_map(static fn($v)=>$path.'/'.$v.'.php',array_merge(array_slice($expected,1),[$next]));
-            if ($actual!==$expected || glob($path.'/m*.php')!==$files) {
+            if ($actual!==$expected || !FixtureMigrations::matches($path, $files)) {
                 throw new RuntimeException('Unexpected legacy migration inventory.');
             }
             $this->stdout("Target: {$target['host']}:{$target['port']}/{$target['dbname']}\n");
@@ -1043,7 +1047,7 @@ class ProjectController extends Controller
                 $stage='project migration inventory';
                 $path=Yii::getAlias('@common/migrations/project/db');
                 $files=array_map(static fn($v)=>$path.'/'.$v.'.php',array_slice($expected,1));
-                if (glob($path.'/m*.php')!==$files) {
+                if (!FixtureMigrations::matches($path, $files)) {
                     throw new RuntimeException('Unexpected project migration inventory.');
                 }
                 $this->stdout("Confirm a protected restorable backup and stop concurrent writers. Only one verified schema migration is pending.\n");
@@ -1176,6 +1180,93 @@ class ProjectController extends Controller
             throw new RuntimeException('Deferred standing FK mismatch.');
         }
         $this->stdout("APPLICANT_TOTAL $total; 5 schema contracts, 42 outgoing FKs, 1 standing FK, zero context mismatches and orphans.\n");
+    }
+
+    /**
+     * Audit the isolated Batch 10 fixture without writing RBAC or migration history.
+     */
+    public function actionAuditRbac(): int
+    {
+        return $this->runRbac(false);
+    }
+
+    /**
+     * Rebuild starter-kit RBAC and retire the four legacy auth tables on TEST_DB.
+     */
+    public function actionRebuildRbac(): int
+    {
+        return $this->runRbac(true);
+    }
+
+    private function runRbac(bool $execute): int
+    {
+        if (!in_array(YII_ENV, ['dev', 'test'], true) || env('DB_TABLE_PREFIX') !== 't_'
+            || ($execute && (!$this->interactive || !defined('STDIN') || !stream_isatty(STDIN)))) {
+            $this->stderr("RBAC requires dev/test with t_ prefix and interactive execution for writes.\n");
+            return ExitCode::UNSPECIFIED_ERROR;
+        }
+        $db = null;
+        $stage = 'fixture isolation';
+        try {
+            [$target, $arguments, $password] = $this->testConnection();
+            $objects = $this->inventory($arguments, $password, $target['dbname']);
+            if (!$objects) {
+                $this->stderr("Empty TEST_DB. Import and replay the fixture through Batch 10 first.\n");
+                return ExitCode::UNSPECIFIED_ERROR;
+            }
+            $db = new \yii\db\Connection([
+                'dsn' => (string) env('TEST_DB_DSN'), 'username' => (string) env('TEST_DB_USERNAME'),
+                'password' => $password, 'charset' => 'utf8mb4', 'tablePrefix' => env('DB_TABLE_PREFIX'),
+            ]);
+            if ($db->createCommand('SELECT DATABASE()')->queryScalar() !== $target['dbname']) {
+                throw new RuntimeException('Unexpected database.');
+            }
+            $this->stdout("Target: {$target['host']}:{$target['port']}/{$target['dbname']}\n");
+            $stage = 'Batch 10 verification';
+            $path = Yii::getAlias('@common/migrations/project/legacy');
+            $versions = [...FixtureMigrations::LEGACY, FixtureMigrations::CLEANUP];
+            $files = array_map(static fn ($v) => "$path/$v.php", $versions);
+            if (!FixtureMigrations::matches($path, $files)) {
+                throw new RuntimeException('Unexpected legacy inventory.');
+            }
+            $runner = new \console\components\LegacyRbacReconciler('legacy-rbac', Yii::$app, [
+                'db' => $db, 'migrationPath' => Yii::getAlias('@common/migrations/rbac'),
+                'migrationTable' => '{{%system_rbac_migration}}', 'interactive' => false,
+            ]);
+            $stage = 'RBAC preflight';
+            $runner->preflight();
+            $stage = 'reference and applicant verification';
+            $this->verifyReferenceFixture($db);
+            $this->verifyApplicantFixture($db);
+            $this->stdout("Legacy: 1113 regular, 1 active admin, 6 orphan archive links. Target RBAC empty.\n");
+            if (!$execute) {
+                return ExitCode::OK;
+            }
+            $id = $this->prompt('Enter the independently verified active legacy admin ID:');
+            if (!$this->confirm('Backup verified and writers stopped? Rebuild RBAC and DROP four tx_auth_* tables?', false)) {
+                return ExitCode::UNSPECIFIED_ERROR;
+            }
+            $stage = 'administrator confirmation and RBAC baseline';
+            $runner->reconcile((string) $id);
+            $stage = 'legacy RBAC cleanup';
+            $history = '{{%system_project_legacy_migration}}';
+            FixtureMigrations::requireHistory($db, $history, FixtureMigrations::LEGACY);
+            $cleanup = new ProjectLegacyMigrateController('project-legacy-migrate', Yii::$app, [
+                'db' => $db, 'migrationPath' => $path, 'migrationTable' => $history,
+                'interactive' => false, 'rbacRebuilt' => true,
+            ]);
+            if ((int) $cleanup->runAction('up', [1]) !== ExitCode::OK) {
+                throw new RuntimeException('Cleanup failed.');
+            }
+            FixtureMigrations::requireHistory($db, $history, $versions);
+            $this->stdout("RBAC verified: 1113 users, 1 administrator, 0 manager assignments. Legacy RBAC removed.\n");
+            return ExitCode::OK;
+        } catch (Throwable $e) {
+            $this->stderr("RBAC refused or failed at $stage. Inspect history before retrying.\n");
+            return ExitCode::UNSPECIFIED_ERROR;
+        } finally {
+            $db?->close();
+        }
     }
 
     private function testConnection(): array

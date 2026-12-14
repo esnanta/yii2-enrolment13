@@ -9,6 +9,18 @@ use yii\console\controllers\MigrateController;
  */
 class ProjectLegacyMigrateController extends MigrateController
 {
+    /** Set only by the interactive RBAC rebuild after verifying its committed baseline. */
+    public bool $rbacRebuilt = false;
+
+    protected function createMigration($class)
+    {
+        $migration = parent::createMigration($class);
+        if ($class === \console\components\FixtureMigrations::CLEANUP) {
+            $migration->confirmed = $this->rbacRebuilt;
+        }
+        return $migration;
+    }
+
     /**
      * Refuse a full-schema reset on a project migration stream.
      */
