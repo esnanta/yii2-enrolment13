@@ -3,6 +3,8 @@
 namespace console\controllers;
 
 use console\components\FixtureMigrations;
+use console\components\ProjectDatabaseInspector;
+use console\components\ProjectMigrationRunner;
 use RuntimeException;
 use InvalidArgumentException;
 use Symfony\Component\Process\Process;
@@ -20,30 +22,162 @@ class ProjectController extends Controller
 
     private const FIXTURE = '@common/migrations/project/seed/sql/zttrhcuc_psb.sql';
     private const FIXTURE_BLOB = 'deb28745cbbc77d4b8ba4ed1bba2410f43bbc096';
-    private const TABLES = [
-        'tx_applicant', 'tx_applicant_almamater', 'tx_applicant_document',
-        'tx_applicant_family', 'tx_applicant_grade', 'tx_applicant_standing',
-        'tx_asset', 'tx_asset_category', 'tx_auth_assignment', 'tx_auth_item',
-        'tx_auth_item_child', 'tx_auth_rule', 'tx_counter', 'tx_course',
-        'tx_dashblock', 'tx_document', 'tx_educational_stage', 'tx_employment',
-        'tx_event', 'tx_import_attribute', 'tx_import_data', 'tx_income',
-        'tx_migration', 'tx_notification', 'tx_occupation', 'tx_office',
-        'tx_page', 'tx_profile', 'tx_religion', 'tx_residence', 'tx_semester',
-        'tx_session', 'tx_site_link', 'tx_social_account', 'tx_staff',
-        'tx_token', 'tx_transportation', 'tx_user',
-    ];
-
     /**
      * @var bool Show detailed migration output during fixture replay.
      */
     public bool $verbose = false;
     private ?array $replayTarget = null;
 
+    /**
+     * @var bool Print the migration plan without applying it or creating history.
+     */
+    public bool $dryRun = false;
+    private ?array $conversion = null;
+
+    /**
+     * Install project schema and permissions after app/setup.
+     */
+    public function actionSetup(): int
+    {
+        return $this->runProject(true);
+    }
+
+    /**
+     * Update the configured application database or convert the audited legacy source.
+     */
+    public function actionUpdate(): int
+    {
+        return $this->runProject(false);
+    }
+
+    private function runProject(bool $setup): int
+    {
+        $db = Yii::$app->db;
+        try {
+            $inspector = new ProjectDatabaseInspector($db, Yii::$app->controllerMap);
+            $plan = $inspector->inspect($setup);
+            $target = $plan['target'];
+            $this->stdout("Target: {$target['db']} (server {$target['server']})\nState: {$plan['state']}\n");
+            if ($plan['state'] === 'raw legacy') {
+                return $this->convertSource($inspector, $plan);
+            }
+            foreach ($plan['pending'] as $route => $versions) {
+                $this->stdout("$route: " . count($versions) . " pending\n");
+                foreach ($versions as $version) {
+                    $this->stdout("  $version\n");
+                }
+            }
+            if (!array_filter($plan['pending'])) {
+                $this->stdout("Database is up to date. No changes made.\n");
+                return ExitCode::OK;
+            }
+            if ($this->dryRun) {
+                $this->stdout("Dry run. No changes made.\n");
+                return ExitCode::OK;
+            }
+            if (!$this->interactive
+                || !$this->confirm('Target verified, backup ready and writers stopped? Apply this plan?', false)) {
+                $this->stderr("Cancelled before migration.\n");
+                return ExitCode::UNSPECIFIED_ERROR;
+            }
+            (new ProjectMigrationRunner($inspector, $db))->apply($setup, $plan);
+            $this->stdout("Project schema and migration histories verified.\n");
+            return ExitCode::OK;
+        } catch (\DomainException $e) {
+            $this->stderr($e->getMessage() . "\n");
+        } catch (Throwable $e) {
+            $this->stderr("Project migration failed. Check connectivity, schema and migration history before retrying.\n");
+        }
+        return ExitCode::UNSPECIFIED_ERROR;
+    }
+
+    /** Convert only the known source, never import files or clear the selected database. */
+    private function convertSource(ProjectDatabaseInspector $inspector, array $plan): int
+    {
+        $db = Yii::$app->db;
+        if (!in_array(YII_ENV, ['dev', 'test'], true)) {
+            throw new \DomainException('Raw conversion requires the audited dev/test migration environment.');
+        }
+        try {
+            $target = self::parseDsn($db->dsn);
+        } catch (InvalidArgumentException $e) {
+            throw new \DomainException('Conversion requires a MySQL host, optional port and dbname.');
+        }
+        if ($target['dbname'] !== $plan['target']['db']) {
+            throw new \DomainException('Unexpected conversion database.');
+        }
+        $this->conversion = ['target' => $target, 'server' => $plan['target']['server']];
+        try {
+            $admin = $this->inspectSource($inspector);
+            $this->stdout("Convert accounts, pages, references and applicants, reconcile histories and rebuild RBAC.\n");
+            $this->stdout("DROP the following 12 tables. Keep tx_migration and physical files.\n");
+            $rbac = FixtureMigrations::CLEANUP;
+            require_once Yii::getAlias("@common/migrations/project/legacy/$rbac.php");
+            $this->stdout(implode(', ', $rbac::TABLES) . "\n");
+            $class = FixtureMigrations::OBSOLETE;
+            require_once Yii::getAlias("@common/migrations/project/legacy/$class.php");
+            $this->stdout(implode(', ', array_keys($class::CANDIDATES)) . "\n");
+            if ($this->dryRun) {
+                $this->stdout("Dry run. Conversion stages will perform additional checks before each migration.\n");
+                return ExitCode::OK;
+            }
+            if (!$this->interactive || !defined('STDIN') || !stream_isatty(STDIN) || !stream_isatty(STDOUT)
+                || !$this->confirm('Restorable backup verified, writers stopped and target approved for irreversible conversion?', false)
+                || !$this->confirmAdministrator($admin)) {
+                throw new \DomainException('Conversion cancelled before changes.');
+            }
+            if ($inspector->inspect(false) !== $plan || $this->inspectSource($inspector) !== $admin) {
+                throw new \DomainException('Legacy source changed after approval.');
+            }
+            $this->conversion['admin'] = $admin;
+            $runner = new \console\components\LegacyFixtureRunner();
+            $result = $runner->convert($this, fn (string $action) => $this->executeStage($target, $action));
+            if ($result !== ExitCode::OK) {
+                return $result;
+            }
+            $db->schema->refresh();
+            $after = $inspector->inspect(false);
+            if ($after['state'] !== 'converted legacy' || $after['target'] !== $plan['target']
+                || array_filter($after['pending'])) {
+                throw new \DomainException('Inspect the converted database and pending migrations.');
+            }
+            $this->stdout("Legacy conversion and migration histories verified.\n");
+            return ExitCode::OK;
+        } finally {
+            $this->conversion = null;
+        }
+    }
+
+    private function inspectSource(ProjectDatabaseInspector $inspector): array
+    {
+        [$target, $arguments, $password] = $this->legacyConnection();
+        $objects = $this->inventory($arguments, $password, $target['dbname']);
+        if (count($objects) !== count(ProjectDatabaseInspector::LEGACY_TABLES)) {
+            throw new \DomainException('Unexpected objects on the legacy database.');
+        }
+        if ($this->runMysql($arguments, $password,
+            'SELECT COUNT(*) FROM information_schema.REFERENTIAL_CONSTRAINTS WHERE CONSTRAINT_SCHEMA = DATABASE();'
+        ) !== '39') {
+            throw new \DomainException('Unexpected legacy foreign keys.');
+        }
+        $db = Yii::$app->db;
+        $path = Yii::getAlias('@common/migrations/project/legacy');
+        if (!FixtureMigrations::matches($path, ["$path/" . FixtureMigrations::LEGACY[0] . '.php'])
+            || $db->createCommand('SELECT @@server_uuid')->queryScalar() !== $this->conversion['server']
+            || (new \yii\db\Query())->from('tx_session')->where('expire >= UNIX_TIMESTAMP()')->exists($db)) {
+            throw new \DomainException('Check migration inventory, server and active legacy sessions.');
+        }
+        return $inspector->sourceAdministrator();
+    }
+
     public function options($actionID)
     {
         $options = parent::options($actionID);
         if ($actionID === 'replay-legacy') {
             $options[] = 'verbose';
+        }
+        if (in_array($actionID, ['setup', 'update'], true)) {
+            $options[] = 'dryRun';
         }
         return $options;
     }
@@ -73,23 +207,28 @@ class ProjectController extends Controller
         $this->stdout("Prefix: tx_ -> t_\n");
         $runner = new \console\components\LegacyFixtureRunner();
         return $runner->run($this, function (string $action) use ($target): int {
-            $this->replayTarget = $target;
-            $this->quietFixture = !$this->verbose;
-            $level = ob_get_level();
-            try {
-                if ($this->quietFixture) {
-                    // Yii migrations also print DDL progress with echo.
-                    ob_start(static fn ($output) => '', 8192);
-                }
-                return $this->runAction($action) ?? ExitCode::UNSPECIFIED_ERROR;
-            } finally {
-                $this->replayTarget = null;
-                $this->quietFixture = false;
-                while (ob_get_level() > $level) {
-                    ob_end_clean();
-                }
-            }
+            return $this->executeStage($target, $action);
         });
+    }
+
+    private function executeStage(array $target, string $action): int
+    {
+        $this->replayTarget = $target;
+        $this->quietFixture = !$this->verbose;
+        $level = ob_get_level();
+        try {
+            if ($this->quietFixture) {
+                // Yii migrations also print DDL progress with echo.
+                ob_start(static fn ($output) => '', 8192);
+            }
+            return $this->runAction($action) ?? ExitCode::UNSPECIFIED_ERROR;
+        } finally {
+            $this->replayTarget = null;
+            $this->quietFixture = false;
+            while (ob_get_level() > $level) {
+                ob_end_clean();
+            }
+        }
     }
 
     private function confirmFixture(string $message): bool
@@ -209,7 +348,7 @@ class ProjectController extends Controller
         }
 
         try {
-            [$target, , $password] = $this->testConnection();
+            [$target, , $password] = $this->legacyConnection();
             if (env('DB_TABLE_PREFIX') !== 't_') {
                 throw new RuntimeException('Expected target prefix t_.');
             }
@@ -225,13 +364,7 @@ class ProjectController extends Controller
                 return ExitCode::UNSPECIFIED_ERROR;
             }
 
-            $db = new \yii\db\Connection([
-                'dsn' => (string) env('TEST_DB_DSN'),
-                'username' => (string) env('TEST_DB_USERNAME'),
-                'password' => $password,
-                'charset' => 'utf8mb4',
-                'tablePrefix' => env('DB_TABLE_PREFIX'),
-            ]);
+            $db = $this->legacyDatabase($password);
             try {
                 if ($db->createCommand('SELECT DATABASE()')->queryScalar() !== $target['dbname']) {
                     throw new RuntimeException('Unexpected database.');
@@ -268,7 +401,7 @@ class ProjectController extends Controller
         }
 
         try {
-            [$target, , $password] = $this->testConnection();
+            [$target, , $password] = $this->legacyConnection();
             if (env('DB_TABLE_PREFIX') !== 't_') {
                 throw new RuntimeException('Expected target prefix t_.');
             }
@@ -288,13 +421,7 @@ class ProjectController extends Controller
                 return ExitCode::UNSPECIFIED_ERROR;
             }
 
-            $db = new \yii\db\Connection([
-                'dsn' => (string) env('TEST_DB_DSN'),
-                'username' => (string) env('TEST_DB_USERNAME'),
-                'password' => $password,
-                'charset' => 'utf8mb4',
-                'tablePrefix' => env('DB_TABLE_PREFIX'),
-            ]);
+            $db = $this->legacyDatabase($password);
             try {
                 if ($db->createCommand('SELECT DATABASE()')->queryScalar() !== $target['dbname']) {
                     throw new RuntimeException('Unexpected database.');
@@ -342,7 +469,7 @@ class ProjectController extends Controller
         }
 
         try {
-            [$target, $arguments, $password] = $this->testConnection();
+            [$target, $arguments, $password] = $this->legacyConnection();
             if (env('DB_TABLE_PREFIX') !== 't_') {
                 throw new RuntimeException('Expected target prefix t_.');
             }
@@ -373,7 +500,7 @@ class ProjectController extends Controller
             return ExitCode::UNSPECIFIED_ERROR;
         }
         try {
-            [$target, $arguments, $password] = $this->testConnection();
+            [$target, $arguments, $password] = $this->legacyConnection();
             if (env('DB_TABLE_PREFIX') !== 't_') {
                 throw new RuntimeException('Expected target prefix t_.');
             }
@@ -386,13 +513,7 @@ class ProjectController extends Controller
             if (!FixtureMigrations::matches($path, $files)) {
                 throw new RuntimeException('Unexpected legacy migration inventory.');
             }
-            $db = new \yii\db\Connection([
-                'dsn' => (string) env('TEST_DB_DSN'),
-                'username' => (string) env('TEST_DB_USERNAME'),
-                'password' => $password,
-                'charset' => 'utf8mb4',
-                'tablePrefix' => 't_',
-            ]);
+            $db = $this->legacyDatabase($password);
             try {
                 if ($db->createCommand('SELECT DATABASE()')->queryScalar() !== $target['dbname']) {
                     throw new RuntimeException('Unexpected database.');
@@ -442,15 +563,12 @@ class ProjectController extends Controller
         $auth = null;
         $oldAuthDb = null;
         try {
-            [$target,$arguments,$password] = $this->testConnection();
+            [$target,$arguments,$password] = $this->legacyConnection();
             if (env('DB_TABLE_PREFIX') !== 't_') {
                 throw new RuntimeException('Expected target prefix t_.');
             }
             $this->inventory($arguments,$password,$target['dbname']);
-            $db = new \yii\db\Connection([
-                'dsn'=>(string)env('TEST_DB_DSN'),'username'=>(string)env('TEST_DB_USERNAME'),
-                'password'=>$password,'charset'=>'utf8mb4','tablePrefix'=>'t_',
-            ]);
+            $db = $this->legacyDatabase($password);
             if ($db->createCommand('SELECT DATABASE()')->queryScalar() !== $target['dbname']) {
                 throw new RuntimeException('Unexpected database.');
             }
@@ -530,7 +648,7 @@ class ProjectController extends Controller
             return ExitCode::UNSPECIFIED_ERROR;
         }
         try {
-            [$target, $arguments, $password] = $this->testConnection();
+            [$target, $arguments, $password] = $this->legacyConnection();
             if (env('DB_TABLE_PREFIX') !== 't_') {
                 throw new RuntimeException('Expected target prefix t_.');
             }
@@ -597,7 +715,7 @@ class ProjectController extends Controller
             return ExitCode::UNSPECIFIED_ERROR;
         }
         try {
-            [$target, $arguments, $password] = $this->testConnection();
+            [$target, $arguments, $password] = $this->legacyConnection();
             if (env('DB_TABLE_PREFIX') !== 't_' || env('DB_CHARSET', 'utf8mb4') !== 'utf8mb4') {
                 throw new RuntimeException('Expected t_ prefix and utf8mb4 charset.');
             }
@@ -634,13 +752,12 @@ class ProjectController extends Controller
         }
         $db=null;
         try {
-            [$target,$arguments,$password]=$this->testConnection();
+            [$target,$arguments,$password]=$this->legacyConnection();
             if (env('DB_TABLE_PREFIX')!=='t_' || env('DB_CHARSET','utf8mb4')!=='utf8mb4') {
                 throw new RuntimeException('Unexpected fixture configuration.');
             }
             $this->inventory($arguments,$password,$target['dbname']);
-            $db=new \yii\db\Connection(['dsn'=>(string)env('TEST_DB_DSN'),'username'=>(string)env('TEST_DB_USERNAME'),
-                'password'=>$password,'charset'=>'utf8mb4','tablePrefix'=>'t_']);
+            $db=$this->legacyDatabase($password);
             if ($db->createCommand('SELECT DATABASE()')->queryScalar()!==$target['dbname']) {
                 throw new RuntimeException('Unexpected database.');
             }
@@ -677,13 +794,12 @@ class ProjectController extends Controller
         }
         $db=null;
         try {
-            [$target,$arguments,$password]=$this->testConnection();
+            [$target,$arguments,$password]=$this->legacyConnection();
             if (env('DB_TABLE_PREFIX')!=='t_' || env('DB_CHARSET','utf8mb4')!=='utf8mb4') {
                 throw new RuntimeException('Unexpected fixture configuration.');
             }
             $this->inventory($arguments,$password,$target['dbname']);
-            $db=new \yii\db\Connection(['dsn'=>(string)env('TEST_DB_DSN'),'username'=>(string)env('TEST_DB_USERNAME'),
-                'password'=>$password,'charset'=>'utf8mb4','tablePrefix'=>'t_']);
+            $db=$this->legacyDatabase($password);
             if ($db->createCommand('SELECT DATABASE()')->queryScalar()!==$target['dbname']) {
                 throw new RuntimeException('Unexpected database.');
             }
@@ -765,13 +881,12 @@ class ProjectController extends Controller
         $db=null;
         $stage='fixture guards';
         try {
-            [$target,$arguments,$password]=$this->testConnection();
+            [$target,$arguments,$password]=$this->legacyConnection();
             if (env('DB_TABLE_PREFIX')!=='t_' || env('DB_CHARSET','utf8mb4')!=='utf8mb4') {
                 throw new RuntimeException('Unexpected fixture configuration.');
             }
             $this->inventory($arguments,$password,$target['dbname']);
-            $db=new \yii\db\Connection(['dsn'=>(string)env('TEST_DB_DSN'),'username'=>(string)env('TEST_DB_USERNAME'),
-                'password'=>$password,'charset'=>'utf8mb4','tablePrefix'=>'t_']);
+            $db=$this->legacyDatabase($password);
             if ($db->createCommand('SELECT DATABASE()')->queryScalar()!==$target['dbname']) {
                 throw new RuntimeException('Unexpected database.');
             }
@@ -923,7 +1038,7 @@ class ProjectController extends Controller
         }
         $stage='fixture guards';
         try {
-            [$target,$arguments,$password]=$this->testConnection();
+            [$target,$arguments,$password]=$this->legacyConnection();
             if (env('DB_TABLE_PREFIX')!=='t_' || env('DB_CHARSET','utf8mb4')!=='utf8mb4') {
                 throw new RuntimeException('Unexpected fixture configuration.');
             }
@@ -981,7 +1096,7 @@ class ProjectController extends Controller
             if (!in_array(YII_ENV,['dev','test'],true)) {
                 throw new RuntimeException('Expected dev/test.');
             }
-            [$target,$arguments,$password]=$this->testConnection();
+            [$target,$arguments,$password]=$this->legacyConnection();
             if (env('DB_TABLE_PREFIX')!=='t_' || env('DB_CHARSET','utf8mb4')!=='utf8mb4') {
                 throw new RuntimeException('Unexpected fixture configuration.');
             }
@@ -989,8 +1104,7 @@ class ProjectController extends Controller
             if ($this->actionVerifyReferences()!==ExitCode::OK) {
                 return ExitCode::UNSPECIFIED_ERROR;
             }
-            $db=new \yii\db\Connection(['dsn'=>(string)env('TEST_DB_DSN'),'username'=>(string)env('TEST_DB_USERNAME'),
-                'password'=>$password,'charset'=>'utf8mb4','tablePrefix'=>'t_']);
+            $db=$this->legacyDatabase($password);
             if ($db->createCommand('SELECT DATABASE()')->queryScalar()!==$target['dbname']) {
                 throw new RuntimeException('Unexpected database.');
             }
@@ -1082,13 +1196,12 @@ class ProjectController extends Controller
         $db=null;
         $stage='fixture guards';
         try {
-            [$target,$arguments,$password]=$this->testConnection();
+            [$target,$arguments,$password]=$this->legacyConnection();
             if (env('DB_TABLE_PREFIX')!=='t_' || env('DB_CHARSET','utf8mb4')!=='utf8mb4') {
                 throw new RuntimeException('Unexpected fixture configuration.');
             }
             $this->inventory($arguments,$password,$target['dbname']);
-            $db=new \yii\db\Connection(['dsn'=>(string)env('TEST_DB_DSN'),'username'=>(string)env('TEST_DB_USERNAME'),
-                'password'=>$password,'charset'=>'utf8mb4','tablePrefix'=>'t_']);
+            $db=$this->legacyDatabase($password);
             if ($db->createCommand('SELECT DATABASE()')->queryScalar()!==$target['dbname']) {
                 throw new RuntimeException('Unexpected database.');
             }
@@ -1274,12 +1387,17 @@ class ProjectController extends Controller
 
     protected function confirmAdministrator(array $admin): bool
     {
+        if (isset($this->conversion['admin'])) {
+            return $admin === $this->conversion['admin'];
+        }
         // Escape terminal control characters. Yii confirm writes directly even in compact replay mode.
         $username = json_encode($admin['username'], JSON_THROW_ON_ERROR);
         return $this->interactive && $this->confirm(
             "Active legacy admin ID {$admin['id']}, username $username.\n"
             . "With backup verified and writers stopped, grant this account administrator access, "
-            . "rebuild RBAC and DROP the four tx_auth_* tables?",
+            . ($this->conversion === null
+                ? "rebuild RBAC and DROP the four tx_auth_* tables?"
+                : "convert legacy records, rebuild RBAC and DROP all 12 listed legacy tables?"),
             false
         );
     }
@@ -1295,16 +1413,13 @@ class ProjectController extends Controller
         $db = null;
         $stage = 'fixture isolation';
         try {
-            [$target, $arguments, $password] = $this->testConnection();
+            [$target, $arguments, $password] = $this->legacyConnection();
             $objects = $this->inventory($arguments, $password, $target['dbname']);
             if (!$objects) {
                 $this->stderr("Empty TEST_DB. Import and replay the fixture through Batch 10 first.\n");
                 return ExitCode::UNSPECIFIED_ERROR;
             }
-            $db = new \yii\db\Connection([
-                'dsn' => (string) env('TEST_DB_DSN'), 'username' => (string) env('TEST_DB_USERNAME'),
-                'password' => $password, 'charset' => 'utf8mb4', 'tablePrefix' => env('DB_TABLE_PREFIX'),
-            ]);
+            $db = $this->legacyDatabase($password);
             if ($db->createCommand('SELECT DATABASE()')->queryScalar() !== $target['dbname']) {
                 throw new RuntimeException('Unexpected database.');
             }
@@ -1385,11 +1500,8 @@ class ProjectController extends Controller
         $db = null;
         $stage = 'fixture isolation';
         try {
-            [$target, $arguments, $password] = $this->testConnection();
-            $db = new \yii\db\Connection([
-                'dsn' => (string) env('TEST_DB_DSN'), 'username' => (string) env('TEST_DB_USERNAME'),
-                'password' => $password, 'charset' => 'utf8mb4', 'tablePrefix' => env('DB_TABLE_PREFIX'),
-            ]);
+            [$target, $arguments, $password] = $this->legacyConnection();
+            $db = $this->legacyDatabase($password);
             if ($db->createCommand('SELECT DATABASE()')->queryScalar() !== $target['dbname']
                 || $db->createCommand('SELECT @@server_uuid')->queryScalar()
                     !== $this->runMysql($arguments, $password, 'SELECT @@server_uuid;')) {
@@ -1424,7 +1536,8 @@ class ProjectController extends Controller
             if (!$execute) {
                 return ExitCode::OK;
             }
-            if (!$this->confirm('Restorable backup verified and all writers stopped? DROP 8 tables (1211 rows)?', false)) {
+            if (!isset($this->conversion['admin'])
+                && !$this->confirm('Restorable backup verified and all writers stopped? DROP 8 tables (1211 rows)?', false)) {
                 $this->stderr("Cleanup cancelled. No tables changed.\n");
                 return ExitCode::UNSPECIFIED_ERROR;
             }
@@ -1455,8 +1568,38 @@ class ProjectController extends Controller
         if ($this->replayTarget !== null && $target !== $this->replayTarget) {
             throw new RuntimeException('Replay target changed.');
         }
-        $username = (string) env('TEST_DB_USERNAME');
-        $password = env('TEST_DB_PASSWORD');
+        return $this->mysqlConnection($target, (string) env('TEST_DB_USERNAME'), env('TEST_DB_PASSWORD'));
+    }
+
+    private function legacyConnection(): array
+    {
+        if ($this->conversion === null) {
+            return $this->testConnection();
+        }
+        $db = Yii::$app->db;
+        $connection = $this->mysqlConnection($this->conversion['target'], $db->username, $db->password);
+        if ($this->runMysql($connection[1], $connection[2], 'SELECT @@server_uuid;') !== $this->conversion['server']) {
+            throw new RuntimeException('Unexpected mysql client server.');
+        }
+        return $connection;
+    }
+
+    private function legacyDatabase(string $password): \yii\db\Connection
+    {
+        $source = $this->conversion === null ? null : Yii::$app->db;
+        $db = new \yii\db\Connection([
+            'dsn' => $source ? $source->dsn : (string) env('TEST_DB_DSN'),
+            'username' => $source ? $source->username : (string) env('TEST_DB_USERNAME'),
+            'password' => $password, 'charset' => 'utf8mb4', 'tablePrefix' => env('DB_TABLE_PREFIX'),
+        ]);
+        if ($source && $db->createCommand('SELECT @@server_uuid')->queryScalar() !== $this->conversion['server']) {
+            throw new RuntimeException('Unexpected migration server.');
+        }
+        return $db;
+    }
+
+    private function mysqlConnection(array $target, string $username, $password): array
+    {
 
         if ($username === '' || !is_string($password) || preg_match('/[\x00\r\n]/', $username . $password)) {
             throw new InvalidArgumentException('Invalid test database credentials.');
@@ -1591,7 +1734,7 @@ class ProjectController extends Controller
     {
         $counts = array_map(
             static fn (string $table): string => 'SELECT COUNT(*) AS n FROM ' . chr(96) . $table . chr(96),
-            self::TABLES
+            ProjectDatabaseInspector::LEGACY_TABLES
         );
         $query = 'SELECT DATABASE();'
             . 'SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() ORDER BY TABLE_NAME;'
@@ -1604,7 +1747,7 @@ class ProjectController extends Controller
         $foreignKeys = array_pop($lines);
         sort($lines, SORT_STRING);
 
-        if ($actualDatabase !== $database || $lines !== self::TABLES || $foreignKeys !== '39'
+        if ($actualDatabase !== $database || $lines !== ProjectDatabaseInspector::LEGACY_TABLES || $foreignKeys !== '39'
             || !is_string($rowCount) || !ctype_digit($rowCount)) {
             throw new RuntimeException('Fixture schema verification failed.');
         }
@@ -1675,8 +1818,8 @@ class ProjectController extends Controller
             }
 
             [$constraint, $child, $column, $parent, $reference] = $parts;
-            if (isset($queries[$constraint]) || !in_array($child, self::TABLES, true)
-                || !in_array($parent, self::TABLES, true)) {
+            if (isset($queries[$constraint]) || !in_array($child, ProjectDatabaseInspector::LEGACY_TABLES, true)
+                || !in_array($parent, ProjectDatabaseInspector::LEGACY_TABLES, true)) {
                 throw new RuntimeException('Unexpected or composite foreign key.');
             }
 
