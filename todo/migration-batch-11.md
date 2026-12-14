@@ -1,6 +1,6 @@
 # Batch 11A–11B — Optional project seed audit and dataset contract
 
-Status: 11A–11B owner verified; 11C implementation candidate added; local lint/tests and 11D persistence verification pending. Baseline: owner verified 2b96c997, clean checkout, console help, 14 reference contracts/86 rows, five applicant contracts/16735 rows, eight legacy and five project history rows. At baseline the seed directory contained only the protected legacy fixture SQL.
+Status: 11A–11B owner verified; 11C owner verified; 11D opt-in persistence test implemented, runtime pending. Baseline: owner verified 2b96c997, clean checkout, console help, 14 reference contracts/86 rows, five applicant contracts/16735 rows, eight legacy and five project history rows. At baseline the seed directory contained only the protected legacy fixture SQL.
 
 ## Scope and source
 
@@ -145,8 +145,9 @@ Sequence is the displayed row order (1-based) for occupation, income, educationa
 - [x] Prepare read-only SQL audit.
 - [x] Owner verify SQL and documentation locally (0ac1098f).
 - [x] 11C implement approved seed candidate; record targeted fixed-ID findings and owner-approved deferral.
-- [ ] Owner verify 11C lint and focused unit tests.
-- [ ] 11D isolated runtime verification.
+- [x] Owner verified 11C at f524489a: 5 seed tests/137 assertions; earlier lint and related tests passed.
+- [x] 11D implement guarded synthetic isolation test.
+- [ ] Owner execute 11D isolation test and verify preserved fixture.
 - [ ] 11E closeout.
 
 ## 11C implementation and deferred fixed IDs
@@ -156,3 +157,7 @@ Owner rejected a business code column and explicitly deferred any code-based ref
 m261214_120000_seed_reference_tables uses native Yii DML transaction, shared ReferenceSchema assertions, InnoDB check, trigger refusal, SQL collation duplicate validation, physical counts, UUID(), UTC metadata and batchInsert. No DDL, updates, deletes or automatic invocation. Aggregate results are printed after Yii commits safeUp; history is recorded separately. Requires stopped writers and full metadata visibility, including triggers. A seed failure may consume auto-increment values even when DML rolls back. Focused unit tests cover dataset and refusal; database persistence and rollback verification remain 11D. Preserve the existing fixture; do not run seed up/down/new/history yet.
 
 Owner verification at 7d8c49e7: both PHP lints and console discovery passed; reference migration tests 8/20 and stream tests 3/37 passed; seed tests 5/134 reported one constructor error because the disconnected test connection had no DSN. Fixture verification passed (86 reference rows, 16735 applicant rows, legacy history 8, project history 5). Correct the test connection using a synthetic MySQL DSN and an explicit expectation that open() is never called; retain rollback refusal and inactive-connection assertions. Rerun focused tests before 11D. No production migration change.
+
+## 11D isolated persistence verification
+
+Owner verified f524489a: focused seed tests 5/137, no errors. Use ProjectReferenceSeedIsolationTest only with explicit RUN_PROJECT_SEED_ISOLATION=1, TEST_DB_DSN pointing to the separately provisioned empty yii2_enrolment_seed_test schema, distinct from DB_DSN, t_ prefix, dedicated account limited to that schema and no concurrent writers. No automatic schema reset. The test creates minimal synthetic actor/reference tables using ReferenceSchema, tests missing schema refusal, database collation duplicates, actual CHECK constraint insertion failure and rollback, empty seed, noncanonical IDs, all-populated skip, mixed/soft-deleted skip, actual seed controller history/repeat/down refusal and preservation of synthetic excluded rows and five other histories. It leaves evidence for inspection and refuses reruns on nonempty schema. No legacy data is copied. Full fresh schema parity and actual legacy upgrade remain separate gates. Verify the original fixture independently after the run. Runtime pending.

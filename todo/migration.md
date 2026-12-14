@@ -104,8 +104,9 @@ See [roadmap](roadmap.md) and [console architecture](../docs/console_project.md)
 - [x] 11C: implement independent seed candidate and record owner-approved fixed-ID deferral; no schema changes or runtime dump dependency.
 - [x] Owner verified 7d8c49e7 lint, console discovery, reference tests 8/20, stream tests 3/37 and unchanged fixture; seed tests 5/134 had one missing-DSN setup error.
 - [x] Correct seed rollback unit test connection with synthetic DSN and no-open expectation.
-- [ ] Owner rerun focused seed tests before 11D.
-- [ ] 11D: verify isolation and no unintended overwrite on separate disposable targets.
+- [x] Owner verified f524489a: seed tests 5/137 passed.
+- [x] 11D: implement guarded synthetic isolation test on separate disposable target.
+- [ ] Owner execute 11D persistence test and verify original fixture remains unchanged.
 - [ ] 11E: close out recorded runtime verification.
 
 ## Batch 12 — Migrate RBAC
