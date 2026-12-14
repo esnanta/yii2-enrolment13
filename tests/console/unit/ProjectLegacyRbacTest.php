@@ -21,8 +21,35 @@ class ProjectLegacyRbacTest extends Unit
         ['id' => 1, 'status' => 2, 'item_name' => 'regular'],
         ['id' => 2, 'status' => 1, 'item_name' => 'regular'],
         ['id' => 3, 'status' => 2, 'item_name' => 'regular'],
-        ['id' => 99, 'status' => 2, 'item_name' => 'admin'],
+        ['id' => 99, 'status' => 2, 'item_name' => 'admin', 'username' => 'operator'],
     ];
+
+    public function testPlanBindsTheDetectedIdentityAndAssignments(): void
+    {
+        $plan = LegacyRbacReconciler::assignmentPlan(self::ROWS);
+        $this->assertSame(['id' => '99', 'username' => 'operator'], $plan['administrator']);
+        $this->assertSame(User::ROLE_ADMINISTRATOR, $plan['assignments'][99]);
+        $this->assertSame(User::ROLE_USER, $plan['assignments'][1]);
+        $changed = self::ROWS;
+        $changed[3]['username'] = 'other';
+        $this->assertNotSame($plan, LegacyRbacReconciler::assignmentPlan($changed));
+        $changed = self::ROWS;
+        $changed[3]['id'] = 55;
+        $this->assertNotSame($plan, LegacyRbacReconciler::assignmentPlan($changed));
+    }
+
+    public function testPlanRejectsAbsentInactiveOrAmbiguousAdministrator(): void
+    {
+        $admin = self::ROWS[3];
+        foreach ([[self::ROWS[0]], [['status' => 1] + $admin], [$admin, ['id' => 77] + $admin]] as $rows) {
+            try {
+                LegacyRbacReconciler::assignmentPlan($rows);
+                $this->fail('Expected administrator detection to fail.');
+            } catch (RuntimeException $e) {
+                $this->assertStringNotContainsString('operator', $e->getMessage());
+            }
+        }
+    }
 
     public function testOnlyConfirmedLegacyAdminGetsBackendAccess(): void
     {

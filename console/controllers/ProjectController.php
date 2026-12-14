@@ -54,7 +54,8 @@ class ProjectController extends Controller
     public function actionReplayLegacy(): int
     {
         if (!in_array(YII_ENV, ['dev', 'test'], true) || !$this->interactive
-            || !defined('STDIN') || !stream_isatty(STDIN) || $this->replayTarget !== null
+            || !defined('STDIN') || !stream_isatty(STDIN) || !stream_isatty(STDOUT)
+            || $this->replayTarget !== null
             || env('DB_TABLE_PREFIX') !== 't_' || env('DB_CHARSET', 'utf8mb4') !== 'utf8mb4') {
             $this->stderr("Replay requires interactive dev/test, t_ prefix and utf8mb4.\n");
             return ExitCode::UNSPECIFIED_ERROR;
@@ -71,7 +72,7 @@ class ProjectController extends Controller
         $this->stdout("Environment: " . YII_ENV . "\nTarget: {$target['host']}:{$target['port']}/{$target['dbname']}\n");
         $this->stdout("Prefix: tx_ -> t_\n");
         $runner = new \console\components\LegacyFixtureRunner();
-        return $runner->run($this, function (string $action, ?string $adminId) use ($target): int {
+        return $runner->run($this, function (string $action) use ($target): int {
             $this->replayTarget = $target;
             $this->quietFixture = !$this->verbose;
             $level = ob_get_level();
@@ -80,9 +81,7 @@ class ProjectController extends Controller
                     // Yii migrations also print DDL progress with echo.
                     ob_start(static fn ($output) => '', 8192);
                 }
-                return $action === 'rebuild-rbac'
-                    ? $this->runRbac(true, $adminId)
-                    : ($this->runAction($action) ?? ExitCode::UNSPECIFIED_ERROR);
+                return $this->runAction($action) ?? ExitCode::UNSPECIFIED_ERROR;
             } finally {
                 $this->replayTarget = null;
                 $this->quietFixture = false;
@@ -1273,10 +1272,23 @@ class ProjectController extends Controller
         return $this->runRbac(true);
     }
 
-    private function runRbac(bool $execute, ?string $approvedAdminId = null): int
+    protected function confirmAdministrator(array $admin): bool
+    {
+        // Escape terminal control characters. Yii confirm writes directly even in compact replay mode.
+        $username = json_encode($admin['username'], JSON_THROW_ON_ERROR);
+        return $this->interactive && $this->confirm(
+            "Active legacy admin ID {$admin['id']}, username $username.\n"
+            . "With backup verified and writers stopped, grant this account administrator access, "
+            . "rebuild RBAC and DROP the four tx_auth_* tables?",
+            false
+        );
+    }
+
+    private function runRbac(bool $execute): int
     {
         if (!in_array(YII_ENV, ['dev', 'test'], true) || env('DB_TABLE_PREFIX') !== 't_'
-            || ($execute && (!$this->interactive || !defined('STDIN') || !stream_isatty(STDIN)))) {
+            || ($execute && (!$this->interactive || !defined('STDIN') || !stream_isatty(STDIN)
+                || !stream_isatty(STDOUT)))) {
             $this->stderr("RBAC requires dev/test with t_ prefix and interactive execution for writes.\n");
             return ExitCode::UNSPECIFIED_ERROR;
         }
@@ -1310,7 +1322,7 @@ class ProjectController extends Controller
                 'migrationTable' => '{{%system_rbac_migration}}', 'interactive' => false,
             ]);
             $stage = 'RBAC preflight';
-            $runner->preflight();
+            $plan = $runner->preflight();
             $stage = 'reference and applicant verification';
             $this->verifyReferenceFixture($db);
             $this->verifyApplicantFixture($db);
@@ -1318,13 +1330,13 @@ class ProjectController extends Controller
             if (!$execute) {
                 return ExitCode::OK;
             }
-            $id = $approvedAdminId ?? $this->prompt('Enter the independently verified active legacy admin ID:');
-            if ($approvedAdminId === null
-                && !$this->confirm('Backup verified and writers stopped? Rebuild RBAC and DROP four tx_auth_* tables?', false)) {
+            $stage = 'administrator confirmation';
+            if (!$this->confirmAdministrator($plan['administrator'])) {
+                $this->stderr("Rebuild cancelled. RBAC and legacy tables unchanged.\n");
                 return ExitCode::UNSPECIFIED_ERROR;
             }
-            $stage = 'administrator confirmation and RBAC baseline';
-            $runner->reconcile((string) $id);
+            $stage = 'RBAC baseline';
+            $runner->reconcile($plan);
             $stage = 'legacy RBAC cleanup';
             $history = '{{%system_project_legacy_migration}}';
             FixtureMigrations::requireHistory($db, $history, FixtureMigrations::LEGACY);

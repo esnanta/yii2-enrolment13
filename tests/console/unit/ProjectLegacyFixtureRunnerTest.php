@@ -25,8 +25,8 @@ class ProjectLegacyFixtureRunnerTest extends Unit
         $io = new ReplayConsole('project', Yii::$app);
         $result = (new LegacyFixtureRunner())->run($io, [$io, 'executeStep']);
         $this->assertSame(ExitCode::OK, $result);
-        $this->assertSame(self::ACTIONS, array_keys($io->steps));
-        $this->assertSame(['rebuild-rbac' => '98765'], array_filter($io->steps));
+        $this->assertSame(self::ACTIONS, $io->steps);
+        $this->assertTrue($io->rebuilt);
         $this->assertSame(['confirm', 'admin'], $io->questions);
         $this->assertSame(8, substr_count($io->output, " OK\n"));
         $this->assertStringNotContainsString('98765', $io->output);
@@ -43,16 +43,26 @@ class ProjectLegacyFixtureRunnerTest extends Unit
         $this->assertSame(['confirm'], $io->questions);
     }
 
-    public function testBlankOrInvalidAdminStopsAfterReadOnlyAudit(): void
+    public function testDecliningAdministratorConfirmationStopsBeforeRebuild(): void
     {
-        foreach (['', 'yes', '0', '01'] as $answer) {
-            $io = new ReplayConsole('project', Yii::$app, ['answer' => $answer]);
-            $result = (new LegacyFixtureRunner())->run($io, [$io, 'executeStep']);
-            $this->assertSame(ExitCode::UNSPECIFIED_ERROR, $result);
-            $this->assertSame(array_slice(self::ACTIONS, 0, -1), array_keys($io->steps));
-            $this->assertSame(['confirm', 'admin'], $io->questions);
-            $this->assertStringNotContainsString('Replay complete', $io->output);
-        }
+        $io = new ReplayConsole('project', Yii::$app, ['approveAdmin' => false]);
+        $result = (new LegacyFixtureRunner())->run($io, [$io, 'executeStep']);
+        $this->assertSame(ExitCode::UNSPECIFIED_ERROR, $result);
+        $this->assertSame(['confirm', 'admin'], $io->questions);
+        $this->assertFalse($io->rebuilt);
+        $this->assertStringNotContainsString('Replay complete', $io->output);
+    }
+
+    public function testStandaloneApprovalShowsEscapedIdentityOnceAndDefaultsToNo(): void
+    {
+        $io = new ReplayConsole('project', Yii::$app, ['quietFixture' => true]);
+        $this->assertTrue($io->confirmAdministrator(['id' => '98765', 'username' => "operator\n\x1b[2J"]));
+        $this->assertSame(['admin'], $io->questions);
+        $this->assertStringContainsString('98765', $io->adminQuestion);
+        $this->assertStringContainsString('operator\n\u001b[2J', $io->adminQuestion);
+        $this->assertStringNotContainsString("\x1b", $io->adminQuestion);
+        $this->assertStringContainsString('DROP', $io->adminQuestion);
+        $this->assertFalse($io->adminDefault);
     }
 
     public function testFailureAtAnyStepStopsImmediatelyAndReportsOnlyTheStep(): void
@@ -61,7 +71,7 @@ class ProjectLegacyFixtureRunnerTest extends Unit
             $io = new ReplayConsole('project', Yii::$app, ['failure' => $action]);
             $result = (new LegacyFixtureRunner())->run($io, [$io, 'executeStep']);
             $this->assertSame(ExitCode::UNSPECIFIED_ERROR, $result);
-            $this->assertSame(array_slice(self::ACTIONS, 0, $index + 1), array_keys($io->steps));
+            $this->assertSame(array_slice(self::ACTIONS, 0, $index + 1), $io->steps);
             $this->assertSame($action === 'rebuild-rbac' ? ['confirm', 'admin'] : ['confirm'], $io->questions);
             $this->assertStringContainsString("FAILED at project/$action", $io->output);
             $this->assertStringNotContainsString('driver detail', $io->output);
@@ -85,7 +95,10 @@ class ProjectLegacyFixtureRunnerTest extends Unit
 final class ReplayConsole extends ProjectController
 {
     public bool $approved = true;
-    public string $answer = '98765';
+    public bool $approveAdmin = true;
+    public bool $rebuilt = false;
+    public string $adminQuestion = '';
+    public ?bool $adminDefault = null;
     public string $failure = '';
     public array $questions = [];
     public array $steps = [];
@@ -104,24 +117,36 @@ final class ReplayConsole extends ProjectController
 
     public function confirm($message, $default = false)
     {
+        if (str_contains($message, 'administrator access')) {
+            $this->questions[] = 'admin';
+            $this->adminQuestion = $message;
+            $this->adminDefault = $default;
+            return $this->approveAdmin;
+        }
         $this->questions[] = 'confirm';
         return $this->approved;
     }
 
-    public function prompt($text, $options = [])
+    public function confirmAdministrator(array $admin): bool
     {
-        $this->questions[] = 'admin';
-        return $this->answer;
+        return parent::confirmAdministrator($admin);
     }
 
-    public function executeStep(string $action, ?string $adminId): int
+    public function executeStep(string $action): int
     {
-        $this->steps[$action] = $adminId;
+        $this->steps[] = $action;
+        if ($action === 'rebuild-rbac'
+            && !$this->confirmAdministrator(['id' => '98765', 'username' => 'operator'])) {
+            return ExitCode::UNSPECIFIED_ERROR;
+        }
         if ($action === $this->failure) {
             if ($action === 'audit-rbac') {
                 throw new RuntimeException('driver detail');
             }
             return ExitCode::UNSPECIFIED_ERROR;
+        }
+        if ($action === 'rebuild-rbac') {
+            $this->rebuilt = true;
         }
         return ExitCode::OK;
     }
