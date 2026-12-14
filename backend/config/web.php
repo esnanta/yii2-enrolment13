@@ -16,6 +16,11 @@ $config = [
             'identityClass' => common\models\User::class,
             'loginUrl' => ['sign-in/login'],
             'enableAutoLogin' => true,
+            'on beforeLogin' => static function (yii\web\UserEvent $event): void {
+                if ((int) $event->identity->status !== common\models\User::STATUS_ACTIVE) {
+                    throw new yii\web\ForbiddenHttpException();
+                }
+            },
             'as afterLogin' => common\behaviors\LoginTimestampBehavior::class,
         ],
     ],
