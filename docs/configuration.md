@@ -45,6 +45,13 @@ longer let guests open the debug routes, so the toolbar does not load on the log
 | --- | --- | --- |
 | `LINK_ASSETS` | `true`, `false` | `true` symlinks published assets instead of copying them, which is faster during development. A missing value means `false`; `.env.dist` ships `true` |
 
+### Backend sign-in
+
+The backend user component checks the account status on Yii's `beforeLogin` event.
+Inactive and deleted accounts receive HTTP 403 before Yii establishes a login or updates
+`logged_at`. Active accounts still need the starter-kit's `loginToBackend` permission.
+When a session is restored, `User::findIdentity()` only returns active accounts.
+
 ## Database
 
 | Variable | Values | Effect |

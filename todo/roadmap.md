@@ -37,7 +37,7 @@
 | 09 | Migrate reference tables | Legacy fixture verified; project history reconciled; fresh creation/parity pending |
 | 10 | Migrate applicant and details | Legacy fixture verified; project history reconciled; fresh creation/parity pending |
 | 11 | Optional project seed | Complete; owner verified 17 tests/1346 assertions; TEST_DB empty; rebuild legacy fixture when required |
-| 12 | [Rebuild RBAC](migration-batch-12.md) | Standalone rebuild verified. Shared administrator confirmation implemented. Full single-command replay and access tests pending |
+| 12 | [Rebuild RBAC](migration-batch-12.md) | Standalone rebuild verified. Shared administrator confirmation implemented. Access tests passed. Full single-command replay and recovery pending |
 | 13 | Remove obsolete legacy tables | Pending |
 | 14 | Implement project/setup and project/update | Pending |
 | 15 | Database migration closeout | Pending |
