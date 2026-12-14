@@ -7,17 +7,23 @@ Scope is the isolated development/test fixture. Fresh installations keep the ori
 - [x] 12C. Audit the pinned dump statically. The four legacy tables contain 140 items, 148 links, 1,114 distinct account assignments and zero rules. Six links refer to missing archive actions.
 - [x] 12D. Owner approved 1,113 regular accounts as user and one active, independently confirmed admin as administrator. No direct manager assignment. Reject unknown roles, duplicates, missing accounts and failed confirmation.
 - [x] 12E. Implement the guarded rebuild, verified starter-kit baseline and separate legacy schema cleanup. Omit old permissions and serialized data. Keep project-specific permissions for approved application actions in the project RBAC stream.
-- [ ] 12F. Owner to verify the converted fixture, transaction failure recovery, repeat refusal and actual login/access. No production changes authorized.
+- [x] 12F. Owner verified the standalone RBAC rebuild and removal of all four legacy auth tables.
+- [ ] Verify transaction failure recovery, repeat rebuild refusal and actual login/access. No production changes authorized.
 - [x] 12G. Implement two-prompt fixture replay, concise output, verbose mode and stop-on-error coverage.
+- [x] 12H. Detect the sole active legacy administrator and share a default-no confirmation across standalone rebuild and replay.
 - [ ] Verify a complete single-command replay on a future empty disposable target.
 
 ## Local verification
 
 PHP lint passed for eight changed PHP files. Console command discovery passed. The targeted console suite passed 54 tests with 216 assertions, including bounded replay selection without database writes and synthetic role checks with an in-memory Yii manager. The read-only MySQL audit refused the empty test schema as expected. The MySQL rebuild, rollback and cleanup have not run.
 
-The owner subsequently verified the individual commands through the read-only RBAC audit. The reported fixture has eight legacy and five project history rows, 86 reference rows, 16,735 applicant/detail rows, 1,113 regular accounts, one active administrator candidate and six orphan links. The target RBAC tables were empty. Preserve this fixture for the standalone rebuild below.
+The owner subsequently verified the individual commands through the read-only RBAC audit. The reported fixture has eight legacy and five project history rows, 86 reference rows, 16,735 applicant/detail rows, 1,113 regular accounts, one active administrator candidate and six orphan links. The target RBAC tables were empty. These counts describe the state before the standalone rebuild.
 
 Batch 12G passed lint on eight PHP files and 59 targeted tests with 381 assertions. A simulated interactive run checked compact and verbose output and cancellation at the administrator prompt. The live command refused the populated TEST_DB before import. No fixture was cleared or rebuilt during this check.
+
+The owner then reported a successful standalone rebuild with the manual ID prompt. The migration removed all four legacy auth tables and verified 1,113 direct user grants, one administrator and zero direct manager grants. The subsequent read-only audit refused at preflight. Preserve the converted fixture for access checks.
+
+Batch 12H passed five PHP syntax checks and 62 targeted tests with 384 assertions. A synthetic terminal check verified the compact-mode prompt, default cancellation and explicit approval. The new prompt has not been used to rewrite the already converted fixture.
 
 ## Fixture replay on a future empty target
 
@@ -51,7 +57,7 @@ Expect eight legacy and five project history rows including base markers, 86 ref
 
 ## Standalone destructive step after a successful audit
 
-Only after the above checks, verify a restorable Batch 10 backup and stop all writers. The command asks for the independently verified account ID and explicit confirmation to drop only tx_auth_assignment, tx_auth_item_child, tx_auth_item and tx_auth_rule.
+Only after the above checks, verify a restorable Batch 10 backup and stop all writers. Verify the detected ID and username in the local terminal. One yes/no confirmation authorizes the administrator assignment and removal of only tx_auth_assignment, tx_auth_item_child, tx_auth_item and tx_auth_rule. No manual ID entry is required.
 
 ```bash
 php console/yii project/rebuild-rbac

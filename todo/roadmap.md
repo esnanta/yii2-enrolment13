@@ -1,6 +1,6 @@
 # Enrolment migration and refactor roadmap
 
-**Branch:** dev-template. **Status:** owner retention decisions recorded; guarded fixture import and clearing verified locally; Batch 06 fixture conversion verified; Batch 10 legacy fixture verified; Batch 11 complete (owner verified 17 tests/1346 assertions; disposable TEST_DB cleared, fixture restoration waived). Batch 12 individual replay and RBAC audit passed. Rebuild pending.
+**Branch:** dev-template. **Status:** owner retention decisions recorded; guarded fixture import and clearing verified locally; Batch 06 fixture conversion verified; Batch 10 legacy fixture verified; Batch 11 complete (owner verified 17 tests/1346 assertions; disposable TEST_DB cleared, fixture restoration waived). Batch 12 individual replay, audit and standalone RBAC rebuild passed.
 
 ## Approved architecture
 
@@ -37,7 +37,7 @@
 | 09 | Migrate reference tables | Legacy fixture verified; project history reconciled; fresh creation/parity pending |
 | 10 | Migrate applicant and details | Legacy fixture verified; project history reconciled; fresh creation/parity pending |
 | 11 | Optional project seed | Complete; owner verified 17 tests/1346 assertions; TEST_DB empty; rebuild legacy fixture when required |
-| 12 | [Rebuild RBAC](migration-batch-12.md) | Individual replay and audit verified. Two-prompt replay implemented. Live rebuild and full single-command replay pending |
+| 12 | [Rebuild RBAC](migration-batch-12.md) | Standalone rebuild verified. Shared administrator confirmation implemented. Full single-command replay and access tests pending |
 | 13 | Remove obsolete legacy tables | Pending |
 | 14 | Implement project/setup and project/update | Pending |
 | 15 | Database migration closeout | Pending |

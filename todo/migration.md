@@ -117,7 +117,9 @@ See [roadmap](roadmap.md) and [console architecture](../docs/console_project.md)
 - [x] Test synthetic access, numeric-ID escalation refusal, invalid admin confirmation and bounded migration selection.
 - [x] Owner verified the individual replay through the RBAC audit. The Batch 10 fixture is populated.
 - [x] Add two-prompt fixture replay with compact output and optional verbose mode.
-- [ ] Verify the rebuild, cleanup, repeat refusal and controlled account access. Verify single-command replay on a future empty fixture.
+- [x] Owner verified the standalone rebuild and removal of the four legacy RBAC tables.
+- [x] Replace manual administrator ID input with one shared yes/no confirmation for the detected account.
+- [ ] Verify repeat rebuild refusal, recovery and controlled account access. Verify single-command replay on a future empty fixture.
 
 ## Batch 13 — Remove obsolete legacy tables
 - [ ] Obtain explicit approval and verify dependencies; remove only approved tables in dependency order.
