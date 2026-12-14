@@ -124,12 +124,14 @@ See [roadmap](roadmap.md) and [console architecture](../docs/console_project.md)
 
 ## Batch 13 — Remove obsolete legacy tables
 - [x] Complete the [Batch 13 audit](migration-batch-13.md), obtain approval and test guarded cleanup on synthetic MySQL.
-- [ ] Owner verifies restore, stops writers, runs cleanup and confirms retained data on TEST_DB.
+- [x] Owner ran the confirmed cleanup and verified 48 retained tables and 10 legacy history rows on TEST_DB.
 
 ## Batch 14 — Implement project/setup and project/update
-- [ ] Orchestrate approved streams; no seed auto-run or key regeneration; stop on failure.
-- [ ] Verify preflight, exit codes, repeat update and recovery.
+- [x] Implement setup and update with read-only plans, ordered streams and failure propagation.
+- [x] Verify fresh project setup, read-only preflight on the Batch 13 result, repeat update and retry after a refused migration.
+- [ ] Verify the complete raw legacy conversion on an approved isolated source copy before operational use.
 
 ## Batch 15 — Database migration closeout
-- [ ] Test empty installation and populated fixture upgrade, compare schema and aggregate data.
-- [ ] Record local verification and unresolved production prerequisites.
+- [x] Verify new installation, repeat update and the converted fixture, then compare schema and aggregate data. See the [Batch 15 report](migration-batch-15.md).
+- [x] Record remaining collation differences and prerequisites for an operational conversion.
+- [ ] Rehearse the full raw conversion and recovery if the source cannot be recreated.

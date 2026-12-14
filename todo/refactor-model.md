@@ -3,13 +3,14 @@
 See [roadmap](roadmap.md). Planned work is not implemented until verified. Each batch requires approved scope, focused diff review and recorded local verification.
 
 ## Batch 16 — Audit dependencies
-- [ ] Compare legacy and target packages; identify Dektrium/Mootensai/Swiftmailer and compatibility needs.
+- [x] Compare legacy and target packages. Record platform checks, active use, advisory baseline and generator readiness in the [Batch 16 report](refactor-batch-16.md).
 - [x] Owner approved template-first policy and exclusion of Dektrium; target manifests checked and neither Dektrium nor Mootensai is installed.
-- [ ] Approve all further package additions, removals, replacements or upgrades before implementation.
+- [ ] Obtain separate owner approval for any dependency remediation or mailer replacement before implementation.
 
 ## Batch 17 — Adopt console generator
-- [ ] Adapt demographic generator through project extensions.
-- [ ] Verify dry run and no overwrite.
+- [x] Adapt the demographic model and search generator pattern through project-scoped Yii Gii templates.
+- [x] Verify dry runs on all 19 project tables and test create-only protection with synthetic paths.
+- [ ] Review and generate project models after the shared persistence foundation is implemented.
 
 ## Batch 18 — Shared foundation model and query
 - [ ] Establish native Yii2 model/query contracts.

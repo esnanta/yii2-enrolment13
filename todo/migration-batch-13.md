@@ -1,7 +1,7 @@
 # Batch 13 — obsolete legacy tables
 
 Scope is the isolated post-Batch-12 fixture only. The owner approved the following eight tables
-(1,211 rows total) and will run the [console procedure](../docs/console_project.md#batch-13--obsolete-fixture-tables).
+(1,211 rows total) and ran the [console procedure](../docs/console_project.md#batch-13--obsolete-fixture-tables).
 
 | Table | Rows | Audit finding |
 | --- | ---: | --- |
@@ -23,8 +23,8 @@ including assets, 1,114 users and profiles, 1,114 role assignments, 86 reference
 - [x] Owner approved the exact list. Read-only audit passed on yii2_enrolment_test with 56 tables.
 - [x] Validate history, candidate columns, dependencies, engines, session expiry and fixture counts.
 - [x] Exercise refusal and successful migration on synthetic MySQL 8 data in isolation.
-- [ ] Owner verifies backup restoration and stops writers.
-- [ ] Owner runs cleanup and confirms the final read-only audit (48 tables, 10 legacy history rows).
+- [x] Owner confirmed backup restoration and stopped writers in the cleanup prompt.
+- [x] Owner ran cleanup on yii2_enrolment_test and reported the final audit passed with 48 retained tables and 10 legacy history rows.
 
 The migration rechecks table definitions and data checksums against the in-memory snapshot after
 confirmation. It executes one atomic multi-table InnoDB DROP with foreign key checks enabled,

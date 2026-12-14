@@ -1,6 +1,6 @@
 # Enrolment migration and refactor roadmap
 
-**Branch:** dev-template. **Status:** owner retention decisions recorded; guarded fixture import and clearing verified locally; Batch 06 fixture conversion verified; Batch 10 legacy fixture verified; Batch 11 complete (owner verified 17 tests/1346 assertions; disposable TEST_DB cleared, fixture restoration waived). Batch 12 individual replay, audit and standalone RBAC rebuild passed. Batch 13 audit and isolated tests passed. Owner execution pending.
+**Branch:** dev-template. **Status:** owner retention decisions recorded; guarded fixture import and clearing verified locally; Batch 06 fixture conversion verified; Batch 10 legacy fixture verified; Batch 11 complete (owner verified 17 tests/1346 assertions; disposable TEST_DB cleared, fixture restoration waived). Batch 12 individual replay, audit and standalone RBAC rebuild passed. Batch 13 owner cleanup and final audit passed. Batch 14 setup and update implemented. Batch 15 fresh and converted database comparison recorded.
 
 ## Approved architecture
 
@@ -34,15 +34,15 @@
 | 06 | Convert prefix tx_ to t_ | Fixture conversion verified; repeatability/recovery pending |
 | 07 | Migrate user and user_profile | Mapping started; account policy decisions pending |
 | 08 | Reconcile starter-kit schema/history | Fixture verified; carry-forward gates and Batch 12 RBAC remain |
-| 09 | Migrate reference tables | Legacy fixture verified; project history reconciled; fresh creation/parity pending |
-| 10 | Migrate applicant and details | Legacy fixture verified; project history reconciled; fresh creation/parity pending |
+| 09 | Migrate reference tables | Legacy fixture verified; fresh schema parity confirmed in Batch 15 |
+| 10 | Migrate applicant and details | Legacy fixture verified; fresh schema parity confirmed in Batch 15 |
 | 11 | Optional project seed | Complete; owner verified 17 tests/1346 assertions; TEST_DB empty; rebuild legacy fixture when required |
 | 12 | [Rebuild RBAC](migration-batch-12.md) | Standalone rebuild verified. Shared administrator confirmation implemented. Access tests passed. Full single-command replay and recovery pending |
-| 13 | [Remove obsolete legacy tables](migration-batch-13.md) | Awaiting owner cleanup and post-audit |
-| 14 | Implement project/setup and project/update | Pending |
-| 15 | Database migration closeout | Pending |
-| 16 | Audit dependencies | Pending |
-| 17 | Adopt console generator | Pending |
+| 13 | [Remove obsolete legacy tables](migration-batch-13.md) | Owner verified 48 retained tables and 10 history rows |
+| 14 | Implement project/setup and project/update | Setup and repeat update tested. Full raw conversion remains unverified. |
+| 15 | [Database migration closeout](migration-batch-15.md) | Fresh and converted database comparison complete. Raw conversion rehearsal remains open. |
+| 16 | [Audit dependencies](refactor-batch-16.md) | Complete. Generator can reuse Yii Gii. Dependency remediation requires separate approval. |
+| 17 | Adopt console generator | Model and search previews verified. Writes require the Batch 18 foundation. |
 | 18 | Shared foundation model and query | Pending |
 | 19 | Generate base models | Pending |
 | 20 | Refactor extended models | Pending |
