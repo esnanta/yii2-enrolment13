@@ -226,3 +226,14 @@ RUN_PROJECT_SEED_ISOLATION=1 php vendor/bin/codecept run -c tests/console unit P
 ```
 
 After verification, explicitly clear the synthetic objects and restore the protected converted fixture backup if retention is required. For the owner-approved disposable Batch 11D run, backup/restore was waived and the final clear verified TEST_DB empty. Rebuild the converted fixture before fixture-dependent work. Owner verified 8dc8abaf: 1 test/1152 assertions. See [Batch 11](../todo/migration-batch-11.md).
+
+## Batch 13 isolated migration test
+
+Use a dedicated disposable MySQL 8 instance. Configure TEST_DB_* for an empty database named
+`enrolment_cleanup_test` with a different DSN from DB_DSN and prefix `t_`. Never point this test
+at the imported fixture. It creates synthetic tables with representative columns, counts and foreign
+keys, exercises refusal and removal, and leaves 48 synthetic tables. DDL requires transactions off.
+
+```bash
+RUN_LEGACY_CLEANUP_TEST=1 php -d variables_order=EGPCS vendor/bin/codecept run -c tests/console unit ProjectLegacyCleanupIsolationTest -o "modules: config: Yii2: transaction: false"
+```
