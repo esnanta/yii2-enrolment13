@@ -108,8 +108,9 @@ See [roadmap](roadmap.md) and [console architecture](../docs/console_project.md)
 - [x] 11D: implement guarded synthetic isolation test on the owner-approved reusable disposable yii2_enrolment_test target.
 - [x] Owner verified populated-target refusal and interactive clear; per-run transaction:false resolved outer-transaction conflict; history assertion exposed direct-action lifecycle issue at 41375cb6.
 - [x] Correct isolation test to dispatch native controller actions through runAction and check transaction state before schema writes.
-- [ ] Owner rerun 11D persistence test on explicitly cleared TEST_DB, clear synthetic data, restore converted fixture and verify before Batch 12.
-- [ ] 11E: close out recorded runtime verification.
+- [x] Owner verified 8dc8abaf: isolation 1 test/1152 assertions; aggregate targeted verification 17 tests/1346 assertions.
+- [x] Owner approved skipping backup/restore of the disposable fixture; final clear removed 16 synthetic objects and verified TEST_DB empty. Rebuild converted fixture before any batch requiring it.
+- [x] 11E: close out recorded runtime verification and carry-forward gates; see Batch 11 record.
 
 ## Batch 12 — Migrate RBAC
 - [ ] Map roles and assignments through authManager; reconcile audited legacy RBAC orphan references before assigning privileges; preserve least privilege.
