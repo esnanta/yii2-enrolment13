@@ -127,12 +127,15 @@ physical name with the configured prefix. Starter-kit and archive tables are out
 allowlist.
 
 ```bash
+php console/yii generator/base --dry-run --show-code
 php console/yii generator/model-list
 php console/yii generator/model applicant --dry-run --show-code
 php console/yii generator/model-group reference --dry-run
 php console/yii generator/model-all --tables=applicant,religion --dry-run
 php console/yii generator/search applicant --dry-run --show-code
 php console/yii generator/search-all --dry-run
+php console/yii generator/crud religion --dry-run --show-code
+php console/yii generator/crud-reference --dry-run
 ```
 
 Dry runs use schema metadata and print planned operations. Add `--show-code` to include
@@ -146,11 +149,30 @@ those groups are preserved. The command asks separately for each group with chan
 collects approvals before writing. Writes require an interactive terminal. Any declined
 group cancels that invocation. Search scaffolds require the model and query before writing.
 
-Batch 17 previews render before the shared foundation exists. Writes require
-`common\base\BaseActiveRecord` and `common\base\BaseQuery` with `withDeleted()`.
-The generated schema defines relations to canonical models and excludes internal fields from
-mass assignment. The counter's string key is assigned by domain code. CRUD controllers and
-views are outside this generator's scope.
+Run `php console/yii generator/base` to create the missing shared foundation after one
+confirmation. This command needs no database connection. It creates `BaseActiveRecord`,
+`BaseQuery` and `BaseController` under `common/base/` and the audit and UUID behaviors under
+`common/behaviors/`. `BaseQuery` extends Yii's `ActiveQuery`. Existing foundation files stay
+in place, including customized files.
+
+Model generation previews the foundation alongside the requested schema models. After all
+approvals it creates missing foundation files first and checks the shared record and query
+contracts before writing the other groups. Search generation requires the model and query to
+exist. The generated base models resolve relations against canonical models and exclude internal
+fields from mass assignment. The counter's string key is assigned by domain code.
+
+The backend CRUD generator creates missing controllers, search models and Bootstrap 4
+views for nine simple reference tables. These are religion, residence, transportation,
+occupation, income, educational stage, course, semester and document. Run
+`generator/crud-reference` for the group or `generator/crud` with one logical table name.
+All backend MVC files use create-only writes. The generated actions check
+`<resource>.index`, `view`, `create`, `update` and `delete` permissions on the server.
+Update and POST delete require a submitted record version. Delete uses the model's
+soft-delete contract.
+
+RBAC permissions and menu entries are configured separately. The scaffold does not grant
+any role access. Event, counter, office, employment, staff and applicant MVC are handled in
+their own implementation batches.
 
 ## Batch 08 starter-kit audit
 
