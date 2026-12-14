@@ -20,6 +20,7 @@ See [roadmap](roadmap.md). Planned work is not implemented until verified. Each 
 
 ## Batch 29 — Applicant frontend MVC
 - [ ] Adapt registration and self-service.
+- [ ] Replace legacy EducationalStage fixed-ID queries in ApplicantController and verify fresh applicant flows with noncanonical reference IDs before operational use.
 - [ ] Test ownership and submission.
 
 ## Batch 30 — Upload and storage

@@ -100,8 +100,9 @@ See [roadmap](roadmap.md) and [console architecture](../docs/console_project.md)
 ## Batch 11 — Optional project seed
 - [x] 11A: audit seed stream, reference datasets and owner-verified fixture baseline.
 - [x] 11B: record owner-approved 62-row/eight-table dataset and technical contract; prepare [read-only audit](migration-batch-11-check.sql). See [Batch 11](migration-batch-11.md).
-- [ ] Owner verify read-only audit locally.
-- [ ] 11C: review fixed-ID dependencies and implement independent seed migration; never use legacy dump as normal seed.
+- [x] Owner verified read-only audit at 0ac1098f: 62 candidates, eight InnoDB tables, zero blank/duplicate titles/deleted rows, expected occupation sequence duplicate, no seed history; fixture intact.
+- [x] 11C: implement independent seed candidate and record owner-approved fixed-ID deferral; no schema changes or runtime dump dependency.
+- [ ] Owner verify 11C lint and targeted tests.
 - [ ] 11D: verify isolation and no unintended overwrite on separate disposable targets.
 - [ ] 11E: close out recorded runtime verification.
 

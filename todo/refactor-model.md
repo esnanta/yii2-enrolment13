@@ -21,6 +21,7 @@ See [roadmap](roadmap.md). Planned work is not implemented until verified. Each 
 
 ## Batch 20 — Refactor extended models
 - [ ] Preserve domain behavior in canonical models.
+- [ ] Resolve legacy reference fixed-ID dependencies (EducationalStage SD=3, SMP=4); review remaining assumptions, preserve legacy IDs and support arbitrary auto-increment IDs. No business code column approved in Batch 11; evaluate any schema change separately.
 - [ ] Verify custom logic and relations.
 
 ## Batch 21 — Refactor search models

@@ -1,6 +1,6 @@
 # Batch 11A–11B — Optional project seed audit and dataset contract
 
-Status: owner approved K11-A–G; static audit and contract complete; local read-only audit, fixed-ID dependency review and implementation pending. Baseline: owner verified 2b96c997, clean checkout, console help, 14 reference contracts/86 rows, five applicant contracts/16735 rows, eight legacy and five project history rows. Seed directory contains only the protected legacy fixture SQL, not PHP migrations.
+Status: 11A–11B owner verified; 11C implementation candidate added; local lint/tests and 11D persistence verification pending. Baseline: owner verified 2b96c997, clean checkout, console help, 14 reference contracts/86 rows, five applicant contracts/16735 rows, eight legacy and five project history rows. At baseline the seed directory contained only the protected legacy fixture SQL.
 
 ## Scope and source
 
@@ -134,16 +134,23 @@ Sequence is the displayed row order (1-based) for occupation, income, educationa
 - Use the migration connection, not a separate application connection. Require maintenance window/no concurrent writers. Count all physical rows, including soft-deleted rows; skip the entire populated table. Never update, delete, upsert or truncate. Use one DML transaction; do not report committed success before transaction completion. History is managed separately by Yii; even an all-skipped run records completion. Optional seed is not synchronization.
 - Generate valid unique UUIDs using an existing project mechanism; use one UTC timestamp for created_at/updated_at, NULL actors and deletion metadata, is_deleted=0, verlock=0. Never reuse legacy IDs, actor IDs or UUIDs. No DDL inside seed migration.
 - Explicit project-seed-migrate/up only after schema setup. Never auto-run from setup/update; no legacy SQL at runtime. Reject safeDown; no manual marks or history manipulation. Never run fresh.
-- Before 11C, inspect application and legacy-source fixed-ID dependencies for eight tables (constants, comparisons, defaults, fixtures and relation assumptions); resolve any actual dependency with owner approval. This review is not yet complete.
+- Before 11C, inspect application and legacy-source fixed-ID dependencies for eight tables (constants, comparisons, defaults, fixtures and relation assumptions); resolve any actual dependency with owner approval. Targeted review found fixed IDs in legacy EducationalStage and ApplicantController; owner explicitly deferred their refactor to Batches 20/29 and rejected adding code in this batch. Broader source audit remains a refactor gate.
 - 11D tests on separate disposable copies: empty (62 inserted), populated (0 inserted, 62 candidates skipped), mixed, soft-deleted-only, incompatible schema, duplicate dataset, forced insertion failure/rollback, repeat up and refused down. Compare existing data and all other histories before/after; verify UUIDs, metadata, foreign keys and no unintended writes. History creation itself is separate from DML. Fresh creation/parity remain carry-forward gates.
-- Run the SELECT-only companion SQL against the explicitly confirmed isolated post-Batch-10 fixture with t_ prefix using a read-only account where practical. It reports schema, indexes, incoming/outgoing FK metadata, candidate counts, null/blank titles, duplicate title excess, deletion counts, sequence duplicates and seed-history existence. Expected total 62 and all eight tables nonempty; legacy occupation sequence duplicate is expected. A missing seed history is expected before implementation; no history creation. Do not run seed up/new/history during this audit. Existing verification command project/verify-applicants remains required. Runtime audit not yet executed; no production approval.
+- Run the SELECT-only companion SQL against the explicitly confirmed isolated post-Batch-10 fixture with t_ prefix using a read-only account where practical. It reports schema, indexes, incoming/outgoing FK metadata, candidate counts, null/blank titles, duplicate title excess, deletion counts, sequence duplicates and seed-history existence. Expected total 62 and all eight tables nonempty; legacy occupation sequence duplicate is expected. A missing seed history is expected before implementation; no history creation. Do not run seed up/new/history during this audit. Existing verification command project/verify-applicants remains required. Owner verified 0ac1098f: all eight InnoDB tables, 62 rows, zero blank/duplicate titles and deleted rows, one expected occupation sequence duplicate, 10 incoming and 24 outgoing audit FKs, no seed history; Batch 10 fixture unchanged. No production approval.
 
 ## Checklist
 
 - [x] 11A static stream, fixture baseline and nine dataset audit.
 - [x] 11B owner-approved dataset and technical contract.
 - [x] Prepare read-only SQL audit.
-- [ ] Owner verify SQL and documentation locally.
-- [ ] 11C fixed-ID dependency review and seed implementation.
+- [x] Owner verify SQL and documentation locally (0ac1098f).
+- [x] 11C implement approved seed candidate; record targeted fixed-ID findings and owner-approved deferral.
+- [ ] Owner verify 11C lint and focused unit tests.
 - [ ] 11D isolated runtime verification.
 - [ ] 11E closeout.
+
+## 11C implementation and deferred fixed IDs
+
+Owner rejected a business code column and explicitly deferred any code-based refactoring. No schema changes. Legacy master/dev 3cae97f5 defines EducationalStage::SD_SEDERAJAT=3 and SMP_SEDERAJAT=4, used in frontend ApplicantController queries (158–159, 672–674, 752–754). Target application does not yet contain these enrolment models/controllers. Preserve auto-increment and legacy IDs; before fresh applicant operation, review all fixed-ID assumptions and adapt model/MVC without assuming generated IDs. Any future schema/code addition requires separate approval. Do not treat the targeted review as exhaustive.
+
+m261214_120000_seed_reference_tables uses native Yii DML transaction, shared ReferenceSchema assertions, InnoDB check, trigger refusal, SQL collation duplicate validation, physical counts, UUID(), UTC metadata and batchInsert. No DDL, updates, deletes or automatic invocation. Aggregate results are printed after Yii commits safeUp; history is recorded separately. Requires stopped writers and full metadata visibility, including triggers. A seed failure may consume auto-increment values even when DML rolls back. Focused unit tests cover dataset and refusal; database persistence and rollback verification remain 11D. Preserve the existing fixture; do not run seed up/down/new/history yet.
