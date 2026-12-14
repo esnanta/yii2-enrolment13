@@ -197,3 +197,13 @@ vendor/bin/codecept run -c tests/common unit ResidentImportBatchTest
 vendor/bin/codecept run -c tests/backend unit ResidentImportReaderTest
 vendor/bin/codecept run -c tests/backend unit ResidentImportTemplateTest
 ```
+
+## Optional reference seed isolation (Batch 11D)
+
+Run only on the explicitly cleared disposable TEST_DB named yii2_enrolment_test, distinct from DB_DSN. Stop all concurrent writers and verify a protected restorable post-Batch-10 backup before using the interactive project/clear-db command. The test leaves synthetic schema/data for inspection and refuses nonempty targets. Use the per-run transaction override because the migration owns its commit boundary; do not change the global console unit transaction configuration.
+
+```bash
+RUN_PROJECT_SEED_ISOLATION=1 php vendor/bin/codecept run -c tests/console unit ProjectReferenceSeedIsolationTest -o "modules: config: Yii2: transaction: false"
+```
+
+After verification, explicitly clear the synthetic objects and restore the protected converted fixture backup before subsequent migration batches. See [Batch 11](../todo/migration-batch-11.md). Runtime verification remains pending.

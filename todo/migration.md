@@ -106,7 +106,9 @@ See [roadmap](roadmap.md) and [console architecture](../docs/console_project.md)
 - [x] Correct seed rollback unit test connection with synthetic DSN and no-open expectation.
 - [x] Owner verified f524489a: seed tests 5/137 passed.
 - [x] 11D: implement guarded synthetic isolation test on the owner-approved reusable disposable yii2_enrolment_test target.
-- [ ] Owner back up and explicitly clear TEST_DB, execute 11D persistence test, clear synthetic data, restore converted fixture and verify it before Batch 12.
+- [x] Owner verified populated-target refusal and interactive clear; per-run transaction:false resolved outer-transaction conflict; history assertion exposed direct-action lifecycle issue at 41375cb6.
+- [x] Correct isolation test to dispatch native controller actions through runAction and check transaction state before schema writes.
+- [ ] Owner rerun 11D persistence test on explicitly cleared TEST_DB, clear synthetic data, restore converted fixture and verify before Batch 12.
 - [ ] 11E: close out recorded runtime verification.
 
 ## Batch 12 — Migrate RBAC

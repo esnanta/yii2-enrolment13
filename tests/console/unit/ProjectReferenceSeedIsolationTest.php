@@ -93,6 +93,7 @@ class ProjectReferenceSeedIsolationTest extends Unit
         $db = $this->connection();
         try {
             $db->open();
+            $this->assertNull($db->getTransaction(), 'Run this test with Yii2 module transaction: false.');
             $this->assertSame(self::DATABASE, $db->createCommand('SELECT DATABASE()')->queryScalar());
             $this->assertSame(1, (int) $db->createCommand('SELECT @@session.foreign_key_checks')->queryScalar());
             // No automatic reset, drop, or use of an existing schema.
@@ -175,6 +176,7 @@ class ProjectReferenceSeedIsolationTest extends Unit
             $this->assertSeedRows($db, 'course', $dataset['course']);
 
             // Synthetic non-seed histories: must not be touched by the seed stream.
+            // Dispatch through runAction so Yii resolves migrationPath in beforeAction.
             $histories = ['system_db_migration', 'system_rbac_migration', 'system_project_migration', 'system_project_rbac_migration', 'system_project_legacy_migration'];
             foreach ($histories as $history) {
                 $db->createCommand()->createTable(ReferenceSchema::table($history), ['version' => 'varchar(180) NOT NULL PRIMARY KEY', 'apply_time' => 'int NULL'], ReferenceSchema::OPTIONS)->execute();
@@ -185,12 +187,12 @@ class ProjectReferenceSeedIsolationTest extends Unit
                 $historySnapshot[$history] = (new Query())->from(ReferenceSchema::table($history))->all($db);
             }
             $snapshot = $this->snapshot($db, array_merge($names, ['document', 'user']));
-            $this->assertSame(ExitCode::OK, $this->controller($db)->actionUp(0));
+            $this->assertSame(ExitCode::OK, $this->controller($db)->runAction('up', [0]));
             $seedHistory = (new Query())->from('{{%system_project_seed_migration}}')->orderBy('version')->all($db);
             $this->assertCount(2, $seedHistory);
             $this->assertContains($class, array_column($seedHistory, 'version'));
-            $this->assertSame(ExitCode::OK, $this->controller($db)->actionUp(0));
-            $this->assertNotSame(ExitCode::OK, $this->controller($db)->actionDown(1));
+            $this->assertSame(ExitCode::OK, $this->controller($db)->runAction('up', [0]));
+            $this->assertNotSame(ExitCode::OK, $this->controller($db)->runAction('down', [1]));
             $this->assertSame($seedHistory, (new Query())->from('{{%system_project_seed_migration}}')->orderBy('version')->all($db));
             $this->assertSame($snapshot, $this->snapshot($db, array_merge($names, ['document', 'user'])));
             foreach ($histories as $history) {
