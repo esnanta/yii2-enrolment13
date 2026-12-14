@@ -12,6 +12,8 @@ use yii\rbac\DbManager;
 /** Reconcile only the audited Batch 10 fixture. No legacy rules are deserialized. */
 final class LegacyRbacReconciler extends RbacMigrateController
 {
+    use \console\components\FixtureOutput;
+
     public const VERSIONS = [
         'm150625_214101_roles',
         'm150625_215624_init_permissions',
