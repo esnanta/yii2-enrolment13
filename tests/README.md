@@ -267,3 +267,26 @@ families with read-only previews.
 php tests/bin/yii generator/model-all --dry-run --interactive=0
 php tests/bin/yii generator/search-all --dry-run --interactive=0
 ```
+
+## Generated foundation integration test
+
+Create a dedicated empty MySQL database named `enrolment_foundation_test`. Configure the
+`TEST_DB_*` connection for that schema and keep the application DSN separate. The test writes
+the foundation into a temporary directory, creates one synthetic table, exercises instance
+persistence, then removes the table and the generated files.
+
+```bash
+RUN_PROJECT_FOUNDATION_TEST=1 php -d variables_order=EGPCS vendor/bin/codecept run -c tests/console unit ProjectFoundationIsolationTest -o "modules: config: Yii2: transaction: false"
+```
+
+## Generated reference CRUD
+
+Run the backend access and version tests. They substitute the user and request in the existing
+unit suite without writing to a database.
+
+```bash
+php vendor/bin/codecept run -c tests/backend unit ReferenceCrudAccessTest
+```
+
+Use `php tests/bin/yii generator/crud-reference --dry-run --interactive=0` on the applied
+test schema to check the generated controller, search model, and view plans.
