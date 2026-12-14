@@ -105,8 +105,8 @@ See [roadmap](roadmap.md) and [console architecture](../docs/console_project.md)
 - [x] Owner verified 7d8c49e7 lint, console discovery, reference tests 8/20, stream tests 3/37 and unchanged fixture; seed tests 5/134 had one missing-DSN setup error.
 - [x] Correct seed rollback unit test connection with synthetic DSN and no-open expectation.
 - [x] Owner verified f524489a: seed tests 5/137 passed.
-- [x] 11D: implement guarded synthetic isolation test on separate disposable target.
-- [ ] Owner execute 11D persistence test and verify original fixture remains unchanged.
+- [x] 11D: implement guarded synthetic isolation test on the owner-approved reusable disposable yii2_enrolment_test target.
+- [ ] Owner back up and explicitly clear TEST_DB, execute 11D persistence test, clear synthetic data, restore converted fixture and verify it before Batch 12.
 - [ ] 11E: close out recorded runtime verification.
 
 ## Batch 12 — Migrate RBAC

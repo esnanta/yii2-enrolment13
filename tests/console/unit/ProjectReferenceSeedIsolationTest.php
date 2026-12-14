@@ -15,7 +15,7 @@ require_once Yii::getAlias('@common/migrations/project/seed/m261214_120000_seed_
 /** Opt-in persistence verification. Leaves synthetic evidence in a disposable schema. */
 class ProjectReferenceSeedIsolationTest extends Unit
 {
-    private const DATABASE = 'yii2_enrolment_seed_test';
+    private const DATABASE = 'yii2_enrolment_test';
 
     private function connection(): Connection
     {
