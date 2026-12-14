@@ -1,6 +1,6 @@
 # Project Console Extensions
 
-This document defines the approved enrolment console architecture. **Status: legacy fixture import and guarded clearing implemented and owner-verified locally. Four independent project migration streams implemented and owner-verified (3 tests, 37 assertions). Project setup/update remain planned.** See [migration checklist](../todo/migration.md) for progress. The existing [base console documentation](console.md), starter-kit migration files and `console/controllers/AppController.php` remain unchanged.
+This document defines the approved enrolment console architecture. **Status: legacy fixture import and guarded clearing implemented and owner-verified locally. Four independent project migration streams implemented and owner-verified (3 tests, 37 assertions). Project setup and update are available.** See [migration checklist](../todo/migration.md) for progress. The existing [base console documentation](console.md), starter-kit migration files and `console/controllers/AppController.php` remain unchanged.
 
 ## Migration streams
 
@@ -23,12 +23,13 @@ Use independent histories and the configured DB_TABLE_PREFIX (target t_). Schema
 
 The four project controllers and controllerMap entries are implemented. Each has exactly one migration directory and independent prefix-aware history; project RBAC inherits the existing RBAC controller and template. The project DB and legacy streams contain the Batch 06–10 migrations; the optional seed stream contains the Batch 11C candidate. The legacy SQL under seed/sql is not a PHP migration and is never applied automatically. Each project controller rejects fresh before database access. Default controllers and AppController are unchanged.
 
-## New installation (planned project commands)
+## New installation
 
 Only run starter-kit setup on a new database. Verify every child step succeeded before proceeding.
 
 ```bash
 php console/yii app/setup
+php console/yii project/setup --dry-run
 php console/yii project/setup
 ```
 
@@ -64,28 +65,44 @@ Owner verified commit `3c350e06`: 17 unit tests, 23 assertions; clear of 38 obje
 
 `project/convert-prefix` uses the isolated TEST_DB connection, interactive confirmation and the Batch 06 legacy migration. Owner verified 24 renamed tables, 39 FKs and 21,689 preserved legacy rows. See [Batch 06](../todo/migration-batch-06.md). Preserve the converted fixture; repeatability and recovery checks remain pending. Do not run setup or other streams on this intermediate schema.
 
-## Existing installation (planned)
+## Existing installation
 
 ```bash
+php console/yii project/update --dry-run
 php console/yii project/update
 ```
 
-Order:
+The application commands use the configured database connection. The test console uses
+`TEST_DB_*`. The plan names the target and lists pending files. A dry run reads schema and
+history without creating migration tables. A regular update asks once before applying migrations.
+It returns success without prompting when all four streams are current.
 
-1. Preflight: confirm target database, prefix, schema/history state, backup and maintenance prerequisites.
-2. Apply pending one-time legacy conversions if required, including tx_ to t_ prefix transition with collision checks and preserved history evidence.
-3. Reconcile starter-kit migration history only after verifying all corresponding effects are present or explicitly replaced.
-4. Apply pending starter-kit database migrations.
-5. Apply pending starter-kit RBAC migrations.
-6. Apply pending project schema migrations.
-7. Apply pending project RBAC migrations.
-8. Validate schema, retained records, relationships and authorization.
+The order is starter-kit schema, starter-kit RBAC, project schema, then project RBAC.
+Setup requires completed starter-kit histories and runs only the two project streams.
+Both commands stop on a failed stage or inconsistent history. They leave application keys,
+optional seeds, and fixture import to their existing commands. The preflight compares schema
+and migration histories without fixed applicant or user totals for an installed database.
 
-Never invoke app/setup or optional project seeds from update. On subsequent updates skip completed legacy work. Reject ambiguous database states and stop on nonzero child exit status. Do not regenerate existing keys. Preserve user IDs and compatible password hashes; do not assign administrative roles based on IDs. The default seed migration includes fixed user IDs and non-user seed effects; resolve these and starter-kit RBAC assignments before running or baselining affected migrations. Exact baseline mapping is pending audit. Use the existing template user, profile, authentication, RBAC, session and token mechanisms; do not port Dektrium. Do not transfer legacy session or token contents. Evaluate legacy social-account references before removal. No new dependency is required solely to replace Dektrium.
+### One-time conversion of the known legacy source
 
-## Individual migration commands (streams implemented; migrations pending)
+Use `project/update --dry-run` on a restored copy of the audited legacy database first. The
+legacy path requires MySQL 8 in dev/test, a host-based DSN, the MySQL client, and the schema and
+data preconditions from Batches 06–13. The existing stages were written against the known
+legacy snapshot. Their fixture-specific checks still apply to this path.
 
-Use native Yii up, history and new actions to inspect and apply each stream independently after the corresponding migrations are implemented and approved. The history/new actions may create history tables; do not run them on the preserved fixture during Batch 05. For discovery use help and the ProjectMigrationStreamsTest only. Examples for later batches:
+The first confirmation covers the selected target, a verified restorable backup, and stopped
+writers. The second identifies the active legacy administrator and covers the legacy account
+mapping, RBAC rebuild, and the 12 obsolete tables listed in the plan. Both default to no.
+Conversion starts after both approvals. It retains `tx_migration` and physical files.
+Subsequent runs use the ordinary update path once the conversion history is complete.
+
+MySQL can commit DDL before the corresponding history insert. On failure, inspect schema
+and history. Restore the verified pre-conversion backup before retrying from the raw state.
+A dry run is a preflight. Individual stages perform more detailed checks during conversion.
+
+## Individual migration commands
+
+Use native Yii up, history and new actions to inspect and apply each stream independently when troubleshooting a specific stream. The history/new actions may create history tables. Use project/update --dry-run for a read-only overview.
 
 ```bash
 php console/yii project-migrate/history
@@ -95,7 +112,7 @@ php console/yii project-seed-migrate/up
 php console/yii project-rbac-migrate/up
 ```
 
-Legacy conversion is normally invoked only through project/update after preflight. Optional seeds must be reviewed before use on existing databases; no automatic overwrite or duplicate insertion. Use down only on verified disposable databases and migrations that support safe reversal, in reverse dependency order. Never use fresh on any project stream: it can drop the full schema. MySQL DDL is not fully transactional; inspect partial failures before retrying and restore from backup when necessary. Keep test databases separate.
+Use project/update for the known raw application database. Use project/replay-legacy for the separate disposable fixture workflow. Optional seeds must be reviewed before use on existing databases; no automatic overwrite or duplicate insertion. Use down only on verified disposable databases and migrations that support safe reversal, in reverse dependency order. Never use fresh on any project stream: it can drop the full schema. MySQL DDL is not fully transactional; inspect partial failures before retrying and restore from backup when necessary. Keep test databases separate.
 
 ## Verification
 
@@ -103,7 +120,37 @@ Before running project commands, verify implementation and console bootstrap. Fo
 
 ## Project code generation
 
-Generator adoption is a later refactor phase, not part of the database migration implementation. Use the demographic generator as reference; review generated diffs and never overwrite application-owned custom models, queries, search models, controllers or views automatically.
+The project console generator uses Yii Gii development dependencies and the configured database
+connection. Its model templates live in `console/components/generator/_gii/model/`. The two
+available groups are `reference` and `applicant`. Select tables by logical name or by their
+physical name with the configured prefix. Starter-kit and archive tables are outside the
+allowlist.
+
+```bash
+php console/yii generator/model-list
+php console/yii generator/model applicant --dry-run --show-code
+php console/yii generator/model-group reference --dry-run
+php console/yii generator/model-all --tables=applicant,religion --dry-run
+php console/yii generator/search applicant --dry-run --show-code
+php console/yii generator/search-all --dry-run
+```
+
+Dry runs use schema metadata and print planned operations. Add `--show-code` to include
+the PHP for planned creations and replacements. The preview creates no files. The
+`tests/bin/yii` entry point uses the separate test database.
+
+Base models under `common/models/base/` can be regenerated after review and explicit
+confirmation. Extended models under `common/models/`, queries under `common/models/query/`,
+and search models under `backend/models/search/` use create-only writes. Existing files in
+those groups are preserved. The command asks separately for each group with changes and
+collects approvals before writing. Writes require an interactive terminal. Any declined
+group cancels that invocation. Search scaffolds require the model and query before writing.
+
+Batch 17 previews render before the shared foundation exists. Writes require
+`common\base\BaseActiveRecord` and `common\base\BaseQuery` with `withDeleted()`.
+The generated schema defines relations to canonical models and excludes internal fields from
+mass assignment. The counter's string key is assigned by domain code. CRUD controllers and
+views are outside this generator's scope.
 
 ## Batch 08 starter-kit audit
 
