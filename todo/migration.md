@@ -123,8 +123,8 @@ See [roadmap](roadmap.md) and [console architecture](../docs/console_project.md)
 - [ ] Verify repeat rebuild refusal and recovery. Verify single-command replay on a future empty fixture.
 
 ## Batch 13 — Remove obsolete legacy tables
-- [ ] Obtain explicit approval and verify dependencies; remove only approved tables in dependency order.
-- [ ] Verify backups and retained data.
+- [x] Complete the [Batch 13 audit](migration-batch-13.md), obtain approval and test guarded cleanup on synthetic MySQL.
+- [ ] Owner verifies restore, stops writers, runs cleanup and confirms retained data on TEST_DB.
 
 ## Batch 14 — Implement project/setup and project/update
 - [ ] Orchestrate approved streams; no seed auto-run or key regeneration; stop on failure.
