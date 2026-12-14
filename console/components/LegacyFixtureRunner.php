@@ -46,20 +46,8 @@ final class LegacyFixtureRunner
         foreach (self::STAGES as $label => $actions) {
             $progress = sprintf('[%02d/%02d] %-38s', ++$index, count(self::STAGES), $label);
             foreach ($actions as $action) {
-                $adminId = null;
-                if ($action === 'rebuild-rbac') {
-                    $io->stdout("1113 regular accounts, 1 active admin, 6 orphan links. No direct manager grants.\n");
-                    $adminId = (string) $io->prompt(
-                        'Enter the verified admin ID to grant administrator access and DROP the four tx_auth_* tables'
-                        . ' (blank cancels):'
-                    );
-                    if (!preg_match('/^[1-9][0-9]*$/D', $adminId)) {
-                        $io->stderr("Stopped after audit. RBAC unchanged. Use project/rebuild-rbac to continue.\n");
-                        return ExitCode::UNSPECIFIED_ERROR;
-                    }
-                }
                 try {
-                    $result = $execute($action, $adminId);
+                    $result = $execute($action);
                 } catch (Throwable $e) {
                     $result = ExitCode::UNSPECIFIED_ERROR;
                 }

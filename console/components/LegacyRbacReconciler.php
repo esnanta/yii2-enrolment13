@@ -66,18 +66,33 @@ final class LegacyRbacReconciler extends RbacMigrateController
             throw new RuntimeException('Unexpected legacy orphan set.');
         }
         $rows = $this->source();
-        $admins = array_filter($rows, static fn ($row) => $row['item_name'] === 'admin');
-        if (count($rows) !== 1114 || count($admins) !== 1) {
+        if (count($rows) !== 1114) {
             throw new RuntimeException('Unexpected legacy assignments.');
         }
-        // Validate eligibility without granting anything. Execution requires independent confirmation.
-        LegacyRoles::map($rows, (string) reset($admins)['id']);
-        return $rows;
+        return self::assignmentPlan($rows);
+    }
+
+    /** Bind approval to the exact identity shown and every proposed assignment. */
+    public static function assignmentPlan(array $rows): array
+    {
+        $admins = array_filter($rows, static fn ($row) => $row['item_name'] === 'admin');
+        if (count($admins) !== 1) {
+            throw new RuntimeException('Expected exactly one legacy administrator.');
+        }
+        $admin = reset($admins);
+        $id = (string) $admin['id'];
+        return [
+            'administrator' => ['id' => $id, 'username' => $admin['username']],
+            'assignments' => LegacyRoles::map($rows, $id),
+        ];
     }
 
     private function source(bool $lock = false): array
     {
-        $command = (new Query())->select(['u.id', 'u.status', 'a.item_name'])->from(['a' => 'tx_auth_assignment'])
+        $command = (new Query())->select([
+            'u.id', 'u.status', 'a.item_name',
+            'username' => new \yii\db\Expression("CASE WHEN a.item_name = 'admin' THEN u.username END"),
+        ])->from(['a' => 'tx_auth_assignment'])
             ->innerJoin(['u' => '{{%user}}'], 'CAST(u.id AS BINARY) = CAST(a.user_id AS BINARY)')
             ->innerJoin(['i' => 'tx_auth_item'], 'i.name = a.item_name AND i.type = 1')
             ->orderBy('u.id')->createCommand($this->db);
@@ -87,9 +102,11 @@ final class LegacyRbacReconciler extends RbacMigrateController
         return $command->queryAll();
     }
 
-    public function reconcile(string $confirmedId): void
+    public function reconcile(array $approvedPlan): void
     {
-        $assignments = LegacyRoles::map($this->preflight(), $confirmedId);
+        if ($this->preflight() !== $approvedPlan) {
+            throw new RuntimeException('Administrator or assignments changed after confirmation.');
+        }
         $original = Yii::$app->getAuthManager();
         if (!$original instanceof DbManager || $original->defaultRoles !== []) {
             throw new RuntimeException('Unexpected auth manager.');
@@ -114,10 +131,12 @@ final class LegacyRbacReconciler extends RbacMigrateController
             if ($engine !== 'InnoDB') {
                 throw new RuntimeException('RBAC history requires InnoDB.');
             }
-            $this->db->transaction(function () use ($auth, $assignments, $confirmedId) {
-                if (LegacyRoles::map($this->source(true), $confirmedId) !== $assignments) {
+            $this->db->transaction(function () use ($auth, $approvedPlan) {
+                if (self::assignmentPlan($this->source(true)) !== $approvedPlan) {
                     throw new RuntimeException('Assignment source changed.');
                 }
+                $confirmedId = $approvedPlan['administrator']['id'];
+                $assignments = $approvedPlan['assignments'];
                 $roles = new LegacyRoles(['assignments' => $assignments]);
                 $roles->up();
                 foreach (array_slice(self::VERSIONS, 1) as $version) {
