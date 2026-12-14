@@ -10,15 +10,16 @@ See [roadmap](roadmap.md). Planned work is not implemented until verified. Each 
 ## Batch 17 — Adopt console generator
 - [x] Adapt the demographic model and search generator pattern through project-scoped Yii Gii templates.
 - [x] Verify dry runs on all 19 project tables and test create-only protection with synthetic paths.
-- [ ] Review and generate project models after the shared persistence foundation is implemented.
+- [x] Add the create-only foundation command following Yii2 Demographic. Model generation can create the missing foundation after approval.
 
 ## Batch 18 — Shared foundation model and query
-- [ ] Establish native Yii2 model/query contracts.
-- [ ] Test persistence and query behavior.
+- [x] Implement and test the shared ActiveRecord, ActiveQuery and controller templates through the console generator.
+- [x] Verify restricted saves, audit metadata, UUID assignment, stale writes, soft deletion, restoration and reuse of query scopes on synthetic MySQL data.
+- [x] Generate the five shared foundation files in the application checkout.
 
 ## Batch 19 — Generate base models
-- [ ] Generate schema-owned models after preview and approval.
-- [ ] Review generated diffs.
+- [x] Generate and lint 19 schema-owned models and their 19 new canonical models and queries after preview.
+- [x] Review the generated file paths, schema placeholders and class loading. Existing model files were preserved.
 
 ## Batch 20 — Refactor extended models
 - [ ] Preserve domain behavior in canonical models.

@@ -7,8 +7,9 @@ See [roadmap](roadmap.md). Planned work is not implemented until verified. Each 
 - [ ] Test login and access.
 
 ## Batch 26 — Master data MVC
-- [ ] Adapt approved reference CRUD.
-- [ ] Test RBAC and validation.
+- [x] Generate backend CRUD for nine simple reference tables with protected writes and version checks.
+- [x] Test action permission refusal, POST-only delete and submitted-version checks.
+- [ ] Verify authorized CRUD end to end after the project role mapping is approved. Adapt reference screens with workflow-specific fields separately.
 
 ## Batch 27 — Event MVC
 - [ ] Adapt registration period workflows.
