@@ -41,6 +41,11 @@ mysql -u root -p -e "SHOW DATABASES LIKE 'yii2_demographic_test';"
 
 Replace the example name with the database in `TEST_DB_DSN`. If the database account does not have creation privileges, ask the database administrator to provision it. Do not copy development or production records into it.
 
+Codeception's shared fixture helper resets tables. Use a separate disposable schema for functional
+and acceptance tests. The helper refuses the application database and schemas containing the
+legacy import or conversion history. Preserve the converted enrolment fixture for upgrade checks.
+Fixtures use Yii table placeholders so the configured prefix applies.
+
 ## Local setup and execution
 
 For an already initialized development workspace, build actors and apply the four migration streams:
@@ -82,6 +87,18 @@ php -d output_buffering=65536 vendor/bin/codecept run
 ```
 
 Alternatively, the maintained `make test-local` target builds actors, runs `app/setup` and the project migration streams, and runs Codeception. It assumes the test database already exists.
+
+## Login and backend access
+
+Use a dedicated synthetic test database with the starter-kit database and RBAC migrations applied.
+The following tests submit the login form, restore identities on subsequent requests, and check
+protected routes. When passing database overrides through the shell, include `variables_order=EGPCS`
+so they survive Codeception's request resets.
+
+```bash
+php -d variables_order=EGPCS -d output_buffering=65536 vendor/bin/codecept run -c tests/backend functional --filter 'EnrolmentLoginCest|LoginCept|RbacAccessCest'
+php -d variables_order=EGPCS -d output_buffering=65536 vendor/bin/codecept run -c tests/frontend functional LoginCept
+```
 
 ## Frontend narrative unit verification
 
