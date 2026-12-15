@@ -1,11 +1,11 @@
 <?php
 
-namespace console\controllers;
+namespace console\modules\generator\controllers;
 
-use console\components\generator\_gii\model\Generator;
-use console\components\generator\_gii\crud\Generator as CrudGenerator;
-use console\components\generator\BaseGenerator;
-use console\components\generator\GeneratedFiles;
+use console\modules\generator\_gii\model\Generator;
+use console\modules\generator\components\ReferenceCrudGenerator;
+use console\modules\generator\components\BaseGenerator;
+use console\modules\generator\components\GeneratedFiles;
 use RuntimeException;
 use Throwable;
 use Yii;
@@ -108,11 +108,7 @@ class GeneratorController extends Controller
         }
         return $this->generate(function () use ($selection): array {
             $this->verifyFoundation();
-            $crud = new CrudGenerator([
-                'template' => 'project',
-                'templates' => ['project' => '@console/components/generator/_gii/crud/templates'],
-            ]);
-            return $crud->renderBackend($this->modelGenerator(), $selection);
+            return (new ReferenceCrudGenerator())->renderBackend($this->modelGenerator(), $selection);
         });
     }
 
@@ -133,7 +129,7 @@ class GeneratorController extends Controller
     {
         return new Generator([
             'template' => 'project',
-            'templates' => ['project' => '@console/components/generator/_gii/model/templates'],
+            'templates' => ['project' => dirname(__DIR__) . '/_gii/model/templates'],
             'useSchemaName' => false,
             'useClassConstant' => true,
         ]);

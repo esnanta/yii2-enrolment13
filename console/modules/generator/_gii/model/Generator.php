@@ -1,9 +1,8 @@
 <?php
 
-namespace console\components\generator\_gii\model;
+namespace console\modules\generator\_gii\model;
 
-use common\migrations\project\ApplicantSchema;
-use common\migrations\project\ReferenceSchema;
+use console\modules\generator\Module;
 use RuntimeException;
 use Yii;
 use yii\db\TableSchema;
@@ -16,12 +15,11 @@ final class Generator extends NativeGenerator
     public const FOUNDATION = 'common\\base\\BaseActiveRecord';
     public const QUERY_FOUNDATION = 'common\\base\\BaseQuery';
 
+    public $useTablePrefix = true;
+
     public static function groups(): array
     {
-        return [
-            'reference' => array_keys(ReferenceSchema::BUSINESS),
-            'applicant' => array_keys(ApplicantSchema::BUSINESS),
-        ];
+        return Module::projectConfig()['modelGroups'];
     }
 
     public function selectTables(?string $group, string $selection): array
@@ -54,13 +52,15 @@ final class Generator extends NativeGenerator
         if ($schema === null) {
             throw new RuntimeException("Missing table $table. Apply the project schema first.");
         }
-        $missing = array_diff(array_keys(ReferenceSchema::AUDIT), array_keys($schema->columns));
+        $config = Module::projectConfig();
+        $missing = array_diff($config['internalColumns'], array_keys($schema->columns));
         if ($missing) {
             throw new RuntimeException("Missing internal columns on $table.");
         }
         $id = $schema->columns['id'] ?? null;
-        $validId = $id && !$id->allowNull && ($table === 'counter'
-            ? $id->type === 'string' && $id->size === 8 && !$id->autoIncrement
+        $stringKeySize = $config['stringPrimaryKeys'][$table] ?? null;
+        $validId = $id && !$id->allowNull && ($stringKeySize !== null
+            ? $id->type === 'string' && $id->size === $stringKeySize && !$id->autoIncrement
             : in_array($id->type, ['integer', 'bigint', 'smallint'], true) && $id->autoIncrement);
         if ($schema->primaryKey !== ['id'] || !$validId) {
             throw new RuntimeException("Unexpected primary key contract on $table.");
@@ -90,7 +90,7 @@ final class Generator extends NativeGenerator
 
     public function generateRules($table): array
     {
-        $internal = ['id', ...array_keys(ReferenceSchema::AUDIT)];
+        $internal = ['id', ...Module::projectConfig()['internalColumns']];
         $result = [];
         foreach (parent::generateRules($table) as $rule) {
             if (!preg_match("/^\[\[((?:'[a-zA-Z_][a-zA-Z0-9_]*'(?:, )?)+)\], '([a-zA-Z]+)'/", $rule, $matches)) {
@@ -134,6 +134,7 @@ final class Generator extends NativeGenerator
         }
 
         $files = [];
+        $internalColumns = array_fill_keys(Module::projectConfig()['internalColumns'], true);
         $relations = $searchOnly ? [] : $this->generateRelations();
         $canonical = array_map(
             static fn (string $table): string => Inflector::id2camel($table, '_'),
@@ -144,12 +145,14 @@ final class Generator extends NativeGenerator
             $class = $this->generateClassName($schema->fullName);
             $params = ['class' => $class];
             if ($searchOnly) {
-                $params['fields'] = array_diff_key($schema->columns, ReferenceSchema::AUDIT);
+                $params['fields'] = array_diff_key($schema->columns, $internalColumns);
                 $files['Search models']["$searchRoot/{$class}Search.php"] = $this->render('search.php', $params);
                 continue;
             }
             $params += [
-                'logicalTable' => $table,
+                'tableName' => $schema->fullName,
+                'className' => $class,
+                'queryClassName' => $class . 'Query',
                 'properties' => $this->generateProperties($schema),
                 'rules' => $this->generateRules($schema),
                 'labels' => $this->generateLabels($schema),
