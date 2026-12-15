@@ -1,7 +1,21 @@
 <?php
 
-$this->title = Yii::t('backend', 'Update {modelClass}', ['modelClass' => Yii::t('backend', 'Course')]);
-$this->params['breadcrumbs'][] = ['label' => Yii::t('backend', 'Course'), 'url' => ['index']];
-$this->params['breadcrumbs'][] = $this->title;
+/**
+ * @var yii\web\View $this
+ * @var common\models\Course $model
+ * @var array $options
+ */
+
+$this->title = Yii::t('backend', 'Update {modelClass}: ', ['modelClass' => Yii::t('backend', 'Course')]) . ' ' . $model->title;
+$this->params['breadcrumbs'][] = ['label' => Yii::t('backend', 'Courses'), 'url' => ['index']];
+$this->params['breadcrumbs'][] = ['label' => $model->title, 'url' => ['view', 'id' => $model->id]];
+$this->params['breadcrumbs'][] = Yii::t('backend', 'Update');
 ?>
-<?= $this->render('_form', ['model' => $model]) ?>
+<div class="course-update">
+
+    <?php echo $this->render('_form', [
+        'model' => $model,
+        'options' => $options ?? [],
+    ]) ?>
+
+</div>
