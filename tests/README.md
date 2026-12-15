@@ -301,3 +301,20 @@ soft-delete paths. It also checks stale versions and manager and user restrictio
 ```bash
 php -d output_buffering=65536 vendor/bin/codecept run -c tests/backend functional EnrolmentMasterCrudCest
 ```
+
+## Batch 20 enrolment model verification
+
+Use a dedicated synthetic MySQL database named `enrolment_models_test`. Set the
+`TEST_DB_*` variables for this schema and keep `DB_DSN` on a separate target.
+Start with an empty schema and leave the optional project seeds unapplied. The
+event test commits its synthetic fixtures to exercise a separate connection
+and removes its own event rows afterward. The other persistence tests roll
+back their changes.
+
+```bash
+php -d variables_order=EGPCS tests/bin/yii migrate/up --interactive=0
+php -d variables_order=EGPCS tests/bin/yii rbac-migrate/up --interactive=0
+php -d variables_order=EGPCS tests/bin/yii project-migrate/up --interactive=0
+php -d variables_order=EGPCS tests/bin/yii project-rbac-migrate/up --interactive=0
+RUN_ENROLMENT_MODEL_TEST=1 php -d variables_order=EGPCS vendor/bin/codecept run -c tests/common unit EnrolmentDomainModelTest
+```
