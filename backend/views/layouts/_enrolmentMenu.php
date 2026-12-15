@@ -1,5 +1,6 @@
 <?php
 
+use common\models\User;
 use rmrevin\yii\fontawesome\FAR;
 use rmrevin\yii\fontawesome\FAS;
 
@@ -27,20 +28,31 @@ foreach ($references as [$controller, $permission, $label]) {
     }
 }
 
-if ($items === []) {
-    return [];
-}
-
-return [
-    [
-        'label' => Yii::t('backend', 'Enrolment'),
-        'options' => ['class' => 'nav-header'],
-    ],
-    [
+$menu = [];
+if ($items !== []) {
+    $menu[] = [
         'label' => Yii::t('backend', 'Master data'),
         'url' => '#',
         'icon' => FAS::icon('database', ['class' => ['nav-icon']]),
         'options' => ['class' => 'nav-item has-treeview'],
         'items' => $items,
-    ],
-];
+    ];
+}
+
+if (Yii::$app->user->can(User::ROLE_ADMINISTRATOR)) {
+    array_unshift($menu, [
+        'label' => Yii::t('backend', 'Applicants'),
+        'url' => ['/applicant/index'],
+        'icon' => FAS::icon('clipboard-list', ['class' => ['nav-icon']]),
+        'active' => Yii::$app->controller?->uniqueId === 'applicant',
+    ]);
+}
+
+if ($menu !== []) {
+    array_unshift($menu, [
+        'label' => Yii::t('backend', 'Enrolment'),
+        'options' => ['class' => 'nav-header'],
+    ]);
+}
+
+return $menu;
