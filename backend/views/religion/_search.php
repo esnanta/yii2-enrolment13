@@ -1,15 +1,34 @@
 <?php
 
-use yii\bootstrap4\ActiveForm;
 use yii\helpers\Html;
+use yii\bootstrap4\ActiveForm;
 
+/**
+ * @var yii\web\View $this
+ * @var common\models\Religion $model
+ * @var array $options
+ * @var yii\bootstrap4\ActiveForm $form
+ */
 ?>
-<div class="card card-body">
-    <?php $form = ActiveForm::begin(['action' => ['index'], 'method' => 'get']); ?>
-    <?= $form->field($model, 'title')->textInput() ?>
-    <div class="form-group">
-        <?= Html::submitButton(Yii::t('backend', 'Search'), ['class' => 'btn btn-primary']) ?>
-        <?= Html::a(Yii::t('backend', 'Reset'), ['index'], ['class' => 'btn btn-secondary']) ?>
+
+<div class="religion-search">
+
+    <?php $form = ActiveForm::begin([
+        'action' => ['index'],
+        'method' => 'get',
+    ]); ?>
+
+    <?php echo $form->errorSummary($model) ?>
+    <div class="row">
+        <div class="col-12 col-md-6 col-xl-4"><?php echo $form->field($model, 'title') ?></div>
+        <div class="col-12 col-md-6 col-xl-4"><?php echo $form->field($model, 'description') ?></div>
+
     </div>
+    <div class="form-group">
+        <?php echo Html::submitButton(Yii::t('backend', 'Search'), ['class' => 'btn btn-primary']) ?>
+        <?php echo Html::a(Yii::t('backend', 'Reset'), ['index'], ['class' => 'btn btn-secondary']) ?>
+    </div>
+
     <?php ActiveForm::end(); ?>
+
 </div>
