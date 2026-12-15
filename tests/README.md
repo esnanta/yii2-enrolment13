@@ -351,3 +351,21 @@ php -d variables_order=EGPCS vendor/bin/codecept run -c tests/backend unit Refer
 ```bash
 RUN_PROJECT_FOUNDATION_TEST=1 php -d variables_order=EGPCS vendor/bin/codecept run -c tests/console unit ProjectFoundationIsolationTest -o 'modules: config: Yii2: transaction: false'
 ```
+
+## Batch 28A Applicant screens
+
+Set `TEST_DB_*` to a disposable MySQL schema with all four migrations from
+Batch 20 applied. The functional test creates synthetic applicants and related
+records and uses the starter-kit authentication fixtures.
+
+```bash
+php -d variables_order=EGPCS -d output_buffering=65536 vendor/bin/codecept run -c tests/backend functional EnrolmentApplicantCest
+php -d variables_order=EGPCS vendor/bin/codecept run -c tests/backend unit EnrolmentSidebarTest
+```
+
+After CRUD template changes, rerun the Applicant and Data Master functional tests on a
+disposable migrated schema. The index checks the Font Awesome actions and the collapsed
+search panel. The detail check verifies that Update and the POST Delete form share a row.
+Run `EnrolmentSearchModelTest` on the Batch 21 schema to check optional date bounds and
+the inclusive final day in Jakarta. Use the generator dry run to inspect new dates and
+confirm existing search models are preserved.
