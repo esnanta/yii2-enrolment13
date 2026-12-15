@@ -7,7 +7,6 @@ $this->title = $model->title ?: (string) $model->id;
 $this->params['breadcrumbs'][] = ['label' => Yii::t('backend', 'Residence'), 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
 ?>
-<h1><?= Html::encode($this->title) ?></h1>
 
 <?php if (Yii::$app->user->can('residence.update', ['model' => $model])): ?>
     <p><?= Html::a(Yii::t('backend', 'Update'), ['update', 'id' => $model->id], ['class' => 'btn btn-primary']) ?></p>
