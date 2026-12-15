@@ -47,10 +47,14 @@ class Event extends BaseEvent
                     $this->$attribute = $date->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s');
                 }
             }],
-            [['date_start', 'date_end'], 'datetime', 'format' => 'php:Y-m-d H:i:s', 'timeZone' => 'UTC'],
+            [['date_start', 'date_end'], 'datetime', 'format' => 'php:Y-m-d H:i:s', 'timeZone' => 'UTC',
+                'strictDateFormat' => true],
             ['date_end', 'compare', 'compareAttribute' => 'date_start', 'operator' => '>=', 'type' => 'string',
                 'when' => static fn (self $event): bool => $event->date_start !== null && $event->date_end !== null
                     && !$event->hasErrors('date_start')],
+            ['date_start', 'compare', 'compareAttribute' => 'date_end', 'operator' => '<=', 'type' => 'string',
+                'when' => static fn (self $event): bool => $event->date_start !== null && $event->date_end !== null
+                    && !$event->hasErrors('date_end')],
         ]);
     }
 
