@@ -290,3 +290,14 @@ php vendor/bin/codecept run -c tests/backend unit ReferenceCrudAccessTest
 
 Use `php tests/bin/yii generator/crud-reference --dry-run --interactive=0` on the applied
 test schema to check the generated controller, search model, and view plans.
+
+## Data Master CRUD functional test
+
+Use a fresh, dedicated `TEST_DB_*` database with the starter-kit and project schema migrations.
+The functional suite replaces authentication fixtures, so use a disposable schema. The Cest loads
+the Data Master grants after the starter-kit fixtures and tests all nine create, read, update, and
+soft-delete paths. It also checks stale versions and manager and user restrictions.
+
+```bash
+php -d output_buffering=65536 vendor/bin/codecept run -c tests/backend functional EnrolmentMasterCrudCest
+```
