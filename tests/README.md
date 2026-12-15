@@ -329,3 +329,25 @@ the Batch 20 section. The tests roll back their fixtures.
 RUN_ENROLMENT_SEARCH_TEST=1 php -d variables_order=EGPCS vendor/bin/codecept run -c tests/backend unit EnrolmentSearchModelTest
 php -d variables_order=EGPCS vendor/bin/codecept run -c tests/backend unit ReferenceCrudAccessTest
 ```
+
+## Batch 22 optimistic locking and audit verification
+
+Use dedicated synthetic MySQL schemas through `TEST_DB_*`. The model test uses
+`enrolment_models_test` with the four migrations from Batch 20 and no optional
+seeds. Run the CRUD and access tests on a separate disposable schema with the
+same migrations because the functional suite loads its own auth fixtures.
+Run the generator foundation test on the empty `enrolment_foundation_test`
+schema. Set the connection for each schema before running its group.
+
+```bash
+RUN_ENROLMENT_MODEL_TEST=1 php -d variables_order=EGPCS vendor/bin/codecept run -c tests/common unit EnrolmentDomainModelTest
+```
+
+```bash
+php -d variables_order=EGPCS -d output_buffering=65536 vendor/bin/codecept run -c tests/backend functional EnrolmentMasterCrudCest
+php -d variables_order=EGPCS vendor/bin/codecept run -c tests/backend unit ReferenceCrudAccessTest
+```
+
+```bash
+RUN_PROJECT_FOUNDATION_TEST=1 php -d variables_order=EGPCS vendor/bin/codecept run -c tests/console unit ProjectFoundationIsolationTest -o 'modules: config: Yii2: transaction: false'
+```
