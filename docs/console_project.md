@@ -121,8 +121,10 @@ Before running project commands, verify implementation and console bootstrap. Fo
 ## Project code generation
 
 The project console generator uses Yii Gii development dependencies and the configured database
-connection. Its model templates live in `console/components/generator/_gii/model/`. The two
-available groups are `reference` and `applicant`. Select tables by logical name or by their
+connection. The controller, helpers and templates live in the
+[console generator module](../console/modules/generator/README.md). Existing `generator/...`
+commands remain available through the Yii controller map. The native module route is
+`code-generator/generator/...`. The model groups are `reference` and `applicant`. Select tables by logical name or by their
 physical name with the configured prefix. Starter-kit and archive tables are outside the
 allowlist.
 
@@ -160,6 +162,12 @@ approvals it creates missing foundation files first and checks the shared record
 contracts before writing the other groups. Search generation requires the model and query to
 exist. The generated base models resolve relations against canonical models and exclude internal
 fields from mass assignment. The counter's string key is assigned by domain code.
+
+The backend CRUD generator uses the Yii2 Demographic CRUD generator and templates from
+revision `612df79`. The project adapter supplies the Enrolment table and class mappings.
+The copied controller and form use the Enrolment version field `expectedVersion` and native
+model methods. The model command also uses the copied Demographic base, extended and query
+templates. Existing application-owned files remain protected.
 
 The backend CRUD generator creates missing controllers, search models and Bootstrap 4
 views for nine simple reference tables. These are religion, residence, transportation,
