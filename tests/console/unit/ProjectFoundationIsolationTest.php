@@ -4,8 +4,8 @@ namespace tests\console\unit;
 
 use Codeception\Test\Unit;
 use common\base\BaseActiveRecord;
-use console\components\generator\BaseGenerator;
-use console\components\generator\GeneratedFiles;
+use console\modules\generator\components\BaseGenerator;
+use console\modules\generator\components\GeneratedFiles;
 use Yii;
 use yii\db\Query;
 use yii\db\StaleObjectException;

@@ -3,10 +3,12 @@
 namespace tests\console\unit;
 
 use Codeception\Test\Unit;
-use console\components\generator\_gii\model\Generator;
-use console\components\generator\BaseGenerator;
-use console\components\generator\GeneratedFiles;
-use console\controllers\GeneratorController;
+use console\modules\generator\_gii\model\Generator;
+use console\modules\generator\components\BaseGenerator;
+use console\modules\generator\components\GeneratedFiles;
+use console\modules\generator\components\ReferenceCrudGenerator;
+use console\modules\generator\controllers\GeneratorController;
+use console\modules\generator\Module as GeneratorModule;
 use RuntimeException;
 use Yii;
 use yii\console\ExitCode;
@@ -18,6 +20,30 @@ use yii\helpers\FileHelper;
 
 class ProjectGeneratorTest extends Unit
 {
+    public function testExistingConsoleRouteAndModuleRouteResolveToTheSameController(): void
+    {
+        $app = Yii::$app;
+        $originalMap = $app->controllerMap;
+        $originalModule = $app->getModules()['code-generator'] ?? null;
+        $config = require Yii::getAlias('@console/config/console.php');
+        $app->controllerMap['generator'] = $config['controllerMap']['generator'];
+        $app->setModule('code-generator', $config['modules']['code-generator']);
+
+        try {
+            [$existing, $existingAction] = $app->createController('generator/crud');
+            [$module, $moduleAction] = $app->createController('code-generator/generator/crud');
+            $this->assertInstanceOf(GeneratorController::class, $existing);
+            $this->assertSame($existing::class, $module::class);
+            $this->assertInstanceOf(GeneratorModule::class, $module->module);
+            $this->assertSame('crud', $existingAction);
+            $this->assertSame($existingAction, $moduleAction);
+            $this->assertSame($existing->options($existingAction), $module->options($moduleAction));
+        } finally {
+            $app->controllerMap = $originalMap;
+            $app->setModule('code-generator', $originalModule);
+        }
+    }
+
     public function testFoundationPreviewIsIndependentOfTheDatabase(): void
     {
         $db = Yii::$app->db;
@@ -82,7 +108,7 @@ class ProjectGeneratorTest extends Unit
         try {
             $generator = new Generator([
                 'template' => 'project',
-                'templates' => ['project' => '@console/components/generator/_gii/model/templates'],
+                'templates' => ['project' => '@console/modules/generator/_gii/model/templates'],
                 'useSchemaName' => false,
             ]);
             $this->assertSame(['religion'], $generator->selectTables('reference', 'religion,t_religion'));
@@ -110,6 +136,8 @@ class ProjectGeneratorTest extends Unit
                 $this->assertNotEmpty(token_get_all($content, TOKEN_PARSE));
             }
 
+            $this->verifyDemographicCrudPreview($generator);
+
             $controller = new GeneratorController('generator', Yii::$app, ['interactive' => false]);
             $this->assertSame(ExitCode::UNSPECIFIED_ERROR, $controller->runAction('model', ['religion']));
             $snapshot = [];
@@ -126,6 +154,21 @@ class ProjectGeneratorTest extends Unit
         } finally {
             Yii::$app->set('db', $original);
         }
+    }
+
+    private function verifyDemographicCrudPreview(Generator $generator): void
+    {
+        $root = Yii::getAlias('@backend');
+        $crud = (new ReferenceCrudGenerator())->renderBackend($generator, 'religion')['Backend CRUD'];
+        $this->assertCount(8, $crud);
+        foreach ($crud as $content) {
+            $this->assertNotEmpty(token_get_all($content, TOKEN_PARSE));
+        }
+        $this->assertStringNotContainsString('<h1>', $crud["$root/views/religion/create.php"]);
+        $this->assertStringContainsString('Create {modelClass}', $crud["$root/views/religion/create.php"]);
+        $this->assertStringContainsString("hiddenInput('expectedVersion'", $crud["$root/views/religion/_form.php"]);
+        $this->assertStringContainsString("post('expectedVersion')", $crud["$root/controllers/ReligionController.php"]);
+        $this->assertStringNotContainsString('loadSafely(', $crud["$root/controllers/ReligionController.php"]);
     }
 
     public function testCounterAcceptsItsStringKeyAndRejectsNullableVerlock(): void
