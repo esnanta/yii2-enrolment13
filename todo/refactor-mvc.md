@@ -26,6 +26,19 @@ See [roadmap](roadmap.md). Planned work is not implemented until verified. Each 
 - [ ] Test ownership and submission.
 
 ## Batch 30 — Upload and storage
+- [ ] Use `yii2-enrolment` storage integration for file uploads and downloads. example:
+            see `backend/modules/content/views/article/_form.php`:
+            see `backend/modules/file/controllers/ManageController.php`:
+            see `backend/modules/file/controllers/StorageController.php`:
+            <?php echo $form->field($model, 'attachments')->widget(
+                Upload::class,
+                [
+                    'url' => ['/file/storage/upload'],
+                    'sortable' => true,
+                    'maxFileSize' => 10000000, // 10 MiB
+                    'maxNumberOfFiles' => 10,
+                ]
+            ) ?>
 - [ ] Map retained asset/document files and storage integration.
 - [ ] Test authorized uploads/downloads.
 
