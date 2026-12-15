@@ -117,6 +117,9 @@ class ProjectController extends Controller
             $class = FixtureMigrations::OBSOLETE;
             require_once Yii::getAlias("@common/migrations/project/legacy/$class.php");
             $this->stdout(implode(', ', array_keys($class::CANDIDATES)) . "\n");
+            foreach ($plan['pending']['project-rbac-migrate'] as $version) {
+                $this->stdout("Apply project RBAC after legacy cleanup: $version\n");
+            }
             if ($this->dryRun) {
                 $this->stdout("Dry run. Conversion stages will perform additional checks before each migration.\n");
                 return ExitCode::OK;
@@ -138,8 +141,11 @@ class ProjectController extends Controller
             $db->schema->refresh();
             $after = $inspector->inspect(false);
             if ($after['state'] !== 'converted legacy' || $after['target'] !== $plan['target']
-                || array_filter($after['pending'])) {
+                || array_filter($after['pending']) !== array_filter($plan['pending'])) {
                 throw new \DomainException('Inspect the converted database and pending migrations.');
+            }
+            if (array_filter($after['pending'])) {
+                (new ProjectMigrationRunner($inspector, $db))->apply(false, $after);
             }
             $this->stdout("Legacy conversion and migration histories verified.\n");
             return ExitCode::OK;

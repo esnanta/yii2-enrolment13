@@ -87,12 +87,22 @@ class ProjectSetupIsolationTest extends Unit
         $directory = sys_get_temp_dir() . '/enrolment-update-' . bin2hex(random_bytes(8));
         $migration = 'm991201_000000_test_project_update';
         $permission = 'm991201_000001_test_project_permission';
+        $history = '{{%system_project_rbac_migration}}';
+        $hadRbacHistory = $db->schema->getTableSchema($history, true) !== null;
+        $installedPermissions = $hadRbacHistory
+            ? (new Query())->select('version')->from($history)->where(['<>', 'version', 'm000000_000000_base'])
+                ->orderBy('version')->column($db)
+            : [];
         try {
             FileHelper::createDirectory($directory . '/db');
             FileHelper::createDirectory($directory . '/rbac');
             $schemaDirectory = Yii::getAlias($map['project-migrate']['migrationPath']);
             foreach (FixtureMigrations::PROJECT as $version) {
                 copy("$schemaDirectory/$version.php", "$directory/db/$version.php");
+            }
+            $rbacDirectory = Yii::getAlias($map['project-rbac-migrate']['migrationPath']);
+            foreach ($installedPermissions as $version) {
+                copy("$rbacDirectory/$version.php", "$directory/rbac/$version.php");
             }
             file_put_contents("$directory/db/$migration.php", <<<'PHPFILE'
 <?php
@@ -124,18 +134,22 @@ PHPFILE
             );
             Yii::$app->controllerMap['project-migrate']['migrationPath'] = "$directory/db";
             Yii::$app->controllerMap['project-rbac-migrate']['migrationPath'] = "$directory/rbac";
-            $history = '{{%system_project_rbac_migration}}';
             $table = '{{%test_project_update}}';
             $this->assertSame(ExitCode::UNSPECIFIED_ERROR, $io->actionUpdate());
             $this->assertNull($db->schema->getTableSchema($table, true));
-            $this->assertNull($db->schema->getTableSchema($history, true));
+            if ($hadRbacHistory) {
+                FixtureMigrations::requireHistory($db, $history, $installedPermissions);
+            } else {
+                $this->assertNull($db->schema->getTableSchema($history, true));
+            }
+            $this->assertNull(Yii::$app->authManager->getPermission('testProject.update'));
             $this->assertSame(3, $io->questions);
 
             \m991201_000000_test_project_update::$allow = true;
             $this->assertSame(ExitCode::OK, $io->actionUpdate());
             $this->assertNotNull($db->schema->getTableSchema($table, true));
             $this->assertNotNull(Yii::$app->authManager->getPermission('testProject.update'));
-            FixtureMigrations::requireHistory($db, $history, [$permission]);
+            FixtureMigrations::requireHistory($db, $history, [...$installedPermissions, $permission]);
             FixtureMigrations::requireHistory($db, '{{%system_project_migration}}', [...FixtureMigrations::PROJECT, $migration]);
             $this->assertSame(ExitCode::OK, $io->actionUpdate());
             $this->assertSame(4, $io->questions);

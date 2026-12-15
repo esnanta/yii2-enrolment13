@@ -49,12 +49,16 @@ final class ProjectDatabaseInspector
         }
         if ($tables === self::LEGACY_TABLES && !$setup) {
             foreach (['migrate' => StarterKitReconciler::versions(), 'rbac-migrate' => LegacyRbacReconciler::VERSIONS,
-                'project-migrate' => FixtureMigrations::PROJECT, 'project-rbac-migrate' => []] as $route => $expected) {
+                'project-migrate' => FixtureMigrations::PROJECT] as $route => $expected) {
                 if ($this->files($route) !== $expected) {
                     throw new DomainException("Review the raw conversion baseline for $route before proceeding.");
                 }
             }
-            return ['target' => $target, 'state' => 'raw legacy', 'pending' => []];
+            return [
+                'target' => $target,
+                'state' => 'raw legacy',
+                'pending' => ['project-rbac-migrate' => $this->files('project-rbac-migrate')],
+            ];
         }
         $legacy = array_values(array_filter($tables, static fn ($t) => str_starts_with($t, 'tx_')));
         $history = $this->history('project-legacy-migrate');
