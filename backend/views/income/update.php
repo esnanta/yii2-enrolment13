@@ -1,10 +1,7 @@
 <?php
 
-use yii\helpers\Html;
-
-$this->title = Yii::t('backend', 'Update record');
+$this->title = Yii::t('backend', 'Update {modelClass}', ['modelClass' => Yii::t('backend', 'Income')]);
 $this->params['breadcrumbs'][] = ['label' => Yii::t('backend', 'Income'), 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
 ?>
-<h1><?= Html::encode($this->title) ?></h1>
 <?= $this->render('_form', ['model' => $model]) ?>
