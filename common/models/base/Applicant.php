@@ -2,143 +2,100 @@
 
 namespace common\models\base;
 
-use yii\behaviors\BlameableBehavior;
-use yii\behaviors\TimestampBehavior;
+use common\base\BaseActiveRecord;
+use common\models\query\ApplicantQuery;
+use yii\db\ActiveQuery;
 
 /**
- * This is the base model class for table "tx_applicant".
+ * Generated schema for applicant. Put custom logic in the extended model.
  *
- * @property integer $id
- * @property integer $event_id
- * @property integer $user_id
- * @property string $email
- * @property string $record_number
- * @property string $family_card_number
- * @property string $identity_number
- * @property string $birth_certificate_number
- * @property string $title
- * @property string $nick_name
- * @property integer $gender_status
- * @property string $birth_place
- * @property integer $date_birth
- * @property integer $religion_id
- * @property integer $citizenship_status
- * @property string $address_street
- * @property string $address_village
- * @property string $address_sub_district
- * @property string $address_city
- * @property string $address_province
- * @property string $phone_number
- * @property string $hobby
- * @property integer $blood_type
- * @property integer $height
- * @property integer $weight
- * @property integer $head_circle
- * @property integer $number_of_sibling
- * @property integer $number_of_dependent
- * @property integer $number_of_step_sibling
- * @property integer $birth_order
- * @property integer $child_status
- * @property string $native_language
- * @property string $illness
- * @property string $disability
- * @property string $file_name
- * @property integer $final_status
- * @property integer $date_final
- * @property integer $approval_status
- * @property integer $date_approval
- * @property integer $approved_by
- * @property string $description
- * @property integer $created_at
- * @property integer $updated_at
- * @property integer $created_by
- * @property integer $updated_by
- * @property integer $verlock
- *
- * @property \common\models\Event $event
- * @property \common\models\Religion $religion
- * @property \common\models\ApplicantAlmamater[] $applicantAlmamaters
- * @property \common\models\ApplicantDocument[] $applicantDocuments
- * @property \common\models\ApplicantFamily[] $applicantFamilies
- * @property \common\models\ApplicantGrade[] $applicantGrades
+ * @property int $id
+ * @property int|null $office_id
+ * @property int|null $event_id
+ * @property int|null $user_id
+ * @property string|null $email
+ * @property string|null $record_number
+ * @property string|null $family_card_number
+ * @property string|null $identity_number
+ * @property string|null $birth_certificate_number
+ * @property string|null $title
+ * @property string|null $nick_name
+ * @property int|null $gender_status
+ * @property string|null $birth_place
+ * @property string|null $date_birth
+ * @property int|null $religion_id
+ * @property int|null $citizenship_status
+ * @property string|null $address_street
+ * @property string|null $address_village
+ * @property string|null $address_sub_district
+ * @property string|null $address_city
+ * @property string|null $address_province
+ * @property string|null $phone_number
+ * @property string|null $hobby
+ * @property int|null $blood_type
+ * @property int|null $height
+ * @property int|null $weight
+ * @property int|null $head_circle
+ * @property int|null $number_of_sibling
+ * @property int|null $number_of_dependent
+ * @property int|null $number_of_step_sibling
+ * @property int|null $birth_order
+ * @property int|null $child_status
+ * @property string|null $native_language
+ * @property string|null $illness
+ * @property string|null $disability
+ * @property string|null $file_name
+ * @property int|null $final_status
+ * @property string|null $date_final
+ * @property int|null $approval_status
+ * @property int|null $approved_by
+ * @property string|null $description
+ * @property string|null $created_at
+ * @property string|null $updated_at
+ * @property int|null $created_by
+ * @property int|null $updated_by
+ * @property string|null $deleted_at
+ * @property int|null $deleted_by
+ * @property int $verlock
+ * @property string $uuid
+ * @property int $is_deleted
+ * @property string|null $date_approval
  */
-class Applicant extends \yii\db\ActiveRecord
+class Applicant extends BaseActiveRecord
 {
-    use \mootensai\relation\RelationTrait;
-
-    private $_rt_softdelete;
-    private $_rt_softrestore;
-
-    public function __construct(){
-        parent::__construct();
-        $this->_rt_softdelete = [
-            'deleted_by' => \Yii::$app->user->id,
-            'deleted_at' => date('Y-m-d H:i:s'),
-        ];
-        $this->_rt_softrestore = [
-            'deleted_by' => 0,
-            'deleted_at' => date('Y-m-d H:i:s'),
-        ];
+    public static function tableName(): string
+    {
+        return '{{%applicant}}';
     }
 
-    /**
-    * This function helps \mootensai\relation\RelationTrait runs faster
-    * @return array relation names of this model
-    */
-    public function relationNames()
+    public static function find(): ApplicantQuery
     {
-        return [
-            'event',
-            'religion',
-            'applicantAlmamaters',
-            'applicantDocuments',
-            'applicantFamilies',
-            'applicantGrades'
-        ];
+        return new ApplicantQuery(static::class);
     }
 
-    /**
-     * @inheritdoc
-     */
-    public function rules()
+    public function rules(): array
     {
         return [
-            [['event_id', 'user_id', 'gender_status', 'date_birth', 'religion_id', 'citizenship_status', 'blood_type', 'height', 'weight', 'head_circle', 'number_of_sibling', 'number_of_dependent', 'number_of_step_sibling', 'birth_order', 'child_status', 'final_status', 'date_final', 'approval_status', 'date_approval', 'approved_by', 'created_at', 'updated_at', 'created_by', 'updated_by', 'verlock'], 'integer'],
+            [['office_id', 'event_id', 'user_id', 'email', 'record_number', 'family_card_number', 'identity_number', 'birth_certificate_number', 'title', 'nick_name', 'gender_status', 'birth_place', 'date_birth', 'religion_id', 'citizenship_status', 'address_street', 'address_village', 'address_sub_district', 'address_city', 'address_province', 'phone_number', 'hobby', 'blood_type', 'height', 'weight', 'head_circle', 'number_of_sibling', 'number_of_dependent', 'number_of_step_sibling', 'birth_order', 'child_status', 'native_language', 'illness', 'disability', 'file_name', 'final_status', 'date_final', 'approval_status', 'approved_by', 'description', 'date_approval'], 'default', 'value' => null],
+            [['office_id', 'event_id', 'user_id', 'gender_status', 'religion_id', 'citizenship_status', 'blood_type', 'height', 'weight', 'head_circle', 'number_of_sibling', 'number_of_dependent', 'number_of_step_sibling', 'birth_order', 'child_status', 'final_status', 'approval_status', 'approved_by'], 'integer'],
+            [['date_birth', 'date_final', 'date_approval'], 'safe'],
             [['hobby', 'illness', 'disability', 'description'], 'string'],
             [['email', 'title', 'nick_name', 'native_language', 'file_name'], 'string', 'max' => 100],
             [['record_number'], 'string', 'max' => 15],
             [['family_card_number', 'identity_number', 'birth_certificate_number', 'birth_place', 'address_street', 'address_village', 'address_sub_district', 'address_city', 'address_province', 'phone_number'], 'string', 'max' => 50],
-            [['verlock'], 'default', 'value' => '0'],
-            [['verlock'], 'mootensai\components\OptimisticLockValidator']
+            [['approved_by'], 'exist', 'skipOnError' => true, 'targetClass' => \common\models\User::class, 'targetAttribute' => ['approved_by' => 'id']],
+            [['user_id'], 'exist', 'skipOnError' => true, 'targetClass' => \common\models\User::class, 'targetAttribute' => ['user_id' => 'id']],
+            [['event_id'], 'exist', 'skipOnError' => true, 'targetClass' => \common\models\Event::class, 'targetAttribute' => ['event_id' => 'id']],
+            [['office_id'], 'exist', 'skipOnError' => true, 'targetClass' => \common\models\Office::class, 'targetAttribute' => ['office_id' => 'id']],
+            [['religion_id'], 'exist', 'skipOnError' => true, 'targetClass' => \common\models\Religion::class, 'targetAttribute' => ['religion_id' => 'id']],
         ];
     }
 
-    /**
-     * @inheritdoc
-     */
-    public static function tableName()
-    {
-        return 'tx_applicant';
-    }
-
-    /**
-     *
-     * @return string
-     * overwrite function optimisticLock
-     * return string name of field are used to stored optimistic lock
-     *
-     */
-    public function optimisticLock() {
-        return 'verlock';
-    }
-
-    /**
-     * @inheritdoc
-     */
-    public function attributeLabels()
+    public function attributeLabels(): array
     {
         return [
             'id' => 'ID',
+            'office_id' => 'Office ID',
             'event_id' => 'Event ID',
             'user_id' => 'User ID',
             'email' => 'Email',
@@ -176,79 +133,78 @@ class Applicant extends \yii\db\ActiveRecord
             'final_status' => 'Final Status',
             'date_final' => 'Date Final',
             'approval_status' => 'Approval Status',
-            'date_approval' => 'Date Approval',
             'approved_by' => 'Approved By',
             'description' => 'Description',
+            'created_at' => 'Created At',
+            'updated_at' => 'Updated At',
+            'created_by' => 'Created By',
+            'updated_by' => 'Updated By',
+            'deleted_at' => 'Deleted At',
+            'deleted_by' => 'Deleted By',
             'verlock' => 'Verlock',
+            'uuid' => 'Uuid',
+            'is_deleted' => 'Is Deleted',
+            'date_approval' => 'Date Approval',
         ];
     }
-    
-    /**
-     * @return \yii\db\ActiveQuery
-     */
-    public function getEvent()
+
+    public function getApplicantAlmamaters(): ActiveQuery
     {
-        return $this->hasOne(\common\models\Event::className(), ['id' => 'event_id']);
+        return $this->hasMany(\common\models\ApplicantAlmamater::class, ['applicant_id' => 'id']);
     }
-        
-    /**
-     * @return \yii\db\ActiveQuery
-     */
-    public function getReligion()
+
+    public function getApplicantDocuments(): ActiveQuery
     {
-        return $this->hasOne(\common\models\Religion::className(), ['id' => 'religion_id']);
+        return $this->hasMany(\common\models\ApplicantDocument::class, ['applicant_id' => 'id']);
     }
-        
-    /**
-     * @return \yii\db\ActiveQuery
-     */
-    public function getApplicantAlmamaters()
+
+    public function getApplicantFamilies(): ActiveQuery
     {
-        return $this->hasMany(\common\models\ApplicantAlmamater::className(), ['applicant_id' => 'id']);
+        return $this->hasMany(\common\models\ApplicantFamily::class, ['applicant_id' => 'id']);
     }
-        
-    /**
-     * @return \yii\db\ActiveQuery
-     */
-    public function getApplicantDocuments()
+
+    public function getApplicantGrades(): ActiveQuery
     {
-        return $this->hasMany(\common\models\ApplicantDocument::className(), ['applicant_id' => 'id']);
+        return $this->hasMany(\common\models\ApplicantGrade::class, ['applicant_id' => 'id']);
     }
-        
-    /**
-     * @return \yii\db\ActiveQuery
-     */
-    public function getApplicantFamilies()
+
+    public function getApprovedBy(): ActiveQuery
     {
-        return $this->hasMany(\common\models\ApplicantFamily::className(), ['applicant_id' => 'id']);
+        return $this->hasOne(\common\models\User::class, ['id' => 'approved_by']);
     }
-        
-    /**
-     * @return \yii\db\ActiveQuery
-     */
-    public function getApplicantGrades()
+
+    public function getCreatedBy(): ActiveQuery
     {
-        return $this->hasMany(\common\models\ApplicantGrade::className(), ['applicant_id' => 'id']);
+        return $this->hasOne(\common\models\User::class, ['id' => 'created_by']);
     }
-    
-    /**
-     * @inheritdoc
-     * @return array mixed
-     */
-    public function behaviors()
+
+    public function getDeletedBy(): ActiveQuery
     {
-        return [
-            'timestamp' => [
-                'class' => TimestampBehavior::className(),
-                'createdAtAttribute' => 'created_at',
-                'updatedAtAttribute' => 'updated_at',
-                'value' => new \yii\db\Expression('NOW()'),
-            ],
-            'blameable' => [
-                'class' => BlameableBehavior::className(),
-                'createdByAttribute' => 'created_by',
-                'updatedByAttribute' => 'updated_by',
-            ],
-        ];
+        return $this->hasOne(\common\models\User::class, ['id' => 'deleted_by']);
+    }
+
+    public function getEvent(): ActiveQuery
+    {
+        return $this->hasOne(\common\models\Event::class, ['id' => 'event_id']);
+    }
+
+    public function getOffice(): ActiveQuery
+    {
+        return $this->hasOne(\common\models\Office::class, ['id' => 'office_id']);
+    }
+
+    public function getReligion(): ActiveQuery
+    {
+        return $this->hasOne(\common\models\Religion::class, ['id' => 'religion_id']);
+    }
+
+    public function getUpdatedBy(): ActiveQuery
+    {
+        return $this->hasOne(\common\models\User::class, ['id' => 'updated_by']);
+    }
+
+    public function getUser(): ActiveQuery
+    {
+        return $this->hasOne(\common\models\User::class, ['id' => 'user_id']);
     }
 }

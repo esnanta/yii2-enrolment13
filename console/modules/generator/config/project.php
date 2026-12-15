@@ -1,0 +1,21 @@
+<?php
+
+use common\migrations\project\ApplicantSchema;
+use common\migrations\project\ReferenceSchema;
+
+return [
+    'modelGroups' => [
+        'reference' => array_keys(ReferenceSchema::BUSINESS),
+        'applicant' => array_keys(ApplicantSchema::BUSINESS),
+    ],
+    'internalColumns' => array_keys(ReferenceSchema::AUDIT),
+    'stringPrimaryKeys' => ['counter' => 8],
+    'crudGroup' => 'reference',
+    'crudTables' => [
+        'religion', 'residence', 'transportation', 'occupation', 'income', 'educational_stage',
+        'course', 'semester', 'document',
+    ],
+    'crudFields' => ['title', 'sequence', 'quantity', 'description'],
+    'crudGridColumns' => ['title', 'sequence', 'quantity'],
+    'crudVersionField' => 'expectedVersion',
+];

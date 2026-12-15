@@ -1,0 +1,44 @@
+<?php
+
+namespace tests\backend\unit;
+
+use Codeception\Test\Unit;
+use common\models\User as Identity;
+use Yii;
+use yii\web\Controller;
+use yii\web\User;
+
+final class EnrolmentSidebarTest extends Unit
+{
+    public function testSidebarFiltersRoutesAndKeepsTheCurrentReferenceActive(): void
+    {
+        $originalUser = Yii::$app->getComponents()['user'];
+        $originalController = Yii::$app->controller;
+        $user = new class (['identityClass' => Identity::class, 'enableSession' => false]) extends User {
+            public array $allowed = [];
+
+            public function can($permissionName, $params = [], $allowCaching = true)
+            {
+                return in_array($permissionName, $this->allowed, true);
+            }
+        };
+
+        Yii::$app->set('user', $user);
+        try {
+            $partial = Yii::getAlias('@backend/views/layouts/_enrolmentMenu.php');
+            $this->assertSame([], require $partial);
+
+            $user->allowed = ['religion.index', 'educationalStage.index', 'course.update'];
+            Yii::$app->controller = new Controller('educational-stage', Yii::$app);
+            $group = (require $partial)[1];
+            $this->assertSame([
+                ['/educational-stage/index'],
+                ['/religion/index'],
+            ], array_column($group['items'], 'url'));
+            $this->assertSame([true, false], array_column($group['items'], 'active'));
+        } finally {
+            Yii::$app->controller = $originalController;
+            Yii::$app->set('user', $originalUser);
+        }
+    }
+}

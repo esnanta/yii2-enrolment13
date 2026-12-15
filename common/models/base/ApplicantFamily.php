@@ -2,121 +2,80 @@
 
 namespace common\models\base;
 
-use yii\behaviors\BlameableBehavior;
-use yii\behaviors\TimestampBehavior;
+use common\base\BaseActiveRecord;
+use common\models\query\ApplicantFamilyQuery;
+use yii\db\ActiveQuery;
 
 /**
- * This is the base model class for table "tx_applicant_family".
+ * Generated schema for applicant_family. Put custom logic in the extended model.
  *
- * @property integer $id
- * @property integer $applicant_id
- * @property integer $event_id
- * @property integer $family_type
- * @property string $title
- * @property string $identity_number
- * @property string $birth_place
- * @property integer $date_birth
- * @property integer $religion_id
- * @property integer $educational_stage_id
- * @property integer $occupation_id
- * @property integer $income_id
- * @property string $phone_number
- * @property integer $citizenship_status
- * @property string $address_street
- * @property string $address_village
- * @property string $address_sub_district
- * @property string $address_city
- * @property string $address_province
- * @property string $description
- * @property integer $created_at
- * @property integer $updated_at
- * @property integer $created_by
- * @property integer $updated_by
- * @property integer $verlock
- *
- * @property \common\models\Applicant $applicant
- * @property \common\models\EducationalStage $educationalStage
- * @property \common\models\Event $event
- * @property \common\models\Income $income
- * @property \common\models\Occupation $occupation
- * @property \common\models\Religion $religion
+ * @property int $id
+ * @property int|null $office_id
+ * @property int|null $applicant_id
+ * @property int|null $event_id
+ * @property int|null $family_type
+ * @property string|null $title
+ * @property string|null $identity_number
+ * @property string|null $birth_place
+ * @property string|null $date_birth
+ * @property int|null $religion_id
+ * @property int|null $educational_stage_id
+ * @property int|null $occupation_id
+ * @property int|null $income_id
+ * @property string|null $phone_number
+ * @property int|null $citizenship_status
+ * @property string|null $address_street
+ * @property string|null $address_village
+ * @property string|null $address_sub_district
+ * @property string|null $address_city
+ * @property string|null $address_province
+ * @property string|null $description
+ * @property string|null $created_at
+ * @property string|null $updated_at
+ * @property int|null $created_by
+ * @property int|null $updated_by
+ * @property string|null $deleted_at
+ * @property int|null $deleted_by
+ * @property int $verlock
+ * @property string $uuid
+ * @property int $is_deleted
  */
-class ApplicantFamily extends \yii\db\ActiveRecord
+class ApplicantFamily extends BaseActiveRecord
 {
-    use \mootensai\relation\RelationTrait;
-
-    private $_rt_softdelete;
-    private $_rt_softrestore;
-
-    public function __construct(){
-        parent::__construct();
-        $this->_rt_softdelete = [
-            'deleted_by' => \Yii::$app->user->id,
-            'deleted_at' => date('Y-m-d H:i:s'),
-        ];
-        $this->_rt_softrestore = [
-            'deleted_by' => 0,
-            'deleted_at' => date('Y-m-d H:i:s'),
-        ];
+    public static function tableName(): string
+    {
+        return '{{%applicant_family}}';
     }
 
-    /**
-    * This function helps \mootensai\relation\RelationTrait runs faster
-    * @return array relation names of this model
-    */
-    public function relationNames()
+    public static function find(): ApplicantFamilyQuery
     {
-        return [
-            'applicant',
-            'educationalStage',
-            'event',
-            'income',
-            'occupation',
-            'religion'
-        ];
+        return new ApplicantFamilyQuery(static::class);
     }
 
-    /**
-     * @inheritdoc
-     */
-    public function rules()
+    public function rules(): array
     {
         return [
-            [['applicant_id', 'event_id', 'family_type', 'date_birth', 'religion_id', 'educational_stage_id', 'occupation_id', 'income_id', 'citizenship_status', 'created_at', 'updated_at', 'created_by', 'updated_by', 'verlock'], 'integer'],
+            [['office_id', 'applicant_id', 'event_id', 'family_type', 'title', 'identity_number', 'birth_place', 'date_birth', 'religion_id', 'educational_stage_id', 'occupation_id', 'income_id', 'phone_number', 'citizenship_status', 'address_street', 'address_village', 'address_sub_district', 'address_city', 'address_province', 'description'], 'default', 'value' => null],
+            [['office_id', 'applicant_id', 'event_id', 'family_type', 'religion_id', 'educational_stage_id', 'occupation_id', 'income_id', 'citizenship_status'], 'integer'],
+            [['date_birth'], 'safe'],
             [['description'], 'string'],
             [['title', 'birth_place'], 'string', 'max' => 100],
             [['identity_number', 'phone_number', 'address_street', 'address_village', 'address_sub_district', 'address_city', 'address_province'], 'string', 'max' => 50],
-            [['verlock'], 'default', 'value' => '0'],
-            [['verlock'], 'mootensai\components\OptimisticLockValidator']
+            [['office_id'], 'exist', 'skipOnError' => true, 'targetClass' => \common\models\Office::class, 'targetAttribute' => ['office_id' => 'id']],
+            [['applicant_id'], 'exist', 'skipOnError' => true, 'targetClass' => \common\models\Applicant::class, 'targetAttribute' => ['applicant_id' => 'id']],
+            [['educational_stage_id'], 'exist', 'skipOnError' => true, 'targetClass' => \common\models\EducationalStage::class, 'targetAttribute' => ['educational_stage_id' => 'id']],
+            [['event_id'], 'exist', 'skipOnError' => true, 'targetClass' => \common\models\Event::class, 'targetAttribute' => ['event_id' => 'id']],
+            [['income_id'], 'exist', 'skipOnError' => true, 'targetClass' => \common\models\Income::class, 'targetAttribute' => ['income_id' => 'id']],
+            [['occupation_id'], 'exist', 'skipOnError' => true, 'targetClass' => \common\models\Occupation::class, 'targetAttribute' => ['occupation_id' => 'id']],
+            [['religion_id'], 'exist', 'skipOnError' => true, 'targetClass' => \common\models\Religion::class, 'targetAttribute' => ['religion_id' => 'id']],
         ];
     }
 
-    /**
-     * @inheritdoc
-     */
-    public static function tableName()
-    {
-        return 'tx_applicant_family';
-    }
-
-    /**
-     *
-     * @return string
-     * overwrite function optimisticLock
-     * return string name of field are used to stored optimistic lock
-     *
-     */
-    public function optimisticLock() {
-        return 'verlock';
-    }
-
-    /**
-     * @inheritdoc
-     */
-    public function attributeLabels()
+    public function attributeLabels(): array
     {
         return [
             'id' => 'ID',
+            'office_id' => 'Office ID',
             'applicant_id' => 'Applicant ID',
             'event_id' => 'Event ID',
             'family_type' => 'Family Type',
@@ -136,76 +95,65 @@ class ApplicantFamily extends \yii\db\ActiveRecord
             'address_city' => 'Address City',
             'address_province' => 'Address Province',
             'description' => 'Description',
+            'created_at' => 'Created At',
+            'updated_at' => 'Updated At',
+            'created_by' => 'Created By',
+            'updated_by' => 'Updated By',
+            'deleted_at' => 'Deleted At',
+            'deleted_by' => 'Deleted By',
             'verlock' => 'Verlock',
+            'uuid' => 'Uuid',
+            'is_deleted' => 'Is Deleted',
         ];
     }
-    
-    /**
-     * @return \yii\db\ActiveQuery
-     */
-    public function getApplicant()
+
+    public function getApplicant(): ActiveQuery
     {
-        return $this->hasOne(\common\models\Applicant::className(), ['id' => 'applicant_id']);
+        return $this->hasOne(\common\models\Applicant::class, ['id' => 'applicant_id']);
     }
-        
-    /**
-     * @return \yii\db\ActiveQuery
-     */
-    public function getEducationalStage()
+
+    public function getCreatedBy(): ActiveQuery
     {
-        return $this->hasOne(\common\models\EducationalStage::className(), ['id' => 'educational_stage_id']);
+        return $this->hasOne(\common\models\User::class, ['id' => 'created_by']);
     }
-        
-    /**
-     * @return \yii\db\ActiveQuery
-     */
-    public function getEvent()
+
+    public function getDeletedBy(): ActiveQuery
     {
-        return $this->hasOne(\common\models\Event::className(), ['id' => 'event_id']);
+        return $this->hasOne(\common\models\User::class, ['id' => 'deleted_by']);
     }
-        
-    /**
-     * @return \yii\db\ActiveQuery
-     */
-    public function getIncome()
+
+    public function getEducationalStage(): ActiveQuery
     {
-        return $this->hasOne(\common\models\Income::className(), ['id' => 'income_id']);
+        return $this->hasOne(\common\models\EducationalStage::class, ['id' => 'educational_stage_id']);
     }
-        
-    /**
-     * @return \yii\db\ActiveQuery
-     */
-    public function getOccupation()
+
+    public function getEvent(): ActiveQuery
     {
-        return $this->hasOne(\common\models\Occupation::className(), ['id' => 'occupation_id']);
+        return $this->hasOne(\common\models\Event::class, ['id' => 'event_id']);
     }
-        
-    /**
-     * @return \yii\db\ActiveQuery
-     */
-    public function getReligion()
+
+    public function getIncome(): ActiveQuery
     {
-        return $this->hasOne(\common\models\Religion::className(), ['id' => 'religion_id']);
+        return $this->hasOne(\common\models\Income::class, ['id' => 'income_id']);
     }
-    
-    /**
-     * @inheritdoc
-     * @return array mixed
-     */
-    public function behaviors()
+
+    public function getOccupation(): ActiveQuery
     {
-        return [
-            'timestamp' => [
-                'class' => TimestampBehavior::className(),
-                'createdAtAttribute' => 'created_at',
-                'updatedAtAttribute' => 'updated_at',
-                'value' => new \yii\db\Expression('NOW()'),
-            ],
-            'blameable' => [
-                'class' => BlameableBehavior::className(),
-                'createdByAttribute' => 'created_by',
-                'updatedByAttribute' => 'updated_by',
-            ],
-        ];
+        return $this->hasOne(\common\models\Occupation::class, ['id' => 'occupation_id']);
+    }
+
+    public function getOffice(): ActiveQuery
+    {
+        return $this->hasOne(\common\models\Office::class, ['id' => 'office_id']);
+    }
+
+    public function getReligion(): ActiveQuery
+    {
+        return $this->hasOne(\common\models\Religion::class, ['id' => 'religion_id']);
+    }
+
+    public function getUpdatedBy(): ActiveQuery
+    {
+        return $this->hasOne(\common\models\User::class, ['id' => 'updated_by']);
     }
 }

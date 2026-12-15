@@ -2,117 +2,74 @@
 
 namespace common\models\base;
 
-use yii\behaviors\BlameableBehavior;
-use yii\behaviors\TimestampBehavior;
+use common\base\BaseActiveRecord;
+use common\models\query\CounterQuery;
+use yii\db\ActiveQuery;
 
 /**
- * This is the base model class for table "tx_counter".
+ * Generated schema for counter. Put custom logic in the extended model.
  *
  * @property string $id
- * @property integer $counter
- * @property integer $created_at
- * @property integer $updated_at
- * @property integer $created_by
- * @property integer $updated_by
- * @property integer $is_deleted
- * @property integer $deleted_at
- * @property integer $deleted_by
- * @property integer $verlock
+ * @property int|null $counter
+ * @property int|null $created_by
+ * @property int|null $updated_by
+ * @property int $is_deleted
+ * @property int|null $deleted_by
+ * @property int $verlock
+ * @property string $uuid
+ * @property string|null $created_at
+ * @property string|null $updated_at
+ * @property string|null $deleted_at
  */
-class Counter extends \yii\db\ActiveRecord
+class Counter extends BaseActiveRecord
 {
-    use \mootensai\relation\RelationTrait;
-
-    private $_rt_softdelete;
-    private $_rt_softrestore;
-
-    public function __construct(){
-        parent::__construct();
-        $this->_rt_softdelete = [
-            'deleted_by' => \Yii::$app->user->id,
-            'deleted_at' => date('Y-m-d H:i:s'),
-        ];
-        $this->_rt_softrestore = [
-            'deleted_by' => 0,
-            'deleted_at' => date('Y-m-d H:i:s'),
-        ];
+    public static function tableName(): string
+    {
+        return '{{%counter}}';
     }
 
-    /**
-    * This function helps \mootensai\relation\RelationTrait runs faster
-    * @return array relation names of this model
-    */
-    public function relationNames()
+    public static function find(): CounterQuery
+    {
+        return new CounterQuery(static::class);
+    }
+
+    public function rules(): array
     {
         return [
-            ''
+            [['counter'], 'default', 'value' => null],
+            [['counter'], 'integer'],
         ];
     }
 
-    /**
-     * @inheritdoc
-     */
-    public function rules()
-    {
-        return [
-            [['id'], 'required'],
-            [['counter', 'created_at', 'updated_at', 'created_by', 'updated_by', 'is_deleted', 'deleted_at', 'deleted_by', 'verlock'], 'integer'],
-            [['id'], 'string', 'max' => 8],
-            [['verlock'], 'default', 'value' => '0'],
-            [['verlock'], 'mootensai\components\OptimisticLockValidator']
-        ];
-    }
-
-    /**
-     * @inheritdoc
-     */
-    public static function tableName()
-    {
-        return 'tx_counter';
-    }
-
-    /**
-     *
-     * @return string
-     * overwrite function optimisticLock
-     * return string name of field are used to stored optimistic lock
-     *
-     */
-    public function optimisticLock() {
-        return 'verlock';
-    }
-
-    /**
-     * @inheritdoc
-     */
-    public function attributeLabels()
+    public function attributeLabels(): array
     {
         return [
             'id' => 'ID',
             'counter' => 'Counter',
+            'created_by' => 'Created By',
+            'updated_by' => 'Updated By',
             'is_deleted' => 'Is Deleted',
+            'deleted_by' => 'Deleted By',
             'verlock' => 'Verlock',
+            'uuid' => 'Uuid',
+            'created_at' => 'Created At',
+            'updated_at' => 'Updated At',
+            'deleted_at' => 'Deleted At',
         ];
     }
 
-    /**
-     * @inheritdoc
-     * @return array mixed
-     */
-    public function behaviors()
+    public function getCreatedBy(): ActiveQuery
     {
-        return [
-            'timestamp' => [
-                'class' => TimestampBehavior::className(),
-                'createdAtAttribute' => 'created_at',
-                'updatedAtAttribute' => 'updated_at',
-                'value' => new \yii\db\Expression('NOW()'),
-            ],
-            'blameable' => [
-                'class' => BlameableBehavior::className(),
-                'createdByAttribute' => 'created_by',
-                'updatedByAttribute' => 'updated_by',
-            ],
-        ];
+        return $this->hasOne(\common\models\User::class, ['id' => 'created_by']);
+    }
+
+    public function getDeletedBy(): ActiveQuery
+    {
+        return $this->hasOne(\common\models\User::class, ['id' => 'deleted_by']);
+    }
+
+    public function getUpdatedBy(): ActiveQuery
+    {
+        return $this->hasOne(\common\models\User::class, ['id' => 'updated_by']);
     }
 }

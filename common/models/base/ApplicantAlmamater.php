@@ -2,125 +2,85 @@
 
 namespace common\models\base;
 
-use yii\behaviors\BlameableBehavior;
-use yii\behaviors\TimestampBehavior;
+use common\base\BaseActiveRecord;
+use common\models\query\ApplicantAlmamaterQuery;
+use yii\db\ActiveQuery;
 
 /**
- * This is the base model class for table "tx_applicant_almamater".
+ * Generated schema for applicant_almamater. Put custom logic in the extended model.
  *
- * @property integer $id
- * @property integer $applicant_id
- * @property integer $event_id
- * @property string $title
- * @property string $national_school_principal_number
- * @property string $national_registration_number
- * @property string $school_registration_number
- * @property integer $educational_stage_id
- * @property integer $school_status
- * @property string $phone_number
- * @property integer $date_graduation
- * @property integer $study_time_length
- * @property integer $tuition_payer
- * @property string $certificate_serial_number
- * @property string $examination_serial_number
- * @property string $examination_card_number
- * @property string $address_street
- * @property string $address_village
- * @property string $address_sub_district
- * @property string $address_city
- * @property string $address_province
- * @property integer $residence_id
- * @property integer $distance
- * @property integer $transportation_id
- * @property string $description
- * @property integer $created_at
- * @property integer $updated_at
- * @property integer $created_by
- * @property integer $updated_by
- * @property integer $verlock
- *
- * @property \common\models\Applicant $applicant
- * @property \common\models\EducationalStage $educationalStage
- * @property \common\models\Event $event
- * @property \common\models\Residence $residence
- * @property \common\models\Transportation $transportation
+ * @property int $id
+ * @property int|null $office_id
+ * @property int|null $applicant_id
+ * @property int|null $event_id
+ * @property string|null $title
+ * @property string|null $national_school_principal_number
+ * @property string|null $national_registration_number
+ * @property string|null $school_registration_number
+ * @property int|null $educational_stage_id
+ * @property int|null $school_status
+ * @property string|null $phone_number
+ * @property string|null $date_graduation
+ * @property int|null $study_time_length
+ * @property int|null $tuition_payer
+ * @property string|null $certificate_serial_number
+ * @property string|null $examination_serial_number
+ * @property string|null $examination_card_number
+ * @property string|null $address_street
+ * @property string|null $address_village
+ * @property string|null $address_sub_district
+ * @property string|null $address_city
+ * @property string|null $address_province
+ * @property int|null $residence_id
+ * @property int|null $distance
+ * @property int|null $transportation_id
+ * @property string|null $description
+ * @property string|null $created_at
+ * @property string|null $updated_at
+ * @property int|null $created_by
+ * @property int|null $updated_by
+ * @property string|null $deleted_at
+ * @property int|null $deleted_by
+ * @property int $verlock
+ * @property string $uuid
+ * @property int $is_deleted
  */
-class ApplicantAlmamater extends \yii\db\ActiveRecord
+class ApplicantAlmamater extends BaseActiveRecord
 {
-    use \mootensai\relation\RelationTrait;
-
-    private $_rt_softdelete;
-    private $_rt_softrestore;
-
-    public function __construct(){
-        parent::__construct();
-        $this->_rt_softdelete = [
-            'deleted_by' => \Yii::$app->user->id,
-            'deleted_at' => date('Y-m-d H:i:s'),
-        ];
-        $this->_rt_softrestore = [
-            'deleted_by' => 0,
-            'deleted_at' => date('Y-m-d H:i:s'),
-        ];
+    public static function tableName(): string
+    {
+        return '{{%applicant_almamater}}';
     }
 
-    /**
-    * This function helps \mootensai\relation\RelationTrait runs faster
-    * @return array relation names of this model
-    */
-    public function relationNames()
+    public static function find(): ApplicantAlmamaterQuery
     {
-        return [
-            'applicant',
-            'educationalStage',
-            'event',
-            'residence',
-            'transportation'
-        ];
+        return new ApplicantAlmamaterQuery(static::class);
     }
 
-    /**
-     * @inheritdoc
-     */
-    public function rules()
+    public function rules(): array
     {
         return [
-            [['applicant_id', 'event_id', 'educational_stage_id', 'school_status', 'date_graduation', 'study_time_length', 'tuition_payer', 'residence_id', 'distance', 'transportation_id', 'created_at', 'updated_at', 'created_by', 'updated_by', 'verlock'], 'integer'],
+            [['office_id', 'applicant_id', 'event_id', 'title', 'national_school_principal_number', 'national_registration_number', 'school_registration_number', 'educational_stage_id', 'school_status', 'phone_number', 'date_graduation', 'study_time_length', 'tuition_payer', 'certificate_serial_number', 'examination_serial_number', 'examination_card_number', 'address_street', 'address_village', 'address_sub_district', 'address_city', 'address_province', 'residence_id', 'distance', 'transportation_id', 'description'], 'default', 'value' => null],
+            [['office_id', 'applicant_id', 'event_id', 'educational_stage_id', 'school_status', 'study_time_length', 'tuition_payer', 'residence_id', 'distance', 'transportation_id'], 'integer'],
+            [['date_graduation'], 'safe'],
             [['address_street', 'address_village', 'address_sub_district', 'address_city', 'address_province', 'description'], 'string'],
             [['title', 'phone_number'], 'string', 'max' => 100],
             [['national_school_principal_number', 'national_registration_number', 'school_registration_number'], 'string', 'max' => 20],
             [['certificate_serial_number', 'examination_serial_number', 'examination_card_number'], 'string', 'max' => 15],
-            [['verlock'], 'default', 'value' => '0'],
-            [['verlock'], 'mootensai\components\OptimisticLockValidator']
+            [['office_id'], 'exist', 'skipOnError' => true, 'targetClass' => \common\models\Office::class, 'targetAttribute' => ['office_id' => 'id']],
+            [['applicant_id'], 'exist', 'skipOnError' => true, 'targetClass' => \common\models\Applicant::class, 'targetAttribute' => ['applicant_id' => 'id']],
+            [['educational_stage_id'], 'exist', 'skipOnError' => true, 'targetClass' => \common\models\EducationalStage::class, 'targetAttribute' => ['educational_stage_id' => 'id']],
+            [['event_id'], 'exist', 'skipOnError' => true, 'targetClass' => \common\models\Event::class, 'targetAttribute' => ['event_id' => 'id']],
+            [['residence_id'], 'exist', 'skipOnError' => true, 'targetClass' => \common\models\Residence::class, 'targetAttribute' => ['residence_id' => 'id']],
+            [['transportation_id'], 'exist', 'skipOnError' => true, 'targetClass' => \common\models\Transportation::class, 'targetAttribute' => ['transportation_id' => 'id']],
         ];
     }
 
-    /**
-     * @inheritdoc
-     */
-    public static function tableName()
-    {
-        return 'tx_applicant_almamater';
-    }
-
-    /**
-     *
-     * @return string
-     * overwrite function optimisticLock
-     * return string name of field are used to stored optimistic lock
-     *
-     */
-    public function optimisticLock() {
-        return 'verlock';
-    }
-
-    /**
-     * @inheritdoc
-     */
-    public function attributeLabels()
+    public function attributeLabels(): array
     {
         return [
             'id' => 'ID',
+            'office_id' => 'Office ID',
             'applicant_id' => 'Applicant ID',
             'event_id' => 'Event ID',
             'title' => 'Title',
@@ -145,68 +105,60 @@ class ApplicantAlmamater extends \yii\db\ActiveRecord
             'distance' => 'Distance',
             'transportation_id' => 'Transportation ID',
             'description' => 'Description',
+            'created_at' => 'Created At',
+            'updated_at' => 'Updated At',
+            'created_by' => 'Created By',
+            'updated_by' => 'Updated By',
+            'deleted_at' => 'Deleted At',
+            'deleted_by' => 'Deleted By',
             'verlock' => 'Verlock',
+            'uuid' => 'Uuid',
+            'is_deleted' => 'Is Deleted',
         ];
     }
-    
-    /**
-     * @return \yii\db\ActiveQuery
-     */
-    public function getApplicant()
+
+    public function getApplicant(): ActiveQuery
     {
-        return $this->hasOne(\common\models\Applicant::className(), ['id' => 'applicant_id']);
+        return $this->hasOne(\common\models\Applicant::class, ['id' => 'applicant_id']);
     }
-        
-    /**
-     * @return \yii\db\ActiveQuery
-     */
-    public function getEducationalStage()
+
+    public function getCreatedBy(): ActiveQuery
     {
-        return $this->hasOne(\common\models\EducationalStage::className(), ['id' => 'educational_stage_id']);
+        return $this->hasOne(\common\models\User::class, ['id' => 'created_by']);
     }
-        
-    /**
-     * @return \yii\db\ActiveQuery
-     */
-    public function getEvent()
+
+    public function getDeletedBy(): ActiveQuery
     {
-        return $this->hasOne(\common\models\Event::className(), ['id' => 'event_id']);
+        return $this->hasOne(\common\models\User::class, ['id' => 'deleted_by']);
     }
-        
-    /**
-     * @return \yii\db\ActiveQuery
-     */
-    public function getResidence()
+
+    public function getEducationalStage(): ActiveQuery
     {
-        return $this->hasOne(\common\models\Residence::className(), ['id' => 'residence_id']);
+        return $this->hasOne(\common\models\EducationalStage::class, ['id' => 'educational_stage_id']);
     }
-        
-    /**
-     * @return \yii\db\ActiveQuery
-     */
-    public function getTransportation()
+
+    public function getEvent(): ActiveQuery
     {
-        return $this->hasOne(\common\models\Transportation::className(), ['id' => 'transportation_id']);
+        return $this->hasOne(\common\models\Event::class, ['id' => 'event_id']);
     }
-    
-    /**
-     * @inheritdoc
-     * @return array mixed
-     */
-    public function behaviors()
+
+    public function getOffice(): ActiveQuery
     {
-        return [
-            'timestamp' => [
-                'class' => TimestampBehavior::className(),
-                'createdAtAttribute' => 'created_at',
-                'updatedAtAttribute' => 'updated_at',
-                'value' => new \yii\db\Expression('NOW()'),
-            ],
-            'blameable' => [
-                'class' => BlameableBehavior::className(),
-                'createdByAttribute' => 'created_by',
-                'updatedByAttribute' => 'updated_by',
-            ],
-        ];
+        return $this->hasOne(\common\models\Office::class, ['id' => 'office_id']);
+    }
+
+    public function getResidence(): ActiveQuery
+    {
+        return $this->hasOne(\common\models\Residence::class, ['id' => 'residence_id']);
+    }
+
+    public function getTransportation(): ActiveQuery
+    {
+        return $this->hasOne(\common\models\Transportation::class, ['id' => 'transportation_id']);
+    }
+
+    public function getUpdatedBy(): ActiveQuery
+    {
+        return $this->hasOne(\common\models\User::class, ['id' => 'updated_by']);
     }
 }

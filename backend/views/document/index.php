@@ -1,75 +1,35 @@
 <?php
 
-use kartik\grid\GridView;
+use yii\grid\ActionColumn;
+use yii\grid\GridView;
 use yii\helpers\Html;
-use yii\widgets\Pjax;
 
-/**
- * @var yii\web\View $this
- * @var yii\data\ActiveDataProvider $dataProvider
- * @var \common\models\DocumentSearch $searchModel
- */
-
-$this->title = 'Documents';
+$this->title = Yii::t('backend', 'Document');
 $this->params['breadcrumbs'][] = $this->title;
 ?>
-<div class="document-index">
-    <?php // echo $this->render('_search', ['model' => $searchModel]); ?>
 
-    <p>
-        <?php /* echo Html::a('Create Document', ['create'], ['class' => 'btn btn-success'])*/  ?>
-    </p>
+<?php if (Yii::$app->user->can('document.create')): ?>
+    <p><?= Html::a(Yii::t('backend', 'Create'), ['create'], ['class' => 'btn btn-primary']) ?></p>
+<?php endif ?>
 
-    <?php Pjax::begin(); echo GridView::widget([
-        'dataProvider' => $dataProvider,
-        'filterModel' => $searchModel,
-        'columns' => [
-            ['class' => 'yii\grid\SerialColumn'],
+<?= $this->render('_search', ['model' => $searchModel]) ?>
 
-            'id',
-            'title',
-            'sequence',
-            'quantity',
-            'description:ntext',
-//            'created_at', 
-//            'updated_at', 
-//            'created_by', 
-//            'updated_by', 
-//            'verlock', 
-
-            [
-                'class' => 'common\widgets\ActionColumn',
-                'contentOptions' => ['style' => 'white-space:nowrap;'],
-                'template'=>'{update} {view}',                
-                'buttons' => [
-                    'update' => function ($url, $model) {
-                        return Html::a('<span class="glyphicon glyphicon-pencil"></span>',
-                            Yii::$app->urlManager->createUrl(['document/view', 'id' => $model->id, 'edit' => 't']),
-                            [
-                                'title' => Yii::t('yii', 'Edit'),
-                                'class'=>'btn btn-sm btn-info',
-                            ]
-                        );
-                    }
-                ],
+<div class="table-responsive">
+<?= GridView::widget([
+    'dataProvider' => $dataProvider,
+    'columns' => [
+        'id',
+        'title',
+        'quantity',
+        'sequence',
+        [
+            'class' => ActionColumn::class,
+            'template' => '{view} {update}',
+            'visibleButtons' => [
+                'view' => static fn ($model): bool => Yii::$app->user->can('document.view', ['model' => $model]),
+                'update' => static fn ($model): bool => Yii::$app->user->can('document.update', ['model' => $model]),
             ],
         ],
-        'responsive' => true,
-        'hover' => true,
-        'condensed' => true,
-        'floatHeader' => false,
-                        
-        'bordered' => true,
-        'striped' => false,
-        'responsiveWrap' => false,
-
-        'panel' => [
-            'heading' => '<h3 class="panel-title"><i class="glyphicon glyphicon-th-list"></i> '.Html::encode($this->title).' </h3>',
-            'type' => 'info',
-            'before' => Html::a('<i class="glyphicon glyphicon-plus"></i> Add', ['create'], ['class' => 'btn btn-success']),
-            'after' => Html::a('<i class="glyphicon glyphicon-repeat"></i> Reset List', ['index'], ['class' => 'btn btn-info']),
-            'showFooter' => false
-        ],
-    ]); Pjax::end(); ?>
-
+    ],
+]) ?>
 </div>

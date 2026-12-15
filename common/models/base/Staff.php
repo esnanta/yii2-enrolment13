@@ -2,115 +2,72 @@
 
 namespace common\models\base;
 
-use yii\behaviors\BlameableBehavior;
-use yii\behaviors\TimestampBehavior;
+use common\base\BaseActiveRecord;
+use common\models\query\StaffQuery;
+use yii\db\ActiveQuery;
 
 /**
- * This is the base model class for table "tx_staff".
+ * Generated schema for staff. Put custom logic in the extended model.
  *
- * @property integer $id
- * @property integer $employment_id
- * @property string $title
+ * @property int $id
+ * @property int|null $office_id
+ * @property int|null $user_id
+ * @property int|null $employment_id
+ * @property string|null $title
  * @property string $initial
- * @property string $identity_number
- * @property string $phone_number
- * @property integer $gender_status
- * @property integer $active_status
- * @property string $address
- * @property string $file_name
- * @property string $email
- * @property string $google_plus
- * @property string $instagram
- * @property string $facebook
- * @property string $twitter
- * @property string $description
- * @property integer $created_at
- * @property integer $updated_at
- * @property integer $created_by
- * @property integer $updated_by
- * @property integer $is_deleted
- * @property integer $deleted_at
- * @property integer $deleted_by
- * @property integer $verlock
- *
- * @property \common\models\Note[] $notes
- * @property \common\models\Employment $employment
+ * @property string|null $identity_number
+ * @property string|null $phone_number
+ * @property int|null $gender_status
+ * @property int|null $active_status
+ * @property string|null $address
+ * @property string|null $asset_name
+ * @property string|null $email
+ * @property string|null $description
+ * @property string|null $created_at
+ * @property string|null $updated_at
+ * @property int|null $created_by
+ * @property int|null $updated_by
+ * @property int $is_deleted
+ * @property string|null $deleted_at
+ * @property int|null $deleted_by
+ * @property int $verlock
+ * @property string $uuid
  */
-class Staff extends \yii\db\ActiveRecord
+class Staff extends BaseActiveRecord
 {
-    use \mootensai\relation\RelationTrait;
-
-    private $_rt_softdelete;
-    private $_rt_softrestore;
-
-    public function __construct(){
-        parent::__construct();
-        $this->_rt_softdelete = [
-            'deleted_by' => \Yii::$app->user->id,
-            'deleted_at' => date('Y-m-d H:i:s'),
-        ];
-        $this->_rt_softrestore = [
-            'deleted_by' => 0,
-            'deleted_at' => date('Y-m-d H:i:s'),
-        ];
+    public static function tableName(): string
+    {
+        return '{{%staff}}';
     }
 
-    /**
-    * This function helps \mootensai\relation\RelationTrait runs faster
-    * @return array relation names of this model
-    */
-    public function relationNames()
+    public static function find(): StaffQuery
     {
-        return [
-            'notes',
-            'employment'
-        ];
+        return new StaffQuery(static::class);
     }
 
-    /**
-     * @inheritdoc
-     */
-    public function rules()
+    public function rules(): array
     {
         return [
-            [['employment_id', 'gender_status', 'active_status', 'created_at', 'updated_at', 'created_by', 'updated_by', 'is_deleted', 'deleted_at', 'deleted_by', 'verlock'], 'integer'],
+            [['office_id', 'user_id', 'employment_id', 'title', 'identity_number', 'phone_number', 'gender_status', 'active_status', 'address', 'asset_name', 'email', 'description'], 'default', 'value' => null],
+            [['office_id', 'user_id', 'employment_id', 'gender_status', 'active_status'], 'integer'],
             [['initial'], 'required'],
             [['address', 'description'], 'string'],
-            [['title', 'identity_number', 'email', 'google_plus', 'instagram', 'facebook', 'twitter'], 'string', 'max' => 100],
+            [['title', 'identity_number', 'email'], 'string', 'max' => 100],
             [['initial'], 'string', 'max' => 10],
             [['phone_number'], 'string', 'max' => 50],
-            [['file_name'], 'string', 'max' => 200],
-            [['verlock'], 'default', 'value' => '0'],
-            [['verlock'], 'mootensai\components\OptimisticLockValidator']
+            [['asset_name'], 'string', 'max' => 200],
+            [['office_id'], 'exist', 'skipOnError' => true, 'targetClass' => \common\models\Office::class, 'targetAttribute' => ['office_id' => 'id']],
+            [['user_id'], 'exist', 'skipOnError' => true, 'targetClass' => \common\models\User::class, 'targetAttribute' => ['user_id' => 'id']],
+            [['employment_id'], 'exist', 'skipOnError' => true, 'targetClass' => \common\models\Employment::class, 'targetAttribute' => ['employment_id' => 'id']],
         ];
     }
 
-    /**
-     * @inheritdoc
-     */
-    public static function tableName()
-    {
-        return 'tx_staff';
-    }
-
-    /**
-     *
-     * @return string
-     * overwrite function optimisticLock
-     * return string name of field are used to stored optimistic lock
-     *
-     */
-    public function optimisticLock() {
-        return 'verlock';
-    }
-
-    /**
-     * @inheritdoc
-     */
-    public function attributeLabels()
+    public function attributeLabels(): array
     {
         return [
             'id' => 'ID',
+            'office_id' => 'Office ID',
+            'user_id' => 'User ID',
             'employment_id' => 'Employment ID',
             'title' => 'Title',
             'initial' => 'Initial',
@@ -119,52 +76,48 @@ class Staff extends \yii\db\ActiveRecord
             'gender_status' => 'Gender Status',
             'active_status' => 'Active Status',
             'address' => 'Address',
-            'file_name' => 'File Name',
+            'asset_name' => 'Asset Name',
             'email' => 'Email',
-            'google_plus' => 'Google Plus',
-            'instagram' => 'Instagram',
-            'facebook' => 'Facebook',
-            'twitter' => 'Twitter',
             'description' => 'Description',
+            'created_at' => 'Created At',
+            'updated_at' => 'Updated At',
+            'created_by' => 'Created By',
+            'updated_by' => 'Updated By',
             'is_deleted' => 'Is Deleted',
+            'deleted_at' => 'Deleted At',
+            'deleted_by' => 'Deleted By',
             'verlock' => 'Verlock',
+            'uuid' => 'Uuid',
         ];
     }
-    
-    /**
-     * @return \yii\db\ActiveQuery
-     */
-    public function getNotes()
+
+    public function getCreatedBy(): ActiveQuery
     {
-        return $this->hasMany(\common\models\Note::className(), ['staff_id' => 'id']);
+        return $this->hasOne(\common\models\User::class, ['id' => 'created_by']);
     }
-        
-    /**
-     * @return \yii\db\ActiveQuery
-     */
-    public function getEmployment()
+
+    public function getDeletedBy(): ActiveQuery
     {
-        return $this->hasOne(\common\models\Employment::className(), ['id' => 'employment_id']);
+        return $this->hasOne(\common\models\User::class, ['id' => 'deleted_by']);
     }
-    
-    /**
-     * @inheritdoc
-     * @return array mixed
-     */
-    public function behaviors()
+
+    public function getEmployment(): ActiveQuery
     {
-        return [
-            'timestamp' => [
-                'class' => TimestampBehavior::className(),
-                'createdAtAttribute' => 'created_at',
-                'updatedAtAttribute' => 'updated_at',
-                'value' => new \yii\db\Expression('NOW()'),
-            ],
-            'blameable' => [
-                'class' => BlameableBehavior::className(),
-                'createdByAttribute' => 'created_by',
-                'updatedByAttribute' => 'updated_by',
-            ],
-        ];
+        return $this->hasOne(\common\models\Employment::class, ['id' => 'employment_id']);
+    }
+
+    public function getOffice(): ActiveQuery
+    {
+        return $this->hasOne(\common\models\Office::class, ['id' => 'office_id']);
+    }
+
+    public function getUpdatedBy(): ActiveQuery
+    {
+        return $this->hasOne(\common\models\User::class, ['id' => 'updated_by']);
+    }
+
+    public function getUser(): ActiveQuery
+    {
+        return $this->hasOne(\common\models\User::class, ['id' => 'user_id']);
     }
 }

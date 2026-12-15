@@ -2,156 +2,86 @@
 
 namespace backend\controllers;
 
+use backend\models\search\DocumentSearch;
+use common\base\BaseController;
 use common\models\Document;
-use common\models\DocumentSearch;
 use Yii;
-use yii\filters\VerbFilter;
-use yii\web\Controller;
+use yii\db\StaleObjectException;
+use yii\web\ConflictHttpException;
 use yii\web\NotFoundHttpException;
+use yii\web\Response;
 
-/**
- * DocumentController implements the CRUD actions for Document model.
- */
-class DocumentController extends Controller
+class DocumentController extends BaseController
 {
-    public function behaviors()
+    public function actionIndex(): string
     {
-        return [
-            'verbs' => [
-                'class' => VerbFilter::className(),
-                'actions' => [
-                    'delete' => ['post'],
-                ],
-            ],
-        ];
+        $this->checkAccess('document.index');
+        $searchModel = new DocumentSearch();
+
+        return $this->render('index', [
+            'searchModel' => $searchModel,
+            'dataProvider' => $searchModel->search(Yii::$app->request->queryParams),
+        ]);
     }
 
-    /**
-     * Lists all Document models.
-     * @return mixed
-     */
-    public function actionIndex()
+    public function actionView(int $id): string
     {
-        if(Yii::$app->user->can('index-document')){
-            $searchModel = new DocumentSearch();
-            $dataProvider = $searchModel->search(Yii::$app->request->getQueryParams());
+        return $this->render('view', ['model' => $this->findModel($id, 'document.view')]);
+    }
 
-            return $this->render('index', [
-                'dataProvider' => $dataProvider,
-                'searchModel' => $searchModel,
-            ]);
+    public function actionCreate(): string|Response
+    {
+        $this->checkAccess('document.create');
+        $model = new Document();
+        if (Yii::$app->request->isPost && $model->load(Yii::$app->request->post()) && $model->save()) {
+            $this->flashSuccess(Yii::t('backend', 'Record created.'));
+            return $this->redirect(['view', 'id' => $model->id]);
         }
-        else{
-            Yii::$app->getSession()->setFlash('danger', ['message' => Yii::t('app', Helper::getAccessDenied())]);
-            throw new ForbiddenHttpException;
-        }           
+        return $this->render('create', ['model' => $model]);
     }
 
-    /**
-     * Displays a single Document model.
-     * @param integer $id
-     * @return mixed
-     */
-    public function actionView($id)
+    public function actionUpdate(int $id): string|Response
     {
-        if(Yii::$app->user->can('view-document')){
-            $model = $this->findModel($id);
-
-            if ($model->load(Yii::$app->request->post()) && $model->save()) {
-                return $this->redirect(['view', 'id' => $model->id]);
-            } else {
-                return $this->render('view', ['model' => $model]);
-            }
-    }
-        else{
-            Yii::$app->getSession()->setFlash('danger', ['message' => Yii::t('app', Helper::getAccessDenied())]);
-            throw new ForbiddenHttpException;
-        }           
-
-    }
-
-    /**
-     * Creates a new Document model.
-     * If creation is successful, the browser will be redirected to the 'view' page.
-     * @return mixed
-     */
-    public function actionCreate()
-    {
-        if(Yii::$app->user->can('create-document')){
-            $model = new Document;
-
-            if ($model->load(Yii::$app->request->post()) && $model->save()) {
-                return $this->redirect(['view', 'id' => $model->id]);
-            } else {
-                return $this->render('create', [
-                    'model' => $model,
-                ]);
+        $model = $this->findModel($id, 'document.update');
+        $request = Yii::$app->request;
+        if ($request->isPost) {
+            $this->requireExpectedVersion($model, $request->post('expectedVersion'));
+            if ($model->load($request->post())) {
+                if ($model->getDirtyAttributes() === []) {
+                    return $this->redirect(['view', 'id' => $model->id]);
+                }
+                try {
+                    if ($model->save()) {
+                        $this->flashSuccess(Yii::t('backend', 'Record updated.'));
+                        return $this->redirect(['view', 'id' => $model->id]);
+                    }
+                } catch (StaleObjectException) {
+                    throw new ConflictHttpException(Yii::t('backend', 'The record has changed. Reload it before trying again.'));
+                }
             }
         }
-        else{
-            Yii::$app->getSession()->setFlash('danger', ['message' => Yii::t('app', Helper::getAccessDenied())]);
-            throw new ForbiddenHttpException;
-        }          
+        return $this->render('update', ['model' => $model]);
     }
 
-    /**
-     * Updates an existing Document model.
-     * If update is successful, the browser will be redirected to the 'view' page.
-     * @param integer $id
-     * @return mixed
-     */
-    public function actionUpdate($id)
+    public function actionDelete(int $id): Response
     {
-        if(Yii::$app->user->can('update-document')){
-            $model = $this->findModel($id);
-
-            if ($model->load(Yii::$app->request->post()) && $model->save()) {
-                return $this->redirect(['view', 'id' => $model->id]);
-            } else {
-                return $this->render('update', [
-                    'model' => $model,
-                ]);
-            }
+        $model = $this->findModel($id, 'document.delete');
+        $this->requireExpectedVersion($model, Yii::$app->request->post('expectedVersion'));
+        if ($model->delete() !== 1) {
+            throw new ConflictHttpException(Yii::t('backend', 'The record could not be deleted. Reload it before trying again.'));
         }
-        else{
-            Yii::$app->getSession()->setFlash('danger', ['message' => Yii::t('app', Helper::getAccessDenied())]);
-            throw new ForbiddenHttpException;
-        }          
+        $this->flashSuccess(Yii::t('backend', 'Record deleted.'));
+        return $this->redirect(['index']);
     }
 
-    /**
-     * Deletes an existing Document model.
-     * If deletion is successful, the browser will be redirected to the 'index' page.
-     * @param integer $id
-     * @return mixed
-     */
-    public function actionDelete($id)
+    private function findModel(int $id, string $permission): Document
     {
-        if(Yii::$app->user->can('delete-document')){
-        
-            $this->findModel($id)->delete();
-
-            return $this->redirect(['index']);
+        $this->checkAccess($permission);
+        $model = Document::findOne($id);
+        if ($model === null) {
+            throw new NotFoundHttpException(Yii::t('backend', 'The requested record was not found.'));
         }
-        else{
-            Yii::$app->getSession()->setFlash('danger', ['message' => Yii::t('app', Helper::getAccessDenied())]);
-            throw new ForbiddenHttpException;
-        }           
-    }
-
-    /**
-     * Finds the Document model based on its primary key value.
-     * If the model is not found, a 404 HTTP exception will be thrown.
-     * @param integer $id
-     * @return \common\models\Document the loaded model
-     * @throws NotFoundHttpException if the model cannot be found
-     */
-    protected function findModel($id)
-    {
-        if (($model = Document::findOne($id)) !== null) {
-            return $model;
-        } else {
-            throw new NotFoundHttpException('The requested page does not exist.');
-        }
+        $this->checkAccess($permission, $model);
+        return $model;
     }
 }

@@ -2,112 +2,59 @@
 
 namespace common\models\base;
 
-use yii\behaviors\BlameableBehavior;
-use yii\behaviors\TimestampBehavior;
+use common\base\BaseActiveRecord;
+use common\models\query\EventQuery;
+use yii\db\ActiveQuery;
 
 /**
- * This is the base model class for table "tx_event".
+ * Generated schema for event. Put custom logic in the extended model.
  *
- * @property integer $id
- * @property string $title
- * @property integer $date_start
- * @property integer $date_end
- * @property string $location
- * @property string $content
- * @property integer $view_counter
- * @property string $description
- * @property integer $is_open_registration
- * @property integer $is_using_comingsoon
- * @property integer $is_active
- * @property integer $days_for_comingsoon
- * @property integer $created_at
- * @property integer $updated_at
- * @property integer $created_by
- * @property integer $updated_by
- * @property integer $is_deleted
- * @property integer $deleted_at
- * @property integer $deleted_by
- * @property integer $verlock
- *
- * @property \common\models\Applicant[] $applicants
- * @property \common\models\ApplicantAlmamater[] $applicantAlmamaters
- * @property \common\models\ApplicantDocument[] $applicantDocuments
- * @property \common\models\ApplicantFamily[] $applicantFamilies
- * @property \common\models\ApplicantGrade[] $applicantGrades
+ * @property int $id
+ * @property string|null $title
+ * @property string|null $date_start
+ * @property string|null $date_end
+ * @property string|null $location
+ * @property string|null $content
+ * @property int|null $view_counter
+ * @property string|null $description
+ * @property int|null $is_open_registration
+ * @property int|null $is_using_comingsoon
+ * @property int|null $is_active
+ * @property int|null $days_for_comingsoon
+ * @property string|null $created_at
+ * @property string|null $updated_at
+ * @property int|null $created_by
+ * @property int|null $updated_by
+ * @property int $is_deleted
+ * @property string|null $deleted_at
+ * @property int|null $deleted_by
+ * @property int $verlock
+ * @property string $uuid
  */
-class Event extends \yii\db\ActiveRecord
+class Event extends BaseActiveRecord
 {
-    use \mootensai\relation\RelationTrait;
-
-    private $_rt_softdelete;
-    private $_rt_softrestore;
-
-    public function __construct(){
-        parent::__construct();
-        $this->_rt_softdelete = [
-            'deleted_by' => \Yii::$app->user->id,
-            'deleted_at' => date('Y-m-d H:i:s'),
-        ];
-        $this->_rt_softrestore = [
-            'deleted_by' => 0,
-            'deleted_at' => date('Y-m-d H:i:s'),
-        ];
+    public static function tableName(): string
+    {
+        return '{{%event}}';
     }
 
-    /**
-    * This function helps \mootensai\relation\RelationTrait runs faster
-    * @return array relation names of this model
-    */
-    public function relationNames()
+    public static function find(): EventQuery
     {
-        return [
-            'applicants',
-            'applicantAlmamaters',
-            'applicantDocuments',
-            'applicantFamilies',
-            'applicantGrades'
-        ];
+        return new EventQuery(static::class);
     }
 
-    /**
-     * @inheritdoc
-     */
-    public function rules()
+    public function rules(): array
     {
         return [
-            [['date_start', 'date_end', 'view_counter', 'created_at', 'updated_at', 'created_by', 'updated_by', 'is_deleted', 'deleted_at', 'deleted_by', 'verlock'], 'integer'],
+            [['title', 'date_start', 'date_end', 'location', 'content', 'view_counter', 'description', 'is_open_registration', 'is_using_comingsoon', 'is_active', 'days_for_comingsoon'], 'default', 'value' => null],
+            [['date_start', 'date_end'], 'safe'],
             [['location', 'content', 'description'], 'string'],
+            [['view_counter', 'is_open_registration', 'is_using_comingsoon', 'is_active', 'days_for_comingsoon'], 'integer'],
             [['title'], 'string', 'max' => 200],
-            [['is_open_registration', 'is_using_comingsoon', 'is_active'], 'string', 'max' => 1],
-            [['days_for_comingsoon'], 'string', 'max' => 2],
-            [['verlock'], 'default', 'value' => '0'],
-            [['verlock'], 'mootensai\components\OptimisticLockValidator']
         ];
     }
 
-    /**
-     * @inheritdoc
-     */
-    public static function tableName()
-    {
-        return 'tx_event';
-    }
-
-    /**
-     *
-     * @return string
-     * overwrite function optimisticLock
-     * return string name of field are used to stored optimistic lock
-     *
-     */
-    public function optimisticLock() {
-        return 'verlock';
-    }
-
-    /**
-     * @inheritdoc
-     */
-    public function attributeLabels()
+    public function attributeLabels(): array
     {
         return [
             'id' => 'ID',
@@ -122,69 +69,55 @@ class Event extends \yii\db\ActiveRecord
             'is_using_comingsoon' => 'Is Using Comingsoon',
             'is_active' => 'Is Active',
             'days_for_comingsoon' => 'Days For Comingsoon',
+            'created_at' => 'Created At',
+            'updated_at' => 'Updated At',
+            'created_by' => 'Created By',
+            'updated_by' => 'Updated By',
             'is_deleted' => 'Is Deleted',
+            'deleted_at' => 'Deleted At',
+            'deleted_by' => 'Deleted By',
             'verlock' => 'Verlock',
+            'uuid' => 'Uuid',
         ];
     }
-    
-    /**
-     * @return \yii\db\ActiveQuery
-     */
-    public function getApplicants()
+
+    public function getApplicantAlmamaters(): ActiveQuery
     {
-        return $this->hasMany(\common\models\Applicant::className(), ['event_id' => 'id']);
+        return $this->hasMany(\common\models\ApplicantAlmamater::class, ['event_id' => 'id']);
     }
-        
-    /**
-     * @return \yii\db\ActiveQuery
-     */
-    public function getApplicantAlmamaters()
+
+    public function getApplicantDocuments(): ActiveQuery
     {
-        return $this->hasMany(\common\models\ApplicantAlmamater::className(), ['event_id' => 'id']);
+        return $this->hasMany(\common\models\ApplicantDocument::class, ['event_id' => 'id']);
     }
-        
-    /**
-     * @return \yii\db\ActiveQuery
-     */
-    public function getApplicantDocuments()
+
+    public function getApplicantFamilies(): ActiveQuery
     {
-        return $this->hasMany(\common\models\ApplicantDocument::className(), ['event_id' => 'id']);
+        return $this->hasMany(\common\models\ApplicantFamily::class, ['event_id' => 'id']);
     }
-        
-    /**
-     * @return \yii\db\ActiveQuery
-     */
-    public function getApplicantFamilies()
+
+    public function getApplicantGrades(): ActiveQuery
     {
-        return $this->hasMany(\common\models\ApplicantFamily::className(), ['event_id' => 'id']);
+        return $this->hasMany(\common\models\ApplicantGrade::class, ['event_id' => 'id']);
     }
-        
-    /**
-     * @return \yii\db\ActiveQuery
-     */
-    public function getApplicantGrades()
+
+    public function getApplicants(): ActiveQuery
     {
-        return $this->hasMany(\common\models\ApplicantGrade::className(), ['event_id' => 'id']);
+        return $this->hasMany(\common\models\Applicant::class, ['event_id' => 'id']);
     }
-    
-    /**
-     * @inheritdoc
-     * @return array mixed
-     */
-    public function behaviors()
+
+    public function getCreatedBy(): ActiveQuery
     {
-        return [
-            'timestamp' => [
-                'class' => TimestampBehavior::className(),
-                'createdAtAttribute' => 'created_at',
-                'updatedAtAttribute' => 'updated_at',
-                'value' => new \yii\db\Expression('NOW()'),
-            ],
-            'blameable' => [
-                'class' => BlameableBehavior::className(),
-                'createdByAttribute' => 'created_by',
-                'updatedByAttribute' => 'updated_by',
-            ],
-        ];
+        return $this->hasOne(\common\models\User::class, ['id' => 'created_by']);
+    }
+
+    public function getDeletedBy(): ActiveQuery
+    {
+        return $this->hasOne(\common\models\User::class, ['id' => 'deleted_by']);
+    }
+
+    public function getUpdatedBy(): ActiveQuery
+    {
+        return $this->hasOne(\common\models\User::class, ['id' => 'updated_by']);
     }
 }

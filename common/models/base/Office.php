@@ -2,107 +2,67 @@
 
 namespace common\models\base;
 
-use yii\behaviors\BlameableBehavior;
-use yii\behaviors\TimestampBehavior;
+use common\base\BaseActiveRecord;
+use common\models\query\OfficeQuery;
+use yii\db\ActiveQuery;
 
 /**
- * This is the base model class for table "tx_office".
+ * Generated schema for office. Put custom logic in the extended model.
  *
- * @property integer $id
- * @property string $token
- * @property string $title
- * @property string $phone_number
- * @property string $fax_number
- * @property string $email
- * @property string $web
- * @property string $address
- * @property string $latitude
- * @property string $longitude
- * @property string $facebook
- * @property string $google_plus
- * @property string $instagram
- * @property string $twitter
- * @property string $description
- * @property integer $created_at
- * @property integer $updated_at
- * @property integer $created_by
- * @property integer $updated_by
- * @property integer $is_deleted
- * @property integer $deleted_at
- * @property integer $deleted_by
- * @property integer $verlock
+ * @property int $id
+ * @property string|null $unique_id
+ * @property string|null $token
+ * @property string|null $title
+ * @property string|null $phone_number
+ * @property string|null $fax_number
+ * @property string|null $email
+ * @property string|null $web
+ * @property string|null $address
+ * @property string|null $latitude
+ * @property string|null $longitude
+ * @property string|null $facebook
+ * @property string|null $google_plus
+ * @property string|null $instagram
+ * @property string|null $twitter
+ * @property string|null $description
+ * @property string|null $created_at
+ * @property string|null $updated_at
+ * @property int|null $created_by
+ * @property int|null $updated_by
+ * @property int $is_deleted
+ * @property string|null $deleted_at
+ * @property int|null $deleted_by
+ * @property int $verlock
+ * @property string $uuid
  */
-class Office extends \yii\db\ActiveRecord
+class Office extends BaseActiveRecord
 {
-    use \mootensai\relation\RelationTrait;
-
-    private $_rt_softdelete;
-    private $_rt_softrestore;
-
-    public function __construct(){
-        parent::__construct();
-        $this->_rt_softdelete = [
-            'deleted_by' => \Yii::$app->user->id,
-            'deleted_at' => date('Y-m-d H:i:s'),
-        ];
-        $this->_rt_softrestore = [
-            'deleted_by' => 0,
-            'deleted_at' => date('Y-m-d H:i:s'),
-        ];
+    public static function tableName(): string
+    {
+        return '{{%office}}';
     }
 
-    /**
-    * This function helps \mootensai\relation\RelationTrait runs faster
-    * @return array relation names of this model
-    */
-    public function relationNames()
+    public static function find(): OfficeQuery
     {
-        return [
-            ''
-        ];
+        return new OfficeQuery(static::class);
     }
 
-    /**
-     * @inheritdoc
-     */
-    public function rules()
+    public function rules(): array
     {
         return [
+            [['unique_id', 'token', 'title', 'phone_number', 'fax_number', 'email', 'web', 'address', 'latitude', 'longitude', 'facebook', 'google_plus', 'instagram', 'twitter', 'description'], 'default', 'value' => null],
             [['description'], 'string'],
-            [['created_at', 'updated_at', 'created_by', 'updated_by', 'is_deleted', 'deleted_at', 'deleted_by', 'verlock'], 'integer'],
+            [['unique_id'], 'string', 'max' => 15],
             [['token'], 'string', 'max' => 5],
             [['title', 'phone_number', 'fax_number', 'email', 'web', 'address', 'latitude', 'longitude', 'facebook', 'google_plus', 'instagram', 'twitter'], 'string', 'max' => 100],
-            [['verlock'], 'default', 'value' => '0'],
-            [['verlock'], 'mootensai\components\OptimisticLockValidator']
         ];
     }
 
-    /**
-     * @inheritdoc
-     */
-    public static function tableName()
-    {
-        return 'tx_office';
-    }
-
-    /**
-     *
-     * @return string
-     * overwrite function optimisticLock
-     * return string name of field are used to stored optimistic lock
-     *
-     */
-    public function optimisticLock() {
-        return 'verlock';
-    }
-
-    /**
-     * @inheritdoc
-     */
-    public function attributeLabels()
+    public function attributeLabels(): array
     {
         return [
             'id' => 'ID',
+            'unique_id' => 'Unique ID',
             'token' => 'Token',
             'title' => 'Title',
             'phone_number' => 'Phone Number',
@@ -117,29 +77,65 @@ class Office extends \yii\db\ActiveRecord
             'instagram' => 'Instagram',
             'twitter' => 'Twitter',
             'description' => 'Description',
+            'created_at' => 'Created At',
+            'updated_at' => 'Updated At',
+            'created_by' => 'Created By',
+            'updated_by' => 'Updated By',
             'is_deleted' => 'Is Deleted',
+            'deleted_at' => 'Deleted At',
+            'deleted_by' => 'Deleted By',
             'verlock' => 'Verlock',
+            'uuid' => 'Uuid',
         ];
     }
 
-    /**
-     * @inheritdoc
-     * @return array mixed
-     */
-    public function behaviors()
+    public function getApplicantAlmamaters(): ActiveQuery
     {
-        return [
-            'timestamp' => [
-                'class' => TimestampBehavior::className(),
-                'createdAtAttribute' => 'created_at',
-                'updatedAtAttribute' => 'updated_at',
-                'value' => new \yii\db\Expression('NOW()'),
-            ],
-            'blameable' => [
-                'class' => BlameableBehavior::className(),
-                'createdByAttribute' => 'created_by',
-                'updatedByAttribute' => 'updated_by',
-            ],
-        ];
+        return $this->hasMany(\common\models\ApplicantAlmamater::class, ['office_id' => 'id']);
+    }
+
+    public function getApplicantDocuments(): ActiveQuery
+    {
+        return $this->hasMany(\common\models\ApplicantDocument::class, ['office_id' => 'id']);
+    }
+
+    public function getApplicantFamilies(): ActiveQuery
+    {
+        return $this->hasMany(\common\models\ApplicantFamily::class, ['office_id' => 'id']);
+    }
+
+    public function getApplicantGrades(): ActiveQuery
+    {
+        return $this->hasMany(\common\models\ApplicantGrade::class, ['office_id' => 'id']);
+    }
+
+    public function getApplicants(): ActiveQuery
+    {
+        return $this->hasMany(\common\models\Applicant::class, ['office_id' => 'id']);
+    }
+
+    public function getCreatedBy(): ActiveQuery
+    {
+        return $this->hasOne(\common\models\User::class, ['id' => 'created_by']);
+    }
+
+    public function getDeletedBy(): ActiveQuery
+    {
+        return $this->hasOne(\common\models\User::class, ['id' => 'deleted_by']);
+    }
+
+    public function getEmployments(): ActiveQuery
+    {
+        return $this->hasMany(\common\models\Employment::class, ['office_id' => 'id']);
+    }
+
+    public function getStaff(): ActiveQuery
+    {
+        return $this->hasMany(\common\models\Staff::class, ['office_id' => 'id']);
+    }
+
+    public function getUpdatedBy(): ActiveQuery
+    {
+        return $this->hasOne(\common\models\User::class, ['id' => 'updated_by']);
     }
 }

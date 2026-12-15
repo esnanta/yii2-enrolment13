@@ -2,156 +2,86 @@
 
 namespace backend\controllers;
 
-use common\helper\Helper;
+use backend\models\search\OccupationSearch;
+use common\base\BaseController;
 use common\models\Occupation;
-use common\models\OccupationSearch;
 use Yii;
-use yii\filters\VerbFilter;
-use yii\web\Controller;
-use yii\web\ForbiddenHttpException;
+use yii\db\StaleObjectException;
+use yii\web\ConflictHttpException;
 use yii\web\NotFoundHttpException;
+use yii\web\Response;
 
-/**
- * OccupationController implements the CRUD actions for Occupation model.
- */
-class OccupationController extends Controller
+class OccupationController extends BaseController
 {
-    public function behaviors()
+    public function actionIndex(): string
     {
-        return [
-            'verbs' => [
-                'class' => VerbFilter::className(),
-                'actions' => [
-                    'delete' => ['post'],
-                ],
-            ],
-        ];
+        $this->checkAccess('occupation.index');
+        $searchModel = new OccupationSearch();
+
+        return $this->render('index', [
+            'searchModel' => $searchModel,
+            'dataProvider' => $searchModel->search(Yii::$app->request->queryParams),
+        ]);
     }
 
-    /**
-     * Lists all Occupation models.
-     * @return mixed
-     */
-    public function actionIndex()
+    public function actionView(int $id): string
     {
-        if(Yii::$app->user->can('index-occupation')){
-            $searchModel = new OccupationSearch;
-            $dataProvider = $searchModel->search(Yii::$app->request->getQueryParams());
+        return $this->render('view', ['model' => $this->findModel($id, 'occupation.view')]);
+    }
 
-            return $this->render('index', [
-                'dataProvider' => $dataProvider,
-                'searchModel' => $searchModel,
-            ]);
+    public function actionCreate(): string|Response
+    {
+        $this->checkAccess('occupation.create');
+        $model = new Occupation();
+        if (Yii::$app->request->isPost && $model->load(Yii::$app->request->post()) && $model->save()) {
+            $this->flashSuccess(Yii::t('backend', 'Record created.'));
+            return $this->redirect(['view', 'id' => $model->id]);
         }
-        else{
-            Yii::$app->getSession()->setFlash('danger', ['message' => Yii::t('app', Helper::getAccessDenied())]);
-            throw new ForbiddenHttpException;
-        }        
+        return $this->render('create', ['model' => $model]);
     }
 
-    /**
-     * Displays a single Occupation model.
-     * @param integer $id
-     * @return mixed
-     */
-    public function actionView($id)
+    public function actionUpdate(int $id): string|Response
     {
-        if(Yii::$app->user->can('view-occupation')){
-            $model = $this->findModel($id);
-
-            if ($model->load(Yii::$app->request->post()) && $model->save()) {
-                return $this->redirect(['view', 'id' => $model->id]);
-            } else {
-                return $this->render('view', ['model' => $model]);
+        $model = $this->findModel($id, 'occupation.update');
+        $request = Yii::$app->request;
+        if ($request->isPost) {
+            $this->requireExpectedVersion($model, $request->post('expectedVersion'));
+            if ($model->load($request->post())) {
+                if ($model->getDirtyAttributes() === []) {
+                    return $this->redirect(['view', 'id' => $model->id]);
+                }
+                try {
+                    if ($model->save()) {
+                        $this->flashSuccess(Yii::t('backend', 'Record updated.'));
+                        return $this->redirect(['view', 'id' => $model->id]);
+                    }
+                } catch (StaleObjectException) {
+                    throw new ConflictHttpException(Yii::t('backend', 'The record has changed. Reload it before trying again.'));
+                }
             }
         }
-        else{
-            Yii::$app->getSession()->setFlash('danger', ['message' => Yii::t('app', Helper::getAccessDenied())]);
-            throw new ForbiddenHttpException;
-        }            
+        return $this->render('update', ['model' => $model]);
     }
 
-    /**
-     * Creates a new Occupation model.
-     * If creation is successful, the browser will be redirected to the 'view' page.
-     * @return mixed
-     */
-    public function actionCreate()
+    public function actionDelete(int $id): Response
     {
-        if(Yii::$app->user->can('create-occupation')){
-            $model = new Occupation;
-
-            if ($model->load(Yii::$app->request->post()) && $model->save()) {
-                return $this->redirect(['view', 'id' => $model->id]);
-            } else {
-                return $this->render('create', [
-                    'model' => $model,
-                ]);
-            }
+        $model = $this->findModel($id, 'occupation.delete');
+        $this->requireExpectedVersion($model, Yii::$app->request->post('expectedVersion'));
+        if ($model->delete() !== 1) {
+            throw new ConflictHttpException(Yii::t('backend', 'The record could not be deleted. Reload it before trying again.'));
         }
-        else{
-            Yii::$app->getSession()->setFlash('danger', ['message' => Yii::t('app', Helper::getAccessDenied())]);
-            throw new ForbiddenHttpException;
-        }            
+        $this->flashSuccess(Yii::t('backend', 'Record deleted.'));
+        return $this->redirect(['index']);
     }
 
-    /**
-     * Updates an existing Occupation model.
-     * If update is successful, the browser will be redirected to the 'view' page.
-     * @param integer $id
-     * @return mixed
-     */
-    public function actionUpdate($id)
+    private function findModel(int $id, string $permission): Occupation
     {
-        if(Yii::$app->user->can('update-occupation')){
-            $model = $this->findModel($id);
-
-            if ($model->load(Yii::$app->request->post()) && $model->save()) {
-                return $this->redirect(['view', 'id' => $model->id]);
-            } else {
-                return $this->render('update', [
-                    'model' => $model,
-                ]);
-            }
+        $this->checkAccess($permission);
+        $model = Occupation::findOne($id);
+        if ($model === null) {
+            throw new NotFoundHttpException(Yii::t('backend', 'The requested record was not found.'));
         }
-        else{
-            Yii::$app->getSession()->setFlash('danger', ['message' => Yii::t('app', Helper::getAccessDenied())]);
-            throw new ForbiddenHttpException;
-        }           
-    }
-
-    /**
-     * Deletes an existing Occupation model.
-     * If deletion is successful, the browser will be redirected to the 'index' page.
-     * @param integer $id
-     * @return mixed
-     */
-    public function actionDelete($id)
-    {
-        if(Yii::$app->user->can('delete-occupation')){
-            $this->findModel($id)->delete();
-
-            return $this->redirect(['index']);
-        }
-        else{
-            Yii::$app->getSession()->setFlash('danger', ['message' => Yii::t('app', Helper::getAccessDenied())]);
-            throw new ForbiddenHttpException;
-        }          
-    }
-
-    /**
-     * Finds the Occupation model based on its primary key value.
-     * If the model is not found, a 404 HTTP exception will be thrown.
-     * @param integer $id
-     * @return \common\models\Occupation the loaded model
-     * @throws NotFoundHttpException if the model cannot be found
-     */
-    protected function findModel($id)
-    {
-        if (($model = Occupation::findOne($id)) !== null) {
-            return $model;
-        } else {
-            throw new NotFoundHttpException('The requested page does not exist.');
-        }
+        $this->checkAccess($permission, $model);
+        return $model;
     }
 }

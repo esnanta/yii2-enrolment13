@@ -1,73 +1,29 @@
 <?php
 
-use kartik\detail\DetailView;
 use yii\helpers\Html;
+use yii\widgets\DetailView;
 
-/**
- * @var yii\web\View $this
- * @var \common\models\Transportation $model
- */
-
-$this->title = $model->title;
-$this->params['breadcrumbs'][] = ['label' => 'Transportations', 'url' => ['index']];
+$this->title = $model->title ?: (string) $model->id;
+$this->params['breadcrumbs'][] = ['label' => Yii::t('backend', 'Transportation'), 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
-$create = Html::a('<i class="glyphicon glyphicon-plus"></i>', ['create'], ['class' => 'pull-right detail-button','style'=>'padding:0 5px']);
 ?>
-<div class="transportation-view">
 
-    <?= DetailView::widget([
-        'model' => $model,
-        'condensed' => false,
-        'hover' => true,
-        'mode' => Yii::$app->request->get('edit') == 't' ? DetailView::MODE_EDIT : DetailView::MODE_VIEW,
-        'panel' => [
-            'heading' => $this->title.$create,
-            'type' => DetailView::TYPE_INFO,
-        ],
-        'attributes' => [
-            'title',
-            'description:ntext',
-            [
-                'group'=>true,
-                'rowOptions'=>['class'=>'default']
-            ],                        
-            [
-                'columns' => [
-                    [
-                        'attribute'=>'created_at', 
-                        'format'=>'date',
-                        'type'=>DetailView::INPUT_HIDDEN,      
-                        'valueColOptions'=>['style'=>'width:30%']
-                    ],  
-                    [
-                        'attribute'=>'updated_at', 
-                        'format'=>'date',
-                        'type'=>DetailView::INPUT_HIDDEN, 
-                        'valueColOptions'=>['style'=>'width:30%']
-                    ],                                
-                ],
-            ],
-            [
-                'columns' => [
-                    [
-                        'attribute'=>'created_by',
-                        'value'=>($model->created_by!=null) ? \common\models\User::getName($model->created_by):'',
-                        'type'=>DetailView::INPUT_HIDDEN,
-                        'valueColOptions'=>['style'=>'width:30%']
-                    ],
-                    [
-                        'attribute'=>'updated_by',
-                        'value'=>($model->updated_by!=null) ? \common\models\User::getName($model->updated_by):'',
-                        'type'=>DetailView::INPUT_HIDDEN,
-                        'valueColOptions'=>['style'=>'width:30%']
-                    ],                                
-                ],
-            ],
-        ],
-        'deleteOptions' => [
-            'url' => ['delete', 'id' => $model->id],
-        ],
-        'enableEditMode' => true,
-    ]) ?>
+<?php if (Yii::$app->user->can('transportation.update', ['model' => $model])): ?>
+    <p><?= Html::a(Yii::t('backend', 'Update'), ['update', 'id' => $model->id], ['class' => 'btn btn-primary']) ?></p>
+<?php endif ?>
 
-</div>
+<?php if (Yii::$app->user->can('transportation.delete', ['model' => $model])): ?>
+    <?= Html::beginForm(['delete', 'id' => $model->id], 'post') ?>
+    <?= Html::hiddenInput('expectedVersion', (string) $model->verlock) ?>
+    <?= Html::submitButton(Yii::t('backend', 'Delete'), ['class' => 'btn btn-danger', 'data-confirm' => Yii::t('backend', 'Delete this record?')]) ?>
+    <?= Html::endForm() ?>
+<?php endif ?>
+
+<?= DetailView::widget([
+    'model' => $model,
+    'attributes' => [
+        'id',
+        'title',
+        'description',
+    ],
+]) ?>

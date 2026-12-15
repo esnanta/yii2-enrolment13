@@ -1,43 +1,16 @@
 <?php
 
+use yii\bootstrap4\ActiveForm;
 use yii\helpers\Html;
-use yii\widgets\ActiveForm;
 
-/**
- * @var yii\web\View $this
- * @var \common\models\SemesterSearch $model
- * @var yii\widgets\ActiveForm $form
- */
 ?>
-
-<div class="semester-search">
-
-    <?php $form = ActiveForm::begin([
-        'action' => ['index'],
-        'method' => 'get',
-    ]); ?>
-
-    <?= $form->field($model, 'id') ?>
-
-    <?= $form->field($model, 'title') ?>
-
-    <?= $form->field($model, 'description') ?>
-
-    <?= $form->field($model, 'created_at') ?>
-
-    <?= $form->field($model, 'updated_at') ?>
-
-    <?php // echo $form->field($model, 'created_by') ?>
-
-    <?php // echo $form->field($model, 'updated_by') ?>
-
-    <?php // echo $form->field($model, 'verlock') ?>
-
+<div class="card card-body">
+    <?php $form = ActiveForm::begin(['action' => ['index'], 'method' => 'get']); ?>
+    <?= $form->field($model, 'title')->textInput() ?>
+    <?= $form->field($model, 'sequence')->textInput() ?>
     <div class="form-group">
-        <?= Html::submitButton('Search', ['class' => 'btn btn-primary']) ?>
-        <?= Html::resetButton('Reset', ['class' => 'btn btn-default']) ?>
+        <?= Html::submitButton(Yii::t('backend', 'Search'), ['class' => 'btn btn-primary']) ?>
+        <?= Html::a(Yii::t('backend', 'Reset'), ['index'], ['class' => 'btn btn-secondary']) ?>
     </div>
-
     <?php ActiveForm::end(); ?>
-
 </div>

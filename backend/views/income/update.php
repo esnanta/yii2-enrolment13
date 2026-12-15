@@ -1,37 +1,7 @@
 <?php
 
-/**
- * @var yii\web\View $this
- * @var \common\models\Income $model
- */
-
-$this->title = 'Update Income: ' . ' ' . $model->title;
-$this->params['breadcrumbs'][] = ['label' => 'Incomes', 'url' => ['index']];
-$this->params['breadcrumbs'][] = ['label' => $model->title, 'url' => ['view', 'id' => $model->id]];
-$this->params['breadcrumbs'][] = 'Update';
+$this->title = Yii::t('backend', 'Update {modelClass}', ['modelClass' => Yii::t('backend', 'Income')]);
+$this->params['breadcrumbs'][] = ['label' => Yii::t('backend', 'Income'), 'url' => ['index']];
+$this->params['breadcrumbs'][] = $this->title;
 ?>
-
-
-<div class="panel panel-info">
-    <div class="panel-heading">
-        <div class="panel-title">
-            Please fill out the form below
-            <div class="pull-right">
-                Income            </div>            
-        </div>
-    </div>
-    <div class="panel-body">
-
-        <div class="income-update">
-
-            <?= $this->render('_form', [
-                'model' => $model,
-            ]) ?>
-
-        </div>
-        
-    </div>
-</div>
-
-
-
+<?= $this->render('_form', ['model' => $model]) ?>
