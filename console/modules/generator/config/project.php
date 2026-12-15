@@ -11,6 +11,7 @@ return [
     'internalColumns' => array_keys(ReferenceSchema::AUDIT),
     'stringPrimaryKeys' => ['counter' => 8],
     'crudGroup' => 'reference',
+    'crudTransactionGroup' => 'applicant',
     'crudTables' => [
         'religion', 'residence', 'transportation', 'occupation', 'income', 'educational_stage',
         'course', 'semester', 'document',
