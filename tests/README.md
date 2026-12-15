@@ -253,8 +253,8 @@ RUN_PROJECT_SETUP_TEST=1 php -d variables_order=EGPCS vendor/bin/codecept run -c
 ## Batch 17 generator verification
 
 The focused test uses synthetic schema metadata and temporary paths. It covers dry runs,
-schema-owned regeneration, preservation of application-owned files, stale previews and
-symlink refusal.
+schema-owned regeneration, preservation of application-owned files, stale previews,
+symlink refusal and resolution of both native console routes.
 
 ```bash
 php vendor/bin/codecept run -c tests/console unit ProjectGeneratorTest

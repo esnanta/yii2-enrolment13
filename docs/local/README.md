@@ -21,3 +21,22 @@ sudo systemctl reload apache2
 Open [the backend login](http://enrolment.localhost/yii2-enrolment13/backend/sign-in/login).
 The virtual host requires the same Apache modules as the Demographic site, including rewrite,
 proxy_fcgi, and alias. Confirm the host resolves locally if the browser cannot connect.
+
+## Debug toolbar runtime
+
+If Debug is enabled and the toolbar endpoint waits several seconds before returning 404,
+check whether Yii logged a permission error under `backend/runtime/debug`. The endpoint
+waits for the request tag, so a missing tag can trigger six retries of one second each.
+The Apache routing and application page can already be working in this case.
+
+On this checkout, PHP-FPM runs as `www-data`. The checkout owner can give that account
+access to the Debug directory without changing the application or Apache configuration.
+Limit the ACL to the runtime directory that stores the Debug data.
+
+```bash
+mkdir -p backend/runtime/debug &&
+setfacl -m u:www-data:rwx,g::---,o::--- backend/runtime/debug
+```
+
+Keep the existing Debug IP allowlist. Check that a local backend page and the toolbar
+endpoint both respond successfully. Debug profiles are local runtime artifacts.
