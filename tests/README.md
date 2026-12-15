@@ -369,3 +369,11 @@ search panel. The detail check verifies that Update and the POST Delete form sha
 Run `EnrolmentSearchModelTest` on the Batch 21 schema to check optional date bounds and
 the inclusive final day in Jakarta. Use the generator dry run to inspect new dates and
 confirm existing search models are preserved.
+
+The generated Applicant detail CRUD test uses a disposable migrated schema with no
+Applicant detail permissions. It grants the permissions temporarily inside the test
+and verifies the four screens and both date ranges.
+
+```bash
+php -d variables_order=EGPCS -d output_buffering=65536 vendor/bin/codecept run -c tests/backend functional EnrolmentApplicantDetailCrudCest
+```

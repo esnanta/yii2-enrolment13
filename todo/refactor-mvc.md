@@ -29,6 +29,9 @@ See [roadmap](roadmap.md). Planned work is not implemented until verified. Each 
 
 ### Batch 28B — Applicant management
 
+- [x] Generate the four Applicant detail CRUDs through `generator/crud-transaction`. Verify collapsed search, action buttons, the graduation and birth date ranges, and versioned grade updates in Codeception (1 test, 120 assertions).
+- [ ] Apply the approved access policy for the four detail CRUDs before exposing their routes. Test grants were limited to the disposable database.
+
 - [ ] Implement applicant administration CRUD and approval for authorized backend staff. Applicant self-registration belongs to Batch 29.
 - [ ] Test workflows and stale versions.
 

@@ -139,6 +139,7 @@ php console/yii generator/search-all --dry-run
 php console/yii generator/crud religion --dry-run --show-code
 php console/yii generator/crud-reference --dry-run
 php console/yii generator/crud-transaction --tables=applicant --dry-run --show-code
+php console/yii generator/crud-transaction --tables=applicant_almamater,applicant_document,applicant_family,applicant_grade --dry-run
 ```
 
 Dry runs use schema metadata and print planned operations. Add `--show-code` to inspect
@@ -190,6 +191,11 @@ Generated search panels start collapsed and open when filters are submitted. New
 models generate optional start and end fields for SQL date, datetime and timestamp columns.
 Both calendar dates are inclusive. For dates stored as UTC timestamps, bounds use Jakarta
 calendar dates. Existing search models are preserved.
+
+The four Applicant detail CRUDs use per-resource permissions with the prefixes
+`applicantAlmamater`, `applicantDocument`, `applicantFamily` and `applicantGrade`.
+Generation does not grant these permissions. The school history search ranges over
+`date_graduation`; the family search ranges over `date_birth`.
 
 The backend sidebar groups these routes under Enrolment → Master data. A link appears only
 when its index permission is granted. Backend sign-in uses the starter-kit `loginToBackend`
