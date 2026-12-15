@@ -19,6 +19,16 @@ See [roadmap](roadmap.md). Planned work is not implemented until verified. Each 
 - [ ] Test active event behavior.
 
 ## Batch 28 — Applicant backend MVC
+### Batch 28A — Applicant list and details
+
+- [x] Add administrator-only backend list and detail screens and the Applicants menu item. The list shows all available events by default and filters by event, record number, name, finalization and approval.
+- [x] Show previous schools, family, document records and grades on the detail screen. File access is part of Batch 30.
+- [x] Verify filters, empty state, related records, soft-delete visibility, read-only routes and access through Codeception on synthetic MySQL data. The functional and sidebar tests passed with 3 tests and 58 assertions.
+- [x] Put the Applicant read-only screens under the project `generator/crud-transaction` profile. Regenerate the list with collapsed filters and the shared Font Awesome action column.
+- [x] Audit local data before enabling use. `yii2_enrolment` has 0 events and 0 applicants. The converted `yii2_enrolment_test` fixture has 8 events and 1,113 applicants. No data was copied between targets.
+
+### Batch 28B — Applicant management
+
 - [ ] Implement applicant administration CRUD and approval for authorized backend staff. Applicant self-registration belongs to Batch 29.
 - [ ] Test workflows and stale versions.
 

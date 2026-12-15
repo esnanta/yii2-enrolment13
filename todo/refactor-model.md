@@ -42,8 +42,9 @@ See [roadmap](roadmap.md). Planned work is not implemented until verified. Each 
 - [ ] Audit new registration aggregate writes and any counter, upload or bulk operations when their MVC flows are implemented. None of these paths writes through the current enrolment runtime.
 
 ## Batch 23 — Verify Dektrium/Mootensai exclusion
-- [ ] Do not adopt either dependency; replace legacy references using existing template features. Remove packages only if present and approved.
-- [ ] Verify no remaining runtime references.
+- [x] Verify that Dektrium and Mootensai are absent from the Composer manifest, lockfile, installed packages and autoload configuration. Scan application code, configuration, migrations, tests and deployment files for runtime references.
+- [x] Verify template authentication and access through `EnrolmentLoginCest` (5 tests, 26 assertions) on isolated MySQL. Verify Yii Gii generation and native model rules through `ProjectGeneratorTest` (5 tests, 69 assertions). Foundation dry run reported the generated files unchanged.
+- Historical documentation, the legacy branch and IDE indexes still contain references for historical context. No application source, packages or generator templates required changes.
 
 ## Batch 24 — Model verification
 - [ ] Run targeted model regression.
