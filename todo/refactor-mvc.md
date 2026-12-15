@@ -5,23 +5,25 @@ See [roadmap](roadmap.md). Planned work is not implemented until verified. Each 
 ## Batch 25 — Authentication and profile MVC
 - [ ] Adapt user/profile flow to template.
 - [x] Verify real administrator login, the protected user list, stylesheet, redirects and logout against `yii2_enrolment` through a temporary Apache virtual host.
-- [ ] Enable the [local Apache site](../docs/local/README.md) on port 80 and repeat the login smoke test on the normal local URL.
+- [x] Owner enabled the [local Apache site](../docs/local/README.md) on port 80 and confirmed login on the normal local URL.
 
 ## Batch 26 — Master data MVC
 - [x] Generate backend CRUD for nine simple reference tables with protected writes and version checks.
 - [x] Test action permission refusal, POST-only delete and submitted-version checks.
-- [ ] Verify authorized CRUD end to end after the project role mapping is approved. Adapt reference screens with workflow-specific fields separately.
+- [x] Apply the project RBAC migration for nine Data Master resources on local `yii2_enrolment`. Administrator can manage all nine, manager can read lists and details, and user has no backend CRUD grants.
+- [x] Exercise create, view, update, stale update rejection and soft delete on all nine resources in an isolated database. Verify manager read-only and user denial.
+- [ ] Adapt reference screens with workflow-specific fields separately.
 
 ## Batch 27 — Event MVC
 - [ ] Adapt registration period workflows.
 - [ ] Test active event behavior.
 
 ## Batch 28 — Applicant backend MVC
-- [ ] Adapt applicant administration and approval.
+- [ ] Implement applicant administration CRUD and approval for authorized backend staff. Applicant self-registration belongs to Batch 29.
 - [ ] Test workflows and stale versions.
 
 ## Batch 29 — Applicant frontend MVC
-- [ ] Adapt registration and self-service.
+- [ ] Implement applicant registration and self-service in the frontend. Keep the staff management workflow in the backend.
 - [ ] Replace legacy EducationalStage fixed-ID queries in ApplicantController and verify fresh applicant flows with noncanonical reference IDs before operational use.
 - [ ] Test ownership and submission.
 
@@ -47,7 +49,8 @@ See [roadmap](roadmap.md). Planned work is not implemented until verified. Each 
 - [ ] Compare outputs against fixture.
 
 ## Batch 32 — Menu and RBAC integration
-- [ ] Adapt navigation and permissions.
+- [x] Activate permission-filtered Data Master navigation with the project RBAC migration.
+- [ ] Add navigation and permissions for the remaining workflows when implemented.
 - [ ] Test least privilege.
 
 ## Batch 33 — Bootstrap 4

@@ -51,7 +51,7 @@
 | 23 | Verify Dektrium/Mootensai exclusion | Pending |
 | 24 | Model verification | Pending |
 | 25 | Authentication and profile MVC | Pending |
-| 26 | Master data MVC | Nine simple reference scaffolds generated. Role mapping and authorized flows pending. |
+| 26 | Master data MVC | Nine reference CRUDs active locally. Authorized and denied flows tested on synthetic data. |
 | 27 | Event MVC | Pending |
 | 28 | Applicant backend MVC | Pending |
 | 29 | Applicant frontend MVC | Pending |
