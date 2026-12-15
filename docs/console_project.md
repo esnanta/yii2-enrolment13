@@ -138,10 +138,11 @@ php console/yii generator/search applicant --dry-run --show-code
 php console/yii generator/search-all --dry-run
 php console/yii generator/crud religion --dry-run --show-code
 php console/yii generator/crud-reference --dry-run
+php console/yii generator/crud-transaction --tables=applicant --dry-run --show-code
 ```
 
-Dry runs use schema metadata and print planned operations. Add `--show-code` to include
-the PHP for planned creations and replacements. The preview creates no files. The
+Dry runs use schema metadata and print planned operations. Add `--show-code` to inspect
+proposed PHP, including output for preserved files. The preview creates no files. The
 `tests/bin/yii` entry point uses the separate test database.
 
 Base models under `common/models/base/` can be regenerated after review and explicit
@@ -173,10 +174,22 @@ The backend CRUD generator creates missing controllers, search models and Bootst
 views for nine simple reference tables. These are religion, residence, transportation,
 occupation, income, educational stage, course, semester and document. Run
 `generator/crud-reference` for the group or `generator/crud` with one logical table name.
-All backend MVC files use create-only writes. The generated actions check
+Use `generator/crud-transaction` for the five Applicant tables and `--tables` to select specific
+tables. The Applicant profile generates read-only list and detail screens with the existing
+administrator access and `ApplicantSearch` filters. Other transaction scaffolds use the
+standard resource permissions and require separate grants before they are accessible.
+
+Backend controllers and search models use create-only writes. To regenerate existing views,
+run the appropriate CRUD command with `--overwrite-views --dry-run`, review the output,
+then repeat without `--dry-run` and confirm. The generated actions check
 `<resource>.index`, `view`, `create`, `update` and `delete` permissions on the server.
 Update and POST delete require a submitted record version. Delete uses the model's
 soft-delete contract.
+
+Generated search panels start collapsed and open when filters are submitted. New search
+models generate optional start and end fields for SQL date, datetime and timestamp columns.
+Both calendar dates are inclusive. For dates stored as UTC timestamps, bounds use Jakarta
+calendar dates. Existing search models are preserved.
 
 The backend sidebar groups these routes under Enrolment → Master data. A link appears only
 when its index permission is granted. Backend sign-in uses the starter-kit `loginToBackend`
