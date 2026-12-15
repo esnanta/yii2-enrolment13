@@ -36,22 +36,30 @@ final class EnrolmentMasterCrudCest
             $class = 'common\\models\\' . $name;
             $title = 'CRUD fixture ' . $name;
             $I->amOnRoute("$route/create");
-            $I->submitForm('.card-body form', ["{$name}[title]" => $title]);
+            $I->submitForm('form.enrolment-crud-form', ["{$name}[title]" => $title]);
             $record = $class::findOne(['title' => $title]);
             Assert::assertInstanceOf(BaseActiveRecord::class, $record);
             Assert::assertSame(0, (int) $record->verlock);
+            if ($route === 'semester') {
+                $I->amOnRoute('semester/index');
+                $I->seeElement('details summary');
+                $I->dontSeeElement('details[open]');
+                $I->seeElement('a.btn-info .fa-eye');
+                $I->seeElement('a.btn-warning .fa-edit');
+            }
             $I->amOnRoute("$route/view", ['id' => $record->id]);
             $I->seeResponseCodeIs(200);
             $I->see($title);
+            $I->seeElement('.card-header.d-flex a.btn-primary + form.d-inline-flex button.btn-danger');
 
             $I->amOnRoute("$route/update", ['id' => $record->id]);
-            $I->submitForm('.card-body form', ["{$name}[title]" => "$title updated", 'expectedVersion' => '0']);
+            $I->submitForm('form.enrolment-crud-form', ["{$name}[title]" => "$title updated", 'expectedVersion' => '0']);
             $record->refresh();
             Assert::assertSame("$title updated", $record->title);
             Assert::assertSame(1, (int) $record->verlock);
 
             $I->amOnRoute("$route/update", ['id' => $record->id]);
-            $I->submitForm('.card-body form', ["{$name}[title]" => 'Stale write', 'expectedVersion' => '0']);
+            $I->submitForm('form.enrolment-crud-form', ["{$name}[title]" => 'Stale write', 'expectedVersion' => '0']);
             $I->seeResponseCodeIs(409);
             $record->refresh();
             Assert::assertSame("$title updated", $record->title);
@@ -98,7 +106,7 @@ final class EnrolmentMasterCrudCest
         Assert::assertTrue($record->save());
         $actor = (int) Yii::$app->user->id;
         $I->amOnRoute('religion/update', ['id' => $record->id]);
-        $I->submitForm('.card-body form', ['Religion[title]' => $record->title, 'expectedVersion' => '0']);
+        $I->submitForm('form.enrolment-crud-form', ['Religion[title]' => $record->title, 'expectedVersion' => '0']);
         $I->seeResponseCodeIs(200);
         $record->refresh();
         Assert::assertSame(0, (int) $record->verlock);
@@ -117,7 +125,7 @@ final class EnrolmentMasterCrudCest
         };
         Event::on(Religion::class, Religion::EVENT_AFTER_FIND, $writeAfterLoad);
         try {
-            $I->submitForm('.card-body form', ['Religion[title]' => 'Stale form change', 'expectedVersion' => '0']);
+            $I->submitForm('form.enrolment-crud-form', ['Religion[title]' => 'Stale form change', 'expectedVersion' => '0']);
             $I->seeResponseCodeIs(409);
         } finally {
             Event::off(Religion::class, Religion::EVENT_AFTER_FIND, $writeAfterLoad);

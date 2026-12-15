@@ -3,6 +3,7 @@
 namespace tests\backend\unit;
 
 use backend\models\search\ApplicantSearch;
+use backend\models\search\DateRange;
 use backend\models\search\EducationalStageSearch;
 use backend\models\search\EventSearch;
 use Codeception\Test\Unit;
@@ -11,6 +12,7 @@ use common\models\EducationalStage;
 use common\models\Event;
 use common\models\User;
 use Yii;
+use yii\base\Model;
 use yii\db\Transaction;
 
 class EnrolmentSearchModelTest extends Unit
@@ -142,6 +144,39 @@ class EnrolmentSearchModelTest extends Unit
         $this->assertSame(0, (new EducationalStageSearch())->search([
             'EducationalStageSearch' => ['sequence' => 'invalid'],
         ])->getTotalCount());
+    }
+
+    public function testGeneratedDateRangeRulesAndBounds(): void
+    {
+        $search = new class extends Model {
+            public mixed $date_approval_from = null;
+            public mixed $date_approval_to = null;
+
+            public function rules(): array
+            {
+                return DateRange::rules('date_approval');
+            }
+        };
+
+        $ids = [];
+        foreach (['2026-07-14 16:59:59', '2026-07-14 17:00:00', '2026-07-15 16:59:59', '2026-07-15 17:00:00'] as $date) {
+            $ids[] = $this->insert(Applicant::tableName(), ['title' => 'Date range fixture', 'date_approval' => $date]);
+        }
+        $search->date_approval_from = '2026-07-15';
+        $search->date_approval_to = '2026-07-15';
+        $this->assertTrue($search->validate());
+        $query = Applicant::find()->andWhere(['id' => $ids])->select('id')->orderBy('id');
+        $bounded = clone $query;
+        DateRange::apply($bounded, 'date_approval', $search->date_approval_from, $search->date_approval_to, true);
+        $this->assertSame([$ids[1], $ids[2]], array_map('intval', $bounded->column()));
+        $openStart = clone $query;
+        DateRange::apply($openStart, 'date_approval', null, $search->date_approval_to, true);
+        $this->assertSame(array_slice($ids, 0, 3), array_map('intval', $openStart->column()));
+
+        $search->date_approval_to = '2026-07-14';
+        $this->assertFalse($search->validate());
+        $search->date_approval_to = '2026-02-30';
+        $this->assertFalse($search->validate());
     }
 
     private function insert(string $table, array $values): int
