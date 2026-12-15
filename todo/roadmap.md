@@ -47,7 +47,7 @@
 | 19 | Generate base models | 19 base models, canonical models and queries generated and linted. |
 | 20 | [Refactor extended models](refactor-model.md#batch-20--refactor-extended-models) | Event, Applicant and EducationalStage adapted. Four Codeception tests passed on synthetic MySQL data. Registration creation continues in Batch 29. |
 | 21 | [Refactor search models](refactor-model.md#batch-21--refactor-search-models) | Event and Applicant filters implemented. EducationalStage compatibility verified. Event and Applicant screens follow in Batches 27 and 28. |
-| 22 | Optimistic locking, audit and validation | Pending |
+| 22 | [Optimistic locking, audit and validation](refactor-model.md#batch-22--optimistic-locking-audit-and-validation) | Current model and Data Master write paths audited. Codeception passed on isolated MySQL. Upcoming MVC write paths are reviewed when implemented. |
 | 23 | Verify Dektrium/Mootensai exclusion | Pending |
 | 24 | Model verification | Pending |
 | 25 | Authentication and profile MVC | Pending |

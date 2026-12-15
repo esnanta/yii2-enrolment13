@@ -35,8 +35,11 @@ See [roadmap](roadmap.md). Planned work is not implemented until verified. Each 
 - [ ] Wire Event and Applicant search models to the backend lists in Batches 27 and 28. For the legacy current-event listing, resolve the current event on the server and pass its ID as the applicant search scope. Return an empty listing when there is no current event.
 
 ## Batch 22 — Optimistic locking, audit and validation
-- [ ] Use native verlock; preserve expected version and atomic updates.
-- [ ] Test stale writes and rollback.
+- [x] Audit all 19 project tables on fresh MySQL for non-null BIGINT `verlock` with default zero. Native Yii ActiveRecord updates use the loaded version. Soft delete and restore keep their existing atomic version predicate and audit update.
+- [x] Keep the generated foundation and the existing reference CRUD and Applicant locking paths. Validate the submitted version before updating and use native ActiveRecord optimistic locking to reject stale writes.
+- [x] Verify persisted audit metadata and validate Event date order on partial updates.
+- [x] Re-run Codeception through the isolated MySQL socket after restoring the generated foundation. All 15 tests and 388 assertions passed, including an HTTP 409 when a changed form attempts to overwrite a write made after record load.
+- [ ] Audit new registration aggregate writes and any counter, upload or bulk operations when their MVC flows are implemented. None of these paths writes through the current enrolment runtime.
 
 ## Batch 23 — Verify Dektrium/Mootensai exclusion
 - [ ] Do not adopt either dependency; replace legacy references using existing template features. Remove packages only if present and approved.
