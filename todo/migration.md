@@ -129,6 +129,7 @@ See [roadmap](roadmap.md) and [console architecture](../docs/console_project.md)
 ## Batch 14 — Implement project/setup and project/update
 - [x] Implement setup and update with read-only plans, ordered streams and failure propagation.
 - [x] Verify fresh project setup, read-only preflight on the Batch 13 result, repeat update and retry after a refused migration.
+- [x] Apply the four pending project schema migrations to local `yii2_enrolment` after confirming the starter-kit baseline and saving a private pre-setup backup.
 - [ ] Verify the complete raw legacy conversion on an approved isolated source copy before operational use.
 
 ## Batch 15 — Database migration closeout

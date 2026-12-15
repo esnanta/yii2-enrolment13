@@ -4,7 +4,8 @@ See [roadmap](roadmap.md). Planned work is not implemented until verified. Each 
 
 ## Batch 25 — Authentication and profile MVC
 - [ ] Adapt user/profile flow to template.
-- [ ] Test login and access.
+- [x] Verify real administrator login, the protected user list, stylesheet, redirects and logout against `yii2_enrolment` through a temporary Apache virtual host.
+- [ ] Enable the [local Apache site](../docs/local/README.md) on port 80 and repeat the login smoke test on the normal local URL.
 
 ## Batch 26 — Master data MVC
 - [x] Generate backend CRUD for nine simple reference tables with protected writes and version checks.
