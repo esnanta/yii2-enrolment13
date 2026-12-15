@@ -46,7 +46,7 @@
 | 18 | Shared foundation model, query and controller | Foundation templates tested and generated. |
 | 19 | Generate base models | 19 base models, canonical models and queries generated and linted. |
 | 20 | [Refactor extended models](refactor-model.md#batch-20--refactor-extended-models) | Event, Applicant and EducationalStage adapted. Four Codeception tests passed on synthetic MySQL data. Registration creation continues in Batch 29. |
-| 21 | Refactor search models | Pending |
+| 21 | [Refactor search models](refactor-model.md#batch-21--refactor-search-models) | Event and Applicant filters implemented. EducationalStage compatibility verified. Event and Applicant screens follow in Batches 27 and 28. |
 | 22 | Optimistic locking, audit and validation | Pending |
 | 23 | Verify Dektrium/Mootensai exclusion | Pending |
 | 24 | Model verification | Pending |

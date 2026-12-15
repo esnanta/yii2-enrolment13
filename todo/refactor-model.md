@@ -29,8 +29,10 @@ See [roadmap](roadmap.md). Planned work is not implemented until verified. Each 
 - [ ] Complete registration creation in Batch 29, including office context, serial allocation and associated detail rows. Design serial allocation around the existing duplicate record number found in Batch 10 before moving the legacy `MBA` counter into the new flow.
 
 ## Batch 21 — Refactor search models
-- [ ] Adapt search models and query filters.
-- [ ] Test search behavior.
+- [x] Add backend search models for Event and Applicant using Yii's `ActiveDataProvider` and the existing soft-delete query scope. Preserve the EducationalStage CRUD search model.
+- [x] Event ranges accept `DD-MM-YYYY - DD-MM-YYYY` as inclusive Jakarta dates. Applicant filters distinguish the registration email from the account email and accept calendar dates in `YYYY-MM-DD` format.
+- [x] Verify filtering, sorting, invalid input, scoped event selection and soft deletion in Codeception on MySQL.
+- [ ] Wire Event and Applicant search models to the backend lists in Batches 27 and 28. For the legacy current-event listing, resolve the current event on the server and pass its ID as the applicant search scope. Return an empty listing when there is no current event.
 
 ## Batch 22 — Optimistic locking, audit and validation
 - [ ] Use native verlock; preserve expected version and atomic updates.
