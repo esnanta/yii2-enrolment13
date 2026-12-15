@@ -18,5 +18,11 @@ return [
     ],
     'crudFields' => ['title', 'sequence', 'quantity', 'description'],
     'crudGridColumns' => ['title', 'sequence', 'quantity'],
+    'transactionGridColumns' => [
+        'ApplicantAlmamater' => ['applicant_id', 'title', 'educational_stage_id', 'date_graduation'],
+        'ApplicantDocument' => ['applicant_id', 'document_id', 'title', 'quantity', 'document_status'],
+        'ApplicantFamily' => ['applicant_id', 'title', 'family_type', 'date_birth'],
+        'ApplicantGrade' => ['applicant_id', 'course_id', 'semester_id', 'grade'],
+    ],
     'crudVersionField' => 'expectedVersion',
 ];

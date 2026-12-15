@@ -52,7 +52,7 @@ final class ReferenceCrudGenerator
                 'messageCategory' => 'backend',
                 'showAuditFields' => !$transaction,
                 'nameAttributes' => ['title'],
-                'gridProfiles' => [$name => $config['crudGridColumns']],
+                'gridProfiles' => $transaction ? $config['transactionGridColumns'] : [$name => $config['crudGridColumns']],
             ]);
             if (!$generator->validate()) {
                 throw new RuntimeException(implode(PHP_EOL, $generator->getFirstErrors()));
