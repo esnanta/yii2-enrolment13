@@ -318,3 +318,14 @@ php -d variables_order=EGPCS tests/bin/yii project-migrate/up --interactive=0
 php -d variables_order=EGPCS tests/bin/yii project-rbac-migrate/up --interactive=0
 RUN_ENROLMENT_MODEL_TEST=1 php -d variables_order=EGPCS vendor/bin/codecept run -c tests/common unit EnrolmentDomainModelTest
 ```
+
+## Batch 21 backend search verification
+
+Use a separate synthetic MySQL database named `enrolment_search_test`. Point
+`TEST_DB_*` to that schema and apply the same four migration commands listed in
+the Batch 20 section. The tests roll back their fixtures.
+
+```bash
+RUN_ENROLMENT_SEARCH_TEST=1 php -d variables_order=EGPCS vendor/bin/codecept run -c tests/backend unit EnrolmentSearchModelTest
+php -d variables_order=EGPCS vendor/bin/codecept run -c tests/backend unit ReferenceCrudAccessTest
+```
