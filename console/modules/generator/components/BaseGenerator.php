@@ -1,6 +1,6 @@
 <?php
 
-namespace console\components\generator;
+namespace console\modules\generator\components;
 
 use RuntimeException;
 use Yii;
@@ -21,7 +21,7 @@ final class BaseGenerator
         $files = [];
         $root = Yii::getAlias('@common');
         foreach (self::FILES as $relative) {
-            $content = file_get_contents(__DIR__ . '/_gii/base/templates/' . $relative);
+            $content = file_get_contents(dirname(__DIR__) . '/_gii/base/templates/' . $relative);
             if ($content === false) {
                 throw new RuntimeException("Cannot read foundation template $relative.");
             }
