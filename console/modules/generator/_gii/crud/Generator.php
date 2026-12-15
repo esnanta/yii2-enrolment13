@@ -205,8 +205,8 @@ class Generator extends NativeGenerator
         $rules = [];
         foreach ($this->getColumnNames() as $attribute) {
             $column = $this->getTableSchema()->columns[$attribute];
-            if ($column->type === Schema::TYPE_DATE) {
-                $rules[] = "[['$attribute'], 'date', 'format' => 'php:Y-m-d', 'strictDateFormat' => true]";
+            if (isset($this->dateRangeColumns()[$attribute])) {
+                $rules[] = "...DateRange::rules('$attribute')";
             } elseif (isset($this->references[$attribute])) {
                 $rules[] = "[['$attribute'], 'integer', 'min' => 1]";
             } elseif (in_array($attribute, $this->numericFields, true)) {
@@ -228,7 +228,12 @@ class Generator extends NativeGenerator
         $conditions = [];
         foreach ($this->getColumnNames() as $attribute) {
             $column = $this->getTableSchema()->columns[$attribute];
-            $exact = $column->phpType !== 'string' || $column->type === Schema::TYPE_DATE
+            if (isset($this->dateRangeColumns()[$attribute])) {
+                $timestamp = $column->type === Schema::TYPE_DATE ? 'false' : 'true';
+                $conditions[] = "DateRange::apply(\$query, '$attribute', \$this->{$attribute}_from, \$this->{$attribute}_to, $timestamp);";
+                continue;
+            }
+            $exact = $column->phpType !== 'string'
                 || isset($this->references[$attribute]) || isset($this->helpers[$attribute])
                 || in_array($attribute, $this->numericFields, true);
             $conditions[] = $exact
@@ -237,5 +242,15 @@ class Generator extends NativeGenerator
         }
 
         return $conditions;
+    }
+
+    public function dateRangeColumns(): array
+    {
+        $columns = array_intersect_key($this->getTableSchema()->columns, array_flip($this->getColumnNames()));
+        return array_filter($columns, static fn ($column): bool => in_array(
+            $column->type,
+            [Schema::TYPE_DATE, Schema::TYPE_DATETIME, Schema::TYPE_TIMESTAMP],
+            true
+        ));
     }
 }

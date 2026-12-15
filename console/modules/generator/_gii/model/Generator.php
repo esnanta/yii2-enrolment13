@@ -5,6 +5,7 @@ namespace console\modules\generator\_gii\model;
 use console\modules\generator\Module;
 use RuntimeException;
 use Yii;
+use yii\db\Schema;
 use yii\db\TableSchema;
 use yii\gii\generators\model\Generator as NativeGenerator;
 use yii\helpers\Inflector;
@@ -20,6 +21,15 @@ final class Generator extends NativeGenerator
     public static function groups(): array
     {
         return Module::projectConfig()['modelGroups'];
+    }
+
+    public static function dateRangeSupport(): array
+    {
+        $source = file_get_contents(__DIR__ . '/templates/DateRange.php');
+        if ($source === false) {
+            throw new RuntimeException('Unable to read the project date range template.');
+        }
+        return [Yii::getAlias('@backend/models/search/DateRange.php') => $source];
     }
 
     public function selectTables(?string $group, string $selection): array
@@ -146,6 +156,12 @@ final class Generator extends NativeGenerator
             $params = ['class' => $class];
             if ($searchOnly) {
                 $params['fields'] = array_diff_key($schema->columns, $internalColumns);
+                foreach ($params['fields'] as $column) {
+                    if (in_array($column->type, [Schema::TYPE_DATE, Schema::TYPE_DATETIME, Schema::TYPE_TIMESTAMP], true)) {
+                        $files['Search support'] ??= self::dateRangeSupport();
+                        break;
+                    }
+                }
                 $files['Search models']["$searchRoot/{$class}Search.php"] = $this->render('search.php', $params);
                 continue;
             }
