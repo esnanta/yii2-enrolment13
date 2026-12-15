@@ -11,18 +11,20 @@ use RuntimeException;
 use Yii;
 use yii\helpers\Inflector;
 
-/** Configure the shared Demographic templates for Enrolment's simple reference tables. */
+/** Configure the shared Demographic templates for Enrolment backend screens. */
 final class ReferenceCrudGenerator
 {
-    public function renderBackend(ModelGenerator $models, string $selection): array
+    public function renderBackend(ModelGenerator $models, string $selection, bool $transaction = false): array
     {
         $config = Module::projectConfig();
-        $tables = $selection === '' ? $config['crudTables'] : $models->selectTables($config['crudGroup'], $selection);
-        if (array_diff($tables, $config['crudTables'])) {
+        $group = $transaction ? $config['crudTransactionGroup'] : $config['crudGroup'];
+        $tables = !$transaction && $selection === '' ? $config['crudTables'] : $models->selectTables($group, $selection);
+        if (!$transaction && array_diff($tables, $config['crudTables'])) {
             throw new RuntimeException('Use the reference CRUD generator only for tables with simple editable fields.');
         }
 
         $files = [];
+        $groups = [];
         $backend = Yii::getAlias('@backend');
         foreach ($tables as $table) {
             $name = Inflector::id2camel($table, '_');
@@ -33,7 +35,7 @@ final class ReferenceCrudGenerator
             $schema = $model::getTableSchema();
             ModelGenerator::assertCompatibleSchema($schema, $table);
             $fields = array_diff_key($schema->columns, array_fill_keys(BaseActiveRecord::INTERNAL_ATTRIBUTES, true));
-            if (!$fields || array_diff(array_keys($fields), $config['crudFields'])) {
+            if (!$fields || (!$transaction && array_diff(array_keys($fields), $config['crudFields']))) {
                 throw new RuntimeException("Review the editable field configuration for $table.");
             }
 
@@ -48,7 +50,7 @@ final class ReferenceCrudGenerator
                 'viewPath' => "$backend/views/$route",
                 'enableI18N' => true,
                 'messageCategory' => 'backend',
-                'showAuditFields' => true,
+                'showAuditFields' => !$transaction,
                 'nameAttributes' => ['title'],
                 'gridProfiles' => [$name => $config['crudGridColumns']],
             ]);
@@ -57,13 +59,34 @@ final class ReferenceCrudGenerator
             }
 
             $params = ['versionField' => $config['crudVersionField']];
+            if ($table === 'applicant') {
+                $profile = dirname(__DIR__) . '/_gii/crud/templates/applicant';
+                $files["$backend/controllers/{$name}Controller.php"] = $this->readProfileFile("$profile/controller.php");
+                foreach (['_search', 'index', 'view', '_related'] as $view) {
+                    $files["$backend/views/$route/$view.php"] = $this->readProfileFile("$profile/$view.php");
+                }
+                continue;
+            }
             $files["$backend/controllers/{$name}Controller.php"] = $generator->render('controller.php', $params);
+            if ($generator->dateRangeColumns() !== []) {
+                $groups['Search support'] ??= ModelGenerator::dateRangeSupport();
+            }
             $files["$backend/models/search/{$name}Search.php"] = $generator->render('search.php');
             foreach (['_form', '_search', 'index', 'view', 'create', 'update'] as $view) {
-                $files["$backend/views/$route/$view.php"] = $generator->render("views/$view.php", $params);
+                // Rendering indented PHP tags can leave whitespace on otherwise empty lines.
+                $files["$backend/views/$route/$view.php"] = preg_replace('/^[ \t]+$/m', '', $generator->render("views/$view.php", $params));
             }
         }
 
-        return ['Backend CRUD' => $files];
+        return $groups + ['Backend CRUD' => $files];
+    }
+
+    private function readProfileFile(string $path): string
+    {
+        $content = file_get_contents($path);
+        if ($content === false) {
+            throw new RuntimeException('Unable to read Applicant CRUD template.');
+        }
+        return $content;
     }
 }

@@ -33,6 +33,15 @@ use yii\bootstrap4\ActiveForm;
     <div class="row">
 <?php
 foreach ($generator->getColumnNames() as $attribute) {
+    if (isset($generator->dateRangeColumns()[$attribute])) {
+        echo "        <?php if (property_exists(\$model, '{$attribute}_from')): ?>\n";
+        foreach (['from' => 'From', 'to' => 'To'] as $bound => $label) {
+            echo "            <div class=\"col-12 col-md-6 col-xl-4\"><?php echo \$form->field(\$model, '{$attribute}_$bound')"
+                . "->input('date')->label(\$model->getAttributeLabel('$attribute') . ' ' . Yii::t('backend', '$label')) ?></div>\n";
+        }
+        echo "        <?php endif; ?>\n";
+        continue;
+    }
     echo "        <div class=\"col-12 col-md-6 col-xl-4\"><?php echo " . $generator->generateActiveSearchField($attribute) . " ?></div>\n";
 }
 ?>

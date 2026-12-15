@@ -56,14 +56,10 @@ $this->params['breadcrumbs'][] = $this->title;
 
         <div class="card-body <?php echo $generator->indexWidgetType === 'grid'? 'p-0': '' ?>">
     <?php if (!empty($generator->searchModelClass)) : ?>
-        <?php if ($generator->indexWidgetType === 'grid'): ?>
             <details class="p-3" <?php echo "<?php echo " ?>Yii::$app->request->get($searchModel->formName()) !== null ? 'open' : '' ?>>
                 <summary><?php echo "<?php echo " ?>\yii\helpers\Html::encode(Yii::t('backend', 'Search')) ?></summary>
-                <?php echo "<?php echo " ?>$this->render('_search', ['model' => $searchModel, 'options' => $options]); ?>
+                <?php echo "<?php echo " ?>$this->render('_search', ['model' => $searchModel, 'options' => $options ?? []]); ?>
             </details>
-        <?php else: ?>
-            <?php echo "<?php echo " ?>$this->render('_search', ['model' => $searchModel, 'options' => $options]); ?>
-        <?php endif; ?>
     <?php endif; ?>
 
     <?php if ($generator->indexWidgetType === 'grid') : ?>
@@ -92,6 +88,7 @@ $this->params['breadcrumbs'][] = $this->title;
 
                     [
                         'class' => \common\widgets\ActionColumn::class,
+                        'contentOptions' => ['class' => 'text-nowrap'],
                         'buttons' => [
                             'delete' => static fn ($url, $model) => Html::a(
                                 FAS::icon('trash', ['aria' => ['hidden' => true], 'class' => ['fa-fw']]),

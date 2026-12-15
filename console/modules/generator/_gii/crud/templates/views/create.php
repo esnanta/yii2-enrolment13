@@ -25,7 +25,7 @@ $this->params['breadcrumbs'][] = $this->title;
 
     <?php echo "<?php echo " ?>$this->render('_form', [
         'model' => $model,
-        'options' => $options,
+        'options' => $options ?? [],
     ]) ?>
 
 </div>

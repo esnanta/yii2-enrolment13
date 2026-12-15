@@ -4,8 +4,11 @@ use yii\db\Schema;
 
 $exact = [];
 $text = [];
+$dateRanges = [];
 foreach ($fields as $name => $column) {
-    if ($name !== 'id' && in_array($column->type, [Schema::TYPE_TEXT, Schema::TYPE_STRING, Schema::TYPE_CHAR], true)) {
+    if (in_array($column->type, [Schema::TYPE_DATE, Schema::TYPE_DATETIME, Schema::TYPE_TIMESTAMP], true)) {
+        $dateRanges[$name] = $column->type !== Schema::TYPE_DATE;
+    } elseif ($name !== 'id' && in_array($column->type, [Schema::TYPE_TEXT, Schema::TYPE_STRING, Schema::TYPE_CHAR], true)) {
         $text[] = $name;
     } else {
         $exact[] = $name;
@@ -22,6 +25,11 @@ use yii\data\ActiveDataProvider;
 
 class <?= $class ?>Search extends <?= $class . "\n" ?>
 {
+<?php foreach ($dateRanges as $name => $timestamp): ?>
+    public mixed $<?= $name ?>_from = null;
+    public mixed $<?= $name ?>_to = null;
+
+<?php endforeach ?>
     public function scenarios(): array
     {
         return Model::scenarios();
@@ -31,6 +39,9 @@ class <?= $class ?>Search extends <?= $class . "\n" ?>
     {
         return [
 <?php foreach ($fields as $name => $column): ?>
+<?php if (isset($dateRanges[$name])): ?>
+            ...DateRange::rules(<?= var_export($name, true) ?>),
+<?php continue; endif; ?>
 <?php $validator = match ($column->type) {
     Schema::TYPE_INTEGER, Schema::TYPE_BIGINT, Schema::TYPE_TINYINT, Schema::TYPE_SMALLINT => 'integer',
     Schema::TYPE_DOUBLE, Schema::TYPE_DECIMAL, Schema::TYPE_FLOAT => 'number',
@@ -65,6 +76,9 @@ class <?= $class ?>Search extends <?= $class . "\n" ?>
 <?php endforeach ?>
 <?php foreach ($text as $name): ?>
         $query->andFilterWhere(['like', <?= var_export($name, true) ?>, $this-><?= $name ?>]);
+<?php endforeach ?>
+<?php foreach ($dateRanges as $name => $timestamp): ?>
+        DateRange::apply($query, <?= var_export($name, true) ?>, $this-><?= $name ?>_from, $this-><?= $name ?>_to, <?= var_export($timestamp, true) ?>);
 <?php endforeach ?>
         return $provider;
     }

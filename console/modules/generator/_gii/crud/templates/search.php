@@ -17,7 +17,7 @@ if ($modelClass === $searchModelClass) {
 }
 $rules = $generator->generateSearchRules();
 $labels = $generator->generateSearchLabels();
-$searchAttributes = $generator->getSearchAttributes();
+$dateRanges = $generator->dateRangeColumns();
 $searchConditions = $generator->generateSearchConditions();
 $relations = $generator->getReferenceRelations();
 $model = new $generator->modelClass();
@@ -41,6 +41,11 @@ use <?php echo ltrim($generator->modelClass, '\\') . (isset($modelAlias) ? " as 
 class <?php echo $searchModelClass ?> extends <?php echo isset($modelAlias) ? $modelAlias : $modelClass ?>
 
 {
+<?php foreach ($dateRanges as $name => $column): ?>
+    public mixed $<?= $name ?>_from = null;
+    public mixed $<?= $name ?>_to = null;
+
+<?php endforeach; ?>
     /**
      * @inheritdoc
      */

@@ -21,6 +21,7 @@ class GeneratorController extends Controller
 
     public bool $dryRun = false;
     public bool $showCode = false;
+    public bool $overwriteViews = false;
     public string $tables = '';
 
     public function options($actionID): array
@@ -31,6 +32,9 @@ class GeneratorController extends Controller
         }
         if ($actionID === 'base') {
             return [...$options, 'dryRun', 'showCode'];
+        }
+        if (in_array($actionID, ['crud', 'crud-reference', 'crud-transaction'], true)) {
+            return [...$options, 'dryRun', 'showCode', 'tables', 'overwriteViews'];
         }
         return [...$options, 'dryRun', 'showCode', 'tables'];
     }
@@ -101,14 +105,20 @@ class GeneratorController extends Controller
         return $this->runCrud($this->tables);
     }
 
-    private function runCrud(string $selection): int
+    /** Preview or create backend MVC for the configured transaction tables. */
+    public function actionCrudTransaction(): int
+    {
+        return $this->runCrud($this->tables, true);
+    }
+
+    private function runCrud(string $selection, bool $transaction = false): int
     {
         if (!$this->giiAvailable()) {
             return ExitCode::UNSPECIFIED_ERROR;
         }
-        return $this->generate(function () use ($selection): array {
+        return $this->generate(function () use ($selection, $transaction): array {
             $this->verifyFoundation();
-            return (new ReferenceCrudGenerator())->renderBackend($this->modelGenerator(), $selection);
+            return (new ReferenceCrudGenerator())->renderBackend($this->modelGenerator(), $selection, $transaction);
         });
     }
 
@@ -146,10 +156,16 @@ class GeneratorController extends Controller
             $writer = new GeneratedFiles(Yii::getAlias('@base'));
             $plans = [];
             foreach ($render() as $category => $files) {
-                $plan = $writer->plan($files, $category === 'Base models');
+                if ($category === 'Backend CRUD' && $this->overwriteViews) {
+                    $viewRoot = Yii::getAlias('@backend/views') . '/';
+                    $views = array_filter($files, static fn (string $path): bool => str_starts_with($path, $viewRoot), ARRAY_FILTER_USE_KEY);
+                    $plan = $writer->plan($views, true) + $writer->plan(array_diff_key($files, $views), false);
+                } else {
+                    $plan = $writer->plan($files, $category === 'Base models');
+                }
                 foreach ($plan as $path => $item) {
                     $this->stdout("[{$item['operation']}] " . $writer->relative($path) . PHP_EOL);
-                    if ($this->showCode && in_array($item['operation'], ['create', 'replace'], true)) {
+                    if ($this->showCode && $item['operation'] !== 'unchanged') {
                         $this->stdout($item['content'] . PHP_EOL);
                     }
                 }

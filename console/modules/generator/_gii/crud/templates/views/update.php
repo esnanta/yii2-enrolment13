@@ -28,7 +28,7 @@ $this->params['breadcrumbs'][] = <?php echo $generator->generateString('Update')
 
     <?php echo "<?php echo " ?>$this->render('_form', [
         'model' => $model,
-        'options' => $options,
+        'options' => $options ?? [],
     ]) ?>
 
 </div>

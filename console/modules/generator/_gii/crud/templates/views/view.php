@@ -28,22 +28,21 @@ $this->params['breadcrumbs'][] = $this->title;
 ?>
 <div class="<?php echo Inflector::camel2id(StringHelper::basename($generator->modelClass)) ?>-view">
     <div class="card">
-        <div class="card-header">
+        <div class="card-header d-flex flex-wrap align-items-center">
             <?= "<?php if (Yii::\$app->user->can('{$permission}.index')): ?>" ?>
-            <?php echo "<?php echo " ?>Html::a(Yii::t('yii', 'Back'), ['index'], ['class' => 'btn btn-secondary']) ?>
+            <?php echo "<?php echo " ?>Html::a(Yii::t('yii', 'Back'), ['index'], ['class' => 'btn btn-secondary mr-2 my-1']) ?>
             <?= '<?php endif; ?>' ?>
             <?= "<?php if (Yii::\$app->user->can('{$permission}.update', ['model' => \$model])): ?>" ?>
-            <?php echo "<?php echo " ?>Html::a(<?php echo $generator->generateString('Update') ?>, ['update', <?php echo $urlParams ?>], ['class' => 'btn btn-primary']) ?>
+            <?php echo "<?php echo " ?>Html::a(<?php echo $generator->generateString('Update') ?>, ['update', <?php echo $urlParams ?>], ['class' => 'btn btn-primary mr-2 my-1']) ?>
             <?= '<?php endif; ?>' ?>
             <?= "<?php if (Yii::\$app->user->can('{$permission}.delete', ['model' => \$model])): ?>" ?>
-            <?php echo "<?php echo " ?>Html::a(<?php echo $generator->generateString('Delete') ?>, ['delete', <?php echo $urlParams ?>], [
+            <?php echo "<?php echo " ?>Html::beginForm(['delete', <?php echo $urlParams ?>], 'post', ['class' => 'd-inline-flex my-1']) ?>
+            <?php echo "<?php echo " ?>Html::hiddenInput(<?= var_export($versionField, true) ?>, (string) $model->verlock) ?>
+            <?php echo "<?php echo " ?>Html::submitButton(<?php echo $generator->generateString('Delete') ?>, [
                 'class' => 'btn btn-danger',
-                'data' => [
-                    'confirm' => <?php echo $generator->generateString('Are you sure you want to delete this item?') ?>,
-                    'method' => 'post',
-                    'params' => [<?= var_export($versionField, true) ?> => $model->verlock],
-                ],
+                'data-confirm' => <?php echo $generator->generateString('Are you sure you want to delete this item?') ?>,
             ]) ?>
+            <?php echo "<?php echo " ?>Html::endForm() ?>
             <?= '<?php endif; ?>' ?>
         </div>
         <div class="card-body">

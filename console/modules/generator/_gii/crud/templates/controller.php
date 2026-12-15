@@ -202,7 +202,7 @@ class <?php echo $controllerClass ?> extends <?php echo StringHelper::basename($
                     // Native Yii may skip SQL for clean instances. Check the persisted version in that case.
                     if ((int) $model->verlock === $version &&
                         (string) $model::find()->byId($model->getPrimaryKey())->select('verlock')->scalar() !== (string) $version) {
-                        throw new StaleObjectException();
+                        throw new StaleObjectException('The record version has changed.');
                     }
                     if ((int) $model->verlock !== $version) {
                         $this->flashSuccess(Yii::t('backend', 'Data updated successfully.'));
@@ -211,7 +211,7 @@ class <?php echo $controllerClass ?> extends <?php echo StringHelper::basename($
                 }
                 // A domain save may report a stale locked source by returning false.
                 if ((string) $model::find()->byId($model->getPrimaryKey())->select('verlock')->scalar() !== (string) $version) {
-                    throw new StaleObjectException();
+                    throw new StaleObjectException('The record version has changed.');
                 }
             } catch (StaleObjectException $e) {
                 throw new ConflictHttpException(Yii::t('common', 'The record has changed. Reload it before trying again.'));
