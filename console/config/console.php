@@ -3,7 +3,11 @@ return [
     'id' => 'console',
     'basePath' => dirname(__DIR__),
     'controllerNamespace' => 'console\controllers',
+    'modules' => [
+        'code-generator' => console\modules\generator\Module::class,
+    ],
     'controllerMap' => [
+        'generator' => console\modules\generator\controllers\GeneratorController::class,
         'command-bus' => [
             'class' => trntv\bus\console\BackgroundBusController::class,
         ],
