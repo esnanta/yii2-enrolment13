@@ -216,6 +216,7 @@ $logEntries[] = [
                             'active' => Yii::$app->controller->id === 'user',
                             'visible' => Yii::$app->user->can('administrator'),
                         ],
+                        ...(require __DIR__ . '/_enrolmentMenu.php'),
                         [
                             'label' => Yii::t('backend', 'Content'),
                             'options' => ['class' => 'nav-header'],
