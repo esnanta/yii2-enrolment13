@@ -22,9 +22,11 @@ See [roadmap](roadmap.md). Planned work is not implemented until verified. Each 
 - [x] Review the generated file paths, schema placeholders and class loading. Existing model files were preserved.
 
 ## Batch 20 — Refactor extended models
-- [ ] Preserve domain behavior in canonical models.
-- [ ] Resolve legacy reference fixed-ID dependencies (EducationalStage SD=3, SMP=4); review remaining assumptions, preserve legacy IDs and support arbitrary auto-increment IDs. No business code column approved in Batch 11; evaluate any schema change separately.
-- [ ] Verify custom logic and relations.
+- [x] Adapt registration dates and current-event selection in `Event`. Save a new event first, then call `activate($expectedVersion)`. Activation uses a Yii MySQL mutex, a transaction and versioned writes. Deactivate the current event before soft deletion. A deleted legacy event still marked active requires reconciliation before restore.
+- [x] Adapt draft initialization, finalization and approval decisions in `Applicant`. `newForRegistration()` selects the current open event and initializes the account and email in memory. Finalization and approval write the applicant status fields with the submitted version.
+- [x] Resolve SD and SMP through the catalog titles `SD Sederajat` and `SMP Sederajat`. Missing references yield no school and ambiguous matches fail explicitly. Preserve existing IDs and retain these titles while they serve as reference keys.
+- [x] Verify custom logic and relations with Codeception on fresh synthetic MySQL data. Four tests and 96 assertions passed, including lock contention, rollback, stale writes and reference IDs unrelated to the legacy IDs.
+- [ ] Complete registration creation in Batch 29, including office context, serial allocation and associated detail rows. Design serial allocation around the existing duplicate record number found in Batch 10 before moving the legacy `MBA` counter into the new flow.
 
 ## Batch 21 — Refactor search models
 - [ ] Adapt search models and query filters.
