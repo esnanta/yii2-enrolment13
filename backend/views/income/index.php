@@ -7,7 +7,6 @@ use yii\helpers\Html;
 $this->title = Yii::t('backend', 'Income');
 $this->params['breadcrumbs'][] = $this->title;
 ?>
-<h1><?= Html::encode($this->title) ?></h1>
 
 <?php if (Yii::$app->user->can('income.create')): ?>
     <p><?= Html::a(Yii::t('backend', 'Create'), ['create'], ['class' => 'btn btn-primary']) ?></p>
