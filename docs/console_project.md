@@ -170,9 +170,11 @@ All backend MVC files use create-only writes. The generated actions check
 Update and POST delete require a submitted record version. Delete uses the model's
 soft-delete contract.
 
-RBAC permissions and menu entries are configured separately. The scaffold does not grant
-any role access. Event, counter, office, employment, staff and applicant MVC are handled in
-their own implementation batches.
+The backend sidebar groups these routes under Enrolment → Master data. A link appears only
+when its index permission is granted. Backend sign-in uses the starter-kit `loginToBackend`
+permission. An administrator can sign in before the project schema and master permissions are
+installed. The scaffold grants no role access. Event, counter, office, employment, staff and
+applicant MVC are handled in their own implementation batches.
 
 ## Batch 08 starter-kit audit
 
