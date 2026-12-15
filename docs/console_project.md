@@ -173,8 +173,11 @@ soft-delete contract.
 The backend sidebar groups these routes under Enrolment → Master data. A link appears only
 when its index permission is granted. Backend sign-in uses the starter-kit `loginToBackend`
 permission. An administrator can sign in before the project schema and master permissions are
-installed. The scaffold grants no role access. Event, counter, office, employment, staff and
-applicant MVC are handled in their own implementation batches.
+installed. The scaffold grants no role access. Apply the reference permission migration through
+`project-rbac-migrate/up` or `project/update`. Administrators have CRUD, managers have
+list and detail access, and the user role receives no Data Master grants. Applicant
+self-registration belongs to the frontend. Authorized staff manage applicants through
+a separate backend workflow.
 
 ## Batch 08 starter-kit audit
 
