@@ -3,10 +3,13 @@
 namespace tests\common\unit;
 
 use Codeception\Test\Unit;
+use common\migrations\project\ApplicantSchema;
+use common\migrations\project\ReferenceSchema;
 use common\models\Applicant;
 use common\models\ApplicantAlmamater;
 use common\models\EducationalStage;
 use common\models\Event;
+use common\models\Religion;
 use common\models\User;
 use DateTimeImmutable;
 use DomainException;
@@ -50,6 +53,19 @@ class EnrolmentDomainModelTest extends Unit
         }
     }
 
+    public function testAllProjectTablesHaveAnIntegerLockWithDefaultZero(): void
+    {
+        $tables = array_keys(ReferenceSchema::BUSINESS + ApplicantSchema::BUSINESS);
+        $this->assertCount(19, $tables);
+        foreach ($tables as $table) {
+            $column = Yii::$app->db->schema->getTableSchema(ReferenceSchema::table($table))->getColumn('verlock');
+            $this->assertNotNull($column, $table);
+            $this->assertSame('bigint', $column->type, $table);
+            $this->assertFalse($column->allowNull, $table);
+            $this->assertSame('0', (string) $column->defaultValue, $table);
+        }
+    }
+
     public function testEventDateInputAndRegistrationBoundaries(): void
     {
         $event = new Event([
@@ -77,6 +93,21 @@ class EnrolmentDomainModelTest extends Unit
         $this->assertArrayHasKey('days_for_comingsoon', $event->errors);
         $event->date_end = '2026-02-30';
         $this->assertFalse($event->validate(['date_end']));
+        $event->is_active = Event::IS_ACTIVE_DISABLED;
+        $event->days_for_comingsoon = 30;
+        $event->date_start = '2026-07-15';
+        $event->date_end = '2026-07-15';
+        $transaction = Yii::$app->db->beginTransaction();
+        try {
+            $this->assertTrue($event->save());
+            $event->date_start = '2026-07-16';
+            $this->assertFalse($event->save(true, ['date_start']));
+            $this->assertArrayHasKey('date_start', $event->errors);
+            $this->assertSame('2026-07-14 17:00:00', Event::findOne($event->id)->date_start);
+            $this->assertSame(0, (int) $event->verlock);
+        } finally {
+            $transaction->rollBack();
+        }
     }
 
     public function testActivationSwitchesEventAndRollsBackWhenTargetSaveFails(): void
@@ -206,6 +237,51 @@ class EnrolmentDomainModelTest extends Unit
             $this->assertTrue($persisted->setFinalized(false, 2));
             $this->assertFalse($persisted->isFinalized());
             $this->assertNull($persisted->date_final);
+        } finally {
+            $transaction->rollBack();
+        }
+    }
+
+    public function testRestrictedWritesPreservePersistedVersionAndAudit(): void
+    {
+        $transaction = Yii::$app->db->beginTransaction();
+        try {
+            $actor = User::findByUsername('webmaster');
+            $this->assertInstanceOf(User::class, $actor);
+            Yii::$app->user->setIdentity($actor);
+            $record = new Religion(['title' => 'Synthetic audit record']);
+            $record->setAttributes(['verlock' => 99, 'created_by' => 2, 'updated_by' => 2, 'is_deleted' => 1]);
+            $this->assertTrue($record->save(true, ['title']));
+            $this->assertSame($actor->id, $record->created_by);
+            $this->assertNotNull($record->created_at);
+            $this->assertSame(0, (int) $record->verlock);
+            $this->assertFalse((bool) $record->is_deleted);
+
+            $record->description = 'Unsaved edit';
+            $this->assertSame(0, $record->update(false, ['title']));
+            $fresh = Religion::findOne($record->id);
+            $this->assertNull($fresh->updated_by);
+            $this->assertNull($fresh->updated_at);
+            $this->assertSame(0, (int) $fresh->verlock);
+            $fresh->title = 'Changed by current session';
+            $this->assertTrue($fresh->save(true, ['title']));
+            $this->assertSame($actor->id, $fresh->updated_by);
+            $record->title = 'Change from stale instance';
+            try {
+                $record->save(true, ['title']);
+                $this->fail('A stale instance must not overwrite a newer version.');
+            } catch (StaleObjectException) {
+                $this->assertFalse($record->softDelete());
+                $this->assertSame('Changed by current session', Religion::findOne($record->id)->title);
+            }
+            $this->assertTrue($fresh->softDelete());
+            $this->assertSame($actor->id, $fresh->deleted_by);
+            $this->assertSame(2, (int) $fresh->verlock);
+            $this->assertTrue($fresh->restore());
+            $this->assertNull($fresh->deleted_by);
+            $this->assertSame($actor->id, $fresh->updated_by);
+            $this->assertSame(3, (int) $fresh->verlock);
+            $this->assertNull(Religion::findOne($record->id)->description);
         } finally {
             $transaction->rollBack();
         }
