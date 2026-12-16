@@ -106,7 +106,16 @@ class Event extends BaseEvent
 
     public function softDelete(): bool
     {
-        return (int) $this->getOldAttribute('is_active') !== self::IS_ACTIVE_ENABLED && parent::softDelete();
+        if ($this->getIsNewRecord() || (int) $this->getOldAttribute('is_active') === self::IS_ACTIVE_ENABLED) {
+            return false;
+        }
+
+        return static::withRegistrationLock(fn (): bool => !$this->hasApplicants() && parent::softDelete());
+    }
+
+    public function hasApplicants(): bool
+    {
+        return $this->getApplicants()->withDeleted()->exists();
     }
 
     public function restore(): bool
@@ -152,7 +161,7 @@ class Event extends BaseEvent
         return true;
     }
 
-    /** Serialize registration writes with changes to the active event and its schedule. */
+    /** Serialize event changes with writes that depend on an event being available. */
     public static function withRegistrationLock(callable $operation): mixed
     {
         $db = static::getDb();

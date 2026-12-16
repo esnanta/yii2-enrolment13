@@ -40,6 +40,18 @@ class EventController extends BaseController
         return $this->edit(new Event());
     }
 
+    public function actionView(int $id): string
+    {
+        $this->checkAccess(User::ROLE_ADMINISTRATOR);
+        $event = $this->findEvent($id);
+
+        return $this->render('view', [
+            'event' => $event,
+            'schedule' => EventScheduleForm::fromEvent($event),
+            'hasApplicants' => $event->hasApplicants(),
+        ]);
+    }
+
     public function actionUpdate(int $id): string|Response
     {
         $this->checkAccess(User::ROLE_ADMINISTRATOR);
@@ -54,6 +66,25 @@ class EventController extends BaseController
     public function actionDeactivate(int $id): Response
     {
         return $this->setActive($id, false);
+    }
+
+    public function actionDelete(int $id): Response
+    {
+        $this->checkAccess(User::ROLE_ADMINISTRATOR);
+        $event = $this->findEvent($id);
+        $this->requireExpectedVersion($event, Yii::$app->request->post('expectedVersion'));
+        try {
+            if ($event->delete() !== 1) {
+                throw new ConflictHttpException(
+                    'Hanya event nonaktif tanpa riwayat pendaftar yang dapat dihapus. Muat ulang halaman.'
+                );
+            }
+        } catch (DomainException | StaleObjectException $exception) {
+            throw new ConflictHttpException($exception->getMessage());
+        }
+
+        $this->flashSuccess(Yii::t('backend', 'Event deleted.'));
+        return $this->redirect(['index']);
     }
 
     private function setActive(int $id, bool $active): Response
