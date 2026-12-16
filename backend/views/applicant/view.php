@@ -23,6 +23,20 @@ $this->params['breadcrumbs'][] = $this->title;
     <?php endforeach; ?>
 </div>
 
+<?php if ($hasPortrait): ?>
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title"><?= Html::encode(Yii::t('backend', 'Applicant photo')) ?></h2>
+        </div>
+        <div class="card-body">
+            <?= Html::img(['portrait', 'id' => $model->id], [
+                'class' => 'img-fluid rounded border', 'width' => 215, 'height' => 215,
+                'alt' => Yii::t('backend', 'Applicant photo'),
+            ]) ?>
+        </div>
+    </div>
+<?php endif; ?>
+
 <?= DetailView::widget([
     'model' => $model,
     'attributes' => [
