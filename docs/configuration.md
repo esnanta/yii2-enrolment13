@@ -52,6 +52,10 @@ Inactive and deleted accounts receive HTTP 403 before Yii establishes a login or
 `logged_at`. Active accounts still need the starter-kit's `loginToBackend` permission.
 When a session is restored, `User::findIdentity()` only returns active accounts.
 
+The frontend sidebar shows **Registrasi** after sign-in. Accounts with `loginToBackend`
+also see a **Backend** link generated with the backend URL manager. The frontend logout link
+uses Yii's click confirmation and submits a POST request.
+
 ## Database
 
 | Variable | Values | Effect |
@@ -113,6 +117,8 @@ Configure a real transport before deploying.
 | --- | --- |
 | `GLIDE_SIGN_KEY` | Signing key for Glide image URLs |
 | `GLIDE_MAX_IMAGE_SIZE` | Largest image Glide will process, in bytes |
+| `REGISTRATION_DOCUMENT_PATH` | Private directory shared by frontend, backend and console. Default `@backend/runtime/registration-documents` |
+| `LEGACY_REGISTRATION_DOCUMENT_PATH` | Private source directory for the [legacy registration document import](installation_project.md#private-registration-documents) |
 
 ### Uploads
 
