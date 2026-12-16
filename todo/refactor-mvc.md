@@ -51,6 +51,7 @@ See [roadmap](roadmap.md). Planned work is not implemented until verified. Each 
 
 ## Batch 30 — Upload and storage
 - [x] Upload or replace one PDF, JPG, or PNG per document type in an active draft. Yii validates the file and File Kit stores it privately.
+- [x] Keep managed registration files in `storage/applicant/documents` outside the web root. Serve older managed files from the former backend runtime directory during transition.
 - [x] Let the owner and staff with `applicantDocument.view` download managed files. Verify the restrictions with Codeception.
 - [x] Audit and import legacy Applicant documents by exact filename. The import preserves the source and uses the protected download routes.
 - [ ] Run the import with the original legacy document archive. The four files on `master` matched none of the 309 filename references on TEST_DB.
