@@ -259,6 +259,11 @@ Reference labels and event titles stored in the database are displayed as entere
 
 Frontend registration accepts one PDF, JPG, or PNG up to 5 MB per document type while the draft is editable. Yii serves each file through an authorized download route for the applicant or staff with `applicantDocument.view`.
 
+For self-service registration, an Applicant must upload a portrait before finalization.
+JPEG, PNG, GIF, and WebP inputs are validated and cropped to a 215 × 215 JPEG using the
+same image-processing approach as profile avatars. The portrait is stored with the
+application's other protected files and shown to the applicant and administrators.
+
 Frontend, backend and console use `storage/applicant/documents` for new files.
 Create this directory with read and write access for the PHP application account and retain
 it across deployments. The File module uses `STORAGE_BASE_URL` for public files under
