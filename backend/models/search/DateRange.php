@@ -23,21 +23,27 @@ final class DateRange
         ];
     }
 
-    public static function apply(QueryInterface $query, string $column, ?string $from, ?string $to, bool $timestamp): void
-    {
+    public static function apply(
+        QueryInterface $query,
+        string $column,
+        ?string $from,
+        ?string $to,
+        bool $timestamp,
+        string $timeZone = 'Asia/Jakarta',
+    ): void {
         if ($from !== null && $from !== '') {
-            $query->andWhere(['>=', $column, $timestamp ? self::utcBoundary($from) : $from]);
+            $query->andWhere(['>=', $column, $timestamp ? self::utcBoundary($from, $timeZone) : $from]);
         }
         if ($to !== null && $to !== '') {
             $query->andWhere($timestamp
-                ? ['<', $column, self::utcBoundary($to, true)]
+                ? ['<', $column, self::utcBoundary($to, $timeZone, true)]
                 : ['<=', $column, $to]);
         }
     }
 
-    private static function utcBoundary(string $day, bool $nextDay = false): string
+    private static function utcBoundary(string $day, string $timeZone, bool $nextDay = false): string
     {
-        $date = new DateTimeImmutable($day, new DateTimeZone('Asia/Jakarta'));
+        $date = new DateTimeImmutable($day, new DateTimeZone($timeZone));
         return ($nextDay ? $date->modify('+1 day') : $date)
             ->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s');
     }
