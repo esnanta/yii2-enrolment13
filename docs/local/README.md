@@ -19,6 +19,9 @@ sudo systemctl reload apache2
 ```
 
 Open [the backend login](http://enrolment.localhost/yii2-enrolment13/backend/sign-in/login).
+The [backend home](http://enrolment.localhost/yii2-enrolment13/backend/) opens the
+dashboard after sign-in. The Yii URL manager maps the backend root to the dashboard.
+The Timeline remains available in the sidebar.
 The virtual host requires the same Apache modules as the Demographic site, including rewrite,
 proxy_fcgi, and alias. Confirm the host resolves locally if the browser cannot connect.
 
