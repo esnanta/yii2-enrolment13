@@ -6,7 +6,9 @@ use common\base\BaseActiveRecord;
 use DateTimeImmutable;
 use DateTimeZone;
 use DomainException;
+use Yii;
 use yii\db\StaleObjectException;
+use yii\web\UploadedFile;
 
 final class Registration
 {
@@ -53,6 +55,42 @@ final class Registration
         });
     }
 
+    public function savePortrait(int $userId, int $id, int $version, ?UploadedFile $file): Applicant
+    {
+        return Event::withRegistrationLock(function () use ($userId, $id, $version, $file): Applicant {
+            $applicant = $this->editable($userId, $id, $version);
+            if ($file === null) {
+                $applicant->addError('file_name', Yii::t('frontend', 'Select a photo to upload.'));
+                return $applicant;
+            }
+
+            $storage = new RegistrationDocuments();
+            try {
+                $path = $storage->storePortrait($file);
+            } catch (DomainException $exception) {
+                $applicant->addError('file_name', $exception->getMessage());
+                return $applicant;
+            }
+            $previous = $applicant->file_name;
+            $applicant->file_name = $path;
+            $saved = false;
+            try {
+                $saved = $applicant->update(true, ['file_name']) === 1;
+                if (!$saved && !$applicant->hasErrors()) {
+                    throw new DomainException(Yii::t('frontend', 'The photo could not be saved.'));
+                }
+            } finally {
+                if (!$saved) {
+                    $applicant->file_name = $previous;
+                }
+                if (!$saved || RegistrationDocuments::isPortrait($previous)) {
+                    $storage->removeUnused($saved ? $previous : $path);
+                }
+            }
+            return $applicant;
+        });
+    }
+
     /** @param callable(Applicant): BaseActiveRecord $operation */
     public function changeDetails(int $userId, int $id, int $version, callable $operation): BaseActiveRecord
     {
@@ -87,6 +125,9 @@ final class Registration
                             'field' => $applicant->getAttributeLabel($field),
                         ]));
                     }
+                }
+                if (!(new RegistrationDocuments())->hasPortrait($applicant->file_name)) {
+                    $applicant->addError('file_name', Yii::t('frontend', 'Upload a photo before finalizing.'));
                 }
                 if ($applicant->hasErrors()) {
                     return $applicant;

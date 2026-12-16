@@ -5,6 +5,8 @@ namespace common\models;
 use common\components\filesystem\LocalFlysystemBuilder;
 use common\validators\UploadRules;
 use DomainException;
+use Intervention\Image\Exceptions\RuntimeException as ImageRuntimeException;
+use Intervention\Image\ImageManager;
 use League\Flysystem\FilesystemException;
 use RuntimeException;
 use trntv\filekit\Storage;
@@ -75,9 +77,38 @@ final class RegistrationDocuments
         return $path !== null && preg_match('~^registration/[A-Za-z0-9_-]+\.(?:pdf|jpe?g|png)$~iD', $path) === 1;
     }
 
+    public function storePortrait(UploadedFile $file): string
+    {
+        $rules = UploadRules::images();
+        $rules[0] += ['maxSize' => 5_000_000, 'maxWidth' => 4096, 'maxHeight' => 4096];
+        if (DynamicModel::validateData(['file' => $file], $rules)->hasErrors() || UploadRules::isExecutableName($file->name)) {
+            throw new DomainException(Yii::t('frontend', 'Use a JPG, PNG, GIF, or WebP photo up to 5 MB and 4096 pixels per side.'));
+        }
+
+        try {
+            $image = ImageManager::gd(decodeAnimation: false)->read($file->tempName)->cover(215, 215)->toJpeg();
+            $path = 'registration/portrait-' . Yii::$app->security->generateRandomString() . '.jpg';
+            $this->storage()->getFilesystem()->write($path, (string) $image, ['visibility' => 'private']);
+            return $path;
+        } catch (ImageRuntimeException | FilesystemException $exception) {
+            throw new DomainException(Yii::t('frontend', 'The photo could not be saved.'), 0, $exception);
+        }
+    }
+
+    public static function isPortrait(?string $path): bool
+    {
+        return $path !== null && preg_match('~^registration/portrait-[A-Za-z0-9_-]+\.jpg$~D', $path) === 1;
+    }
+
+    public function hasPortrait(?string $path): bool
+    {
+        return self::isPortrait($path) && $this->findStorage($path) !== null;
+    }
+
     public function removeUnused(?string $path): void
     {
-        if (!self::isManaged($path) || ApplicantDocument::find()->withDeleted()->where(['file_name' => $path])->exists()) {
+        if (!self::isManaged($path) || ApplicantDocument::find()->withDeleted()->where(['file_name' => $path])->exists()
+            || (self::isPortrait($path) && Applicant::find()->withDeleted()->where(['file_name' => $path])->exists())) {
             return;
         }
         try {
@@ -95,10 +126,14 @@ final class RegistrationDocuments
         if (!self::isManaged($path)) {
             return null;
         }
+        return $this->findStorage($path)?->getFilesystem()->readStream($path);
+    }
+
+    private function findStorage(string $path): ?Storage
+    {
         foreach ($this->existingStorages() as $storage) {
-            $filesystem = $storage->getFilesystem();
-            if ($filesystem->fileExists($path)) {
-                return $filesystem->readStream($path);
+            if ($storage->getFilesystem()->fileExists($path)) {
+                return $storage;
             }
         }
         return null;

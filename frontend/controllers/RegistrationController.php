@@ -36,6 +36,7 @@ class RegistrationController extends Controller
                 'actions' => [
                     'home' => ['GET', 'HEAD'], 'index' => ['GET', 'HEAD'], 'view' => ['GET', 'HEAD'],
                     'start' => ['POST'], 'update' => ['POST'], 'finalize' => ['POST'],
+                    'upload-portrait' => ['POST'], 'portrait' => ['GET', 'HEAD'],
                     'detail' => ['GET', 'HEAD', 'POST'], 'download' => ['GET', 'HEAD'],
                 ],
             ],
@@ -107,6 +108,34 @@ class RegistrationController extends Controller
             return $this->renderApplication($applicant);
         }
         return $this->redirect(['view', 'id' => $id]);
+    }
+
+    public function actionUploadPortrait(int $id): string|Response
+    {
+        $this->findOwn($id);
+        try {
+            $applicant = (new Registration())->savePortrait(
+                (int) Yii::$app->user->id,
+                $id,
+                $this->expectedVersion(),
+                UploadedFile::getInstanceByName('portrait'),
+            );
+        } catch (DomainException | StaleObjectException $exception) {
+            throw new ConflictHttpException($exception->getMessage());
+        }
+        return $applicant->hasErrors() ? $this->renderApplication($applicant) : $this->redirect(['view', 'id' => $id]);
+    }
+
+    public function actionPortrait(int $id): Response
+    {
+        $applicant = $this->findOwn($id);
+        $stream = RegistrationDocuments::isPortrait($applicant->file_name)
+            ? (new RegistrationDocuments())->stream($applicant->file_name) : null;
+        if ($stream === null) {
+            throw new NotFoundHttpException();
+        }
+        Yii::$app->response->headers->set('Cache-Control', 'private, no-store');
+        return Yii::$app->response->sendStreamAsFile($stream, 'portrait.jpg', ['mimeType' => 'image/jpeg', 'inline' => true]);
     }
 
     public function actionDetail(int $id, string $section, ?int $detailId = null): string|Response
@@ -235,6 +264,7 @@ class RegistrationController extends Controller
         return $this->render('view', [
             'applicant' => $applicant,
             'editable' => $this->canEdit($applicant),
+            'hasPortrait' => (new RegistrationDocuments())->hasPortrait($applicant->file_name),
         ]);
     }
 
