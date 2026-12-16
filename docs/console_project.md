@@ -176,13 +176,15 @@ views for nine simple reference tables. These are religion, residence, transport
 occupation, income, educational stage, course, semester and document. Run
 `generator/crud-reference` for the group or `generator/crud` with one logical table name.
 Use `generator/crud-transaction` for the five Applicant tables and `--tables` to select specific
-tables. The Applicant profile generates read-only list and detail screens with the existing
-administrator access and `ApplicantSearch` filters. Other transaction scaffolds use the
-standard resource permissions and require separate grants before they are accessible.
+tables. The Applicant profile generates administrator list, detail and manual creation screens.
+Manual creation stores a draft. Event selection is optional and the draft can be created before
+any events exist. Self-registration uses the frontend workflow.
 
-Backend controllers and search models use create-only writes. To regenerate existing views,
+Backend files use create-only writes by default. To regenerate existing views,
 run the appropriate CRUD command with `--overwrite-views --dry-run`, review the output,
-then repeat without `--dry-run` and confirm. The generated actions check
+then repeat without `--dry-run` and confirm. Use `--overwrite` to include existing
+controllers in the reviewed replacement plan. Both options preserve existing search and form
+models. The generated actions check
 `<resource>.index`, `view`, `create`, `update` and `delete` permissions on the server.
 Update and POST delete require a submitted record version. Delete uses the model's
 soft-delete contract.
@@ -194,7 +196,9 @@ calendar dates. Existing search models are preserved.
 
 The four Applicant detail CRUDs use per-resource permissions with the prefixes
 `applicantAlmamater`, `applicantDocument`, `applicantFamily` and `applicantGrade`.
-Generation does not grant these permissions. The school history search ranges over
+Apply the Applicant administration RBAC migration to grant these permissions and
+`applicant.create` to administrators. Their sidebar links are under Enrolment → Applicant details
+and each link requires its own index permission. The school history search ranges over
 `date_graduation`; the family search ranges over `date_birth`.
 
 The backend sidebar groups these routes under Enrolment → Master data. A link appears only
