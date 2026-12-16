@@ -28,6 +28,8 @@ return [
     'Admission decision saved.' => 'Keputusan penerimaan disimpan.',
     'All events' => 'Semua event',
     'Applicant #{id}' => 'Pendaftar #{id}',
+    'Applicant photo' => 'Foto diri pendaftar',
+    'Events' => 'Event pendaftaran',
     'Applicant report' => 'Laporan pendaftar',
     'All' => 'Semua',
     'Average Grade' => 'Rata-rata nilai',

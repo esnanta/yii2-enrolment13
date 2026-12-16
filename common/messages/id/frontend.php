@@ -17,6 +17,17 @@
  * NOTE: this file must be saved in UTF-8 encoding.
  */
 return [
+    'Applicant photo' => 'Foto diri pendaftar',
+    'Biodata' => 'Biodata',
+    'No photo uploaded.' => 'Belum ada foto yang diunggah.',
+    'Replace photo' => 'Ganti foto',
+    'Save the draft and upload a photo before finalizing. Full name, date of birth, and phone number are required.' => 'Simpan draf dan unggah foto sebelum finalisasi. Nama lengkap, tanggal lahir, dan nomor telepon wajib diisi.',
+    'Select a photo to upload.' => 'Pilih foto yang akan diunggah.',
+    'Select your photo' => 'Pilih foto diri',
+    'The photo could not be saved.' => 'Foto gagal disimpan.',
+    'Upload a photo before finalizing.' => 'Unggah foto diri sebelum finalisasi.',
+    'Upload photo' => 'Unggah foto',
+    'Use a JPG, PNG, GIF, or WebP photo up to 5 MB and 4096 pixels per side.' => 'Gunakan foto JPG, PNG, GIF, atau WebP maksimal 5 MB dan 4096 piksel per sisi.',
     '{start} to {end} WIB' => '{start} sampai {end} WIB',
     'Actions' => 'Aksi',
     'Add another entry' => 'Tambah data lain',
