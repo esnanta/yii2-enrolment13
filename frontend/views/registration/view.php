@@ -1,14 +1,20 @@
 <?php
 
 use common\models\Applicant;
+use common\models\RegistrationDetails;
 use yii\bootstrap4\ActiveForm;
 use yii\helpers\Html;
 use yii\widgets\DetailView;
 
 $this->title = $applicant->event?->title ?: 'Pendaftaran';
 ?>
-<p><?= Html::a('Pendaftaran saya', ['index']) ?></p>
+<p><?= Html::a('Registrasi', ['index']) ?></p>
 <h1><?= Html::encode($this->title) ?></h1>
+<nav class="nav nav-pills mb-3" aria-label="Detail pendaftaran">
+    <?php foreach (RegistrationDetails::sections() as $section => $label): ?>
+        <?= Html::a(Html::encode($label), ['detail', 'id' => $applicant->id, 'section' => $section], ['class' => 'nav-link']) ?>
+    <?php endforeach; ?>
+</nav>
 <?php if ($editable): ?>
     <?php $form = ActiveForm::begin(['id' => 'registration-draft', 'action' => ['update', 'id' => $applicant->id]]); ?>
     <?= Html::hiddenInput('expectedVersion', (string) $applicant->verlock) ?>

@@ -1,11 +1,27 @@
 <?php
 
+use common\models\RegistrationDocuments;
+use yii\helpers\Html;
 use yii\widgets\DetailView;
 
 $this->title = $model->title ?: Yii::t('backend', 'Applicant #{id}', ['id' => $model->id]);
 $this->params['breadcrumbs'][] = ['label' => Yii::t('backend', 'Applicants'), 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
 ?>
+
+<div class="d-flex flex-wrap align-items-center mb-2">
+    <?= Html::a(Yii::t('backend', 'Update'), ['update', 'id' => $model->id], ['class' => 'btn btn-primary mr-2 mb-2']) ?>
+    <?php foreach ([
+        ['approve', Yii::t('backend', 'Approve'), Yii::t('backend', 'Approve this application?'), 'success'],
+        ['reject', Yii::t('backend', 'Reject'), Yii::t('backend', 'Reject this application?'), 'warning'],
+        ['delete', Yii::t('backend', 'Delete'), Yii::t('backend', 'Remove this application from the active list?'), 'danger'],
+    ] as [$action, $label, $confirmation, $style]): ?>
+        <?= Html::beginForm([$action, 'id' => $model->id], 'post', ['class' => 'mr-2 mb-2']) ?>
+        <?= Html::hiddenInput('expectedVersion', (string) $model->verlock) ?>
+        <?= Html::submitButton($label, ['class' => 'btn btn-' . $style, 'data-confirm' => $confirmation]) ?>
+        <?= Html::endForm() ?>
+    <?php endforeach; ?>
+</div>
 
 <?= DetailView::widget([
     'model' => $model,
@@ -79,6 +95,14 @@ $this->params['breadcrumbs'][] = $this->title;
             'label' => Yii::t('backend', 'File recorded'),
             'format' => 'boolean',
             'value' => static fn ($row): bool => $row->file_name !== null && $row->file_name !== '',
+        ],
+        [
+            'label' => Yii::t('backend', 'Download'),
+            'format' => 'raw',
+            'value' => static fn ($row) => RegistrationDocuments::isManaged($row->file_name)
+                && Yii::$app->user->can('applicantDocument.view', ['model' => $row])
+                ? Html::a(Yii::t('backend', 'Download'), ['/registration-document/download', 'id' => $row->id])
+                : null,
         ],
     ],
 ]) ?>
