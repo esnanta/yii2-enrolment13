@@ -363,6 +363,17 @@ php -d variables_order=EGPCS -d output_buffering=65536 vendor/bin/codecept run -
 php -d variables_order=EGPCS vendor/bin/codecept run -c tests/backend unit EnrolmentSidebarTest
 ```
 
+## Backend dashboard
+
+Run on a disposable migrated MySQL schema with empty project Event and Applicant tables.
+The dashboard test creates synthetic events and applicants and checks the backend home,
+event filters, counts, date boundaries, and manager access.
+
+```bash
+php -d variables_order=EGPCS -d output_buffering=65536 vendor/bin/codecept run -c tests/backend functional EnrolmentDashboardCest
+php -d variables_order=EGPCS vendor/bin/codecept run -c tests/backend unit EnrolmentSidebarTest
+```
+
 After CRUD template changes, rerun the Applicant and Data Master functional tests on a
 disposable migrated schema. The index checks the Font Awesome actions and the collapsed
 search panel. The detail check verifies that Update and the POST Delete form share a row.
@@ -376,4 +387,15 @@ and verifies the four screens and both date ranges.
 
 ```bash
 php -d variables_order=EGPCS -d output_buffering=65536 vendor/bin/codecept run -c tests/backend functional EnrolmentApplicantDetailCrudCest
+```
+
+## Backend user profile
+
+Use a disposable schema with the starter-kit and project migrations. The profile test
+uses the starter-kit login fixtures and a temporary filesystem for avatar uploads.
+
+```bash
+php -d variables_order=EGPCS -d output_buffering=65536 vendor/bin/codecept run -c tests/backend functional EnrolmentUserProfileCest
+php -d variables_order=EGPCS -d output_buffering=65536 vendor/bin/codecept run -c tests/backend functional EnrolmentLoginCest
+php -d variables_order=EGPCS vendor/bin/codecept run -c tests/backend unit EnrolmentSidebarTest
 ```
