@@ -3,12 +3,13 @@
 See [roadmap](roadmap.md). Planned work is not implemented until verified. Each batch requires approved scope, focused diff review and recorded local verification.
 
 ## Batch 36 — Audit unused legacy source
-- [ ] Identify obsolete modules and dependencies.
-- [ ] Approve cleanup scope.
+- [x] Identify tracked Visual Studio workspace files and review legacy modules, migration tools, and dependencies.
+- [x] Approve cleanup of Visual Studio workspace files only.
 
 ## Batch 37 — Clean up dependencies and code
-- [ ] Remove approved unused code/packages.
-- [ ] Verify references and regressions.
+- [x] Stop tracking `.vs/` and ignore it at the repository root. Keep the local workspace files.
+- [x] Verify that Git no longer tracks the 12 files and that the local files still exist.
+- [ ] Review Composer changes in a separate batch.
 
 ## Batch 38 — Fresh installation verification
 - [ ] Test complete empty-database setup.

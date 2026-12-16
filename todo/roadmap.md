@@ -64,8 +64,8 @@
 | 35A | [Registration completeness](refactor-mvc.md#batch-35a--registration-completeness-issue-6) | Percentages and required-field enforcement verified on the MySQL test socket. |
 | 35B | [Lock and reopen registrations](refactor-mvc.md#batch-35b--lock-finalized-registrations-and-allow-administrators-to-reopen-them) | Finalized data is read-only. Administrators can reopen it, and re-finalization preserves the registration number. |
 | 35C | [Applicant print views](refactor-mvc.md#batch-35c--applicant-print-views) | Registration packet and participant card verified for owners of finalized applications. |
-| 36 | Audit unused legacy source | Pending |
-| 37 | Clean up dependencies and code | Pending |
+| 36 | Audit unused legacy source | Reviewed tracked workspace files, module registrations, migration references, and dependency requirements. |
+| 37 | Clean up dependencies and code | Visual Studio workspace files untracked and ignored. Composer review deferred. |
 | 38 | Fresh installation verification | Pending |
 | 39 | Existing database upgrade verification | Pending |
 | 40 | Shared hosting verification | Pending |
