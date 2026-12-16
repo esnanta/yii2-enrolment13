@@ -18,8 +18,11 @@ See [roadmap](roadmap.md). Planned work is not implemented until verified. Each 
 - [x] Verify that `project/update --dry-run` and a subsequent `project/update` report no pending migrations. A repeat `project/setup --dry-run` correctly rejects the initialized schema.
 
 ## Batch 39 — Existing database upgrade verification
-- [ ] Test populated fixture upgrade and repeat update.
-- [ ] Compare retained data, access and behavior.
+- [x] Import the pinned fixture into an empty disposable `yii2_enrolment_test` on an isolated MySQL 8.0.46 instance bound to loopback. Verify 38 source tables and 39 foreign keys. The raw `project/update --dry-run` leaves the table inventory and sampled data signatures unchanged.
+- [x] Run `project/update` through both confirmations, all eight conversion stages, and the two project RBAC migrations. Verify 49 final tables, 10 conversion history rows including the Yii baseline, and the eight original `tx_migration` rows. No optional seed history was created.
+- [x] Match 26 ordered source-to-target data signatures. Check IDs across 14 reference tables (86 rows), retained account fields including password hashes and mapped profile names (1,114 each), selected data in 1,113 Applicant rows and 15,622 detail rows, and exact mapped RBAC assignments. Preserve the three archive and link tables.
+- [x] Verify one administrator, 1,113 users, and no manager assignment. Yii DbManager grants backend login and representative Applicant, family, and Data Master write permissions to the administrator, and denies the same permissions to a regular user.
+- [x] Run `project/update --dry-run` and repeat `project/update`. Both find zero pending migrations. The ordered database dump checksum, table inventory, and migration histories match before and after the repeat.
 
 ## Batch 40 — Shared hosting verification
 - [ ] Verify documented HTTPS subdomain configuration and deployment.

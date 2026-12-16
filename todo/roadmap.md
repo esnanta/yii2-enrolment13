@@ -39,8 +39,8 @@
 | 11 | Optional project seed | Complete; owner verified 17 tests/1346 assertions; TEST_DB empty; rebuild legacy fixture when required |
 | 12 | [Rebuild RBAC](migration-batch-12.md) | Standalone rebuild verified. Shared administrator confirmation implemented. Access tests passed. Full single-command replay and recovery pending |
 | 13 | [Remove obsolete legacy tables](migration-batch-13.md) | Owner verified 48 retained tables and 10 history rows |
-| 14 | Implement project/setup and project/update | Setup and repeat update tested. Full raw conversion remains unverified. |
-| 15 | [Database migration closeout](migration-batch-15.md) | Fresh and converted database comparison complete. Raw conversion rehearsal remains open. |
+| 14 | Implement project/setup and project/update | Setup and repeat update tested. Full raw conversion verified in Batch 39. |
+| 15 | [Database migration closeout](migration-batch-15.md) | Fresh and converted database comparison complete. Raw conversion rehearsal completed in Batch 39. |
 | 16 | [Audit dependencies](refactor-batch-16.md) | Complete. Generator can reuse Yii Gii. Dependency remediation requires separate approval. |
 | 17 | Adopt console generator | Model and search previews verified. The generator can create the shared foundation. |
 | 18 | Shared foundation model, query and controller | Foundation templates tested and generated. |
@@ -67,7 +67,7 @@
 | 36 | Audit unused legacy source | Reviewed tracked workspace files, module registrations, migration references, and dependency requirements. |
 | 37 | Clean up dependencies and code | Visual Studio workspace files untracked and ignored. Composer review deferred. |
 | 38 | Fresh installation verification | Passed on disposable MySQL over a Unix socket. Starter Kit and project migrations produced 44 tables with no pending migrations. |
-| 39 | Existing database upgrade verification | Pending |
+| 39 | Existing database upgrade verification | Raw fixture conversion, retained data and RBAC verified. Repeat update left the database checksum unchanged. |
 | 40 | Shared hosting verification | Pending |
 | 41 | Full regression testing | Pending |
 | 42 | Finalize documentation | Pending |
