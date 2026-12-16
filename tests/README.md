@@ -399,3 +399,13 @@ php -d variables_order=EGPCS -d output_buffering=65536 vendor/bin/codecept run -
 php -d variables_order=EGPCS -d output_buffering=65536 vendor/bin/codecept run -c tests/backend functional EnrolmentLoginCest
 php -d variables_order=EGPCS vendor/bin/codecept run -c tests/backend unit EnrolmentSidebarTest
 ```
+
+## Event scheduling and deletion
+
+Run the Event functional test on a dedicated TEST_DB with the Codeception transaction wrapper
+disabled for this run. Event activation acquires the MySQL registration lock and commits its own
+transaction. The test removes the synthetic event and applicant rows that it creates.
+
+```bash
+php -d output_buffering=65536 vendor/bin/codecept run -c tests/backend functional EnrolmentEventScheduleCest -o 'modules: config: Yii2: transaction: false'
+```
