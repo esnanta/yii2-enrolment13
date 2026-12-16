@@ -90,10 +90,10 @@ final class EnrolmentApplicantCest
         $I->seeResponseCodeIs(404);
     }
 
-    public function onlyPermittedStaffCanDownloadADraftDocument(FunctionalTester $I): void
+    public function onlyPermittedStaffCanAccessDraftDocumentsAndPortraits(FunctionalTester $I): void
     {
         $this->applyAdministrationPermissions();
-        $applicant = new Applicant(['title' => 'Private document fixture']);
+        $applicant = new Applicant(['title' => 'Private document fixture', 'file_name' => 'registration/portrait-fixture.jpg']);
         $this->save($applicant);
         $document = new ApplicantDocument(['applicant_id' => $applicant->id, 'file_name' => 'registration/test.pdf']);
         $this->save($document);
@@ -103,15 +103,21 @@ final class EnrolmentApplicantCest
         try {
             FileHelper::createDirectory($directory . '/registration');
             file_put_contents($directory . '/' . $document->file_name, '%PDF-1.4 fixture');
+            imagejpeg(imagecreatetruecolor(215, 215), $directory . '/' . $applicant->file_name);
             LoginPage::openBy($I)->login('webmaster', 'webmaster');
             $I->amOnRoute('/applicant/view', ['id' => $applicant->id]);
             $I->seeElement('a[href*="registration-document/download"]');
+            $I->seeElement('img[src*="applicant/portrait"]');
+            $I->amOnRoute('/applicant/portrait', ['id' => $applicant->id]);
+            $I->seeResponseCodeIs(200);
             $I->amOnRoute('/registration-document/download', ['id' => $document->id]);
             $I->seeResponseCodeIs(200);
 
             $I->sendAjaxPostRequest(Url::to(['/sign-in/logout']), []);
             LoginPage::openBy($I)->login('manager', 'manager');
             $I->amOnRoute('/registration-document/download', ['id' => $document->id]);
+            $I->seeResponseCodeIs(403);
+            $I->amOnRoute('/applicant/portrait', ['id' => $applicant->id]);
             $I->seeResponseCodeIs(403);
         } finally {
             unset(Yii::$app->params['registrationDocumentPath']);

@@ -121,7 +121,8 @@ final class EnrolmentEventScheduleCest
 
         LoginPage::openBy($I)->login('webmaster', 'webmaster');
         $sidebarLink = '//ul[contains(concat(" ", normalize-space(@class), " "), " nav-sidebar ")]'
-            . '/li[a[contains(@href, "/dashboard/index")]]/following-sibling::li[1]/a[contains(@href, "/event/index")]';
+            . '/li[a/i[contains(concat(" ", normalize-space(@class), " "), " fa-tachometer-alt ")]]'
+            . '/following-sibling::li[1]/a[contains(@href, "/event/index")]';
         $I->see('Event pendaftaran', $sidebarLink);
         $I->click($sidebarLink);
         $I->seeResponseCodeIs(200);

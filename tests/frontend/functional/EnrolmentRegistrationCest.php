@@ -243,21 +243,56 @@ final class EnrolmentRegistrationCest
         $I->sendAjaxPostRequest($finalize, ['expectedVersion' => 0]);
         $I->seeResponseCodeIs(409);
         $I->sendAjaxPostRequest($finalize, ['expectedVersion' => 1]);
-        $draft->refresh();
-        Assert::assertTrue($draft->isFinalized());
-        Assert::assertSame($prefix . '00002', $draft->record_number);
-        Assert::assertSame(Applicant::APPROVAL_STATUS_UNCONFIRM, $draft->approval_status);
-        Assert::assertSame(2, (int) $draft->verlock);
-        $I->amOnRoute('registration/view', ['id' => $draft->id]);
-        $I->see('Pendaftaran telah difinalisasi.');
-        $I->dontSeeElement('#registration-draft');
-        $I->sendAjaxPostRequest(Url::to(['/registration/update', 'id' => $draft->id]), [
-            'expectedVersion' => 2, 'Applicant' => ['title' => 'Late change'],
-        ]);
-        $I->seeResponseCodeIs(409);
+        $I->see('Unggah foto diri sebelum finalisasi.');
+        Assert::assertFalse(Applicant::findOne($draft->id)->isFinalized());
 
-        Event::updateAll(['is_open_registration' => Event::IS_OPEN_REGISTRATION_DISABLED], ['id' => $event->id]);
-        $I->sendAjaxPostRequest($start, ['eventId' => $event->id]);
-        $I->seeResponseCodeIs(409);
+        $directory = sys_get_temp_dir() . '/registration-portrait-test-' . bin2hex(random_bytes(8));
+        Yii::$app->params['registrationDocumentPath'] = $directory;
+        try {
+            $upload = Url::to(['/registration/upload-portrait', 'id' => $draft->id]);
+            $invalid = $I->makeUploadFile('portrait.png', 'Not an image', 'image/png');
+            $I->sendMultipartPost($upload, ['expectedVersion' => 1], ['portrait' => $invalid]);
+            Assert::assertNull(Applicant::findOne($draft->id)->file_name);
+            $image = imagecreatetruecolor(310, 250);
+            ob_start();
+            imagepng($image);
+            $photo = $I->makeUploadFile('portrait.png', (string) ob_get_clean(), 'image/png');
+            $I->sendMultipartPost($upload, ['expectedVersion' => 0], ['portrait' => $photo]);
+            $I->seeResponseCodeIs(409);
+            $I->sendMultipartPost($upload, ['expectedVersion' => 1], ['portrait' => $photo]);
+            $I->seeResponseCodeIs(200);
+            $draft->refresh();
+            Assert::assertSame(2, (int) $draft->verlock);
+            $size = getimagesize($directory . '/' . $draft->file_name);
+            Assert::assertSame([215, 215, IMAGETYPE_JPEG], array_slice($size, 0, 3));
+            $I->amOnRoute('/registration/portrait', ['id' => $draft->id]);
+            $I->seeResponseCodeIs(200);
+
+            $I->sendAjaxPostRequest($finalize, ['expectedVersion' => 2]);
+            $draft->refresh();
+            Assert::assertTrue($draft->isFinalized());
+            Assert::assertSame($prefix . '00002', $draft->record_number);
+            Assert::assertSame(Applicant::APPROVAL_STATUS_UNCONFIRM, $draft->approval_status);
+            Assert::assertSame(3, (int) $draft->verlock);
+            $I->amOnRoute('/registration/view', ['id' => $draft->id]);
+            $I->see('Pendaftaran telah difinalisasi.');
+            $I->dontSeeElement('#registration-draft');
+            $I->dontSeeElement('#registration-portrait');
+            $I->sendAjaxPostRequest(Url::to(['/registration/update', 'id' => $draft->id]), [
+                'expectedVersion' => 3, 'Applicant' => ['title' => 'Late change'],
+            ]);
+            $I->seeResponseCodeIs(409);
+
+            Event::updateAll(['is_open_registration' => Event::IS_OPEN_REGISTRATION_DISABLED], ['id' => $event->id]);
+            $I->sendAjaxPostRequest($start, ['eventId' => $event->id]);
+            $I->seeResponseCodeIs(409);
+            $I->sendAjaxPostRequest(Url::to(['/user/sign-in/logout']), []);
+            LoginPage::openBy($I)->login('manager', 'manager');
+            $I->amOnRoute('/registration/portrait', ['id' => $draft->id]);
+            $I->seeResponseCodeIs(404);
+        } finally {
+            unset(Yii::$app->params['registrationDocumentPath']);
+            FileHelper::removeDirectory($directory);
+        }
     }
 }
