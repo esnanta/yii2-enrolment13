@@ -58,9 +58,9 @@
 | 30 | [Upload and storage](refactor-mvc.md#batch-30--upload-and-storage) | Private uploads, permission-checked downloads and legacy importer implemented. Actual import needs the original document archive. |
 | 31 | [Reports and statistics](refactor-mvc.md#batch-31--reports-and-statistics) | 31A dashboard implemented. 31B administrator Applicant report with filtered preview, dimension summary and Excel export. Legacy comparison covered 700 eligible rows. |
 | 32 | [Menu and RBAC integration](refactor-mvc.md#batch-32--menu-and-rbac-integration) | Dashboard and permission-filtered Registrasi menu implemented, including Event pendaftaran for administrators. Navigation for future workflows remains pending. |
-| 33 | Bootstrap 4 | Pending |
-| 34 | Symfony Mailer | Pending |
-| 35 | Functional verification | Pending |
+| 33 | [Bootstrap 4](refactor-mvc.md#batch-33--bootstrap-4) | Reviewed frontend and backend in the browser. Applicant photo upload and preview are available. |
+| 34 | [Mailer verification](refactor-mvc.md#batch-34--symfony-mailer) | Active SwiftMailer passed a synthetic password-reset SMTP test. Symfony Mailer migration remains pending. |
+| 35 | [Functional verification](refactor-mvc.md#batch-35--functional-verification) | Targeted Codeception tests passed on isolated MySQL. |
 | 36 | Audit unused legacy source | Pending |
 | 37 | Clean up dependencies and code | Pending |
 | 38 | Fresh installation verification | Pending |

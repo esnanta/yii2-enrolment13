@@ -71,13 +71,13 @@ See [roadmap](roadmap.md). Planned work is not implemented until verified. Each 
 - [ ] Test least privilege.
 
 ## Batch 33 — Bootstrap 4
-- [ ] Use template default styling.
-- [ ] Review frontend/backend rendering.
+- [x] Use Bootstrap 4 and AdminLTE cards for the Applicant photo and personal details. Previewed a synthetic upload on a narrow frontend viewport and confirmed the two-column desktop layout and the backend preview in the browser.
+- [x] Require a photo before self-service finalization. Use the profile image validation and 215 × 215 crop with a registration-specific upload, private storage, and permission-checked preview.
 
 ## Batch 34 — Symfony Mailer
 - [ ] Replace Swiftmailer use with demographic reference, subject to package approval.
-- [ ] Test mail delivery in safe environment.
+- [x] Test the active SwiftMailer SMTP transport with a synthetic password-reset request and a local SMTP sink. Verify the recipient, subject, and reset link.
 
 ## Batch 35 — Functional verification
-- [ ] Run targeted application tests.
-- [ ] Record local results.
+- [x] Run targeted frontend and backend Codeception tests over isolated MySQL with synthetic configuration.
+- [x] Verify registration and photo upload, restricted download, dashboard, reports, profile, signup, avatar, and Event workflows.
