@@ -252,19 +252,28 @@ No dependency installation, asset build or migration runs.
 Back up data and restrict access before updates. Publication is not atomic; inspect
 failures before retrying. Verify routes, authentication, storage and upload protection.
 
-## Private registration documents
+## Applicant documents
 
 Frontend registration and backend administration use English source messages with Indonesian message catalogs.
 Reference labels and event titles stored in the database are displayed as entered and are not translated automatically.
 
 Frontend registration accepts one PDF, JPG, or PNG up to 5 MB per document type while the draft is editable. Yii serves each file through an authorized download route for the applicant or staff with `applicantDocument.view`.
 
-Set `REGISTRATION_DOCUMENT_PATH` in the project `.env` to a persistent private directory outside the hosting document root. Frontend, backend, and console use this location. The fallback is `@backend/runtime/registration-documents`. Give the PHP processes read and write access and retain the directory across deployments and runtime cleanup. The PHP upload and POST limits must accommodate a 5 MB file with multipart form overhead.
+Frontend, backend and console use `storage/applicant/documents` for new files.
+Create this directory with read and write access for the PHP application account and retain
+it across deployments. The File module uses `STORAGE_BASE_URL` for public files under
+`storage/web/source`. Keep the registration directory outside the web root so that
+downloads go through the application authorization checks.
+
+Existing managed files in `backend/runtime/registration-documents` remain available through
+the same download routes. A deployment that used a different private directory can copy its
+existing `registration/` subdirectory into `storage/applicant/documents` while
+retaining the stored filenames. The PHP upload and POST limits must accommodate a 5 MB file
+with multipart form overhead.
 
 On hosting, transfer the old site's `backend/web/uploads/document` archive manually to a private staging directory. Keep the original file names and point `LEGACY_REGISTRATION_DOCUMENT_PATH` at the directory containing the files, rather than the parent of the extracted archive. For example, add these settings on the new hosting account.
 
 ```dotenv
-REGISTRATION_DOCUMENT_PATH=/home/account/private/enrolment/documents
 LEGACY_REGISTRATION_DOCUMENT_PATH=/home/account/private/enrolment/legacy-documents
 ```
 

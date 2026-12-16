@@ -117,8 +117,12 @@ Configure a real transport before deploying.
 | --- | --- |
 | `GLIDE_SIGN_KEY` | Signing key for Glide image URLs |
 | `GLIDE_MAX_IMAGE_SIZE` | Largest image Glide will process, in bytes |
-| `REGISTRATION_DOCUMENT_PATH` | Private directory shared by frontend, backend and console. Default `@backend/runtime/registration-documents` |
-| `LEGACY_REGISTRATION_DOCUMENT_PATH` | Private source directory for the [legacy registration document import](installation_project.md#private-registration-documents) |
+| `LEGACY_REGISTRATION_DOCUMENT_PATH` | Private source directory for the [legacy registration document import](installation_project.md#applicant-documents) |
+
+The File module uses `STORAGE_HOST_INFO` and `STORAGE_BASE_URL` to build the public asset URL.
+Registration documents share the Storage application's filesystem under
+`@storage/applicant/documents`. Yii serves them through permission-checked frontend
+and backend download routes.
 
 ### Uploads
 
