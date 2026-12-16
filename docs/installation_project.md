@@ -14,9 +14,9 @@ DB_TABLE_PREFIX=t_
 
 The legacy SQL fixture uses tx_ names. For isolated migration testing, provision an empty disposable development/test database and use the planned `php console/yii project/import-legacy` command after implementation; see [console documentation](console_project.md). Never import the fixture into production. Existing deployments are upgraded in place, with explicit prefix conversion and collision checks.
 
-For a new empty database, retain the default `php console/yii app/setup` workflow, then run `php console/yii project/setup` after implementation. Apply optional reference seeds separately using `php console/yii project-seed-migrate/up` only when needed.
+For a new empty database, run `php console/yii app/setup`, review `php console/yii project/setup --dry-run`, then run `php console/yii project/setup`. Apply optional reference seeds separately using `php console/yii project-seed-migrate/up` only when needed.
 
-For an existing enrolment database, preserve the database and records in place; do not run `app/setup`. After backing up, testing on a disposable copy and restricting application writes, use the planned `php console/yii project/update`. Confirm successful migration and validate retained records, authentication and permissions before publication. The update does not run optional project seeds or regenerate existing keys.
+For an existing enrolment database, review `php console/yii project/update --dry-run` on a disposable copy first. Use `php console/yii project/update` to apply the verified plan. Confirm the migration succeeded and validate retained records, authentication and permissions before publication. The update preserves existing keys and leaves optional project seeds for a separate run.
 
 ## Apache on Linux: single-domain development setup
 
@@ -161,69 +161,53 @@ public deployment.
 ## Shared hosting
 
 Use a Linux hosting account with PHP CLI and web 8.4+, Apache 2.4 with rewrite
-and symlink support, Bash and standard Linux utilities. Apache must permit the
-deployed .htaccess directives, including Options, SetHandler and Require.
+and symlink support, Bash and standard Linux utilities. Set the subdomain's
+DocumentRoot and install a trusted TLS certificate through the hosting panel.
+Allow Apache to honor the published rewrite rules, directory options, handler
+directives and access controls. See the [Apache .htaccess guide](https://httpd.apache.org/docs/2.4/howto/htaccess.html).
 
 Keep the private checkout at `$HOME/repositories/yii2-enrolment13`. The deployment
 prompts for a dedicated public directory relative to HOME. It supports a subdomain root or a subdirectory below public_html and refreshes a compatible existing target. The API is not published.
 
-Follow the [README hosting installation steps](../README.md#first-hosting-installation).
+### Preparing the private checkout
 
-### Installing hosting tools
+Use Composer 2 and Node.js 24 with npm in the hosting account. Taskctl 1.4.2
+is optional. Use the hosting provider's tools or install them in the account
+with the [Composer instructions](https://getcomposer.org/download/) and
+[Taskctl releases](https://github.com/taskctl/taskctl/releases).
 
-Run the CLI bootstrap as the hosting account, without sudo:
+Configure production `.env` in the private checkout. Set `YII_ENV=prod`,
+`YII_DEBUG=0`, `LINK_ASSETS=0`, and `DB_TABLE_PREFIX=t_`. Create the MySQL
+database and account in the hosting panel and configure `DB_DSN` with the
+database name. Build application dependencies and assets before publication.
 
 ```bash
 cd "$HOME/repositories/yii2-enrolment13"
-bash scripts/hosting/install-tools.sh
-export PATH="$HOME/.local/bin:$PATH"
+composer install --no-dev --prefer-dist --optimize-autoloader
+npm ci
+npm run build
+php scripts/hosting/check-env.php install
 ```
 
-The script requires PHP CLI 8.4+, the basic PHP extensions, Bash, curl, tar and standard Linux utilities. It installs
-Composer 2 and Taskctl 1.4.2 into `$HOME/.local/bin`, verifies the Composer installer SHA-384
-and Taskctl release SHA-256 checksums, and preserves existing executable tools. Taskctl
-is pinned to the upstream release with published checksums; automatic installation supports
-Linux amd64, 386, armv6 and armv7. Other architectures require manual installation or the
-Bash workflow. An incompatible existing Composer must be resolved manually.
-
-If Node.js 24+ or working npm is unavailable, the bootstrap installs Node.js 24.23.0
-and bundled npm from the official checksummed Linux x64/arm64 distribution into a
-versioned directory under `$HOME/.local`, linking node, npm and npx into `.local/bin`.
-Existing system tools are untouched. The official binary requires a compatible Linux
-runtime (glibc 2.28+); use the hosting provider's Node selector if it cannot run.
-Existing conflicting user-local tools are not overwritten.
-
-The script does not modify shell startup files. Add the export line to the appropriate
-login profile (for example ~/.bash_profile or ~/.profile) if needed. Taskctl remains optional;
-if using Bash only, Composer can be installed independently following the
-[official Composer instructions](https://getcomposer.org/download/). See also
-[Taskctl releases](https://github.com/taskctl/taskctl/releases).
-
-Check PHP, Composer, Node.js, npm and Taskctl (if used) before proceeding.
-The script does not install PHP, MySQL or Apache, or modify application files. The
-hosting provider must supply the PHP extensions, database and web server. Composer
-checks the full dependency platform requirements during application preparation.
-
-### Initial installation
-
-Follow the [README steps](../README.md#first-hosting-installation): create the database
-manually, configure production .env, install dependencies, initialize the application,
-then publish. Use the database installation or upgrade workflow above as appropriate; never run initial setup against a populated legacy database. Validate the database connection with `php scripts/hosting/check-env.php install`
-before setup. The inherited app/setup does not propagate every child exit status;
-confirm all migrations succeeded before publishing.
+The install check accepts `<generated_key>` placeholders for the three application
+keys. Use the database installation or upgrade workflow above as appropriate.
+Confirm all migrations succeeded before publishing. The publication check requires
+generated keys and verifies the selected database with a read-only query.
 
 ### Publication
 
 ```bash
-taskctl -c taskctl.hosting.yaml deploy
+taskctl -c taskctl.hosting.yaml run check
+taskctl -c taskctl.hosting.yaml run deploy
 ```
 
 Without Taskctl, run `bash scripts/hosting/deploy.sh`.
 
 Enter a dedicated DocumentRoot relative to HOME, such as `/enrolment.example.com`
 or `/public_html/enrolment`. Confirm the target and calculated index depth.
-The interactive Taskctl task runs the Yii2 News-style phases in one Bash process to
-keep the target consistent: prepare, permissions, publish, replace indexes and link storage.
+The interactive Taskctl task follows the Yii2 Demografi workflow. It validates
+the target and configuration before publishing static files, hosting entry points,
+and the storage link.
 Set public base URLs in `.env` independently of the filesystem path. For a dedicated
 HTTPS subdomain with the frontend at the domain root, configure the following in the
 local, untracked `.env` (replace the example hostname with the deployment hostname):
@@ -231,11 +215,11 @@ local, untracked `.env` (replace the example hostname with the deployment hostna
 ```dotenv
 # Urls
 # ----
-FRONTEND_HOST_INFO=https://demographic.daraspace.com
+FRONTEND_HOST_INFO=https://enrolment.example.net
 FRONTEND_BASE_URL=
-BACKEND_HOST_INFO=https://demographic.daraspace.com
+BACKEND_HOST_INFO=https://enrolment.example.net
 BACKEND_BASE_URL=/backend
-STORAGE_HOST_INFO=https://demographic.daraspace.com
+STORAGE_HOST_INFO=https://enrolment.example.net
 STORAGE_BASE_URL=/storage
 ```
 
@@ -244,10 +228,10 @@ are published under `/backend` and `/storage` on the same HTTPS hostname. For a
 subdirectory deployment, adjust all three base URLs to match the public URL prefix. Existing hosting
 PHP configuration and certificate challenge directories are preserved; conflicting
 custom rewrite rules require manual review. Cleanup is scoped to managed static directories.
-Host-generated regular error_log files at web roots are preserved and blocked from HTTP
-access by the published root .htaccess. Yii-generated assets, uploads, database and .env
-contents are preserved. Unexpected entries or conflicting symlinks stop publication.
-No dependency installation, asset build or migration runs.
+Host-generated `error_log` files and PHP settings are preserved and blocked from
+public requests. Runtime assets, uploads and database contents stay in place.
+Unexpected entries or conflicting symlinks stop publication. Dependency
+installation, asset builds and migrations are separate commands.
 
 Back up data and restrict access before updates. Publication is not atomic; inspect
 failures before retrying. Verify routes, authentication, storage and upload protection.

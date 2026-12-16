@@ -25,8 +25,9 @@ See [roadmap](roadmap.md). Planned work is not implemented until verified. Each 
 - [x] Run `project/update --dry-run` and repeat `project/update`. Both find zero pending migrations. The ordered database dump checksum, table inventory, and migration histories match before and after the repeat.
 
 ## Batch 40 — Shared hosting verification
-- [ ] Verify documented HTTPS subdomain configuration and deployment.
-- [ ] Test routes, authentication and storage.
+- [x] Add a Taskctl hosting workflow and configuration check based on Yii2 Demografi. Verify publication in a disposable local directory and exercise valid and invalid synthetic configuration through MySQL.
+- [x] Verify a local HTTPS subdomain with Apache and PHP-FPM. The frontend and login page respond, the backend redirects to its HTTPS login URL, both CSS bundles load, and public storage serves static files while denying PHP files. The certificate challenge path remains accessible.
+- [ ] Confirm the actual hosting provider's DNS, TLS certificate, authentication and storage after the owner publishes the application.
 
 ## Batch 41 — Full regression testing
 - [ ] Run complete supported suite.
