@@ -289,7 +289,7 @@ final class EnrolmentRegistrationCest
             $I->amOnRoute('/registration/view', ['id' => $draft->id]);
             $I->seeResponseCodeIs(200);
             $I->seeElement('#registration-finalize button[type="submit"]');
-            $I->seeElementInDOM('#registration-finalize button[type="submit"][disabled]');
+            $I->seeElement('#registration-finalize button[type="submit"][disabled]');
 
             // Prepare synthetic reference and detail records for the successful finalization.
             $stage = new EducationalStage(['title' => 'Test stage']);
@@ -359,7 +359,7 @@ final class EnrolmentRegistrationCest
             $I->amOnRoute('/registration/view', ['id' => $draft->id]);
             $I->seeElement('#registration-completeness [aria-valuenow="100"]');
             $I->seeElement('#registration-finalize button[type="submit"]');
-            $I->dontSeeElementInDOM('#registration-finalize button[type="submit"][disabled]');
+            $I->dontSeeElement('#registration-finalize button[type="submit"][disabled]');
             $I->sendAjaxPostRequest($finalize, ['expectedVersion' => 2]);
             $draft->refresh();
             Assert::assertTrue($draft->isFinalized());

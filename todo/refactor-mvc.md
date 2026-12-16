@@ -88,5 +88,6 @@ See [roadmap](roadmap.md). Planned work is not implemented until verified. Each 
 - [x] Update functional regression coverage for complete and incomplete applications, including zero grades and optional fields.
 - [x] Owner verified PHP lint for all four initial implementation files. Cleared the disposable `yii2_enrolment_test` schema and successfully applied all four migration streams (16/3/4/2 migrations). Initial functional run: 3 passed, 1 failed (old finalization fixture), 81 assertions.
 - [x] Owner verified updated test syntax; second functional run: 3 passed, 1 failed, 84 assertions. Incomplete POST preserves draft state, version and number; check disabled button on the GET page using DOM assertions.
+- [x] Owner verified test syntax; third functional run: 3 passed, 1 error, 87 assertions. The functional actor does not expose seeElementInDOM; use the existing seeElement/dontSeeElement methods after GET.
 - [ ] Rerun the updated functional regression on the same disposable test schema.
 - [ ] Verify locally before starting Batch 36.
