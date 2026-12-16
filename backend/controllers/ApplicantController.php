@@ -2,6 +2,7 @@
 
 namespace backend\controllers;
 
+use backend\models\ApplicantCreateForm;
 use backend\models\search\ApplicantSearch;
 use common\base\BaseController;
 use common\models\Applicant;
@@ -10,6 +11,7 @@ use common\models\User;
 use Yii;
 use yii\helpers\ArrayHelper;
 use yii\web\NotFoundHttpException;
+use yii\web\Response;
 
 class ApplicantController extends BaseController
 {
@@ -24,10 +26,30 @@ class ApplicantController extends BaseController
         return $this->render('index', [
             'searchModel' => $searchModel,
             'dataProvider' => $provider,
-            'events' => ArrayHelper::map(Event::find()->select(['id', 'title'])
-                ->orderBy(['date_start' => SORT_DESC, 'id' => SORT_DESC])->asArray()->all(), 'id', 'title'),
+            'events' => $this->eventOptions(),
             'statuses' => $this->statusLabels(),
         ]);
+    }
+
+    public function actionCreate(): string|Response
+    {
+        $this->checkAccess(User::ROLE_ADMINISTRATOR);
+        $this->checkAccess('applicant.create');
+
+        $model = new ApplicantCreateForm();
+        $request = Yii::$app->request;
+        if ($request->isPost && $model->load($request->post()) && ($applicant = $model->save()) !== null) {
+            $this->flashSuccess(Yii::t('backend', 'Applicant created.'));
+            return $this->redirect(['view', 'id' => $applicant->id]);
+        }
+
+        return $this->render('create', ['model' => $model, 'events' => $this->eventOptions()]);
+    }
+
+    private function eventOptions(): array
+    {
+        return ArrayHelper::map(Event::find()->select(['id', 'title'])
+            ->orderBy(['date_start' => SORT_DESC, 'id' => SORT_DESC])->asArray()->all(), 'id', 'title');
     }
 
     public function actionView(int $id): string
