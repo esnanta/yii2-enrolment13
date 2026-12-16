@@ -23,6 +23,7 @@ $details = [
     ['applicant-document', 'applicantDocument.index', Yii::t('backend', 'Documents')],
     ['applicant-family', 'applicantFamily.index', Yii::t('backend', 'Family')],
     ['applicant-grade', 'applicantGrade.index', Yii::t('backend', 'Grades')],
+    ['applicant-report', User::ROLE_ADMINISTRATOR, Yii::t('backend', 'Applicant report')],
 ];
 
 $visibleItems = static function (array $links): array {
