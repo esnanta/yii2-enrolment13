@@ -272,11 +272,11 @@ final class EnrolmentRegistrationCest
             }
 
             $I->click('Cetak Berkas');
-            $I->see('Synthetic previous school', '#print-schools + table');
+            $I->see('Synthetic previous school', 'section[aria-labelledby="print-schools"]');
             $I->see('Synthetic parent name');
             $I->see('Synthetic print semester');
             $I->see('Synthetic print course');
-            $I->see(Yii::$app->formatter->asDecimal(40, 2), 'tfoot td, tbody td');
+            $I->see(Yii::$app->formatter->asDecimal(40, 2), 'tfoot td');
             $I->see('Synthetic print document');
             $I->dontSeeInSource('registration/print-evidence.pdf');
 

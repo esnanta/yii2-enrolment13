@@ -99,3 +99,4 @@ See [roadmap](roadmap.md). Planned work is not implemented until verified. Each 
 ## Batch 35C — Applicant print views
 - [x] Adapt the registration packet and participant card from `master` into A4 browser print views. Use the application's office, event, and stored portrait where available.
 - [x] Limit both routes to the owner while the application is finalized. Verify direct requests by guests, owners of drafts, and other accounts, and confirm that reopening removes access. Codeception passed over the MySQL test socket with 5 frontend tests and 212 assertions.
+- [x] Refine the Bootstrap 4 print views with a shared participant identity, grouped packet details, and consistent verification and signature areas. The same frontend regression passed with 5 tests and 212 assertions.

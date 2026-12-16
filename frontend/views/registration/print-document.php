@@ -5,7 +5,10 @@ use yii\helpers\Html;
 use yii\widgets\DetailView;
 
 $this->title = Yii::t('frontend', 'Registration packet');
-$tableOptions = ['class' => 'table table-sm table-bordered'];
+$details = [
+    'options' => ['tag' => 'dl', 'class' => 'row registration-print-details mx-0 mb-3 py-2 border rounded registration-print-keep'],
+    'template' => '<div class="col-6"><dt class="registration-print-label">{label}</dt><dd>{value}</dd></div>',
+];
 $familyTypes = [
     1 => Yii::t('frontend', 'Father'),
     2 => Yii::t('frontend', 'Mother'),
@@ -16,14 +19,13 @@ $genders = [
     Applicant::GENDER_STATUS_FEMALE => Yii::t('frontend', 'Female'),
 ];
 ?>
-<article id="registration-print-document">
+<article id="registration-print-document" class="registration-print-sheet bg-white border rounded p-3 p-md-5">
     <?= $this->render('_print-identity', compact('applicant', 'eventTitle', 'officeTitle', 'hasPortrait')) ?>
 
-    <section aria-labelledby="print-biodata">
-        <h2 id="print-biodata" class="h5"><?= Html::encode(Yii::t('frontend', 'Biodata')) ?></h2>
+    <section class="mb-4" aria-labelledby="print-biodata">
+        <h2 id="print-biodata" class="h5 font-weight-bold mb-2"><?= Html::encode(Yii::t('frontend', 'Biodata')) ?></h2>
         <?= DetailView::widget([
             'model' => $applicant,
-            'options' => $tableOptions,
             'attributes' => [
                 ['attribute' => 'identity_number', 'label' => Yii::t('frontend', 'Identity number')],
                 ['attribute' => 'birth_place', 'label' => Yii::t('frontend', 'Place of birth')],
@@ -35,18 +37,17 @@ $genders = [
                 ['attribute' => 'phone_number', 'label' => Yii::t('frontend', 'Phone number')],
                 'email',
             ],
-        ]) ?>
+        ] + $details) ?>
     </section>
 
-    <section aria-labelledby="print-schools">
-        <h2 id="print-schools" class="h5"><?= Html::encode(Yii::t('frontend', 'Previous school')) ?></h2>
+    <section class="mb-4" aria-labelledby="print-schools">
+        <h2 id="print-schools" class="h5 font-weight-bold mb-2"><?= Html::encode(Yii::t('frontend', 'Previous school')) ?></h2>
         <?php if ($schools === []): ?>
             <p><?= Html::encode(Yii::t('frontend', 'No data yet.')) ?></p>
         <?php endif; ?>
         <?php foreach ($schools as $school): ?>
             <?= DetailView::widget([
                 'model' => $school,
-                'options' => $tableOptions,
                 'attributes' => [
                     ['attribute' => 'title', 'label' => Yii::t('frontend', 'School name')],
                     ['label' => Yii::t('frontend', 'Education level'), 'value' => $school->educationalStage?->title],
@@ -55,19 +56,18 @@ $genders = [
                     ['attribute' => 'date_graduation', 'label' => Yii::t('frontend', 'Graduation date'), 'format' => 'date'],
                     ['attribute' => 'address_street', 'label' => Yii::t('frontend', 'Address')],
                 ],
-            ]) ?>
+            ] + $details) ?>
         <?php endforeach; ?>
     </section>
 
-    <section aria-labelledby="print-family">
-        <h2 id="print-family" class="h5"><?= Html::encode(Yii::t('frontend', 'Family')) ?></h2>
+    <section class="mb-4" aria-labelledby="print-family">
+        <h2 id="print-family" class="h5 font-weight-bold mb-2"><?= Html::encode(Yii::t('frontend', 'Family')) ?></h2>
         <?php if ($families === []): ?>
             <p><?= Html::encode(Yii::t('frontend', 'No data yet.')) ?></p>
         <?php endif; ?>
         <?php foreach ($families as $family): ?>
             <?= DetailView::widget([
                 'model' => $family,
-                'options' => $tableOptions,
                 'attributes' => [
                     ['label' => Yii::t('frontend', 'Family relationship'), 'value' => $familyTypes[$family->family_type] ?? null],
                     ['attribute' => 'title', 'label' => Yii::t('frontend', 'Full name')],
@@ -75,21 +75,21 @@ $genders = [
                     ['attribute' => 'address_street', 'label' => Yii::t('frontend', 'Address')],
                     ['attribute' => 'phone_number', 'label' => Yii::t('frontend', 'Phone number')],
                 ],
-            ]) ?>
+            ] + $details) ?>
         <?php endforeach; ?>
     </section>
 
-    <section aria-labelledby="print-grades">
-        <h2 id="print-grades" class="h5"><?= Html::encode(Yii::t('frontend', 'Grades')) ?></h2>
+    <section class="mb-4" aria-labelledby="print-grades">
+        <h2 id="print-grades" class="h5 font-weight-bold mb-2"><?= Html::encode(Yii::t('frontend', 'Grades')) ?></h2>
         <?php if ($grades === []): ?>
             <p><?= Html::encode(Yii::t('frontend', 'No data yet.')) ?></p>
         <?php else: ?>
-            <table class="table table-sm table-bordered">
-                <thead>
+            <table class="table table-sm table-bordered mb-0">
+                <thead class="thead-light">
                 <tr>
                     <th scope="col"><?= Html::encode(Yii::t('frontend', 'Semester')) ?></th>
                     <th scope="col"><?= Html::encode(Yii::t('frontend', 'Course')) ?></th>
-                    <th scope="col"><?= Html::encode(Yii::t('frontend', 'Grade')) ?></th>
+                    <th scope="col" class="text-right"><?= Html::encode(Yii::t('frontend', 'Grade')) ?></th>
                 </tr>
                 </thead>
                 <tbody>
@@ -97,28 +97,30 @@ $genders = [
                     <tr>
                         <td><?= Html::encode($grade->semester?->title) ?></td>
                         <td><?= Html::encode($grade->course?->title ?? $grade->title) ?></td>
-                        <td><?= Html::encode(Yii::$app->formatter->asDecimal($grade->grade, 2)) ?></td>
+                        <td class="text-right"><?= Html::encode(Yii::$app->formatter->asDecimal($grade->grade, 2)) ?></td>
                     </tr>
                 <?php endforeach; ?>
+                </tbody>
                 <?php if ($averageGrade !== null): ?>
+                    <tfoot>
                     <tr>
                         <th scope="row" colspan="2"><?= Html::encode(Yii::t('frontend', 'Average grade')) ?></th>
-                        <td><?= Html::encode(Yii::$app->formatter->asDecimal($averageGrade, 2)) ?></td>
+                        <td class="text-right font-weight-bold"><?= Html::encode(Yii::$app->formatter->asDecimal($averageGrade, 2)) ?></td>
                     </tr>
+                    </tfoot>
                 <?php endif; ?>
-                </tbody>
             </table>
         <?php endif; ?>
     </section>
 
-    <section aria-labelledby="print-documents">
-        <h2 id="print-documents" class="h5"><?= Html::encode(Yii::t('frontend', 'Documents')) ?></h2>
+    <section class="mb-4" aria-labelledby="print-documents">
+        <h2 id="print-documents" class="h5 font-weight-bold mb-2"><?= Html::encode(Yii::t('frontend', 'Documents')) ?></h2>
         <?php if ($documents === []): ?>
             <p><?= Html::encode(Yii::t('frontend', 'No data yet.')) ?></p>
         <?php else: ?>
-            <ul>
+            <ul class="list-group mb-0">
                 <?php foreach ($documents as $document): ?>
-                    <li><?= Html::encode($document->document?->title ?? $document->title) ?></li>
+                    <li class="list-group-item py-2 registration-print-keep"><?= Html::encode($document->document?->title ?? $document->title) ?></li>
                 <?php endforeach; ?>
             </ul>
         <?php endif; ?>
@@ -129,13 +131,12 @@ $genders = [
         <div class="row text-center">
             <div class="col-6">
                 <p><?= Html::encode(Yii::t('frontend', 'Parent or guardian')) ?></p>
-                <div class="registration-print-signature"></div>
-                <p>(........................................)</p>
+                <div class="registration-print-signature border-bottom mx-2"></div>
             </div>
             <div class="col-6">
                 <p><?= Html::encode(Yii::t('frontend', 'Applicant')) ?></p>
-                <div class="registration-print-signature"></div>
-                <p><?= Html::encode($applicant->title) ?></p>
+                <div class="registration-print-signature border-bottom mx-2"></div>
+                <p class="mb-0 mt-2"><?= Html::encode($applicant->title) ?></p>
             </div>
         </div>
     </footer>
