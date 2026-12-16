@@ -11,7 +11,7 @@ use RuntimeException;
 use Yii;
 use yii\helpers\Inflector;
 
-/** Configure the shared Demographic templates for Enrolment backend screens. */
+/** Configure shared Gii templates for the selected backend resources. */
 final class ReferenceCrudGenerator
 {
     public function renderBackend(ModelGenerator $models, string $selection, bool $transaction = false): array
@@ -53,20 +53,14 @@ final class ReferenceCrudGenerator
                 'showAuditFields' => !$transaction,
                 'nameAttributes' => ['title'],
                 'gridProfiles' => $transaction ? $config['transactionGridColumns'] : [$name => $config['crudGridColumns']],
+                'formClass' => $config['crudFormClass'] ?? 'crud-form',
+                'searchTimeZone' => $config['searchTimeZone'] ?? 'UTC',
             ]);
             if (!$generator->validate()) {
                 throw new RuntimeException(implode(PHP_EOL, $generator->getFirstErrors()));
             }
 
             $params = ['versionField' => $config['crudVersionField']];
-            if ($table === 'applicant') {
-                $profile = dirname(__DIR__) . '/_gii/crud/templates/applicant';
-                $files["$backend/controllers/{$name}Controller.php"] = $this->readProfileFile("$profile/controller.php");
-                foreach (['_search', 'index', 'view', '_related'] as $view) {
-                    $files["$backend/views/$route/$view.php"] = $this->readProfileFile("$profile/$view.php");
-                }
-                continue;
-            }
             $files["$backend/controllers/{$name}Controller.php"] = $generator->render('controller.php', $params);
             if ($generator->dateRangeColumns() !== []) {
                 $groups['Search support'] ??= ModelGenerator::dateRangeSupport();
@@ -79,14 +73,5 @@ final class ReferenceCrudGenerator
         }
 
         return $groups + ['Backend CRUD' => $files];
-    }
-
-    private function readProfileFile(string $path): string
-    {
-        $content = file_get_contents($path);
-        if ($content === false) {
-            throw new RuntimeException('Unable to read Applicant CRUD template.');
-        }
-        return $content;
     }
 }
