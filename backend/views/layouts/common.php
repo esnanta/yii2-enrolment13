@@ -413,7 +413,7 @@ $logEntries[] = [
         <?php echo Html::a(FAS::icon('chevron-up'), '#', [
             'class' => ['btn', 'btn-primary', 'back-to-top'],
             'role' => 'button',
-            'aria-label' => 'Scroll to top',
+            'aria-label' => Yii::t('backend', 'Scroll to top'),
         ]) ?>
     </div>
     <!-- /content wrapper -->

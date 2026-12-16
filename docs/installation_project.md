@@ -254,7 +254,7 @@ failures before retrying. Verify routes, authentication, storage and upload prot
 
 ## Private registration documents
 
-Frontend registration uses English source messages and the Indonesian frontend message catalog.
+Frontend registration and backend administration use English source messages with Indonesian message catalogs.
 Reference labels and event titles stored in the database are displayed as entered and are not translated automatically.
 
 Frontend registration accepts one PDF, JPG, or PNG up to 5 MB per document type while the draft is editable. Yii serves each file through an authorized download route for the applicant or staff with `applicantDocument.view`.

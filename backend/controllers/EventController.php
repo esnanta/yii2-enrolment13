@@ -76,7 +76,7 @@ class EventController extends BaseController
         try {
             if ($event->delete() !== 1) {
                 throw new ConflictHttpException(
-                    'Hanya event nonaktif tanpa riwayat pendaftar yang dapat dihapus. Muat ulang halaman.'
+                    Yii::t('backend', 'Only inactive events without applicant history can be deleted. Reload the page.')
                 );
             }
         } catch (DomainException | StaleObjectException $exception) {

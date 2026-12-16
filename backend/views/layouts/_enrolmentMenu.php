@@ -17,7 +17,7 @@ $references = [
 ];
 
 $details = [
-    ['event', User::ROLE_ADMINISTRATOR, Yii::t('backend', 'Event pendaftaran')],
+    ['event', User::ROLE_ADMINISTRATOR, Yii::t('backend', 'Registration events')],
     ['applicant', User::ROLE_ADMINISTRATOR, Yii::t('backend', 'Applicants')],
     ['applicant-almamater', 'applicantAlmamater.index', Yii::t('backend', 'Previous schools')],
     ['applicant-document', 'applicantDocument.index', Yii::t('backend', 'Documents')],
@@ -44,7 +44,7 @@ $menu = [];
 $showRegistrationOnDashboard = Yii::$app->controller?->uniqueId === 'dashboard'
     && Yii::$app->user->can(User::ROLE_ADMINISTRATOR);
 foreach ([
-    [Yii::t('backend', 'Registrasi'), 'clipboard-list', $details, $showRegistrationOnDashboard],
+    [Yii::t('backend', 'Registration'), 'clipboard-list', $details, $showRegistrationOnDashboard],
     [Yii::t('backend', 'Master data'), 'database', $references, false],
 ] as [$label, $icon, $links, $expanded]) {
     $items = $visibleItems($links);

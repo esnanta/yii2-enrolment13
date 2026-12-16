@@ -15,6 +15,11 @@ final class EnrolmentEventScheduleCest
     private array $eventIds = [];
     private ?int $applicantId = null;
 
+    public function _before(FunctionalTester $I): void
+    {
+        $I->setCookie('_locale', 'id-ID');
+    }
+
     public function _after(): void
     {
         if ($this->applicantId !== null) {
@@ -65,6 +70,37 @@ final class EnrolmentEventScheduleCest
         } finally {
             Event::deleteAll(['title' => $title]);
         }
+    }
+
+    public function eventPagesUseTheSelectedLanguage(FunctionalTester $I): void
+    {
+        $event = new Event(['title' => 'Synthetic translation event']);
+        Assert::assertTrue($event->save(), json_encode($event->errors));
+        $this->eventIds[] = $event->id;
+
+        LoginPage::openBy($I)->login('webmaster', 'webmaster');
+        $I->amOnRoute('/event/index');
+        $I->see('Event pendaftaran', 'h1');
+        $I->seeLink('Tambah event');
+        $I->see('Synthetic translation event');
+        $I->amOnRoute('/event/create');
+        $I->see('Nama event', 'label');
+        $I->see('Tanggal mulai (WIB)', 'label');
+        $I->amOnRoute('/event/view', ['id' => $event->id]);
+        $I->see('Status event');
+        $I->see('Tidak aktif');
+
+        $I->setCookie('_locale', 'en-US');
+        $I->amOnRoute('/event/index');
+        $I->see('Registration events', 'h1');
+        $I->seeLink('Add event');
+        $I->see('Synthetic translation event');
+        $I->amOnRoute('/event/create');
+        $I->see('Event name', 'label');
+        $I->see('Start date (WIB)', 'label');
+        $I->amOnRoute('/event/view', ['id' => $event->id]);
+        $I->see('Event status');
+        $I->see('Inactive');
     }
 
     public function administratorCanOpenEventDetailsAndSoftDeleteOnlyAnUnusedInactiveEvent(FunctionalTester $I): void

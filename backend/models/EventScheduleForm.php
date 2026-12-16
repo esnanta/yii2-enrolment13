@@ -5,6 +5,7 @@ namespace backend\models;
 use common\models\Event;
 use DateTimeImmutable;
 use DateTimeZone;
+use Yii;
 use yii\base\Model;
 
 final class EventScheduleForm extends Model
@@ -33,6 +34,16 @@ final class EventScheduleForm extends Model
             [['date_start', 'date_end'], 'date', 'format' => 'php:Y-m-d', 'strictDateFormat' => true],
             ['date_end', 'compare', 'compareAttribute' => 'date_start', 'operator' => '>=', 'type' => 'string'],
             ['is_open_registration', 'in', 'range' => [Event::IS_OPEN_REGISTRATION_DISABLED, Event::IS_OPEN_REGISTRATION_ENABLED]],
+        ];
+    }
+
+    public function attributeLabels(): array
+    {
+        return [
+            'title' => Yii::t('backend', 'Event name'),
+            'date_start' => Yii::t('backend', 'Start date (WIB)'),
+            'date_end' => Yii::t('backend', 'End date (WIB)'),
+            'is_open_registration' => Yii::t('backend', 'Registration'),
         ];
     }
 

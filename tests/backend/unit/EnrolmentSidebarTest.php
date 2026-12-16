@@ -10,6 +10,25 @@ use yii\web\User;
 
 final class EnrolmentSidebarTest extends Unit
 {
+    public function testBackendMessagesFollowTheSelectedLanguage(): void
+    {
+        $language = Yii::$app->language;
+        try {
+            Yii::$app->language = 'id-ID';
+            $this->assertSame('Event pendaftaran', Yii::t('backend', 'Registration events'));
+            $this->assertSame('Aturan RBAC', Yii::t('backend', 'RBAC Rules'));
+            $this->assertSame('Data berhasil disimpan.', Yii::t('backend', 'Data saved successfully.'));
+            $this->assertSame('Halo, Tester', Yii::t('backend', 'Hello, {username}', ['username' => 'Tester']));
+
+            Yii::$app->language = 'en-US';
+            $this->assertSame('Registration events', Yii::t('backend', 'Registration events'));
+            $this->assertSame('RBAC Rules', Yii::t('backend', 'RBAC Rules'));
+            $this->assertSame('Data saved successfully.', Yii::t('backend', 'Data saved successfully.'));
+        } finally {
+            Yii::$app->language = $language;
+        }
+    }
+
     public function testSidebarFiltersRoutesAndKeepsTheCurrentReferenceActive(): void
     {
         $originalUser = Yii::$app->getComponents()['user'];
@@ -50,7 +69,7 @@ final class EnrolmentSidebarTest extends Unit
             Yii::$app->controller = new Controller('event', Yii::$app);
             $menu = require $partial;
             $this->assertSame(['/dashboard/index'], $menu[0]['url']);
-            $this->assertSame('Registrasi', $menu[3]['label']);
+            $this->assertSame(Yii::t('backend', 'Registration'), $menu[3]['label']);
             $this->assertSame([
                 ['/event/index'],
                 ['/applicant/index'],
