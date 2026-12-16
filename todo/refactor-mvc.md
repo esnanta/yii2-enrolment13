@@ -18,6 +18,8 @@ See [roadmap](roadmap.md). Planned work is not implemented until verified. Each 
 ## Batch 27 — Event MVC
 - [x] Provide administrator controls to create event periods, enable or close registration, and activate or deactivate an event. Interpret form dates as inclusive Jakarta calendar days.
 - [x] Verify scheduling, activation, closing, and stale-version rejection in Codeception.
+- [x] Show the event schedule, activation and registration status on the detail page. Allow versioned soft deletion by POST for inactive events with no applicant history, including soft-deleted applicants in the history check.
+- [x] Serialize event deletion with self-service and administrator draft creation. Verify Event, Applicant and frontend registration on isolated MySQL.
 
 ## Batch 28 — Applicant backend MVC
 ### Batch 28A — Applicant list and details
@@ -35,32 +37,23 @@ See [roadmap](roadmap.md). Planned work is not implemented until verified. Each 
 - [x] Provide the application-owned administrator form for a draft Applicant with an optional event. Verify invalid input, valid drafts, ignored workflow fields and denied manager access.
 - [x] Apply the Applicant administration RBAC migration to local `yii2_enrolment`. Verify 21 permissions for administrator and zero for manager and user. The focused Codeception run passed with 5 tests and 208 assertions.
 
-- [ ] Implement the remaining Applicant administration edit, delete and decision workflows. Applicant self-registration belongs to Batch 29.
-- [ ] Test workflows and stale versions.
+- [x] Let administrators edit Applicant biodata, approve or reject an application, and soft-delete an Applicant. Record the decision actor and timestamp. Keep the related rows and files available for authorized archive work and exclude them from active detail screens.
+- [x] Verify version conflicts, HTTP method restrictions, administrator access, and protected detail visibility with Codeception.
 
 ## Batch 29 — Applicant frontend MVC
 - [x] Route the frontend home to admissions information and reuse Starter Kit signup and login. Allow one self-service draft per account and active event.
 - [x] Save draft biodata and finalize a complete draft while registration is open. Require name, birth date, and phone number. Assign the registration number inside the finalization transaction.
 - [x] Verify ownership, duplicate draft requests, closed registration, incomplete and stale submissions, and read-only access after finalization.
-- [ ] Replace legacy EducationalStage fixed-ID queries in ApplicantController and verify fresh applicant flows with noncanonical reference IDs before operational use.
-- [ ] Connect school, family, and grades to the self-service workflow. Document uploads belong to Batch 30.
+- [x] Use the EducationalStage catalog in the self-service workflow and verify school entry with a noncanonical stage ID.
+- [x] Let applicants add and edit school, family, and grade details in their active draft. Keep details readable after finalization.
+- [x] Use the shared AdminLTE assets in the project frontend layout, including the existing signup, login, and profile routes.
+- [x] Show Registrasi only after login. Link to the backend for accounts with `loginToBackend`. Confirm logout using Yii's POST link.
 
 ## Batch 30 — Upload and storage
-- [ ] Use `yii2-enrolment` storage integration for file uploads and downloads. example:
-            see `backend/modules/content/views/article/_form.php`:
-            see `backend/modules/file/controllers/ManageController.php`:
-            see `backend/modules/file/controllers/StorageController.php`:
-            <?php echo $form->field($model, 'attachments')->widget(
-                Upload::class,
-                [
-                    'url' => ['/file/storage/upload'],
-                    'sortable' => true,
-                    'maxFileSize' => 10000000, // 10 MiB
-                    'maxNumberOfFiles' => 10,
-                ]
-            ) ?>
-- [ ] Map retained asset/document files and storage integration.
-- [ ] Test authorized uploads/downloads.
+- [x] Upload or replace one PDF, JPG, or PNG per document type in an active draft. Yii validates the file and File Kit stores it privately.
+- [x] Let the owner and staff with `applicantDocument.view` download managed files. Verify the restrictions with Codeception.
+- [x] Audit and import legacy Applicant documents by exact filename. The import preserves the source and uses the protected download routes.
+- [ ] Run the import with the original legacy document archive. The four files on `master` matched none of the 309 filename references on TEST_DB.
 
 ## Batch 31 — Reports and statistics
 - [x] Batch 31A. Default the backend home to the dashboard and show received, finalized, pending and approved applicant counts by event. Prefer the active event and offer an all-events view. Show daily activity in Jakarta time with the existing Flot asset and a table.
@@ -71,6 +64,7 @@ See [roadmap](roadmap.md). Planned work is not implemented until verified. Each 
 ## Batch 32 — Menu and RBAC integration
 - [x] Activate permission-filtered Data Master navigation with the project RBAC migration.
 - [x] Group Applicants and their four detail screens under Registrasi. Keep each item permission-filtered. Backend staff can view dashboard aggregates, and existing Applicant access controls the links from dashboard cards.
+- [x] Show Event pendaftaran first under Registrasi for administrators and expand the group on their dashboard. Verify administrator access and denial for guests and managers.
 - [ ] Add navigation and permissions for the remaining workflows when implemented.
 - [ ] Test least privilege.
 

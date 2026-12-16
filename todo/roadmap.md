@@ -52,12 +52,12 @@
 | 24 | Model verification | Pending |
 | 25 | [Authentication and profile MVC](refactor-mvc.md#batch-25--authentication-and-profile-mvc) | Backend sign-in verified. The My profile page uses the Starter Kit form and supports own-account edits and avatars. |
 | 26 | Master data MVC | Nine reference CRUDs active locally. Authorized and denied flows tested on synthetic data. |
-| 27 | Event MVC | Administrator event scheduling and activation implemented and verified. |
-| 28 | [Applicant backend MVC](refactor-mvc.md#batch-28--applicant-backend-mvc) | Administrator list, details and manual draft creation implemented. Four detail CRUDs have permission-filtered sidebar links. Applicant edit, delete and approval workflows remain pending. |
-| 29 | Applicant frontend MVC | Admissions home and self-service biodata draft-to-finalization flow implemented. Related detail forms remain pending. |
-| 30 | Upload and storage | Pending |
+| 27 | [Event MVC](refactor-mvc.md#batch-27--event-mvc) | Administrator scheduling, activation, detail and guarded soft deletion verified. |
+| 28 | [Applicant backend MVC](refactor-mvc.md#batch-28--applicant-backend-mvc) | Administrator list, details, manual drafts, biodata edits, admission decisions and soft deletion. Four detail CRUDs have permission-filtered sidebar links. |
+| 29 | [Applicant frontend MVC](refactor-mvc.md#batch-29--applicant-frontend-mvc) | Shared AdminLTE layout and self-service draft-to-finalization workflow, including school, family, and grades. |
+| 30 | [Upload and storage](refactor-mvc.md#batch-30--upload-and-storage) | Private uploads, permission-checked downloads and legacy importer implemented. Actual import needs the original document archive. |
 | 31 | [Reports and statistics](refactor-mvc.md#batch-31--reports-and-statistics) | 31A backend dashboard and event summaries implemented. Reports and fixture comparison remain pending. |
-| 32 | [Menu and RBAC integration](refactor-mvc.md#batch-32--menu-and-rbac-integration) | Dashboard and permission-filtered Registrasi menu implemented. Navigation for future workflows remains pending. |
+| 32 | [Menu and RBAC integration](refactor-mvc.md#batch-32--menu-and-rbac-integration) | Dashboard and permission-filtered Registrasi menu implemented, including Event pendaftaran for administrators. Navigation for future workflows remains pending. |
 | 33 | Bootstrap 4 | Pending |
 | 34 | Symfony Mailer | Pending |
 | 35 | Functional verification | Pending |
