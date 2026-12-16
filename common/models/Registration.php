@@ -1,0 +1,118 @@
+<?php
+
+namespace common\models;
+
+use DateTimeImmutable;
+use DateTimeZone;
+use DomainException;
+use yii\db\StaleObjectException;
+
+final class Registration
+{
+    public const FIELDS = ['title', 'date_birth', 'birth_place', 'gender_status', 'phone_number', 'address_street', 'address_city'];
+
+    public static function owned(int $userId, int $id): ?Applicant
+    {
+        return Applicant::find()->byId($id)->andWhere(['user_id' => $userId])->one();
+    }
+
+    public function start(User $owner, int $eventId): Applicant
+    {
+        return Event::withRegistrationLock(function () use ($owner, $eventId): Applicant {
+            $draft = Applicant::newForRegistration($owner);
+            if ((int) $draft->event_id !== $eventId) {
+                throw new DomainException('The active event has changed. Reload registration.');
+            }
+
+            $entries = Applicant::find()->andWhere(['user_id' => $owner->id, 'event_id' => $eventId])
+                ->limit(2)->all();
+            if (count($entries) > 1) {
+                throw new DomainException('More than one registration exists for this account and event.');
+            }
+            if ($entries !== []) {
+                return $entries[0];
+            }
+
+            $offices = Office::find()->select('id')->limit(2)->column();
+            $draft->office_id = count($offices) === 1 ? $offices[0] : null;
+            if (!$draft->save()) {
+                throw new DomainException('The registration draft could not be saved.');
+            }
+            return $draft;
+        });
+    }
+
+    public function updateDraft(int $userId, int $id, int $version, array $input): Applicant
+    {
+        return Event::withRegistrationLock(function () use ($userId, $id, $version, $input): Applicant {
+            $applicant = $this->editable($userId, $id, $version);
+            $applicant->setAttributes(array_intersect_key($input, array_flip(self::FIELDS)));
+            $applicant->save(true, self::FIELDS);
+            return $applicant;
+        });
+    }
+
+    public function finalize(int $userId, int $id, int $version): Applicant
+    {
+        return Event::withRegistrationLock(function () use ($userId, $id, $version): Applicant {
+            return Applicant::getDb()->transaction(function () use ($userId, $id, $version): Applicant {
+                $applicant = $this->editable($userId, $id, $version);
+                $applicant->validate(self::FIELDS);
+                foreach (['title', 'date_birth', 'phone_number'] as $field) {
+                    if (trim((string) $applicant->$field) === '') {
+                        $applicant->addError($field, \Yii::t('frontend', '{field} is required before finalizing.', [
+                            'field' => $applicant->getAttributeLabel($field),
+                        ]));
+                    }
+                }
+                if ($applicant->hasErrors()) {
+                    return $applicant;
+                }
+
+                if (trim((string) $applicant->record_number) === '') {
+                    $applicant->record_number = $this->nextNumber();
+                }
+                $applicant->final_status = Applicant::FINAL_STATUS_YES;
+                $applicant->date_final = gmdate('Y-m-d H:i:s');
+                if (!$applicant->save(true, ['record_number', 'final_status', 'date_final'])) {
+                    throw new DomainException('The application could not be finalized.');
+                }
+                return $applicant;
+            });
+        });
+    }
+
+    private function editable(int $userId, int $id, int $version): Applicant
+    {
+        $applicant = self::owned($userId, $id);
+        if ($applicant === null || !$applicant->matchesLockVersion($version)) {
+            throw new StaleObjectException('This draft changed after it was opened.');
+        }
+        if ($applicant->isFinalized()) {
+            throw new DomainException('This application is already finalized.');
+        }
+        $event = Event::findCurrent();
+        if ($event === null || (int) $event->id !== (int) $applicant->event_id || !$event->isRegistrationOpen()) {
+            throw new DomainException('Registration is closed for this draft.');
+        }
+        return $applicant;
+    }
+
+    private function nextNumber(): string
+    {
+        $prefix = 'MBA' . (new DateTimeImmutable('now', new DateTimeZone('Asia/Jakarta')))->format('y');
+        $counter = Counter::find()->withDeleted()->byId($prefix)->one() ?? new Counter(['id' => $prefix]);
+        if ($counter->is_deleted) {
+            throw new DomainException('The registration number sequence is unavailable.');
+        }
+        do {
+            $counter->counter = (int) $counter->counter + 1;
+            $number = $prefix . str_pad((string) $counter->counter, 5, '0', STR_PAD_LEFT);
+        } while (Applicant::find()->withDeleted()->andWhere(['record_number' => $number])->exists());
+
+        if (!$counter->save()) {
+            throw new DomainException('A registration number could not be assigned.');
+        }
+        return $number;
+    }
+}
