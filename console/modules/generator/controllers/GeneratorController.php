@@ -22,6 +22,7 @@ class GeneratorController extends Controller
     public bool $dryRun = false;
     public bool $showCode = false;
     public bool $overwriteViews = false;
+    public bool $overwrite = false;
     public string $tables = '';
 
     public function options($actionID): array
@@ -34,7 +35,7 @@ class GeneratorController extends Controller
             return [...$options, 'dryRun', 'showCode'];
         }
         if (in_array($actionID, ['crud', 'crud-reference', 'crud-transaction'], true)) {
-            return [...$options, 'dryRun', 'showCode', 'tables', 'overwriteViews'];
+            return [...$options, 'dryRun', 'showCode', 'tables', 'overwriteViews', 'overwrite'];
         }
         return [...$options, 'dryRun', 'showCode', 'tables'];
     }
@@ -156,10 +157,16 @@ class GeneratorController extends Controller
             $writer = new GeneratedFiles(Yii::getAlias('@base'));
             $plans = [];
             foreach ($render() as $category => $files) {
-                if ($category === 'Backend CRUD' && $this->overwriteViews) {
+                if ($category === 'Backend CRUD' && ($this->overwriteViews || $this->overwrite)) {
                     $viewRoot = Yii::getAlias('@backend/views') . '/';
-                    $views = array_filter($files, static fn (string $path): bool => str_starts_with($path, $viewRoot), ARRAY_FILTER_USE_KEY);
-                    $plan = $writer->plan($views, true) + $writer->plan(array_diff_key($files, $views), false);
+                    $controllerRoot = Yii::getAlias('@backend/controllers') . '/';
+                    $replaceable = array_filter(
+                        $files,
+                        fn (string $path): bool => str_starts_with($path, $viewRoot)
+                            || ($this->overwrite && str_starts_with($path, $controllerRoot)),
+                        ARRAY_FILTER_USE_KEY,
+                    );
+                    $plan = $writer->plan($replaceable, true) + $writer->plan(array_diff_key($files, $replaceable), false);
                 } else {
                     $plan = $writer->plan($files, $category === 'Base models');
                 }
