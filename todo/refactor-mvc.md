@@ -85,5 +85,7 @@ See [roadmap](roadmap.md). Planned work is not implemented until verified. Each 
 ## Batch 35A — Registration completeness (issue #6)
 - [x] Centralize finalization completeness in RegistrationDetails; exclude description and certificate_serial_number.
 - [x] Show overall and section completion in the frontend; reject incomplete finalization inside the existing lock and transaction.
-- [ ] Update and run functional regression coverage for complete and incomplete applications, including zero grades and optional fields.
+- [x] Update functional regression coverage for complete and incomplete applications, including zero grades and optional fields.
+- [x] Owner verified PHP lint for all four initial implementation files. Cleared the disposable `yii2_enrolment_test` schema and successfully applied all four migration streams (16/3/4/2 migrations). Initial functional run: 3 passed, 1 failed (old finalization fixture), 81 assertions.
+- [ ] Rerun the updated functional regression on the same disposable test schema.
 - [ ] Verify locally before starting Batch 36.

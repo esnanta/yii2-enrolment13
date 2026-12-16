@@ -11,6 +11,12 @@ use common\models\Course;
 use common\models\Document;
 use common\models\EducationalStage;
 use common\models\Event;
+use common\models\Income;
+use common\models\Occupation;
+use common\models\RegistrationDetails;
+use common\models\Religion;
+use common\models\Residence;
+use common\models\Transportation;
 use common\models\Semester;
 use common\models\User;
 use DateTimeImmutable;
@@ -235,6 +241,10 @@ final class EnrolmentRegistrationCest
             'Applicant[title]' => 'Synthetic applicant',
             'Applicant[date_birth]' => '2014-06-15',
             'Applicant[phone_number]' => '081234567890',
+            'Applicant[birth_place]' => 'Test city',
+            'Applicant[gender_status]' => Applicant::GENDER_STATUS_MALE,
+            'Applicant[address_street]' => 'Test street',
+            'Applicant[address_city]' => 'Test city',
         ]);
         $draft->refresh();
         Assert::assertSame('Synthetic applicant', $draft->title);
@@ -268,6 +278,82 @@ final class EnrolmentRegistrationCest
             $I->amOnRoute('/registration/portrait', ['id' => $draft->id]);
             $I->seeResponseCodeIs(200);
 
+            $I->sendAjaxPostRequest($finalize, ['expectedVersion' => 2]);
+            $draft->refresh();
+            Assert::assertFalse($draft->isFinalized());
+            Assert::assertSame(2, (int) $draft->verlock);
+            Assert::assertSame('', $draft->record_number);
+            $I->seeElement('#registration-finalize button[disabled]');
+            Assert::assertLessThan(100, RegistrationDetails::completeness($draft)['percent']);
+
+            // Prepare synthetic reference and detail records for the successful finalization.
+            $stage = new EducationalStage(['title' => 'Test stage']);
+            $religion = new Religion(['title' => 'Test religion']);
+            $occupation = new Occupation(['title' => 'Test occupation']);
+            $income = new Income(['title' => 'Test income']);
+            $residence = new Residence(['title' => 'Test residence']);
+            $transportation = new Transportation(['title' => 'Test transport']);
+            $semester = new Semester(['title' => 'Test semester']);
+            $course = new Course(['title' => 'Test course']);
+            $document = new Document(['title' => 'Test document']);
+            foreach ([$stage, $religion, $occupation, $income, $residence, $transportation,
+                $semester, $course, $document] as $reference) {
+                Assert::assertTrue($reference->save(), json_encode($reference->errors));
+            }
+
+            $address = ['address_street' => 'Test street', 'address_village' => 'Test village',
+                'address_sub_district' => 'Test district', 'address_city' => 'Test city',
+                'address_province' => 'Test province', 'phone_number' => '081234567890'];
+            $school = (new RegistrationDetails('school'))->record($draft, null);
+            $school->setAttributes($address + [
+                'educational_stage_id' => $stage->id, 'title' => 'Test school',
+                'national_school_principal_number' => '12345678', 'school_status' => 1,
+                'national_registration_number' => '1234567890', 'school_registration_number' => '1234',
+                'tuition_payer' => 3, 'study_time_length' => 6, 'date_graduation' => '2025-06-20 12:00:00',
+                'examination_serial_number' => 'EX123', 'examination_card_number' => 'CARD123',
+                'residence_id' => $residence->id, 'transportation_id' => $transportation->id, 'distance' => 0,
+            ]);
+            Assert::assertTrue($school->save(), json_encode($school->errors));
+            Assert::assertNull($school->description);
+            Assert::assertNull($school->certificate_serial_number);
+            foreach ([1, 2] as $type) {
+                $family = (new RegistrationDetails('family'))->record($draft, null);
+                $family->setAttributes($address + [
+                    'family_type' => $type, 'title' => 'Test parent ' . $type,
+                    'identity_number' => '123456789012345' . $type, 'birth_place' => 'Test city',
+                    'date_birth' => '1985-07-21 12:00:00', 'religion_id' => $religion->id,
+                    'citizenship_status' => Applicant::CITIZENSHIP_STATUS_WNI,
+                    'educational_stage_id' => $stage->id, 'occupation_id' => $occupation->id,
+                    'income_id' => $income->id,
+                ]);
+                Assert::assertTrue($family->save(), json_encode($family->errors));
+                Assert::assertNull($family->description);
+            }
+            $grades = new RegistrationDetails('grade');
+            $gradeOptions = $grades->options();
+            foreach (array_keys($gradeOptions['semester_id']) as $semesterId) {
+                foreach (array_keys($gradeOptions['course_id']) as $courseId) {
+                    $grade = $grades->record($draft, null);
+                    $grade->setAttributes(['semester_id' => $semesterId, 'course_id' => $courseId, 'grade' => '0.00']);
+                    Assert::assertTrue($grade->save(), json_encode($grade->errors));
+                }
+            }
+            $documents = new RegistrationDetails('document');
+            foreach (array_keys($documents->options()['document_id']) as $documentId) {
+                $attachment = $documents->record($draft, null);
+                $attachment->document_id = $documentId;
+                $attachment->file_name = 'registration/test-document-' . $documentId . '.png';
+                $attachment->document_status = ApplicantDocument::STATUS_UPLOADED;
+                $attachment->quantity = 1;
+                Assert::assertTrue(imagepng($image, $directory . '/' . $attachment->file_name));
+                Assert::assertTrue($attachment->save(), json_encode($attachment->errors));
+            }
+            $progress = RegistrationDetails::completeness($draft);
+            Assert::assertSame(100, $progress['percent']);
+            Assert::assertTrue($progress['complete']);
+            $I->amOnRoute('/registration/view', ['id' => $draft->id]);
+            $I->seeElement('#registration-completeness [aria-valuenow="100"]');
+            $I->dontSeeElement('#registration-finalize button[disabled]');
             $I->sendAjaxPostRequest($finalize, ['expectedVersion' => 2]);
             $draft->refresh();
             Assert::assertTrue($draft->isFinalized());
