@@ -97,4 +97,5 @@ See [roadmap](roadmap.md). Planned work is not implemented until verified. Each 
 - [x] Verify backend permissions, version conflicts, rejected writes, rollback, and reopening. Verify frontend read-only access, rejected uploads and detail edits, and re-finalization with the original registration number. Codeception passed over the test socket with 7 backend tests / 316 assertions and 4 frontend tests / 150 assertions.
 
 ## Batch 35C — Applicant print views
-- [ ] Adapt the registration packet and card from `master`. Restrict printing to the owner of a finalized registration.
+- [x] Adapt the registration packet and participant card from `master` into A4 browser print views. Use the application's office, event, and stored portrait where available.
+- [x] Limit both routes to the owner while the application is finalized. Verify direct requests by guests, owners of drafts, and other accounts, and confirm that reopening removes access. Codeception passed over the MySQL test socket with 5 frontend tests and 212 assertions.

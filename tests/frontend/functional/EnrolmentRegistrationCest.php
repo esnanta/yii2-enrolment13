@@ -13,6 +13,7 @@ use common\models\EducationalStage;
 use common\models\Event;
 use common\models\Income;
 use common\models\Occupation;
+use common\models\Office;
 use common\models\RegistrationDetails;
 use common\models\Religion;
 use common\models\Residence;
@@ -182,6 +183,117 @@ final class EnrolmentRegistrationCest
             LoginPage::openBy($I)->login('manager', 'manager');
             $I->amOnRoute('/registration/download', ['id' => $draft->id, 'detailId' => $stored->id]);
             $I->seeResponseCodeIs(404);
+        } finally {
+            unset(Yii::$app->params['registrationDocumentPath']);
+            FileHelper::removeDirectory($directory);
+        }
+    }
+
+    public function onlyTheOwnerCanPrintARegistrationWhileItIsFinalized(FunctionalTester $I): void
+    {
+        $office = new Office(['title' => 'Synthetic print school']);
+        $event = new Event(['title' => 'Synthetic closed intake']);
+        Assert::assertTrue($office->save());
+        Assert::assertTrue($event->save());
+        $owner = User::findByUsername('user');
+        $other = User::findByUsername('manager');
+        $draft = new Applicant(['user_id' => $owner->id, 'title' => 'Print draft']);
+        $final = new Applicant([
+            'user_id' => $owner->id, 'office_id' => $office->id, 'event_id' => $event->id,
+            'record_number' => 'PRINT-001', 'title' => 'Applicant <Print>',
+            'file_name' => 'registration/portrait-print.jpg',
+        ]);
+        $foreign = new Applicant(['user_id' => $other->id, 'title' => 'Foreign print data']);
+        $final->final_status = $foreign->final_status = Applicant::FINAL_STATUS_YES;
+        $final->date_final = '2026-12-01 10:00:00';
+        foreach ([$draft, $final, $foreign] as $application) {
+            Assert::assertTrue($application->save(), json_encode($application->errors));
+        }
+
+        $stage = new EducationalStage(['title' => 'Synthetic print stage']);
+        $document = new Document(['title' => 'Synthetic print document']);
+        $course = new Course(['title' => 'Synthetic print course']);
+        $semester = new Semester(['title' => 'Synthetic print semester']);
+        foreach ([$stage, $document, $course, $semester] as $reference) {
+            Assert::assertTrue($reference->save(), json_encode($reference->errors));
+        }
+        foreach ([
+            new ApplicantAlmamater(['educational_stage_id' => $stage->id, 'title' => 'Synthetic previous school',
+                'national_registration_number' => '0123456789']),
+            new ApplicantFamily(['family_type' => 1, 'title' => 'Synthetic parent name']),
+            new ApplicantGrade(['course_id' => $course->id, 'semester_id' => $semester->id, 'grade' => 0]),
+            new ApplicantGrade(['course_id' => $course->id, 'semester_id' => $semester->id, 'grade' => 80]),
+            new ApplicantDocument(['document_id' => $document->id, 'file_name' => 'registration/print-evidence.pdf']),
+        ] as $detail) {
+            $detail->applicant_id = $final->id;
+            Assert::assertTrue($detail->save(), json_encode($detail->errors));
+        }
+
+        $routes = ['print-document' => 'Cetak Berkas', 'print-card' => 'Cetak Kartu'];
+        foreach ($routes as $route => $label) {
+            $I->amOnRoute('/registration/' . $route, ['id' => $final->id]);
+            $I->seeCurrentUrlMatches('~sign-in/login~');
+        }
+        LoginPage::openBy($I)->login('user', 'user');
+        $I->amOnRoute('/registration/view', ['id' => $draft->id]);
+        foreach ($routes as $label) {
+            $I->dontSeeLink($label);
+        }
+        foreach (array_keys($routes) as $route) {
+            foreach ([$draft, $foreign] as $application) {
+                $I->amOnRoute('/registration/' . $route, ['id' => $application->id]);
+                $I->seeResponseCodeIs(404);
+                $I->dontSee('Foreign print data');
+            }
+            $I->sendAjaxPostRequest(Url::to(['/registration/' . $route, 'id' => $final->id]), []);
+            $I->seeResponseCodeIs(405);
+        }
+
+        $directory = sys_get_temp_dir() . '/registration-print-test-' . bin2hex(random_bytes(8));
+        Yii::$app->params['registrationDocumentPath'] = $directory;
+        try {
+            FileHelper::createDirectory($directory . '/registration');
+            Assert::assertTrue(imagejpeg(imagecreatetruecolor(215, 215), $directory . '/' . $final->file_name));
+            $I->amOnRoute('/registration/view', ['id' => $final->id]);
+            foreach ($routes as $route => $label) {
+                $I->seeLink($label);
+                $I->click($label);
+                $I->seeResponseCodeIs(200);
+                $I->seeElement('#registration-' . $route);
+                $I->see('PRINT-001', '#registration-print-identity');
+                $I->see('Synthetic print school', 'header');
+                $I->see('Synthetic closed intake', 'header');
+                $I->seeInSource('Applicant &lt;Print&gt;');
+                $I->seeElement('img[src*="registration/portrait"]');
+                $I->seeElement('#registration-print-button');
+                $I->seeInSource('window.print()');
+                Assert::assertSame('private, no-store', Yii::$app->response->headers->get('Cache-Control'));
+                $I->amOnRoute('/registration/view', ['id' => $final->id]);
+            }
+
+            $I->click('Cetak Berkas');
+            $I->see('Synthetic previous school', '#print-schools + table');
+            $I->see('Synthetic parent name');
+            $I->see('Synthetic print semester');
+            $I->see('Synthetic print course');
+            $I->see(Yii::$app->formatter->asDecimal(40, 2), 'tfoot td, tbody td');
+            $I->see('Synthetic print document');
+            $I->dontSeeInSource('registration/print-evidence.pdf');
+
+            $I->amOnRoute('/registration/print-card', ['id' => $final->id]);
+            $I->see('0123456789');
+            $I->see('Verifikasi pengawas');
+            $I->dontSee('Synthetic parent name');
+
+            Assert::assertTrue($final->setFinalized(false, 0));
+            $I->amOnRoute('/registration/view', ['id' => $final->id]);
+            foreach ($routes as $label) {
+                $I->dontSeeLink($label);
+            }
+            foreach (array_keys($routes) as $route) {
+                $I->amOnRoute('/registration/' . $route, ['id' => $final->id]);
+                $I->seeResponseCodeIs(404);
+            }
         } finally {
             unset(Yii::$app->params['registrationDocumentPath']);
             FileHelper::removeDirectory($directory);

@@ -17,6 +17,18 @@
  * NOTE: this file must be saved in UTF-8 encoding.
  */
 return [
+    'Print' => 'Cetak',
+    'Print registration packet' => 'Cetak Berkas',
+    'Print participant card' => 'Cetak Kartu',
+    'Registration packet' => 'Berkas Pendaftaran',
+    'Participant card' => 'Kartu Peserta',
+    'Finalized on' => 'Tanggal finalisasi',
+    'Average grade' => 'Rata-rata nilai',
+    'Supervisor verification' => 'Verifikasi pengawas',
+    'Admissions committee signature' => 'Tanda tangan panitia penerimaan',
+    'I declare that the information in this application is correct.' => 'Saya menyatakan bahwa data dalam pendaftaran ini benar.',
+    'Parent or guardian' => 'Orang tua atau wali',
+    'Applicant' => 'Pendaftar',
     'Applicant photo' => 'Foto diri pendaftar',
     'Biodata' => 'Biodata',
     'No photo uploaded.' => 'Belum ada foto yang diunggah.',

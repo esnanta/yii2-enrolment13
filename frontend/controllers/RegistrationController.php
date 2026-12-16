@@ -38,6 +38,7 @@ class RegistrationController extends Controller
                     'start' => ['POST'], 'update' => ['POST'], 'finalize' => ['POST'],
                     'upload-portrait' => ['POST'], 'portrait' => ['GET', 'HEAD'],
                     'detail' => ['GET', 'HEAD', 'POST'], 'download' => ['GET', 'HEAD'],
+                    'print-document' => ['GET', 'HEAD'], 'print-card' => ['GET', 'HEAD'],
                 ],
             ],
         ];
@@ -75,6 +76,28 @@ class RegistrationController extends Controller
     public function actionView(int $id): string
     {
         return $this->renderApplication($this->findOwn($id));
+    }
+
+    public function actionPrintDocument(int $id): string
+    {
+        $applicant = $this->findPrintable($id);
+        $grades = $applicant->getApplicantGrades()->with(['semester', 'course'])
+            ->orderBy(['semester_id' => SORT_ASC, 'course_id' => SORT_ASC, 'id' => SORT_ASC])->all();
+        $scores = array_filter(array_column($grades, 'grade'), 'is_numeric');
+
+        return $this->render('print-document', $this->printIdentity($applicant) + [
+            'religion' => $applicant->religion?->title,
+            'families' => $applicant->getApplicantFamilies()->with('occupation')
+                ->orderBy(['family_type' => SORT_ASC, 'id' => SORT_ASC])->all(),
+            'grades' => $grades,
+            'averageGrade' => $scores === [] ? null : array_sum($scores) / count($scores),
+            'documents' => $applicant->getApplicantDocuments()->with('document')->orderBy('id')->all(),
+        ]);
+    }
+
+    public function actionPrintCard(int $id): string
+    {
+        return $this->render('print-card', $this->printIdentity($this->findPrintable($id)));
     }
 
     public function actionUpdate(int $id): string|Response
@@ -248,6 +271,29 @@ class RegistrationController extends Controller
     private function findOwn(int $id): Applicant
     {
         return Registration::owned((int) Yii::$app->user->id, $id) ?? throw new NotFoundHttpException();
+    }
+
+    private function findPrintable(int $id): Applicant
+    {
+        Yii::$app->response->headers->set('Cache-Control', 'private, no-store');
+        $applicant = $this->findOwn($id);
+        if (!$applicant->isFinalized()) {
+            throw new NotFoundHttpException();
+        }
+        $this->layout = 'registration-print';
+        return $applicant;
+    }
+
+    private function printIdentity(Applicant $applicant): array
+    {
+        return [
+            'applicant' => $applicant,
+            'eventTitle' => $applicant->event?->title,
+            'officeTitle' => $applicant->office?->title,
+            'hasPortrait' => (new RegistrationDocuments())->hasPortrait($applicant->file_name),
+            'schools' => $applicant->getApplicantAlmamaters()->with('educationalStage')
+                ->orderBy(['educational_stage_id' => SORT_ASC, 'id' => SORT_ASC])->all(),
+        ];
     }
 
     private function expectedVersion(string $field = 'expectedVersion'): int

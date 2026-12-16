@@ -261,6 +261,14 @@ Applicant detail page. The application returns to draft and keeps its registrati
 Self-service edits still follow the existing event registration window. Admission decisions
 remain a separate administrator workflow.
 
+The registration detail page offers **Cetak Berkas** and **Cetak Kartu** to the owner of a
+finalized application. Both open an A4 layout for the browser's Print or Save as PDF action.
+The packet includes biodata, previous schools, family, grades, a document list, and signature
+spaces. The card includes the registration number, participant identity, available portrait,
+school and NISN, and a space for supervisor verification. Both use the application office
+and event for the heading when available. Cancelling finalization removes access to both
+print views.
+
 ## Applicant documents
 
 Frontend registration and backend administration use English source messages with Indonesian message catalogs.

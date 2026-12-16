@@ -103,6 +103,10 @@ $this->title = $applicant->event?->title ?: Yii::t('frontend', 'Application');
                 <?php else: ?>
                     <?php if ($applicant->isFinalized()): ?>
                         <p class="alert alert-success"><?= Html::encode(Yii::t('frontend', 'Registration has been finalized.')) ?></p>
+                        <div class="mb-3">
+                            <?= Html::a(Yii::t('frontend', 'Print registration packet'), ['print-document', 'id' => $applicant->id], ['class' => 'btn btn-outline-primary']) ?>
+                            <?= Html::a(Yii::t('frontend', 'Print participant card'), ['print-card', 'id' => $applicant->id], ['class' => 'btn btn-outline-primary']) ?>
+                        </div>
                     <?php else: ?>
                         <p><?= Html::encode(Yii::t('frontend', 'Registration for this event is closed.')) ?></p>
                     <?php endif; ?>
