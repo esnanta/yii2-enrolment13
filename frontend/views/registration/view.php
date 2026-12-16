@@ -15,6 +15,17 @@ $this->title = $applicant->event?->title ?: Yii::t('frontend', 'Application');
         <?= Html::a(Html::encode($label), ['detail', 'id' => $applicant->id, 'section' => $section], ['class' => 'nav-link']) ?>
     <?php endforeach; ?>
 </nav>
+<section class="card" id="registration-completeness">
+    <div class="card-body">
+        <h2 class="h5"><?= Html::encode(Yii::t('frontend', 'Registration completeness')) ?>: <?= $completeness['percent'] ?>%</h2>
+        <div class="progress mb-3">
+            <div class="progress-bar" role="progressbar" style="width: <?= $completeness['percent'] ?>%" aria-valuenow="<?= $completeness['percent'] ?>" aria-valuemin="0" aria-valuemax="100"></div>
+        </div>
+        <?php foreach ($completeness['sections'] as $key => $section): ?>
+            <div><?= Html::encode($section['label']) ?>: <?= $section['filled'] ?>/<?= $section['required'] ?> (<?= $section['percent'] ?>%)</div>
+        <?php endforeach; ?>
+    </div>
+</section>
 <div class="row">
     <div class="col-lg-4 order-lg-2">
         <section class="card" aria-labelledby="registration-portrait-heading">
@@ -82,9 +93,10 @@ $this->title = $applicant->event?->title ?: Yii::t('frontend', 'Application');
 
                     <?= Html::beginForm(['finalize', 'id' => $applicant->id], 'post', ['id' => 'registration-finalize', 'class' => 'mt-4']) ?>
                     <?= Html::hiddenInput('expectedVersion', (string) $applicant->verlock) ?>
-                    <p><?= Html::encode(Yii::t('frontend', 'Save the draft and upload a photo before finalizing. Full name, date of birth, and phone number are required.')) ?></p>
+                    <p><?= Html::encode(Yii::t('frontend', 'Complete all required registration data before finalizing.')) ?></p>
                     <?= Html::submitButton(Yii::t('frontend', 'Finalize'), [
                         'class' => 'btn btn-success',
+                        'disabled' => !$completeness['complete'],
                         'data-confirm' => Yii::t('frontend', 'Finalize this registration? The data will become read-only.'),
                     ]) ?>
                     <?= Html::endForm() ?>

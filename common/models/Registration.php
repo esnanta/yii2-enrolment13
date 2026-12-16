@@ -129,6 +129,9 @@ final class Registration
                 if (!(new RegistrationDocuments())->hasPortrait($applicant->file_name)) {
                     $applicant->addError('file_name', Yii::t('frontend', 'Upload a photo before finalizing.'));
                 }
+                if (!RegistrationDetails::completeness($applicant)['complete']) {
+                    $applicant->addError('title', Yii::t('frontend', 'Complete all required registration data before finalizing.'));
+                }
                 if ($applicant->hasErrors()) {
                     return $applicant;
                 }

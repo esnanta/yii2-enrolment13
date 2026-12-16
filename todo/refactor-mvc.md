@@ -81,3 +81,9 @@ See [roadmap](roadmap.md). Planned work is not implemented until verified. Each 
 ## Batch 35 — Functional verification
 - [x] Run targeted frontend and backend Codeception tests over isolated MySQL with synthetic configuration.
 - [x] Verify registration and photo upload, restricted download, dashboard, reports, profile, signup, avatar, and Event workflows.
+
+## Batch 35A — Registration completeness (issue #6)
+- [x] Centralize finalization completeness in RegistrationDetails; exclude description and certificate_serial_number.
+- [x] Show overall and section completion in the frontend; reject incomplete finalization inside the existing lock and transaction.
+- [ ] Update and run functional regression coverage for complete and incomplete applications, including zero grades and optional fields.
+- [ ] Verify locally before starting Batch 36.

@@ -101,6 +101,86 @@ final class RegistrationDetails
             : $class::find()->byId($id)->andWhere(['applicant_id' => $applicant->id])->one();
     }
 
+    /** Required fields for finalization, independently of draft validation. */
+    public function requiredFields(): array
+    {
+        return array_values(array_diff($this->fields(), ['description', 'certificate_serial_number']));
+    }
+
+    public static function completeness(Applicant $applicant): array
+    {
+        $storage = new RegistrationDocuments();
+        $sections = [];
+        $count = static function (?BaseActiveRecord $row, array $fields, array $options = []): int {
+            $filled = 0;
+            foreach ($fields as $field) {
+                $value = $row?->getAttribute($field);
+                if ($value !== null && is_scalar($value) && trim((string) $value) !== ''
+                    && (!isset($options[$field]) || array_key_exists((string) $value, $options[$field]))) {
+                    ++$filled;
+                }
+            }
+            return $filled;
+        };
+        $add = static function (string $key, string $label, int $filled, int $required) use (&$sections): void {
+            $sections[$key] = ['label' => $label, 'filled' => $filled, 'required' => $required,
+                'percent' => $required === 0 ? 100 : (int) floor(100 * $filled / $required)];
+        };
+        $add('biodata', Yii::t('frontend', 'Biodata'), $count($applicant, Registration::FIELDS), count(Registration::FIELDS));
+        $add('portrait', Yii::t('frontend', 'Applicant photo'), (int) $storage->hasPortrait($applicant->file_name), 1);
+        foreach (self::sections() as $section => $label) {
+            $details = new self($section);
+            $rows = $details->rows($applicant);
+            $fields = $details->requiredFields();
+            $options = $details->options();
+            $filled = 0;
+            $required = 0;
+            if ($section === 'school') {
+                foreach ($rows ?: [null] as $row) {
+                    $filled += $count($row, $fields, $options);
+                    $required += count($fields);
+                }
+            } elseif ($section === 'family') {
+                $byType = ArrayHelper::index($rows, 'family_type');
+                $types = isset($byType[3]) ? [1, 2, 3] : [1, 2];
+                foreach ($types as $type) {
+                    $filled += $count($byType[$type] ?? null, $fields, $options);
+                    $required += count($fields);
+                }
+            } elseif ($section === 'grade') {
+                $byPair = [];
+                foreach ($rows as $row) {
+                    $byPair[$row->semester_id][$row->course_id] = $row;
+                }
+                foreach (array_keys($options['semester_id']) as $semester) {
+                    foreach (array_keys($options['course_id']) as $course) {
+                        $row = $byPair[$semester][$course] ?? null;
+                        ++$required;
+                        if ($row !== null && preg_match('/^\\d{1,16}(?:\\.\\d{1,2})?$/D', (string) $row->grade)) {
+                            ++$filled;
+                        }
+                    }
+                }
+            } else {
+                $byDocument = ArrayHelper::index($rows, 'document_id');
+                foreach (array_keys($options['document_id']) as $id) {
+                    ++$required;
+                    $row = $byDocument[$id] ?? null;
+                    $stream = $storage->stream($row?->file_name);
+                    if (is_resource($stream)) {
+                        fclose($stream);
+                        ++$filled;
+                    }
+                }
+            }
+            $add($section, $label, $filled, $required);
+        }
+        $filled = array_sum(array_column($sections, 'filled'));
+        $required = array_sum(array_column($sections, 'required'));
+        return ['sections' => $sections, 'percent' => (int) floor(100 * $filled / $required),
+            'complete' => $filled === $required];
+    }
+
     public function validate(BaseActiveRecord $detail, array $input): bool
     {
         $fields = $this->fields();

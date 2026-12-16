@@ -265,6 +265,7 @@ class RegistrationController extends Controller
             'applicant' => $applicant,
             'editable' => $this->canEdit($applicant),
             'hasPortrait' => (new RegistrationDocuments())->hasPortrait($applicant->file_name),
+            'completeness' => RegistrationDetails::completeness($applicant),
         ]);
     }
 
