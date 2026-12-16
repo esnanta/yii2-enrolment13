@@ -209,7 +209,8 @@ installed. The scaffold grants no role access. Apply the reference permission mi
 `project-rbac-migrate/up` or `project/update`. Administrators have CRUD, managers have
 list and detail access, and the user role receives no Data Master grants. Applicant
 self-registration belongs to the frontend. Authorized staff manage applicants through
-a separate backend workflow.
+a separate backend workflow. The administrator-only Registration events link appears directly
+below Dashboard in the backend sidebar.
 
 ## Batch 08 starter-kit audit
 
