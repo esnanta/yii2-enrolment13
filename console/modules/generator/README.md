@@ -31,12 +31,11 @@ application controller map takes precedence over a registered module with the sa
    ],
    ```
 
-3. Adapt [the project configuration](config/project.php). Set the table groups, schema-managed
-   fields, string primary keys, allowed CRUD resources and fields, grid columns, and version field.
-   The Enrolment configuration reads the table inventory from its project schema classes. Replace
-   those references with the target project's inventory. The configured version field is posted
-   as a top-level field by these CRUD templates. Match the destination controller and form when
-   the target uses a different form convention.
+3. Create `console/config/generator.php` in the destination application using
+   [the Enrolment configuration](../../config/generator.php) as a reference. Set the table groups,
+   schema-managed fields, string primary keys, allowed CRUD resources and fields, grid columns, and
+   version field for the destination. The form CSS class and search timezone can also be configured.
+   The CRUD templates submit the version as a top-level field.
 4. Verify the existing `@console`, `@base`, `@common`, and `@backend` aliases, Yii Gii development
    dependency, template foundation classes, and the target schema before generation. Use the
    target project's installed database migrations and RBAC rather than copying Enrolment's data
@@ -45,6 +44,7 @@ application controller map takes precedence over a registered module with the sa
    `generator/crud-reference` with `--dry-run` first. Review the plans before any write.
 
 Templates and their rendering classes travel with this directory. File ownership, interactive
-confirmation, and overwrite protections remain the same. See the
+confirmation, and overwrite protections remain the same. Add `@generator-preserve` to
+an application-owned file to preserve it even when an explicit overwrite option is used. See the
 [project console guide](../../../docs/console_project.md#project-code-generation) for the Enrolment
 commands and scopes.

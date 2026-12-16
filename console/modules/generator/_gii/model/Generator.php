@@ -50,7 +50,7 @@ final class Generator extends NativeGenerator
                 $name = substr($name, strlen($prefix));
             }
             if (!in_array($name, $allowed, true)) {
-                throw new RuntimeException('Selection contains an unconfigured enrolment table.');
+                throw new RuntimeException('Selection contains an unconfigured project table.');
             }
             $tables[$name] = $name;
         }
@@ -129,7 +129,7 @@ final class Generator extends NativeGenerator
     {
         $db = $this->getDbConnection();
         if (array_diff($tables, $this->selectTables(null, ''))) {
-            throw new RuntimeException('Selection contains an unconfigured enrolment table.');
+            throw new RuntimeException('Selection contains an unconfigured project table.');
         }
         if (!preg_match('/^[a-zA-Z0-9_]*$/D', $db->tablePrefix)) {
             throw new RuntimeException('Unsupported table prefix for Gii.');
@@ -144,18 +144,20 @@ final class Generator extends NativeGenerator
         }
 
         $files = [];
-        $internalColumns = array_fill_keys(Module::projectConfig()['internalColumns'], true);
+        $config = Module::projectConfig();
+        $internalColumns = array_fill_keys($config['internalColumns'], true);
         $relations = $searchOnly ? [] : $this->generateRelations();
         $canonical = array_map(
             static fn (string $table): string => Inflector::id2camel($table, '_'),
             $this->selectTables(null, '')
         );
-        $canonical[] = 'User';
+        $canonical = [...$canonical, ...($config['additionalRelationModels'] ?? [])];
         foreach ($schemas as $table => $schema) {
             $class = $this->generateClassName($schema->fullName);
             $params = ['class' => $class];
             if ($searchOnly) {
                 $params['fields'] = array_diff_key($schema->columns, $internalColumns);
+                $params['timeZone'] = $config['searchTimeZone'] ?? 'UTC';
                 foreach ($params['fields'] as $column) {
                     if (in_array($column->type, [Schema::TYPE_DATE, Schema::TYPE_DATETIME, Schema::TYPE_TIMESTAMP], true)) {
                         $files['Search support'] ??= self::dateRangeSupport();

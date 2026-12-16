@@ -14,7 +14,7 @@ use yii\console\ExitCode;
 use yii\db\ActiveQuery;
 use yii\db\ActiveRecord;
 
-/** Generate enrolment models with the project Gii templates. */
+/** Generate project models and CRUD scaffolds with Yii Gii. */
 class GeneratorController extends Controller
 {
     private const FOUNDATION = 'Shared foundation';

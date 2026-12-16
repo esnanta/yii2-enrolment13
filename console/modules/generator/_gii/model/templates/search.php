@@ -78,7 +78,7 @@ class <?= $class ?>Search extends <?= $class . "\n" ?>
         $query->andFilterWhere(['like', <?= var_export($name, true) ?>, $this-><?= $name ?>]);
 <?php endforeach ?>
 <?php foreach ($dateRanges as $name => $timestamp): ?>
-        DateRange::apply($query, <?= var_export($name, true) ?>, $this-><?= $name ?>_from, $this-><?= $name ?>_to, <?= var_export($timestamp, true) ?>);
+        DateRange::apply($query, <?= var_export($name, true) ?>, $this-><?= $name ?>_from, $this-><?= $name ?>_to, <?= var_export($timestamp, true) ?>, <?= var_export($timeZone, true) ?>);
 <?php endforeach ?>
         return $provider;
     }

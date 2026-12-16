@@ -6,7 +6,7 @@ use yii\db\Schema;
 use yii\gii\generators\crud\Generator as NativeGenerator;
 
 /**
- * Shared CRUD field conventions for demographic models.
+ * Shared CRUD field conventions.
  */
 class Generator extends NativeGenerator
 {
@@ -16,6 +16,8 @@ class Generator extends NativeGenerator
     ];
 
     public bool $showAuditFields = false;
+    public string $formClass = 'crud-form';
+    public string $searchTimeZone = 'UTC';
 
     private const AUDIT_FIELDS = ['created_at', 'created_by', 'updated_at', 'updated_by'];
 
@@ -230,7 +232,8 @@ class Generator extends NativeGenerator
             $column = $this->getTableSchema()->columns[$attribute];
             if (isset($this->dateRangeColumns()[$attribute])) {
                 $timestamp = $column->type === Schema::TYPE_DATE ? 'false' : 'true';
-                $conditions[] = "DateRange::apply(\$query, '$attribute', \$this->{$attribute}_from, \$this->{$attribute}_to, $timestamp);";
+                $timeZone = var_export($this->searchTimeZone, true);
+                $conditions[] = "DateRange::apply(\$query, '$attribute', \$this->{$attribute}_from, \$this->{$attribute}_to, $timestamp, $timeZone);";
                 continue;
             }
             $exact = $column->phpType !== 'string'

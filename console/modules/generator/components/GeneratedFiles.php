@@ -27,7 +27,7 @@ final class GeneratedFiles
             $operation = match (true) {
                 $before === null => 'create',
                 $content === $before => 'unchanged',
-                $allowReplacement => 'replace',
+                $allowReplacement && !str_contains($before, '@generator-preserve') => 'replace',
                 default => 'preserved',
             };
             $planned[$path] = ['operation' => $operation, 'before' => $before, 'content' => $content];
