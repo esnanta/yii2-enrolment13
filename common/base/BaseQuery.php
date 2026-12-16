@@ -5,7 +5,7 @@ namespace common\base;
 use yii\db\ActiveQuery;
 
 /**
- * Query scopes for enrolment tables with the shared soft-delete columns.
+ * Query scopes for project tables with the shared soft-delete columns.
  */
 class BaseQuery extends ActiveQuery
 {
