@@ -74,8 +74,13 @@ class ProjectGeneratorTest extends Unit
     public function testPreviewRendersNativeRulesAndCanonicalRelationsWithoutWriting(): void
     {
         $religion = $this->table('t_religion');
+        $applicant = $this->table('t_applicant');
         $user = $this->table('t_user');
         $religion->columns['title'] = $this->column('title', 'string', true, null, 100);
+        $applicant->columns['title'] = $this->column('title', 'string', true, null, 100);
+        $applicant->columns['date_birth'] = $this->column('date_birth', 'datetime', true);
+        $applicant->columns['final_status'] = $this->column('final_status', 'integer', true);
+        $applicant->columns['approval_status'] = $this->column('approval_status', 'integer', true);
         $religion->foreignKeys['creator'] = ['t_user', 'created_by' => 'id'];
         $original = Yii::$app->db;
         $db = new class (['dsn' => 'mysql:host=invalid', 'tablePrefix' => 't_']) extends Connection {
@@ -86,7 +91,11 @@ class ProjectGeneratorTest extends Unit
                 return $this->fixtureSchema;
             }
         };
-        $db->fixtureSchema = new class (['db' => $db, 'tables' => [$religion->name => $religion, $user->name => $user]]) extends Schema {
+        $db->fixtureSchema = new class (['db' => $db, 'tables' => [
+            $religion->name => $religion,
+            $applicant->name => $applicant,
+            $user->name => $user,
+        ]]) extends Schema {
             public array $tables;
 
             public function getTableSchemas($schema = '', $refresh = false)
@@ -169,6 +178,19 @@ class ProjectGeneratorTest extends Unit
         $this->assertStringContainsString("hiddenInput('expectedVersion'", $crud["$root/views/religion/_form.php"]);
         $this->assertStringContainsString("post('expectedVersion')", $crud["$root/controllers/ReligionController.php"]);
         $this->assertStringNotContainsString('loadSafely(', $crud["$root/controllers/ReligionController.php"]);
+
+        $transaction = (new ReferenceCrudGenerator())->renderBackend($generator, 'applicant', true)['Backend CRUD'];
+        $this->assertCount(8, $transaction);
+        $this->assertArrayHasKey("$root/views/applicant/update.php", $transaction);
+        $this->assertArrayNotHasKey("$root/models/ApplicantCreateForm.php", $transaction);
+        $this->assertStringContainsString("'Asia/Jakarta'", $transaction["$root/models/search/ApplicantSearch.php"]);
+        foreach ($transaction as $content) {
+            $this->assertNotEmpty(token_get_all($content, TOKEN_PARSE));
+        }
+        $writer = new GeneratedFiles(Yii::getAlias('@base'));
+        $plan = $writer->plan($transaction, true);
+        $this->assertSame('preserved', $plan["$root/controllers/ApplicantController.php"]['operation']);
+        $this->assertSame('preserved', $plan["$root/views/applicant/create.php"]['operation']);
     }
 
     public function testCounterAcceptsItsStringKeyAndRejectsNullableVerlock(): void
@@ -204,6 +226,10 @@ class ProjectGeneratorTest extends Unit
             $this->assertSame('custom model', file_get_contents($extended));
             $this->assertSame('generated query', file_get_contents($query));
             $this->assertSame('new base', file_get_contents($base));
+
+            $custom = "$root/models/Custom.php";
+            file_put_contents($custom, '<?php /** @generator-preserve */');
+            $this->assertSame('preserved', $writer->plan([$custom => '<?php // generated'], true)[$custom]['operation']);
 
             $search = "$root/models/ReligionSearch.php";
             $planned = $writer->plan([$search => 'generated search', $query => 'replacement query'], false);
