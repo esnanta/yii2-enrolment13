@@ -89,5 +89,12 @@ See [roadmap](roadmap.md). Planned work is not implemented until verified. Each 
 - [x] Owner verified PHP lint for all four initial implementation files. Cleared the disposable `yii2_enrolment_test` schema and successfully applied all four migration streams (16/3/4/2 migrations). Initial functional run: 3 passed, 1 failed (old finalization fixture), 81 assertions.
 - [x] Owner verified updated test syntax; second functional run: 3 passed, 1 failed, 84 assertions. Incomplete POST preserves draft state, version and number; check disabled button on the GET page using DOM assertions.
 - [x] Owner verified test syntax; third functional run: 3 passed, 1 error, 87 assertions. The functional actor does not expose seeElementInDOM; use the existing seeElement/dontSeeElement methods after GET.
-- [ ] Rerun the updated functional regression on the same disposable test schema.
-- [ ] Verify locally before starting Batch 36.
+- [x] Rerun the updated functional regression on a dedicated `yii2_enrolment_test` schema through a MySQL socket. Codeception passed with 4 tests and 122 assertions.
+
+## Batch 35B — Lock finalized registrations and allow administrators to reopen them
+- [x] Block biodata edits, deletion, and all detail writes for finalized applications. In the backend detail CRUD, also block moves to or from a finalized application.
+- [x] Add a POST action on the backend Applicant detail page so an administrator can return a finalized application to draft using the expected version. Clear the finalization timestamp, retain the registration number, and continue to enforce the self-service registration window.
+- [x] Verify backend permissions, version conflicts, rejected writes, rollback, and reopening. Verify frontend read-only access, rejected uploads and detail edits, and re-finalization with the original registration number. Codeception passed over the test socket with 7 backend tests / 316 assertions and 4 frontend tests / 150 assertions.
+
+## Batch 35C — Applicant print views
+- [ ] Adapt the registration packet and card from `master`. Restrict printing to the owner of a finalized registration.

@@ -90,6 +90,110 @@ final class EnrolmentApplicantCest
         $I->seeResponseCodeIs(404);
     }
 
+    public function onlyAnAdministratorCanReopenFinalizedApplicantData(FunctionalTester $I): void
+    {
+        $this->applyAdministrationPermissions();
+        $applicant = new Applicant(['title' => 'Locked applicant', 'record_number' => 'LOCKED-001']);
+        $applicant->final_status = Applicant::FINAL_STATUS_YES;
+        $applicant->date_final = '2026-12-01 10:00:00';
+        $draft = new Applicant(['title' => 'Other draft']);
+        $this->save($applicant, $draft);
+        $cancel = Url::to(['/applicant/cancel-finalization', 'id' => $applicant->id]);
+
+        $I->sendAjaxPostRequest($cancel, ['expectedVersion' => 0]);
+        $I->seeResponseCodeIs(302);
+        LoginPage::openBy($I)->login('manager', 'manager');
+        $I->sendAjaxPostRequest($cancel, ['expectedVersion' => 0]);
+        $I->seeResponseCodeIs(403);
+        $I->sendAjaxPostRequest(Url::to(['/sign-in/logout']), []);
+
+        LoginPage::openBy($I)->login('webmaster', 'webmaster');
+        $I->amOnRoute('/applicant/view', ['id' => $applicant->id]);
+        $I->seeElement('#applicant-cancel-finalization[method="post"] button[data-confirm]');
+        $I->dontSeeLink('Update');
+        $I->dontSeeElement('#applicant-delete');
+        $I->amOnRoute('/applicant/cancel-finalization', ['id' => $applicant->id]);
+        $I->seeResponseCodeIs(405);
+        $I->sendAjaxPostRequest($cancel, []);
+        $I->seeResponseCodeIs(400);
+        $I->sendAjaxPostRequest($cancel, ['expectedVersion' => 1]);
+        $I->seeResponseCodeIs(409);
+        $I->sendAjaxPostRequest(Url::to(['/applicant/update', 'id' => $applicant->id]), [
+            'expectedVersion' => 0, 'Applicant' => ['title' => 'Forbidden edit'],
+        ]);
+        $I->seeResponseCodeIs(409);
+        $I->sendAjaxPostRequest(Url::to(['/applicant/delete', 'id' => $applicant->id]), ['expectedVersion' => 0]);
+        $I->seeResponseCodeIs(409);
+
+        foreach ([
+            'almamater' => ApplicantAlmamater::class,
+            'document' => ApplicantDocument::class,
+            'family' => ApplicantFamily::class,
+            'grade' => ApplicantGrade::class,
+        ] as $kind => $class) {
+            $record = new $class(['title' => 'Locked detail', 'applicant_id' => $applicant->id]);
+            $movable = new $class(['title' => 'Draft detail', 'applicant_id' => $draft->id]);
+            $this->save($record, $movable);
+            $route = '/applicant-' . $kind;
+            $form = $record->formName();
+            $I->amOnRoute("$route/view", ['id' => $record->id]);
+            $I->seeResponseCodeIs(200);
+            $I->dontSeeLink('Update');
+            $I->dontSeeElement('.card-header form');
+            $I->sendAjaxPostRequest(Url::to(["$route/create"]), [
+                $form => ['applicant_id' => $applicant->id, 'title' => 'Extra detail'],
+            ]);
+            $I->seeResponseCodeIs(409);
+            $I->sendAjaxPostRequest(Url::to(["$route/update", 'id' => $record->id]), [
+                'expectedVersion' => 0, $form => ['applicant_id' => $draft->id, 'title' => 'Move out'],
+            ]);
+            $I->seeResponseCodeIs(409);
+            $I->sendAjaxPostRequest(Url::to(["$route/update", 'id' => $movable->id]), [
+                'expectedVersion' => 0, $form => ['applicant_id' => $applicant->id],
+            ]);
+            $I->seeResponseCodeIs(409);
+            $I->sendAjaxPostRequest(Url::to(["$route/delete", 'id' => $record->id]), ['expectedVersion' => 0]);
+            $I->seeResponseCodeIs(409);
+            Assert::assertSame('Locked detail', $class::findOne($record->id)->title);
+            Assert::assertSame($draft->id, $class::findOne($movable->id)->applicant_id);
+            Assert::assertSame(1, (int) $class::find()->andWhere(['applicant_id' => $applicant->id])->count());
+        }
+
+        $applicant->refresh();
+        Assert::assertSame('Locked applicant', $applicant->title);
+        Assert::assertSame(0, (int) $applicant->verlock);
+        Assert::assertTrue($applicant->isFinalized());
+        $I->amOnRoute('/applicant/view', ['id' => $applicant->id]);
+        $I->submitForm('#applicant-cancel-finalization', []);
+        $I->seeResponseCodeIs(200);
+        $applicant->refresh();
+        Assert::assertFalse($applicant->isFinalized());
+        Assert::assertNull($applicant->date_final);
+        Assert::assertSame('LOCKED-001', $applicant->record_number);
+        Assert::assertSame(1, (int) $applicant->verlock);
+        Assert::assertSame((int) Yii::$app->user->id, (int) $applicant->updated_by);
+        $I->sendAjaxPostRequest($cancel, ['expectedVersion' => 1]);
+        $I->seeResponseCodeIs(409);
+        $I->sendAjaxPostRequest(Url::to(['/applicant/update', 'id' => $applicant->id]), [
+            'expectedVersion' => 1, 'Applicant' => ['title' => 'Reopened applicant'],
+        ]);
+        $I->seeResponseCodeIs(302);
+        $I->sendAjaxPostRequest(Url::to(['/applicant-family/create']), [
+            'ApplicantFamily' => ['applicant_id' => $applicant->id, 'title' => 'Added after reopening'],
+        ]);
+        $I->seeResponseCodeIs(302);
+        Assert::assertSame('Reopened applicant', Applicant::findOne($applicant->id)->title);
+        Assert::assertSame(3, (int) Applicant::findOne($applicant->id)->verlock);
+        Assert::assertNotNull(ApplicantFamily::findOne(['title' => 'Added after reopening']));
+
+        Applicant::updateAll(['verlock' => PHP_INT_MAX], ['id' => $applicant->id]);
+        $I->sendAjaxPostRequest(Url::to(['/applicant-family/create']), [
+            'ApplicantFamily' => ['applicant_id' => $applicant->id, 'title' => 'Must roll back'],
+        ]);
+        $I->seeResponseCodeIs(409);
+        Assert::assertNull(ApplicantFamily::findOne(['title' => 'Must roll back']));
+    }
+
     public function onlyPermittedStaffCanAccessDraftDocumentsAndPortraits(FunctionalTester $I): void
     {
         $this->applyAdministrationPermissions();

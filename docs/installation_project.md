@@ -252,6 +252,15 @@ No dependency installation, asset build or migration runs.
 Back up data and restrict access before updates. Publication is not atomic; inspect
 failures before retrying. Verify routes, authentication, storage and upload protection.
 
+## Applicant finalization
+
+The frontend shows completion percentages before finalization. A finalized application stays
+read-only in both apps. Biodata, the portrait, previous schools, family, documents, and grades
+can be changed again after an administrator selects **Cancel finalization** on the backend
+Applicant detail page. The application returns to draft and keeps its registration number.
+Self-service edits still follow the existing event registration window. Admission decisions
+remain a separate administrator workflow.
+
 ## Applicant documents
 
 Frontend registration and backend administration use English source messages with Indonesian message catalogs.

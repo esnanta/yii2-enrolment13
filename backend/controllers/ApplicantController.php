@@ -7,6 +7,7 @@ use backend\models\search\ApplicantSearch;
 use common\base\BaseController;
 use common\models\Applicant;
 use common\models\Event;
+use common\models\Registration;
 use common\models\RegistrationDocuments;
 use common\models\Religion;
 use common\models\User;
@@ -26,6 +27,7 @@ class ApplicantController extends BaseController
         return [
             'verbs' => ['class' => VerbFilter::class, 'actions' => [
                 'approve' => ['POST'], 'reject' => ['POST'], 'portrait' => ['GET', 'HEAD'],
+                'delete' => ['POST'], 'cancel-finalization' => ['POST'],
             ]],
         ];
     }
@@ -118,6 +120,9 @@ class ApplicantController extends BaseController
     {
         $this->checkAccess(User::ROLE_ADMINISTRATOR);
         $model = $this->findApplicant($id);
+        if ($model->isFinalized()) {
+            throw new ConflictHttpException(Yii::t('common', 'This application is already finalized.'));
+        }
         $model->scenario = Applicant::SCENARIO_ADMIN_EDIT;
         $request = Yii::$app->request;
 
@@ -152,6 +157,7 @@ class ApplicantController extends BaseController
         $model = $this->findApplicant($id);
         $this->requireExpectedVersion($model, Yii::$app->request->post('expectedVersion'));
         try {
+            Registration::requireDraft($model);
             if (Event::withRegistrationLock($model->delete(...)) !== 1) {
                 throw new ConflictHttpException(Yii::t('common', 'The record has changed. Reload it before trying again.'));
             }
@@ -161,6 +167,28 @@ class ApplicantController extends BaseController
         $this->flashSuccess(Yii::t('backend', 'Applicant deleted.'));
 
         return $this->redirect(['index']);
+    }
+
+    public function actionCancelFinalization(int $id): Response
+    {
+        $this->checkAccess(User::ROLE_ADMINISTRATOR);
+        try {
+            Event::withRegistrationLock(function () use ($id): void {
+                $model = $this->findApplicant($id);
+                $version = $this->requireExpectedVersion($model, Yii::$app->request->post('expectedVersion'));
+                if (!$model->isFinalized()) {
+                    throw new ConflictHttpException(Yii::t('backend', 'This application is already a draft.'));
+                }
+                if (!$model->setFinalized(false, $version)) {
+                    throw new ConflictHttpException(Yii::t('backend', 'Finalization could not be cancelled.'));
+                }
+            });
+        } catch (DomainException | StaleObjectException $exception) {
+            throw new ConflictHttpException($exception->getMessage());
+        }
+
+        $this->flashSuccess(Yii::t('backend', 'Finalization cancelled.'));
+        return $this->redirect(['view', 'id' => $id]);
     }
 
     public function actionApprove(int $id): Response

@@ -3,9 +3,11 @@
 namespace common\models;
 
 use common\base\BaseActiveRecord;
+use common\behaviors\AuditBehavior;
 use DateTimeImmutable;
 use DateTimeZone;
 use DomainException;
+use Throwable;
 use Yii;
 use yii\db\StaleObjectException;
 use yii\web\UploadedFile;
@@ -17,6 +19,51 @@ final class Registration
     public static function owned(int $userId, int $id): ?Applicant
     {
         return Applicant::find()->byId($id)->andWhere(['user_id' => $userId])->one();
+    }
+
+    public static function requireDraft(Applicant $applicant): void
+    {
+        if ($applicant->isFinalized()) {
+            throw new DomainException(Yii::t('common', 'This application is already finalized.'));
+        }
+    }
+
+    /** @param callable(): bool $write */
+    public static function writeAdministrativeDetail(BaseActiveRecord $detail, callable $write): bool
+    {
+        $attributes = $detail->getAttributes();
+        $isNew = $detail->getIsNewRecord();
+        $oldAttributes = $isNew ? null : $detail->getOldAttributes();
+        try {
+            return Event::withRegistrationLock(static fn (): bool => Applicant::getDb()->transaction(
+                static function () use ($detail, $write, $isNew): bool {
+                    // Check both owners when an edit moves a detail to another application.
+                    $ids = array_filter(
+                        [$detail->getOldAttribute('applicant_id'), $detail->getAttribute('applicant_id')],
+                        static fn ($id): bool => is_scalar($id) && $id !== ''
+                    );
+                    $applicants = Applicant::find()->andWhere(['id' => $ids])->all();
+                    foreach ($applicants as $applicant) {
+                        self::requireDraft($applicant);
+                    }
+
+                    $version = $detail->verlock;
+                    if (!$write()) {
+                        return false;
+                    }
+                    if ($isNew || $detail->verlock !== $version) {
+                        foreach ($applicants as $applicant) {
+                            self::advanceVersion($applicant, AuditBehavior::currentActorId());
+                        }
+                    }
+                    return true;
+                }
+            ));
+        } catch (Throwable $exception) {
+            $detail->setAttributes($attributes, false);
+            $detail->setOldAttributes($oldAttributes);
+            throw $exception;
+        }
     }
 
     public function start(User $owner, int $eventId): Applicant
@@ -101,13 +148,7 @@ final class Registration
                 if ($result->hasErrors()) {
                     return $result;
                 }
-                if ($version === PHP_INT_MAX || Applicant::updateAll([
-                    'verlock' => $version + 1,
-                    'updated_at' => gmdate('Y-m-d H:i:s'),
-                    'updated_by' => $userId,
-                ], ['id' => $id, 'verlock' => $version, 'is_deleted' => 0]) !== 1) {
-                    throw new StaleObjectException('This draft changed after it was opened.');
-                }
+                self::advanceVersion($applicant, $userId);
                 return $result;
             });
         });
@@ -155,14 +196,24 @@ final class Registration
         if ($applicant === null || !$applicant->matchesLockVersion($version)) {
             throw new StaleObjectException('This draft changed after it was opened.');
         }
-        if ($applicant->isFinalized()) {
-            throw new DomainException('This application is already finalized.');
-        }
+        self::requireDraft($applicant);
         $event = Event::findCurrent();
         if ($event === null || (int) $event->id !== (int) $applicant->event_id || !$event->isRegistrationOpen()) {
             throw new DomainException('Registration is closed for this draft.');
         }
         return $applicant;
+    }
+
+    private static function advanceVersion(Applicant $applicant, ?int $actorId): void
+    {
+        $version = (int) $applicant->verlock;
+        if ($version === PHP_INT_MAX || Applicant::updateAll([
+            'verlock' => $version + 1,
+            'updated_at' => gmdate('Y-m-d H:i:s'),
+            'updated_by' => $actorId,
+        ], ['id' => $applicant->id, 'verlock' => $version, 'is_deleted' => 0]) !== 1) {
+            throw new StaleObjectException('This draft changed after it was opened.');
+        }
     }
 
     private function nextNumber(): string

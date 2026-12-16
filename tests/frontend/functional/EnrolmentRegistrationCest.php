@@ -375,6 +375,42 @@ final class EnrolmentRegistrationCest
             ]);
             $I->seeResponseCodeIs(409);
 
+            $portraitPath = $draft->file_name;
+            $I->sendMultipartPost($upload, ['expectedVersion' => 3], ['portrait' => $photo]);
+            $I->seeResponseCodeIs(409);
+            foreach (array_keys(RegistrationDetails::sections()) as $section) {
+                $details = new RegistrationDetails($section);
+                $row = $details->rows($draft)[0];
+                $I->amOnRoute('/registration/detail', ['id' => $draft->id, 'section' => $section]);
+                $I->seeResponseCodeIs(200);
+                $I->dontSeeElement('#registration-detail');
+                $I->sendAjaxPostRequest(Url::to([
+                    '/registration/detail', 'id' => $draft->id, 'section' => $section, 'detailId' => $row->id,
+                ]), ['expectedVersion' => 3, 'detailVersion' => $row->verlock, $row->formName() => ['title' => 'Late change']]);
+                $I->seeResponseCodeIs(409);
+                Assert::assertSame((int) $row->verlock, (int) $row::findOne($row->id)->verlock);
+            }
+            $draft->refresh();
+            Assert::assertSame(3, (int) $draft->verlock);
+            Assert::assertSame('Synthetic applicant', $draft->title);
+            Assert::assertSame($portraitPath, $draft->file_name);
+
+            // Use the transition also exercised by the administrator action in the backend suite.
+            Assert::assertTrue($draft->setFinalized(false, 3));
+            $I->amOnRoute('/registration/view', ['id' => $draft->id]);
+            $I->seeElement('#registration-draft');
+            $I->sendAjaxPostRequest(Url::to(['/registration/update', 'id' => $draft->id]), [
+                'expectedVersion' => 4, 'Applicant' => ['title' => 'Edited after reopening'],
+            ]);
+            $I->seeResponseCodeIs(302);
+            $I->sendAjaxPostRequest($finalize, ['expectedVersion' => 5]);
+            $I->seeResponseCodeIs(302);
+            $draft->refresh();
+            Assert::assertTrue($draft->isFinalized());
+            Assert::assertSame('Edited after reopening', $draft->title);
+            Assert::assertSame($prefix . '00002', $draft->record_number);
+            Assert::assertSame(6, (int) $draft->verlock);
+
             Event::updateAll(['is_open_registration' => Event::IS_OPEN_REGISTRATION_DISABLED], ['id' => $event->id]);
             $I->sendAjaxPostRequest($start, ['eventId' => $event->id]);
             $I->seeResponseCodeIs(409);

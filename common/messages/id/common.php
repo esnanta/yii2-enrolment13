@@ -17,6 +17,7 @@
  * NOTE: this file must be saved in UTF-8 encoding.
  */
 return [
+    'This application is already finalized.' => 'Pendaftaran ini sudah difinalisasi.',
     'API access token' => 'Token akses API',
     'Active' => 'Aktif',
     'Article ID' => 'ID Artikel',

@@ -75,8 +75,8 @@ $this->params['breadcrumbs'][] = $this->title;
                         ],
                         'visibleButtons' => [
                             'view' => static fn ($model) => Yii::$app->user->can('applicantAlmamater.view', ['model' => $model]),
-                            'update' => static fn ($model) => Yii::$app->user->can('applicantAlmamater.update', ['model' => $model]),
-                            'delete' => static fn ($model) => Yii::$app->user->can('applicantAlmamater.delete', ['model' => $model]),
+                            'update' => static fn ($model) => !$model->applicant?->isFinalized() && Yii::$app->user->can('applicantAlmamater.update', ['model' => $model]),
+                            'delete' => static fn ($model) => !$model->applicant?->isFinalized() && Yii::$app->user->can('applicantAlmamater.delete', ['model' => $model]),
                         ],
                         'options' => ['style' => 'width: 12%;'],
                     ],

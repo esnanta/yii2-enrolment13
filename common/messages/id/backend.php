@@ -17,6 +17,11 @@
  * NOTE: this file must be saved in UTF-8 encoding.
  */
 return [
+    'Cancel finalization' => 'Batalkan Finalisasi',
+    'Return this application to draft?' => 'Kembalikan pendaftaran ini ke draf?',
+    'This application is already a draft.' => 'Pendaftaran ini sudah berstatus draf.',
+    'Finalization could not be cancelled.' => 'Finalisasi tidak dapat dibatalkan.',
+    'Finalization cancelled.' => 'Finalisasi berhasil dibatalkan.',
     'Actions' => 'Aksi',
     'Activate' => 'Aktifkan',
     'Active' => 'Aktif',

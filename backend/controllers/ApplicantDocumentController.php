@@ -4,6 +4,8 @@ namespace backend\controllers;
 
 use Yii;
 use common\models\ApplicantDocument;
+use common\models\Registration;
+use DomainException;
 use backend\models\search\ApplicantDocumentSearch;
 use common\base\BaseController;
 use yii\db\Exception;
@@ -43,6 +45,7 @@ class ApplicantDocumentController extends BaseController
 
         $searchModel = new ApplicantDocumentSearch();
         $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
+        $dataProvider->query->with('applicant');
 
         $options = [];
         return $this->render('index', [
@@ -83,13 +86,15 @@ class ApplicantDocumentController extends BaseController
 
         $model = new ApplicantDocument();
 
-        if (
-            Yii::$app->request->isPost &&
-            $model->load(Yii::$app->request->post()) &&
-            $model->save()
-        ) {
-            $this->flashSuccess(Yii::t('backend', 'Data saved successfully.'));
-            return $this->redirect(['view', 'id' => $model->id]);
+        if (Yii::$app->request->isPost && $model->load(Yii::$app->request->post())) {
+            try {
+                if (Registration::writeAdministrativeDetail($model, $model->save(...))) {
+                    $this->flashSuccess(Yii::t('backend', 'Data saved successfully.'));
+                    return $this->redirect(['view', 'id' => $model->id]);
+                }
+            } catch (DomainException | StaleObjectException $exception) {
+                throw new ConflictHttpException($exception->getMessage());
+            }
         }
 
         $options = [];
@@ -113,11 +118,15 @@ class ApplicantDocumentController extends BaseController
         $this->checkAccess('applicantDocument.update');
         $model = $this->findModel($id);
         $this->checkAccess('applicantDocument.update', $model);
+        if ($model->applicant?->isFinalized()) {
+            throw new ConflictHttpException(Yii::t('common', 'This application is already finalized.'));
+        }
 
         if (Yii::$app->request->isPost) {
             $version = $this->requireExpectedVersion($model, Yii::$app->request->post('expectedVersion'));
             try {
-                if ($model->load(Yii::$app->request->post()) && $model->save()) {
+                if ($model->load(Yii::$app->request->post())
+                    && Registration::writeAdministrativeDetail($model, $model->save(...))) {
                     // Native Yii may skip SQL for clean instances. Check the persisted version in that case.
                     if ((int) $model->verlock === $version &&
                         (string) $model::find()->byId($model->getPrimaryKey())->select('verlock')->scalar() !== (string) $version) {
@@ -132,6 +141,8 @@ class ApplicantDocumentController extends BaseController
                 if ((string) $model::find()->byId($model->getPrimaryKey())->select('verlock')->scalar() !== (string) $version) {
                     throw new StaleObjectException('The record version has changed.');
                 }
+            } catch (DomainException $exception) {
+                throw new ConflictHttpException($exception->getMessage());
             } catch (StaleObjectException $e) {
                 throw new ConflictHttpException(Yii::t('common', 'The record has changed. Reload it before trying again.'));
             }
@@ -159,7 +170,9 @@ class ApplicantDocumentController extends BaseController
         $this->checkAccess('applicantDocument.delete', $model);
         $this->requireExpectedVersion($model, Yii::$app->request->post('expectedVersion'));
         try {
-            $deleted = $model->delete() === 1;
+            $deleted = Registration::writeAdministrativeDetail($model, static fn (): bool => $model->delete() === 1);
+        } catch (DomainException $exception) {
+            throw new ConflictHttpException($exception->getMessage());
         } catch (StaleObjectException $e) {
             throw new ConflictHttpException(Yii::t('common', 'The record has changed. Reload it before trying again.'));
         }
@@ -185,7 +198,7 @@ class ApplicantDocumentController extends BaseController
      * @throws NotFoundHttpException if the model cannot be found
      */
     protected function findModel(int $id): ApplicantDocument    {
-        if (($model = ApplicantDocument::findOne($id)) !== null) {
+        if (($model = ApplicantDocument::find()->byId($id)->with('applicant')->one()) !== null) {
             return $model;
         }
 

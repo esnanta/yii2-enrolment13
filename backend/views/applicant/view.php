@@ -7,16 +7,26 @@ use yii\widgets\DetailView;
 $this->title = $model->title ?: Yii::t('backend', 'Applicant #{id}', ['id' => $model->id]);
 $this->params['breadcrumbs'][] = ['label' => Yii::t('backend', 'Applicants'), 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
+
+$actions = [
+    ['approve', Yii::t('backend', 'Approve'), Yii::t('backend', 'Approve this application?'), 'success'],
+    ['reject', Yii::t('backend', 'Reject'), Yii::t('backend', 'Reject this application?'), 'warning'],
+];
+if ($model->isFinalized()) {
+    $actions[] = ['cancel-finalization', Yii::t('backend', 'Cancel finalization'),
+        Yii::t('backend', 'Return this application to draft?'), 'danger'];
+} else {
+    $actions[] = ['delete', Yii::t('backend', 'Delete'),
+        Yii::t('backend', 'Remove this application from the active list?'), 'danger'];
+}
 ?>
 
 <div class="d-flex flex-wrap align-items-center mb-2">
-    <?= Html::a(Yii::t('backend', 'Update'), ['update', 'id' => $model->id], ['class' => 'btn btn-primary mr-2 mb-2']) ?>
-    <?php foreach ([
-        ['approve', Yii::t('backend', 'Approve'), Yii::t('backend', 'Approve this application?'), 'success'],
-        ['reject', Yii::t('backend', 'Reject'), Yii::t('backend', 'Reject this application?'), 'warning'],
-        ['delete', Yii::t('backend', 'Delete'), Yii::t('backend', 'Remove this application from the active list?'), 'danger'],
-    ] as [$action, $label, $confirmation, $style]): ?>
-        <?= Html::beginForm([$action, 'id' => $model->id], 'post', ['class' => 'mr-2 mb-2']) ?>
+    <?php if (!$model->isFinalized()): ?>
+        <?= Html::a(Yii::t('backend', 'Update'), ['update', 'id' => $model->id], ['class' => 'btn btn-primary mr-2 mb-2']) ?>
+    <?php endif; ?>
+    <?php foreach ($actions as [$action, $label, $confirmation, $style]): ?>
+        <?= Html::beginForm([$action, 'id' => $model->id], 'post', ['id' => 'applicant-' . $action, 'class' => 'mr-2 mb-2']) ?>
         <?= Html::hiddenInput('expectedVersion', (string) $model->verlock) ?>
         <?= Html::submitButton($label, ['class' => 'btn btn-' . $style, 'data-confirm' => $confirmation]) ?>
         <?= Html::endForm() ?>
