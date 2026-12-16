@@ -176,7 +176,7 @@ views for nine simple reference tables. These are religion, residence, transport
 occupation, income, educational stage, course, semester and document. Run
 `generator/crud-reference` for the group or `generator/crud` with one logical table name.
 Use `generator/crud-transaction` for the five Applicant tables and `--tables` to select specific
-tables. The Applicant profile generates administrator list, detail and manual creation screens.
+tables. The application implements the Applicant administrator list, detail and manual creation screens.
 Manual creation stores a draft. Event selection is optional and the draft can be created before
 any events exist. Self-registration uses the frontend workflow.
 
@@ -184,7 +184,8 @@ Backend files use create-only writes by default. To regenerate existing views,
 run the appropriate CRUD command with `--overwrite-views --dry-run`, review the output,
 then repeat without `--dry-run` and confirm. Use `--overwrite` to include existing
 controllers in the reviewed replacement plan. Both options preserve existing search and form
-models. The generated actions check
+models and files marked with `@generator-preserve`. Set the Enrolment table groups, grid columns and
+filter timezone in `console/config/generator.php`. The generated actions check
 `<resource>.index`, `view`, `create`, `update` and `delete` permissions on the server.
 Update and POST delete require a submitted record version. Delete uses the model's
 soft-delete contract.
