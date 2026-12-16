@@ -24,6 +24,6 @@ $isOpen = $event?->isRegistrationOpen();
         <?php endif; ?>
         <?= Html::a('Masuk', ['/registration/index'], ['class' => $isOpen ? 'btn btn-outline-primary' : 'btn btn-primary']) ?>
     <?php else: ?>
-        <?= Html::a('Pendaftaran saya', ['index'], ['class' => 'btn btn-primary']) ?>
+        <?= Html::a('Registrasi', ['index'], ['class' => 'btn btn-primary']) ?>
     <?php endif; ?>
 </section>

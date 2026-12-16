@@ -30,7 +30,8 @@ $this->params['breadcrumbs'][] = $this->title;
             'format' => 'raw',
             'value' => static function (Event $row): string {
                 $active = (int) $row->is_active === Event::IS_ACTIVE_ENABLED;
-                return Html::a('Ubah jadwal', ['update', 'id' => $row->id], ['class' => 'btn btn-primary btn-sm mr-2'])
+                return Html::a('Detail', ['view', 'id' => $row->id], ['class' => 'btn btn-outline-primary btn-sm mr-2'])
+                    . Html::a('Ubah jadwal', ['update', 'id' => $row->id], ['class' => 'btn btn-primary btn-sm mr-2'])
                     . Html::beginForm([$active ? 'deactivate' : 'activate', 'id' => $row->id], 'post', ['class' => 'd-inline'])
                     . Html::hiddenInput('expectedVersion', (string) $row->verlock)
                     . Html::submitButton($active ? 'Nonaktifkan' : 'Aktifkan', [
