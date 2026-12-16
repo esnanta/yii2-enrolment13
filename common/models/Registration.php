@@ -2,6 +2,7 @@
 
 namespace common\models;
 
+use common\base\BaseActiveRecord;
 use DateTimeImmutable;
 use DateTimeZone;
 use DomainException;
@@ -49,6 +50,28 @@ final class Registration
             $applicant->setAttributes(array_intersect_key($input, array_flip(self::FIELDS)));
             $applicant->save(true, self::FIELDS);
             return $applicant;
+        });
+    }
+
+    /** @param callable(Applicant): BaseActiveRecord $operation */
+    public function changeDetails(int $userId, int $id, int $version, callable $operation): BaseActiveRecord
+    {
+        return Event::withRegistrationLock(function () use ($userId, $id, $version, $operation): BaseActiveRecord {
+            return Applicant::getDb()->transaction(function () use ($userId, $id, $version, $operation): BaseActiveRecord {
+                $applicant = $this->editable($userId, $id, $version);
+                $result = $operation($applicant);
+                if ($result->hasErrors()) {
+                    return $result;
+                }
+                if ($version === PHP_INT_MAX || Applicant::updateAll([
+                    'verlock' => $version + 1,
+                    'updated_at' => gmdate('Y-m-d H:i:s'),
+                    'updated_by' => $userId,
+                ], ['id' => $id, 'verlock' => $version, 'is_deleted' => 0]) !== 1) {
+                    throw new StaleObjectException('This draft changed after it was opened.');
+                }
+                return $result;
+            });
         });
     }
 

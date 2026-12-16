@@ -4,8 +4,11 @@ namespace frontend\controllers;
 
 use common\base\BaseActiveRecord;
 use common\models\Applicant;
+use common\models\ApplicantDocument;
 use common\models\Event;
 use common\models\Registration;
+use common\models\RegistrationDetails;
+use common\models\RegistrationDocuments;
 use DomainException;
 use Yii;
 use yii\db\StaleObjectException;
@@ -16,6 +19,7 @@ use yii\web\ConflictHttpException;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\web\Response;
+use yii\web\UploadedFile;
 
 class RegistrationController extends Controller
 {
@@ -32,6 +36,7 @@ class RegistrationController extends Controller
                 'actions' => [
                     'home' => ['GET', 'HEAD'], 'index' => ['GET', 'HEAD'], 'view' => ['GET', 'HEAD'],
                     'start' => ['POST'], 'update' => ['POST'], 'finalize' => ['POST'],
+                    'detail' => ['GET', 'HEAD', 'POST'], 'download' => ['GET', 'HEAD'],
                 ],
             ],
         ];
@@ -104,6 +109,103 @@ class RegistrationController extends Controller
         return $this->redirect(['view', 'id' => $id]);
     }
 
+    public function actionDetail(int $id, string $section, ?int $detailId = null): string|Response
+    {
+        $applicant = $this->findOwn($id);
+        $sections = RegistrationDetails::sections();
+        if (!isset($sections[$section])) {
+            throw new NotFoundHttpException();
+        }
+        $details = new RegistrationDetails($section);
+        $detail = $details->record($applicant, $detailId) ?? throw new NotFoundHttpException();
+        $request = Yii::$app->request;
+
+        if ($request->isPost) {
+            $input = $request->post($detail->formName());
+            if (!is_array($input)) {
+                throw new BadRequestHttpException();
+            }
+            $detailVersion = $detailId === null ? null : $this->expectedVersion('detailVersion');
+            $documentStorage = new RegistrationDocuments();
+            $upload = $section === 'document' ? UploadedFile::getInstanceByName('attachment') : null;
+            $newPath = null;
+            $previousPath = null;
+            $committed = false;
+
+            try {
+                $detail = (new Registration())->changeDetails((int) Yii::$app->user->id, $id, $this->expectedVersion(),
+                    static function (Applicant $locked) use ($details, $detailId, $detailVersion, $input, $section,
+                        $documentStorage, $upload, &$newPath, &$previousPath): BaseActiveRecord {
+                        $row = $details->record($locked, $detailId) ?? throw new NotFoundHttpException();
+                        if ($detailId !== null && !$row->matchesLockVersion($detailVersion)) {
+                            throw new StaleObjectException('Data ini berubah setelah formulir dibuka.');
+                        }
+                        if (!$details->validate($row, $input)) {
+                            return $row;
+                        }
+                        if ($section === 'document') {
+                            if ($upload === null && !$row->file_name) {
+                                $row->addError('file_name', 'Pilih dokumen untuk diunggah.');
+                                return $row;
+                            }
+                            if ($upload !== null) {
+                                try {
+                                    $newPath = $documentStorage->store($upload);
+                                } catch (DomainException $exception) {
+                                    $row->addError('file_name', $exception->getMessage());
+                                    return $row;
+                                }
+                                $previousPath = $row->file_name;
+                                $row->file_name = $newPath;
+                                $row->document_status = ApplicantDocument::STATUS_UPLOADED;
+                                $row->quantity = 1;
+                            }
+                        }
+                        if (!$row->save(false)) {
+                            throw new DomainException('Detail pendaftaran gagal disimpan.');
+                        }
+                        return $row;
+                    });
+                $committed = !$detail->hasErrors();
+                if ($committed) {
+                    $documentStorage->removeUnused($previousPath);
+                    return $this->redirect(['detail', 'id' => $id, 'section' => $section]);
+                }
+            } catch (DomainException | StaleObjectException $exception) {
+                throw new ConflictHttpException($exception->getMessage());
+            } finally {
+                if (!$committed) {
+                    $documentStorage->removeUnused($newPath);
+                }
+            }
+        }
+
+        return $this->render('detail', [
+            'applicant' => $applicant,
+            'detail' => $detail,
+            'rows' => $details->rows($applicant),
+            'fields' => $details->fields(),
+            'summaryFields' => $details->summaryFields(),
+            'options' => $details->options(),
+            'section' => $section,
+            'title' => $sections[$section],
+            'editable' => $this->canEdit($applicant),
+        ]);
+    }
+
+    public function actionDownload(int $id, int $detailId): Response
+    {
+        $row = (new RegistrationDetails('document'))->record($this->findOwn($id), $detailId);
+        $stream = (new RegistrationDocuments())->stream($row?->file_name);
+        if ($stream === null) {
+            throw new NotFoundHttpException();
+        }
+        Yii::$app->response->headers->set('Cache-Control', 'private, no-store');
+        return Yii::$app->response->sendStreamAsFile($stream, basename($row->file_name), [
+            'mimeType' => 'application/octet-stream',
+        ]);
+    }
+
     private function currentEvent(): ?Event
     {
         try {
@@ -119,9 +221,9 @@ class RegistrationController extends Controller
         return Registration::owned((int) Yii::$app->user->id, $id) ?? throw new NotFoundHttpException();
     }
 
-    private function expectedVersion(): int
+    private function expectedVersion(string $field = 'expectedVersion'): int
     {
-        $version = Yii::$app->request->post('expectedVersion');
+        $version = Yii::$app->request->post($field);
         if (!BaseActiveRecord::isValidLockVersion($version)) {
             throw new BadRequestHttpException();
         }
@@ -130,11 +232,16 @@ class RegistrationController extends Controller
 
     private function renderApplication(Applicant $applicant): string
     {
-        $event = $this->currentEvent();
         return $this->render('view', [
             'applicant' => $applicant,
-            'editable' => !$applicant->isFinalized() && $event?->isRegistrationOpen()
-                && (int) $event->id === (int) $applicant->event_id,
+            'editable' => $this->canEdit($applicant),
         ]);
+    }
+
+    private function canEdit(Applicant $applicant): bool
+    {
+        $event = $this->currentEvent();
+        return !$applicant->isFinalized() && $event?->isRegistrationOpen()
+            && (int) $event->id === (int) $applicant->event_id;
     }
 }
