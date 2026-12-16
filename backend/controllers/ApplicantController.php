@@ -7,6 +7,7 @@ use backend\models\search\ApplicantSearch;
 use common\base\BaseController;
 use common\models\Applicant;
 use common\models\Event;
+use common\models\RegistrationDocuments;
 use common\models\Religion;
 use common\models\User;
 use DomainException;
@@ -23,7 +24,9 @@ class ApplicantController extends BaseController
     public function behaviors(): array
     {
         return [
-            'verbs' => ['class' => VerbFilter::class, 'actions' => ['approve' => ['POST'], 'reject' => ['POST']]],
+            'verbs' => ['class' => VerbFilter::class, 'actions' => [
+                'approve' => ['POST'], 'reject' => ['POST'], 'portrait' => ['GET', 'HEAD'],
+            ]],
         ];
     }
 
@@ -88,6 +91,7 @@ class ApplicantController extends BaseController
 
         return $this->render('view', [
             'model' => $model,
+            'hasPortrait' => (new RegistrationDocuments())->hasPortrait($model->file_name),
             'statuses' => $this->statusLabels(),
             'familyTypes' => [
                 1 => Yii::t('backend', 'Father'),
@@ -95,6 +99,19 @@ class ApplicantController extends BaseController
                 3 => Yii::t('backend', 'Guardian'),
             ],
         ]);
+    }
+
+    public function actionPortrait(int $id): Response
+    {
+        $this->checkAccess(User::ROLE_ADMINISTRATOR);
+        $applicant = $this->findApplicant($id);
+        $stream = RegistrationDocuments::isPortrait($applicant->file_name)
+            ? (new RegistrationDocuments())->stream($applicant->file_name) : null;
+        if ($stream === null) {
+            throw new NotFoundHttpException();
+        }
+        Yii::$app->response->headers->set('Cache-Control', 'private, no-store');
+        return Yii::$app->response->sendStreamAsFile($stream, 'portrait.jpg', ['mimeType' => 'image/jpeg', 'inline' => true]);
     }
 
     public function actionUpdate(int $id): string|Response
