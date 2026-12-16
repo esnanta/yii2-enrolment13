@@ -2,7 +2,7 @@
 
 use yii\helpers\Html;
 
-$this->title = 'Pendaftaran saya';
+$this->title = 'Registrasi';
 $current = null;
 foreach ($applications as $application) {
     if ($event !== null && (int) $application->event_id === (int) $event->id) {
