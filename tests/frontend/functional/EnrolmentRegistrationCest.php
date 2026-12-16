@@ -3,17 +3,147 @@
 namespace tests\frontend\functional;
 
 use common\models\Applicant;
+use common\models\ApplicantAlmamater;
+use common\models\ApplicantDocument;
+use common\models\ApplicantFamily;
+use common\models\ApplicantGrade;
+use common\models\Course;
+use common\models\Document;
+use common\models\EducationalStage;
 use common\models\Event;
+use common\models\Semester;
 use common\models\User;
 use DateTimeImmutable;
 use DateTimeZone;
 use PHPUnit\Framework\Assert;
 use tests\frontend\_pages\LoginPage;
 use tests\frontend\FunctionalTester;
+use Yii;
+use yii\helpers\FileHelper;
 use yii\helpers\Url;
 
 final class EnrolmentRegistrationCest
 {
+    public function navigationRespectsAuthenticationAndLogoutRequiresPost(FunctionalTester $I): void
+    {
+        $sidebar = '.main-sidebar';
+        $I->amOnPage('/');
+        $I->dontSee('Registrasi', $sidebar);
+        $I->dontSee('Backend', $sidebar);
+        $I->amOnRoute('/registration/index');
+        $I->seeCurrentUrlMatches('~user/sign-in/login~');
+
+        LoginPage::openBy($I)->login('user', 'user');
+        $I->amOnRoute('/registration/index');
+        $I->see('Registrasi', 'h1');
+        $I->see('Registrasi', $sidebar);
+        $I->dontSee('Backend', $sidebar);
+        $I->seeElement($sidebar . ' a[href*="/user/sign-in/logout"][data-method="post"][data-confirm]');
+        $I->amOnRoute('/user/sign-in/logout');
+        $I->seeResponseCodeIs(405);
+        $I->amOnRoute('/registration/index');
+        $I->seeResponseCodeIs(200);
+        $I->sendAjaxPostRequest(Url::to(['/user/sign-in/logout']), []);
+        $I->amOnRoute('/registration/index');
+        $I->seeCurrentUrlMatches('~user/sign-in/login~');
+
+        LoginPage::openBy($I)->login('manager', 'manager');
+        $I->amOnRoute('/registration/index');
+        $I->see('Backend', $sidebar);
+        $I->seeElement($sidebar . ' a', ['href' => Yii::$app->urlManagerBackend->createAbsoluteUrl(['/dashboard/index'])]);
+    }
+
+    public function applicantCanCompleteDraftDetailsAndUploadAPrivateDocument(FunctionalTester $I): void
+    {
+        $event = new Event([
+            'title' => 'Synthetic detail event', 'date_start' => gmdate('Y-m-d H:i:s', time() - 60),
+            'date_end' => gmdate('Y-m-d H:i:s', time() + 3600),
+            'is_open_registration' => Event::IS_OPEN_REGISTRATION_ENABLED,
+        ]);
+        $stage = new EducationalStage(['id' => 88, 'title' => 'Synthetic school stage']);
+        $semester = new Semester(['title' => 'Synthetic semester']);
+        $course = new Course(['title' => 'Synthetic course']);
+        $document = new Document(['title' => 'Synthetic certificate']);
+        foreach ([$event, $stage, $semester, $course, $document] as $record) {
+            Assert::assertTrue($record->save(), json_encode($record->errors));
+        }
+        Event::updateAll(['is_active' => Event::IS_ACTIVE_ENABLED], ['id' => $event->id]);
+        $owner = User::findByUsername('user');
+        $draft = new Applicant(['user_id' => $owner->id, 'event_id' => $event->id]);
+        Assert::assertTrue($draft->save());
+        LoginPage::openBy($I)->login('user', 'user');
+        $I->amOnRoute('/registration/view', ['id' => $draft->id]);
+        $I->seeElement('.main-sidebar');
+        $I->seeLink('Sekolah asal');
+
+        $cases = [
+            'school' => [ApplicantAlmamater::class, ['educational_stage_id' => $stage->id, 'title' => 'Test school',
+                'date_graduation' => '2025-06-20']],
+            'family' => [ApplicantFamily::class, ['family_type' => 1, 'title' => 'Test family', 'date_birth' => '1985-07-21']],
+            'grade' => [ApplicantGrade::class, ['semester_id' => $semester->id, 'course_id' => $course->id, 'grade' => '88.50']],
+        ];
+        foreach ($cases as $section => [$class, $attributes]) {
+            $I->amOnRoute('/registration/detail', ['id' => $draft->id, 'section' => $section]);
+            $I->seeResponseCodeIs(200);
+            $formName = (new $class())->formName();
+            $fields = [];
+            foreach ($attributes as $name => $value) {
+                $fields[$formName . '[' . $name . ']'] = (string) $value;
+            }
+            $I->submitForm('#registration-detail', $fields);
+            $I->seeResponseCodeIs(200);
+            $record = $class::findOne(['applicant_id' => $draft->id]);
+            Assert::assertInstanceOf($class, $record);
+            Assert::assertSame($event->id, $record->event_id);
+        }
+        $draft->refresh();
+        Assert::assertSame(3, (int) $draft->verlock);
+
+        $school = ApplicantAlmamater::findOne(['applicant_id' => $draft->id]);
+        Assert::assertSame('2025-06-20 12:00:00', $school->date_graduation);
+        $edit = Url::to(['/registration/detail', 'id' => $draft->id, 'section' => 'school', 'detailId' => $school->id]);
+        $editInput = ['expectedVersion' => 2, 'detailVersion' => 0, 'ApplicantAlmamater' => ['title' => 'Corrected school']];
+        $I->sendAjaxPostRequest($edit, $editInput);
+        $I->seeResponseCodeIs(409);
+        $school->refresh();
+        Assert::assertSame('Test school', $school->title);
+        $editInput['expectedVersion'] = 3;
+        $I->sendAjaxPostRequest($edit, $editInput);
+        $school->refresh();
+        Assert::assertSame('Corrected school', $school->title);
+
+        $directory = sys_get_temp_dir() . '/registration-test-' . bin2hex(random_bytes(8));
+        Yii::$app->params['registrationDocumentPath'] = $directory;
+        try {
+            $url = Url::to(['/registration/detail', 'id' => $draft->id, 'section' => 'document']);
+            $input = ['expectedVersion' => 4, 'ApplicantDocument' => ['document_id' => $document->id]];
+            $invalid = $I->makeUploadFile('certificate.png', 'not an image', 'image/png');
+            $I->sendMultipartPost($url, $input, ['attachment' => $invalid]);
+            Assert::assertNull(ApplicantDocument::findOne(['applicant_id' => $draft->id]));
+
+            $image = imagecreatetruecolor(1, 1);
+            ob_start();
+            imagepng($image);
+            $upload = $I->makeUploadFile('certificate.png', (string) ob_get_clean(), 'image/png');
+            $I->sendMultipartPost($url, $input, ['attachment' => $upload]);
+            $I->seeResponseCodeIs(200);
+            $stored = ApplicantDocument::findOne(['applicant_id' => $draft->id]);
+            Assert::assertInstanceOf(ApplicantDocument::class, $stored);
+            Assert::assertSame(ApplicantDocument::STATUS_UPLOADED, $stored->document_status);
+            Assert::assertFileExists($directory . '/' . $stored->file_name);
+            $I->amOnRoute('/registration/download', ['id' => $draft->id, 'detailId' => $stored->id]);
+            $I->seeResponseCodeIs(200);
+
+            $I->sendAjaxPostRequest(Url::to(['/user/sign-in/logout']), []);
+            LoginPage::openBy($I)->login('manager', 'manager');
+            $I->amOnRoute('/registration/download', ['id' => $draft->id, 'detailId' => $stored->id]);
+            $I->seeResponseCodeIs(404);
+        } finally {
+            unset(Yii::$app->params['registrationDocumentPath']);
+            FileHelper::removeDirectory($directory);
+        }
+    }
+
     public function applicantCanResumeAndFinalizeOneDraftInTheActiveEvent(FunctionalTester $I): void
     {
         $event = new Event([

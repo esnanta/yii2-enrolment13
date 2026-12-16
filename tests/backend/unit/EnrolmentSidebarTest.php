@@ -44,14 +44,20 @@ final class EnrolmentSidebarTest extends Unit
             $this->assertSame([true], array_column($group['items'], 'active'));
 
             $user->allowed = ['loginToBackend', 'administrator', 'applicantFamily.index', 'applicantGrade.index'];
+            Yii::$app->controller = new Controller('dashboard', Yii::$app);
+            $this->assertStringContainsString('menu-open', (require $partial)[3]['options']['class']);
+
+            Yii::$app->controller = new Controller('event', Yii::$app);
             $menu = require $partial;
             $this->assertSame(['/dashboard/index'], $menu[0]['url']);
             $this->assertSame('Registrasi', $menu[3]['label']);
             $this->assertSame([
+                ['/event/index'],
                 ['/applicant/index'],
                 ['/applicant-family/index'],
                 ['/applicant-grade/index'],
             ], array_column($menu[3]['items'], 'url'));
+            $this->assertSame([true, false, false, false], array_column($menu[3]['items'], 'active'));
         } finally {
             Yii::$app->controller = $originalController;
             Yii::$app->set('user', $originalUser);

@@ -17,10 +17,108 @@ use PHPUnit\Framework\Assert;
 use tests\backend\_pages\LoginPage;
 use tests\backend\FunctionalTester;
 use Yii;
+use yii\helpers\FileHelper;
 use yii\helpers\Url;
 
 final class EnrolmentApplicantCest
 {
+    public function administratorCanUpdateDecideAndArchiveAnApplicant(FunctionalTester $I): void
+    {
+        $this->applyAdministrationPermissions();
+        $event = new Event(['title' => 'Synthetic admission event']);
+        $this->save($event);
+        $applicant = new Applicant(['title' => 'Synthetic admission applicant', 'event_id' => $event->id]);
+        $this->save($applicant);
+        $family = new ApplicantFamily(['title' => 'Synthetic retained family', 'applicant_id' => $applicant->id]);
+        $this->save($family);
+
+        LoginPage::openBy($I)->login('webmaster', 'webmaster');
+        $I->amOnRoute('/applicant/view', ['id' => $applicant->id]);
+        $I->click('Update');
+        $I->seeElement('#applicant-update');
+        $I->submitForm('#applicant-update', ['Applicant[title]' => '', 'Applicant[email]' => 'invalid-address']);
+        $I->seeElement('#applicant-update .invalid-feedback');
+        Assert::assertSame('Synthetic admission applicant', Applicant::findOne($applicant->id)->title);
+
+        $I->sendAjaxPostRequest(Url::to(['/applicant/update', 'id' => $applicant->id]), [
+            'expectedVersion' => 0,
+            'Applicant' => ['title' => 'Corrected admission applicant', 'event_id' => '', 'approved_by' => 123456,
+                'approval_status' => Applicant::APPROVAL_STATUS_APPROVE, 'final_status' => Applicant::FINAL_STATUS_YES],
+        ]);
+        $applicant->refresh();
+        Assert::assertSame('Corrected admission applicant', $applicant->title);
+        Assert::assertSame($event->id, $applicant->event_id);
+        Assert::assertNull($applicant->approved_by);
+        Assert::assertSame(Applicant::APPROVAL_STATUS_UNCONFIRM, (int) $applicant->approval_status);
+        Assert::assertFalse($applicant->isFinalized());
+        Assert::assertSame(1, (int) $applicant->verlock);
+        $I->sendAjaxPostRequest(Url::to(['/applicant/update', 'id' => $applicant->id]), [
+            'expectedVersion' => 0, 'Applicant' => ['title' => 'Stale applicant edit'],
+        ]);
+        $I->seeResponseCodeIs(409);
+        Assert::assertSame('Corrected admission applicant', Applicant::findOne($applicant->id)->title);
+
+        $approve = Url::to(['/applicant/approve', 'id' => $applicant->id]);
+        $I->amOnRoute('/applicant/approve', ['id' => $applicant->id]);
+        $I->seeResponseCodeIs(405);
+        $I->sendAjaxPostRequest($approve, ['expectedVersion' => 0]);
+        $I->seeResponseCodeIs(409);
+        $I->sendAjaxPostRequest($approve, ['expectedVersion' => 1]);
+        $applicant->refresh();
+        Assert::assertSame(Applicant::APPROVAL_STATUS_APPROVE, (int) $applicant->approval_status);
+        Assert::assertSame((int) Yii::$app->user->id, (int) $applicant->approved_by);
+        Assert::assertNotNull($applicant->date_approval);
+        $I->amOnRoute('/applicant/index', ['ApplicantSearch' => ['approval_status' => Applicant::APPROVAL_STATUS_APPROVE]]);
+        $I->see('Corrected admission applicant', 'tbody');
+
+        $I->sendAjaxPostRequest(Url::to(['/applicant/reject', 'id' => $applicant->id]), ['expectedVersion' => 2]);
+        $applicant->refresh();
+        Assert::assertSame(Applicant::APPROVAL_STATUS_REJECT, (int) $applicant->approval_status);
+        Assert::assertTrue(ApplicantFamily::find()->byId($family->id)->exists());
+        $I->amOnRoute('/applicant-family/view', ['id' => $family->id]);
+        $I->seeResponseCodeIs(200);
+        $delete = Url::to(['/applicant/delete', 'id' => $applicant->id]);
+        $I->sendAjaxPostRequest($delete, ['expectedVersion' => 2]);
+        $I->seeResponseCodeIs(409);
+        $I->sendAjaxPostRequest($delete, ['expectedVersion' => 3]);
+        Assert::assertTrue(Applicant::find()->deleted()->byId($applicant->id)->exists());
+        Assert::assertFalse(ApplicantFamily::find()->byId($family->id)->exists());
+        Assert::assertTrue(ApplicantFamily::find()->withDeleted()->byId($family->id)->exists());
+        $I->amOnRoute('/applicant/view', ['id' => $applicant->id]);
+        $I->seeResponseCodeIs(404);
+        $I->amOnRoute('/applicant-family/view', ['id' => $family->id]);
+        $I->seeResponseCodeIs(404);
+    }
+
+    public function onlyPermittedStaffCanDownloadADraftDocument(FunctionalTester $I): void
+    {
+        $this->applyAdministrationPermissions();
+        $applicant = new Applicant(['title' => 'Private document fixture']);
+        $this->save($applicant);
+        $document = new ApplicantDocument(['applicant_id' => $applicant->id, 'file_name' => 'registration/test.pdf']);
+        $this->save($document);
+
+        $directory = sys_get_temp_dir() . '/registration-staff-test-' . bin2hex(random_bytes(8));
+        Yii::$app->params['registrationDocumentPath'] = $directory;
+        try {
+            FileHelper::createDirectory($directory . '/registration');
+            file_put_contents($directory . '/' . $document->file_name, '%PDF-1.4 fixture');
+            LoginPage::openBy($I)->login('webmaster', 'webmaster');
+            $I->amOnRoute('/applicant/view', ['id' => $applicant->id]);
+            $I->seeElement('a[href*="registration-document/download"]');
+            $I->amOnRoute('/registration-document/download', ['id' => $document->id]);
+            $I->seeResponseCodeIs(200);
+
+            $I->sendAjaxPostRequest(Url::to(['/sign-in/logout']), []);
+            LoginPage::openBy($I)->login('manager', 'manager');
+            $I->amOnRoute('/registration-document/download', ['id' => $document->id]);
+            $I->seeResponseCodeIs(403);
+        } finally {
+            unset(Yii::$app->params['registrationDocumentPath']);
+            FileHelper::removeDirectory($directory);
+        }
+    }
+
     public function administratorCanFilterApplicantsAndReadTheirDetails(FunctionalTester $I): void
     {
         $event = new Event(['title' => 'Synthetic enrolment event']);
@@ -126,6 +224,12 @@ final class EnrolmentApplicantCest
         $I->seeResponseCodeIs(403);
         $I->amOnRoute('applicant/create');
         $I->seeResponseCodeIs(403);
+        $I->amOnRoute('/applicant/update', ['id' => 1]);
+        $I->seeResponseCodeIs(403);
+        foreach (['approve', 'reject', 'delete'] as $action) {
+            $I->sendAjaxPostRequest(Url::to(['/applicant/' . $action, 'id' => 1]), ['expectedVersion' => 0]);
+            $I->seeResponseCodeIs(403);
+        }
     }
 
     public function administratorCanCreateADraftAndSeeTheFourDetailLinks(FunctionalTester $I): void
