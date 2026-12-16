@@ -12,8 +12,10 @@ See [roadmap](roadmap.md). Planned work is not implemented until verified. Each 
 - [ ] Review Composer changes in a separate batch.
 
 ## Batch 38 — Fresh installation verification
-- [ ] Test complete empty-database setup.
-- [ ] Record results.
+- [x] Verify a fresh `yii2_enrolment_test` schema on an isolated MySQL 8.0.46 instance through a Unix socket, using a separate copy of the application with synthetic configuration. The initial `project/setup --dry-run` refused the empty schema and left it empty.
+- [x] Run `app/setup` to create the 23 Starter Kit tables. Then verify that `project/setup --dry-run` reports four project schema migrations and two project RBAC migrations, with no table changes.
+- [x] Run `project/setup` with one confirmation. Verify 44 installed tables, migration histories of 16/3/4/2 versions, 19 project `verlock` columns, the three Starter Kit roles, and representative administrator permission grants. No applicants, optional seed history, or legacy tables were created.
+- [x] Verify that `project/update --dry-run` and a subsequent `project/update` report no pending migrations. A repeat `project/setup --dry-run` correctly rejects the initialized schema.
 
 ## Batch 39 — Existing database upgrade verification
 - [ ] Test populated fixture upgrade and repeat update.

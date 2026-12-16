@@ -66,7 +66,7 @@
 | 35C | [Applicant print views](refactor-mvc.md#batch-35c--applicant-print-views) | Registration packet and participant card verified for owners of finalized applications. |
 | 36 | Audit unused legacy source | Reviewed tracked workspace files, module registrations, migration references, and dependency requirements. |
 | 37 | Clean up dependencies and code | Visual Studio workspace files untracked and ignored. Composer review deferred. |
-| 38 | Fresh installation verification | Pending |
+| 38 | Fresh installation verification | Passed on disposable MySQL over a Unix socket. Starter Kit and project migrations produced 44 tables with no pending migrations. |
 | 39 | Existing database upgrade verification | Pending |
 | 40 | Shared hosting verification | Pending |
 | 41 | Full regression testing | Pending |
