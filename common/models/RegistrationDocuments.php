@@ -31,12 +31,12 @@ final class RegistrationDocuments
                 'mimeTypes' => array_unique(array_values(self::MIME_BY_EXTENSION)), 'maxSize' => 5_000_000],
         ]);
         if ($validated->hasErrors() || UploadRules::isExecutableName($file->name)) {
-            throw new DomainException('Unggah PDF, JPG, atau PNG berukuran maksimal 5 MB.');
+            throw new DomainException(Yii::t('frontend', 'Upload a PDF, JPG, or PNG of at most 5 MB.'));
         }
 
         $path = $this->storage()->save($file, false, false, [], 'registration');
         if ($path === false) {
-            throw new DomainException('Dokumen gagal disimpan.');
+            throw new DomainException(Yii::t('frontend', 'The document could not be saved.'));
         }
         return $path;
     }

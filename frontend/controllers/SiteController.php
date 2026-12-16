@@ -110,7 +110,7 @@ class SiteController extends Controller
             Yii::$app->response->headers->add('Content-Type', 'text/plain');
             $content = $sitemap->toTxtString($gzip);
         } else {
-            throw new BadRequestHttpException('Unknown format');
+            throw new BadRequestHttpException(Yii::t('frontend', 'Unknown format'));
         }
 
         $linksCount = $sitemap->getCount();

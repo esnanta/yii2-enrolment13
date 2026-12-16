@@ -138,14 +138,14 @@ class RegistrationController extends Controller
                         $documentStorage, $upload, &$newPath, &$previousPath): BaseActiveRecord {
                         $row = $details->record($locked, $detailId) ?? throw new NotFoundHttpException();
                         if ($detailId !== null && !$row->matchesLockVersion($detailVersion)) {
-                            throw new StaleObjectException('Data ini berubah setelah formulir dibuka.');
+                            throw new StaleObjectException(Yii::t('frontend', 'This data changed after the form was opened.'));
                         }
                         if (!$details->validate($row, $input)) {
                             return $row;
                         }
                         if ($section === 'document') {
                             if ($upload === null && !$row->file_name) {
-                                $row->addError('file_name', 'Pilih dokumen untuk diunggah.');
+                                $row->addError('file_name', Yii::t('frontend', 'Select a document to upload.'));
                                 return $row;
                             }
                             if ($upload !== null) {
@@ -162,7 +162,7 @@ class RegistrationController extends Controller
                             }
                         }
                         if (!$row->save(false)) {
-                            throw new DomainException('Detail pendaftaran gagal disimpan.');
+                            throw new DomainException(Yii::t('frontend', 'Registration details could not be saved.'));
                         }
                         return $row;
                     });

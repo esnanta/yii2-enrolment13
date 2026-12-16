@@ -15,9 +15,9 @@ $this->title = Yii::$app->name;
         ]) ?>
 
         <div class="jumbotron">
-            <h1>Congratulations!</h1>
+            <h1><?php echo \yii\helpers\Html::encode(Yii::t('frontend', 'Congratulations!')) ?></h1>
 
-            <p class="lead">You have successfully created your Yii-powered application.</p>
+            <p class="lead"><?php echo \yii\helpers\Html::encode(Yii::t('frontend', 'You have successfully created your Yii-powered application.')) ?></p>
 
             <?php echo \common\widgets\DbMenu::widget([
                 'key'=>'frontend-index',
@@ -30,34 +30,34 @@ $this->title = Yii::$app->name;
 
         <div class="row">
             <div class="col-lg-4">
-                <h2>Heading</h2>
+                <h2><?php echo \yii\helpers\Html::encode(Yii::t('frontend', 'Heading')) ?></h2>
 
                 <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et
                     dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip
                     ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu
                     fugiat nulla pariatur.</p>
 
-                <p><a class="btn btn-default" href="http://www.yiiframework.com/doc/">Yii Documentation &raquo;</a></p>
+                <p><a class="btn btn-default" href="http://www.yiiframework.com/doc/"><?php echo \yii\helpers\Html::encode(Yii::t('frontend', 'Yii Documentation')) ?> &raquo;</a></p>
             </div>
             <div class="col-lg-4">
-                <h2>Heading</h2>
+                <h2><?php echo \yii\helpers\Html::encode(Yii::t('frontend', 'Heading')) ?></h2>
 
                 <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et
                     dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip
                     ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu
                     fugiat nulla pariatur.</p>
 
-                <p><a class="btn btn-default" href="http://www.yiiframework.com/forum/">Yii Forum &raquo;</a></p>
+                <p><a class="btn btn-default" href="http://www.yiiframework.com/forum/"><?php echo \yii\helpers\Html::encode(Yii::t('frontend', 'Yii Forum')) ?> &raquo;</a></p>
             </div>
             <div class="col-lg-4">
-                <h2>Heading</h2>
+                <h2><?php echo \yii\helpers\Html::encode(Yii::t('frontend', 'Heading')) ?></h2>
 
                 <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et
                     dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip
                     ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu
                     fugiat nulla pariatur.</p>
 
-                <p><a class="btn btn-default" href="http://www.yiiframework.com/extensions/">Yii Extensions &raquo;</a></p>
+                <p><a class="btn btn-default" href="http://www.yiiframework.com/extensions/"><?php echo \yii\helpers\Html::encode(Yii::t('frontend', 'Yii Extensions')) ?> &raquo;</a></p>
             </div>
         </div>
 

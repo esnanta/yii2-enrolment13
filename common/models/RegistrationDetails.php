@@ -4,6 +4,7 @@ namespace common\models;
 
 use common\base\BaseActiveRecord;
 use DomainException;
+use Yii;
 use yii\helpers\ArrayHelper;
 use yii\validators\DateValidator;
 
@@ -11,7 +12,7 @@ final class RegistrationDetails
 {
     private const SECTIONS = [
         'school' => [
-            'Sekolah asal', ApplicantAlmamater::class, ['educational_stage_id', 'title'], ['educational_stage_id'],
+            ApplicantAlmamater::class, ['educational_stage_id', 'title'], ['educational_stage_id'],
             ['national_school_principal_number', 'school_status', 'national_registration_number',
                 'school_registration_number', 'tuition_payer', 'study_time_length', 'date_graduation',
                 'certificate_serial_number', 'examination_serial_number', 'examination_card_number',
@@ -19,13 +20,13 @@ final class RegistrationDetails
                 'residence_id', 'transportation_id', 'distance', 'phone_number', 'description'],
         ],
         'family' => [
-            'Keluarga', ApplicantFamily::class, ['family_type', 'title'], ['family_type'],
+            ApplicantFamily::class, ['family_type', 'title'], ['family_type'],
             ['identity_number', 'birth_place', 'date_birth', 'religion_id', 'citizenship_status',
                 'educational_stage_id', 'occupation_id', 'income_id', 'address_street', 'address_village',
                 'address_sub_district', 'address_city', 'address_province', 'phone_number', 'description'],
         ],
-        'grade' => ['Nilai', ApplicantGrade::class, ['semester_id', 'course_id', 'grade'], ['semester_id', 'course_id'], []],
-        'document' => ['Dokumen', ApplicantDocument::class, ['document_id'], ['document_id'], []],
+        'grade' => [ApplicantGrade::class, ['semester_id', 'course_id', 'grade'], ['semester_id', 'course_id'], []],
+        'document' => [ApplicantDocument::class, ['document_id'], ['document_id'], []],
     ];
 
     private const REFERENCES = [
@@ -40,41 +41,44 @@ final class RegistrationDetails
         'document_id' => Document::class,
     ];
 
-    private const CHOICES = [
-        'family_type' => [1 => 'Ayah', 2 => 'Ibu', 3 => 'Wali'],
-        'citizenship_status' => [Applicant::CITIZENSHIP_STATUS_WNI => 'Indonesia', Applicant::CITIZENSHIP_STATUS_WNA => 'Asing'],
-        'school_status' => [1 => 'Negeri', 2 => 'Swasta', 3 => 'MTsN', 4 => 'MTsS'],
-        'tuition_payer' => [1 => 'Ayah', 2 => 'Ibu', 3 => 'Ayah dan Ibu', 4 => 'Wali', 5 => 'Mandiri'],
-    ];
-
     public const DATE_FIELDS = ['date_birth', 'date_graduation'];
 
     public static function sections(): array
     {
-        return array_map(static fn (array $section): string => $section[0], self::SECTIONS);
+        return [
+            'school' => Yii::t('frontend', 'Previous school'),
+            'family' => Yii::t('frontend', 'Family'),
+            'grade' => Yii::t('frontend', 'Grades'),
+            'document' => Yii::t('frontend', 'Documents'),
+        ];
     }
 
     public function __construct(private readonly string $section)
     {
         if (!isset(self::SECTIONS[$section])) {
-            throw new DomainException('Bagian pendaftaran tidak tersedia.');
+            throw new DomainException(Yii::t('frontend', 'Registration section is unavailable.'));
         }
     }
 
     public function fields(): array
     {
-        return array_merge($this->summaryFields(), self::SECTIONS[$this->section][4]);
+        return array_merge($this->summaryFields(), self::SECTIONS[$this->section][3]);
     }
 
     public function summaryFields(): array
     {
-        return self::SECTIONS[$this->section][2];
+        return self::SECTIONS[$this->section][1];
     }
 
     public function options(): array
     {
         $fields = array_flip($this->fields());
-        $options = array_intersect_key(self::CHOICES, $fields);
+        $options = array_intersect_key([
+            'family_type' => [1 => Yii::t('frontend', 'Father'), 2 => Yii::t('frontend', 'Mother'), 3 => Yii::t('frontend', 'Guardian')],
+            'citizenship_status' => [Applicant::CITIZENSHIP_STATUS_WNI => Yii::t('frontend', 'Indonesian'), Applicant::CITIZENSHIP_STATUS_WNA => Yii::t('frontend', 'Foreign')],
+            'school_status' => [1 => Yii::t('frontend', 'Public'), 2 => Yii::t('frontend', 'Private'), 3 => 'MTsN', 4 => 'MTsS'],
+            'tuition_payer' => [1 => Yii::t('frontend', 'Father'), 2 => Yii::t('frontend', 'Mother'), 3 => Yii::t('frontend', 'Father and mother'), 4 => Yii::t('frontend', 'Guardian'), 5 => Yii::t('frontend', 'Self')],
+        ], $fields);
         foreach (array_intersect_key(self::REFERENCES, $fields) as $field => $reference) {
             $order = $reference::getTableSchema()->getColumn('sequence') === null ? 'title' : 'sequence';
             $options[$field] = ArrayHelper::map($reference::find()->select(['id', 'title'])
@@ -85,13 +89,13 @@ final class RegistrationDetails
 
     public function rows(Applicant $applicant): array
     {
-        $class = self::SECTIONS[$this->section][1];
+        $class = self::SECTIONS[$this->section][0];
         return $class::find()->andWhere(['applicant_id' => $applicant->id])->orderBy('id')->all();
     }
 
     public function record(Applicant $applicant, ?int $id): ?BaseActiveRecord
     {
-        $class = self::SECTIONS[$this->section][1];
+        $class = self::SECTIONS[$this->section][0];
         return $id === null
             ? new $class(['applicant_id' => $applicant->id, 'office_id' => $applicant->office_id, 'event_id' => $applicant->event_id])
             : $class::find()->byId($id)->andWhere(['applicant_id' => $applicant->id])->one();
@@ -102,18 +106,18 @@ final class RegistrationDetails
         $fields = $this->fields();
         $detail->setAttributes(array_intersect_key($input, array_flip($fields)));
         $detail->validate($fields);
-        [, , $required, $identity] = self::SECTIONS[$this->section];
+        [, $required, $identity] = self::SECTIONS[$this->section];
         $options = $this->options();
         foreach ($required as $field) {
             $value = $detail->getAttribute($field);
             if ($value === null || (is_string($value) && trim($value) === '')) {
-                $detail->addError($field, 'Kolom ini wajib diisi.');
+                $detail->addError($field, Yii::t('frontend', 'This field is required.'));
             }
         }
         foreach ($options as $field => $values) {
             $value = $detail->getAttribute($field);
             if ($value !== null && (!is_scalar($value) || !array_key_exists((string) $value, $values))) {
-                $detail->addError($field, 'Pilihan tidak tersedia.');
+                $detail->addError($field, Yii::t('frontend', 'This option is unavailable.'));
             }
         }
         foreach (array_intersect(self::DATE_FIELDS, array_keys($input), $fields) as $field) {
@@ -130,12 +134,12 @@ final class RegistrationDetails
         }
         if ($this->section === 'grade' && !$detail->hasErrors('grade')
             && !preg_match('/^\d{1,16}(?:\.\d{1,2})?$/D', (string) $detail->grade)) {
-            $detail->addError('grade', 'Masukkan nilai nonnegatif dengan maksimal dua angka desimal.');
+            $detail->addError('grade', Yii::t('frontend', 'Enter a nonnegative grade with at most two decimal places.'));
         }
         if (!$detail->hasErrors() && ($detail->isNewRecord || $detail->getDirtyAttributes($identity) !== [])
             && $detail::find()->andWhere(['applicant_id' => $detail->applicant_id] + $detail->getAttributes($identity))
                 ->andFilterWhere(['<>', 'id', $detail->id])->exists()) {
-            $detail->addError($identity[0], 'Data dengan pilihan ini sudah tersimpan.');
+            $detail->addError($identity[0], Yii::t('frontend', 'An entry with this selection has already been saved.'));
         }
         return !$detail->hasErrors();
     }

@@ -10,17 +10,17 @@ AdminLte::register($this);
 YiiAsset::register($this);
 $guest = Yii::$app->user->isGuest;
 $links = [
-    ['Beranda', ['/registration/home'], 'home', 'registration/home'],
+    [Yii::t('frontend', 'Home'), ['/registration/home'], 'home', 'registration/home'],
 ];
 if ($guest) {
     $links[] = [Yii::t('frontend', 'Login'), ['/user/sign-in/login'], 'sign-in-alt', 'user/sign-in/login'];
     $links[] = [Yii::t('frontend', 'Signup'), ['/user/sign-in/signup'], 'user-plus', 'user/sign-in/signup'];
 } else {
-    $links[] = ['Registrasi', ['/registration/index'], 'clipboard-list', 'registration'];
-    $links[] = ['Profil', ['/user/default/index'], 'user-circle', 'user/default/index'];
+    $links[] = [Yii::t('frontend', 'Registration'), ['/registration/index'], 'clipboard-list', 'registration'];
+    $links[] = [Yii::t('frontend', 'Profile'), ['/user/default/index'], 'user-circle', 'user/default/index'];
     if (Yii::$app->user->can('loginToBackend')) {
         $links[] = [
-            'Backend',
+            Yii::t('frontend', 'Backend'),
             Yii::$app->urlManagerBackend->createAbsoluteUrl(['/dashboard/index']),
             'external-link-alt',
             null,
@@ -48,15 +48,15 @@ $this->beginPage();
             <li class="nav-item">
                 <?= Html::a(FAS::icon('bars'), '#', [
                     'class' => 'nav-link', 'data-widget' => 'pushmenu', 'role' => 'button',
-                    'aria-label' => 'Alihkan navigasi',
+                    'aria-label' => Yii::t('frontend', 'Toggle navigation'),
                 ]) ?>
             </li>
         </ul>
     </nav>
     <aside class="main-sidebar sidebar-dark-primary elevation-4">
-        <?= Html::a('Penerimaan Siswa', ['/registration/home'], ['class' => 'brand-link text-center']) ?>
+        <?= Html::a(Yii::t('frontend', 'Student admissions'), ['/registration/home'], ['class' => 'brand-link text-center']) ?>
         <div class="sidebar">
-            <nav class="mt-2" aria-label="Navigasi utama">
+            <nav class="mt-2" aria-label="<?= Html::encode(Yii::t('frontend', 'Main navigation')) ?>">
                 <ul class="nav nav-pills nav-sidebar flex-column">
                     <?php foreach ($links as [$label, $url, $icon, $activeRoute]): ?>
                         <li class="nav-item"><?= Html::a(
@@ -71,7 +71,7 @@ $this->beginPage();
                             FAS::icon('sign-out-alt', ['class' => 'nav-icon'])
                                 . Html::tag('p', Html::encode(Yii::t('frontend', 'Logout'))),
                             ['/user/sign-in/logout'],
-                            ['class' => 'nav-link', 'data-method' => 'post', 'data-confirm' => 'Keluar dari akun ini?'],
+                            ['class' => 'nav-link', 'data-method' => 'post', 'data-confirm' => Yii::t('frontend', 'Log out of this account?')],
                         ) ?></li>
                     <?php endif; ?>
                 </ul>

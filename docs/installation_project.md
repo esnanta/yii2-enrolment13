@@ -254,6 +254,9 @@ failures before retrying. Verify routes, authentication, storage and upload prot
 
 ## Private registration documents
 
+Frontend registration uses English source messages and the Indonesian frontend message catalog.
+Reference labels and event titles stored in the database are displayed as entered and are not translated automatically.
+
 Frontend registration accepts one PDF, JPG, or PNG up to 5 MB per document type while the draft is editable. Yii serves each file through an authorized download route for the applicant or staff with `applicantDocument.view`.
 
 Set `REGISTRATION_DOCUMENT_PATH` in the project `.env` to a persistent private directory outside the hosting document root. Frontend, backend, and console use this location. The fallback is `@backend/runtime/registration-documents`. Give the PHP processes read and write access and retain the directory across deployments and runtime cleanup. The PHP upload and POST limits must accommodate a 5 MB file with multipart form overhead.

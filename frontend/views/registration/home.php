@@ -2,7 +2,7 @@
 
 use yii\helpers\Html;
 
-$this->title = 'Penerimaan Peserta Didik Baru';
+$this->title = Yii::t('frontend', 'New student admissions');
 $isOpen = $event?->isRegistrationOpen();
 ?>
 <section class="jumbotron mb-4">
@@ -11,19 +11,19 @@ $isOpen = $event?->isRegistrationOpen();
         <h2 class="h4"><?= Html::encode($event->title) ?></h2>
         <?php if ($event->date_start && $event->date_end): ?>
             <?php $jakarta = new DateTimeZone('Asia/Jakarta'); ?>
-            <p><?= Html::encode((new DateTimeImmutable($event->date_start, new DateTimeZone('UTC')))
-                ->setTimezone($jakarta)->format('d-m-Y')) ?> sampai
-                <?= Html::encode((new DateTimeImmutable($event->date_end, new DateTimeZone('UTC')))
-                    ->setTimezone($jakarta)->format('d-m-Y')) ?> WIB</p>
+            <p><?= Html::encode(Yii::t('frontend', '{start} to {end} WIB', [
+                'start' => (new DateTimeImmutable($event->date_start, new DateTimeZone('UTC')))->setTimezone($jakarta)->format('d-m-Y'),
+                'end' => (new DateTimeImmutable($event->date_end, new DateTimeZone('UTC')))->setTimezone($jakarta)->format('d-m-Y'),
+            ])) ?></p>
         <?php endif; ?>
     <?php endif; ?>
-    <p class="lead"><?= $isOpen ? 'Pendaftaran sedang dibuka.' : 'Pendaftaran sedang ditutup.' ?></p>
+    <p class="lead"><?= Html::encode($isOpen ? Yii::t('frontend', 'Registration is open.') : Yii::t('frontend', 'Registration is closed.')) ?></p>
     <?php if (Yii::$app->user->isGuest): ?>
         <?php if ($isOpen): ?>
-            <?= Html::a('Buat akun', ['/user/sign-in/signup'], ['class' => 'btn btn-primary mr-2']) ?>
+            <?= Html::a(Yii::t('frontend', 'Create account'), ['/user/sign-in/signup'], ['class' => 'btn btn-primary mr-2']) ?>
         <?php endif; ?>
-        <?= Html::a('Masuk', ['/registration/index'], ['class' => $isOpen ? 'btn btn-outline-primary' : 'btn btn-primary']) ?>
+        <?= Html::a(Yii::t('frontend', 'Login'), ['/registration/index'], ['class' => $isOpen ? 'btn btn-outline-primary' : 'btn btn-primary']) ?>
     <?php else: ?>
-        <?= Html::a('Registrasi', ['index'], ['class' => 'btn btn-primary']) ?>
+        <?= Html::a(Yii::t('frontend', 'Registration'), ['index'], ['class' => 'btn btn-primary']) ?>
     <?php endif; ?>
 </section>

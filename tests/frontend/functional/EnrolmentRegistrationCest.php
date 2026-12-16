@@ -24,6 +24,44 @@ use yii\helpers\Url;
 
 final class EnrolmentRegistrationCest
 {
+    public function _before(FunctionalTester $I): void
+    {
+        $I->setCookie('_locale', 'id-ID');
+    }
+
+    public function registrationUsesTheSelectedLanguage(FunctionalTester $I): void
+    {
+        $event = new Event([
+            'title' => 'Synthetic translation event', 'date_start' => gmdate('Y-m-d H:i:s', time() - 60),
+            'date_end' => gmdate('Y-m-d H:i:s', time() + 3600),
+            'is_open_registration' => Event::IS_OPEN_REGISTRATION_ENABLED,
+        ]);
+        Assert::assertTrue($event->save(), json_encode($event->errors));
+        Event::updateAll(['is_active' => Event::IS_ACTIVE_ENABLED], ['id' => $event->id]);
+        $draft = new Applicant(['user_id' => User::findByUsername('user')->id, 'event_id' => $event->id]);
+        Assert::assertTrue($draft->save());
+
+        LoginPage::openBy($I)->login('user', 'user');
+        $I->amOnRoute('/registration/view', ['id' => $draft->id]);
+        $I->seeElement('nav[aria-label="Detail pendaftaran"]');
+        $I->seeLink('Sekolah asal');
+        $I->amOnRoute('/registration/detail', ['id' => $draft->id, 'section' => 'family']);
+        $I->see('Hubungan keluarga');
+        $I->see('Ayah', 'option');
+        $I->submitForm('#registration-detail', []);
+        $I->see('Kolom ini wajib diisi.');
+
+        $I->setCookie('_locale', 'en-US');
+        $I->amOnRoute('/registration/view', ['id' => $draft->id]);
+        $I->seeElement('nav[aria-label="Registration details"]');
+        $I->seeLink('Previous school');
+        $I->amOnRoute('/registration/detail', ['id' => $draft->id, 'section' => 'family']);
+        $I->see('Family relationship');
+        $I->see('Father', 'option');
+        $I->submitForm('#registration-detail', []);
+        $I->see('This field is required.');
+    }
+
     public function navigationRespectsAuthenticationAndLogoutRequiresPost(FunctionalTester $I): void
     {
         $sidebar = '.main-sidebar';
