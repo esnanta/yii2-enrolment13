@@ -1,0 +1,95 @@
+<?php
+
+use common\assets\AdminLte;
+use rmrevin\yii\fontawesome\FAS;
+use yii\bootstrap4\Alert;
+use yii\helpers\Html;
+use yii\web\YiiAsset;
+
+AdminLte::register($this);
+YiiAsset::register($this);
+$guest = Yii::$app->user->isGuest;
+$links = [
+    ['Beranda', ['/registration/home'], 'home', 'registration/home'],
+];
+if ($guest) {
+    $links[] = [Yii::t('frontend', 'Login'), ['/user/sign-in/login'], 'sign-in-alt', 'user/sign-in/login'];
+    $links[] = [Yii::t('frontend', 'Signup'), ['/user/sign-in/signup'], 'user-plus', 'user/sign-in/signup'];
+} else {
+    $links[] = ['Registrasi', ['/registration/index'], 'clipboard-list', 'registration'];
+    $links[] = ['Profil', ['/user/default/index'], 'user-circle', 'user/default/index'];
+    if (Yii::$app->user->can('loginToBackend')) {
+        $links[] = [
+            'Backend',
+            Yii::$app->urlManagerBackend->createAbsoluteUrl(['/dashboard/index']),
+            'external-link-alt',
+            null,
+        ];
+    }
+}
+$route = Yii::$app->controller->route;
+
+$this->beginPage();
+?>
+<!DOCTYPE html>
+<html lang="<?= Html::encode(Yii::$app->language) ?>">
+<head>
+    <meta charset="<?= Html::encode(Yii::$app->charset) ?>">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <?= Html::csrfMetaTags() ?>
+    <title><?= Html::encode($this->title) ?></title>
+    <?php $this->head(); ?>
+</head>
+<body class="hold-transition sidebar-mini">
+<?php $this->beginBody(); ?>
+<div class="wrapper">
+    <nav class="main-header navbar navbar-expand navbar-dark">
+        <ul class="navbar-nav">
+            <li class="nav-item">
+                <?= Html::a(FAS::icon('bars'), '#', [
+                    'class' => 'nav-link', 'data-widget' => 'pushmenu', 'role' => 'button',
+                    'aria-label' => 'Alihkan navigasi',
+                ]) ?>
+            </li>
+        </ul>
+    </nav>
+    <aside class="main-sidebar sidebar-dark-primary elevation-4">
+        <?= Html::a('Penerimaan Siswa', ['/registration/home'], ['class' => 'brand-link text-center']) ?>
+        <div class="sidebar">
+            <nav class="mt-2" aria-label="Navigasi utama">
+                <ul class="nav nav-pills nav-sidebar flex-column">
+                    <?php foreach ($links as [$label, $url, $icon, $activeRoute]): ?>
+                        <li class="nav-item"><?= Html::a(
+                            FAS::icon($icon, ['class' => 'nav-icon']) . Html::tag('p', Html::encode($label)),
+                            $url,
+                            ['class' => ['nav-link', ($route === $activeRoute
+                                || ($activeRoute === 'registration' && str_starts_with($route, 'registration/') && $route !== 'registration/home')) ? 'active' : null]],
+                        ) ?></li>
+                    <?php endforeach; ?>
+                    <?php if (!$guest): ?>
+                        <li class="nav-item"><?= Html::a(
+                            FAS::icon('sign-out-alt', ['class' => 'nav-icon'])
+                                . Html::tag('p', Html::encode(Yii::t('frontend', 'Logout'))),
+                            ['/user/sign-in/logout'],
+                            ['class' => 'nav-link', 'data-method' => 'post', 'data-confirm' => 'Keluar dari akun ini?'],
+                        ) ?></li>
+                    <?php endif; ?>
+                </ul>
+            </nav>
+        </div>
+    </aside>
+    <main class="content-wrapper" style="min-height: calc(100vh - 57px)">
+        <div class="content pt-3">
+            <div class="container-fluid">
+                <?php if (($alert = Yii::$app->session->getFlash('alert')) !== null): ?>
+                    <?= Alert::widget($alert) ?>
+                <?php endif; ?>
+                <?= $content ?>
+            </div>
+        </div>
+    </main>
+</div>
+<?php $this->endBody(); ?>
+</body>
+</html>
+<?php $this->endPage(); ?>
