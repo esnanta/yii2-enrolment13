@@ -16,6 +16,7 @@ use common\models\Semester;
 use PHPUnit\Framework\Assert;
 use tests\backend\_pages\LoginPage;
 use tests\backend\FunctionalTester;
+use Yii;
 use yii\helpers\Url;
 
 final class EnrolmentApplicantCest
@@ -111,6 +112,7 @@ final class EnrolmentApplicantCest
 
     public function guestsAndManagersCannotReadApplicantData(FunctionalTester $I): void
     {
+        $this->applyAdministrationPermissions();
         $I->amOnRoute('applicant/index');
         $I->seeCurrentUrlMatches('~sign-in/login~');
         LoginPage::openBy($I)->login('manager', 'manager');
@@ -119,6 +121,71 @@ final class EnrolmentApplicantCest
         $I->seeResponseCodeIs(403);
         $I->amOnRoute('applicant/view', ['id' => 1]);
         $I->seeResponseCodeIs(403);
+        $I->dontSeeElement('a.nav-link[href$="/applicant-family/index"]');
+        $I->amOnRoute('applicant-family/index');
+        $I->seeResponseCodeIs(403);
+        $I->amOnRoute('applicant/create');
+        $I->seeResponseCodeIs(403);
+    }
+
+    public function administratorCanCreateADraftAndSeeTheFourDetailLinks(FunctionalTester $I): void
+    {
+        $this->applyAdministrationPermissions();
+        $event = new Event(['title' => 'Available manual entry event']);
+        $this->save($event);
+        $deletedEvent = new Event(['title' => 'Removed manual entry event']);
+        $this->save($deletedEvent);
+        Assert::assertTrue($deletedEvent->softDelete());
+
+        LoginPage::openBy($I)->login('webmaster', 'webmaster');
+        $I->amOnRoute('applicant/index');
+        foreach (['almamater', 'document', 'family', 'grade'] as $detail) {
+            $I->seeElement('a.nav-link[href$="/applicant-' . $detail . '/index"]');
+        }
+        $I->click('Add New Applicant');
+        $I->seeResponseCodeIs(200);
+        $I->submitForm('form.enrolment-crud-form', ['ApplicantCreateForm[title]' => '']);
+        $I->see('Name cannot be blank.');
+
+        $I->sendAjaxPostRequest(Url::to(['/applicant/create']), ['ApplicantCreateForm' => [
+            'title' => 'Invalid event draft',
+            'event_id' => $deletedEvent->id,
+        ]]);
+        Assert::assertNull(Applicant::findOne(['title' => 'Invalid event draft']));
+
+        $I->amOnRoute('applicant/create');
+        $I->submitForm('form.enrolment-crud-form', ['ApplicantCreateForm[title]' => 'Manual draft without event']);
+        $I->see('Manual draft without event');
+        $withoutEvent = Applicant::findOne(['title' => 'Manual draft without event']);
+        Assert::assertInstanceOf(Applicant::class, $withoutEvent);
+        Assert::assertNull($withoutEvent->event_id);
+
+        $I->sendAjaxPostRequest(Url::to(['/applicant/create']), ['ApplicantCreateForm' => [
+            'title' => 'Manual draft with event',
+            'event_id' => $event->id,
+            'date_birth' => '2015-04-17',
+            'user_id' => Yii::$app->user->id,
+            'final_status' => Applicant::FINAL_STATUS_YES,
+            'approval_status' => Applicant::APPROVAL_STATUS_APPROVE,
+        ]]);
+        $applicant = Applicant::findOne(['title' => 'Manual draft with event']);
+        Assert::assertInstanceOf(Applicant::class, $applicant);
+        Assert::assertSame($event->id, $applicant->event_id);
+        Assert::assertSame('2015-04-17 12:00:00', $applicant->date_birth);
+        Assert::assertSame(Applicant::FINAL_STATUS_NO, $applicant->final_status);
+        Assert::assertSame(Applicant::APPROVAL_STATUS_UNCONFIRM, $applicant->approval_status);
+        Assert::assertNull($applicant->user_id);
+        Assert::assertSame((int) Yii::$app->user->id, (int) $applicant->created_by);
+    }
+
+    private function applyAdministrationPermissions(): void
+    {
+        require_once Yii::getAlias(
+            '@common/migrations/project/rbac/m261215_130000_grant_applicant_administration_permissions.php'
+        );
+        if (!Yii::$app->authManager->getPermission('applicant.create')) {
+            (new \m261215_130000_grant_applicant_administration_permissions())->up();
+        }
     }
 
     private function save(BaseActiveRecord ...$models): void

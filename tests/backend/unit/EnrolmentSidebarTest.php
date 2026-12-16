@@ -36,6 +36,22 @@ final class EnrolmentSidebarTest extends Unit
                 ['/religion/index'],
             ], array_column($group['items'], 'url'));
             $this->assertSame([true, false], array_column($group['items'], 'active'));
+
+            $user->allowed = ['applicantFamily.index', 'applicantDocument.view'];
+            Yii::$app->controller = new Controller('applicant-family', Yii::$app);
+            $group = (require $partial)[1];
+            $this->assertSame([['/applicant-family/index']], array_column($group['items'], 'url'));
+            $this->assertSame([true], array_column($group['items'], 'active'));
+
+            $user->allowed = ['loginToBackend', 'administrator', 'applicantFamily.index', 'applicantGrade.index'];
+            $menu = require $partial;
+            $this->assertSame(['/dashboard/index'], $menu[0]['url']);
+            $this->assertSame('Registrasi', $menu[3]['label']);
+            $this->assertSame([
+                ['/applicant/index'],
+                ['/applicant-family/index'],
+                ['/applicant-grade/index'],
+            ], array_column($menu[3]['items'], 'url'));
         } finally {
             Yii::$app->controller = $originalController;
             Yii::$app->set('user', $originalUser);
