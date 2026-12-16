@@ -16,42 +16,64 @@ $references = [
     ['transportation', 'transportation.index', Yii::t('backend', 'Transportation modes')],
 ];
 
-$items = [];
-foreach ($references as [$controller, $permission, $label]) {
-    if (Yii::$app->user->can($permission)) {
-        $items[] = [
-            'label' => $label,
-            'icon' => FAR::icon('circle', ['class' => ['nav-icon']]),
-            'url' => ["/$controller/index"],
-            'active' => Yii::$app->controller?->uniqueId === $controller,
-        ];
+$details = [
+    ['applicant', User::ROLE_ADMINISTRATOR, Yii::t('backend', 'Applicants')],
+    ['applicant-almamater', 'applicantAlmamater.index', Yii::t('backend', 'Previous schools')],
+    ['applicant-document', 'applicantDocument.index', Yii::t('backend', 'Documents')],
+    ['applicant-family', 'applicantFamily.index', Yii::t('backend', 'Family')],
+    ['applicant-grade', 'applicantGrade.index', Yii::t('backend', 'Grades')],
+];
+
+$visibleItems = static function (array $links): array {
+    $items = [];
+    foreach ($links as [$controller, $permission, $label]) {
+        if (Yii::$app->user->can($permission)) {
+            $items[] = [
+                'label' => $label,
+                'icon' => FAR::icon('circle', ['class' => ['nav-icon']]),
+                'url' => ["/$controller/index"],
+                'active' => Yii::$app->controller?->uniqueId === $controller,
+            ];
+        }
     }
-}
+    return $items;
+};
 
 $menu = [];
-if ($items !== []) {
-    $menu[] = [
-        'label' => Yii::t('backend', 'Master data'),
-        'url' => '#',
-        'icon' => FAS::icon('database', ['class' => ['nav-icon']]),
-        'options' => ['class' => 'nav-item has-treeview'],
-        'items' => $items,
-    ];
-}
-
-if (Yii::$app->user->can(User::ROLE_ADMINISTRATOR)) {
-    array_unshift($menu, [
-        'label' => Yii::t('backend', 'Applicants'),
-        'url' => ['/applicant/index'],
-        'icon' => FAS::icon('clipboard-list', ['class' => ['nav-icon']]),
-        'active' => Yii::$app->controller?->uniqueId === 'applicant',
-    ]);
+foreach ([
+    [Yii::t('backend', 'Registrasi'), 'clipboard-list', $details],
+    [Yii::t('backend', 'Master data'), 'database', $references],
+] as [$label, $icon, $links]) {
+    $items = $visibleItems($links);
+    if ($items !== []) {
+        $menu[] = [
+            'label' => $label,
+            'url' => '#',
+            'icon' => FAS::icon($icon, ['class' => ['nav-icon']]),
+            'options' => ['class' => 'nav-item has-treeview'],
+            'items' => $items,
+        ];
+    }
 }
 
 if ($menu !== []) {
     array_unshift($menu, [
         'label' => Yii::t('backend', 'Enrolment'),
         'options' => ['class' => 'nav-header'],
+    ]);
+}
+
+if (Yii::$app->user->can('loginToBackend')) {
+    array_unshift($menu, [
+        'label' => Yii::t('backend', 'Dashboard'),
+        'url' => ['/dashboard/index'],
+        'icon' => FAS::icon('tachometer-alt', ['class' => ['nav-icon']]),
+        'active' => Yii::$app->controller?->uniqueId === 'dashboard',
+    ], [
+        'label' => Yii::t('backend', 'My profile'),
+        'url' => ['/user-profile/index'],
+        'icon' => FAS::icon('user-circle', ['class' => ['nav-icon']]),
+        'active' => Yii::$app->controller?->uniqueId === 'user-profile',
     ]);
 }
 
