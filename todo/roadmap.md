@@ -56,7 +56,7 @@
 | 28 | [Applicant backend MVC](refactor-mvc.md#batch-28--applicant-backend-mvc) | Administrator list, details, manual drafts, biodata edits, admission decisions and soft deletion. Four detail CRUDs have permission-filtered sidebar links. |
 | 29 | [Applicant frontend MVC](refactor-mvc.md#batch-29--applicant-frontend-mvc) | Shared AdminLTE layout and self-service draft-to-finalization workflow, including school, family, and grades. |
 | 30 | [Upload and storage](refactor-mvc.md#batch-30--upload-and-storage) | Private uploads, permission-checked downloads and legacy importer implemented. Actual import needs the original document archive. |
-| 31 | [Reports and statistics](refactor-mvc.md#batch-31--reports-and-statistics) | 31A backend dashboard and event summaries implemented. Reports and fixture comparison remain pending. |
+| 31 | [Reports and statistics](refactor-mvc.md#batch-31--reports-and-statistics) | 31A dashboard implemented. 31B administrator Applicant report with filtered preview, dimension summary and Excel export. Legacy comparison covered 700 eligible rows. |
 | 32 | [Menu and RBAC integration](refactor-mvc.md#batch-32--menu-and-rbac-integration) | Dashboard and permission-filtered Registrasi menu implemented, including Event pendaftaran for administrators. Navigation for future workflows remains pending. |
 | 33 | Bootstrap 4 | Pending |
 | 34 | Symfony Mailer | Pending |

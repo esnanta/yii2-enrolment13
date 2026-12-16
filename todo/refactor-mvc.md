@@ -59,8 +59,9 @@ See [roadmap](roadmap.md). Planned work is not implemented until verified. Each 
 ## Batch 31 — Reports and statistics
 - [x] Batch 31A. Default the backend home to the dashboard and show received, finalized, pending and approved applicant counts by event. Prefer the active event and offer an all-events view. Show daily activity in Jakarta time with the existing Flot asset and a table.
 - [x] Verify dashboard, sidebar, login and Applicant regressions through the isolated MySQL socket. Codeception passed with 11 tests and 158 assertions.
-- [ ] Adapt reports and status mapping.
-- [ ] Compare outputs against fixture.
+- [x] Batch 31B. Add the administrator Applicant report under Registrasi with event, finalization, approval, gender, and inclusive registration-number filters. The default is the active event when one exists. The preview and Excel workbook use the same filtered records. Show the dimensions and export limit before downloading.
+- [x] Retain the legacy export columns for biodata, schools, family, health, grades, and decisions. Resolve school levels by reference name and render timestamps in WIB.
+- [x] Compare raw legacy SQL with the Yii report against a separate target-shaped fixture projection over the isolated MySQL socket. Of 1,113 Applicant records across eight events, the Excel workbook contains the 700 rows that satisfy the legacy nonempty-name condition. The workbook has 58 columns. The row order, membership, all 26 event/status groups, six event number ranges, and exported grade averages and approval dates match.
 
 ## Batch 32 — Menu and RBAC integration
 - [x] Activate permission-filtered Data Master navigation with the project RBAC migration.
