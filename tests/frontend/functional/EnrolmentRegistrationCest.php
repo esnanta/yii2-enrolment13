@@ -283,8 +283,13 @@ final class EnrolmentRegistrationCest
             Assert::assertFalse($draft->isFinalized());
             Assert::assertSame(2, (int) $draft->verlock);
             Assert::assertSame('', $draft->record_number);
-            $I->seeElement('#registration-finalize button[disabled]');
-            Assert::assertLessThan(100, RegistrationDetails::completeness($draft)['percent']);
+            $progress = RegistrationDetails::completeness($draft);
+            Assert::assertFalse($progress['complete']);
+            Assert::assertLessThan(100, $progress['percent']);
+            $I->amOnRoute('/registration/view', ['id' => $draft->id]);
+            $I->seeResponseCodeIs(200);
+            $I->seeElement('#registration-finalize button[type="submit"]');
+            $I->seeElementInDOM('#registration-finalize button[type="submit"][disabled]');
 
             // Prepare synthetic reference and detail records for the successful finalization.
             $stage = new EducationalStage(['title' => 'Test stage']);
@@ -353,7 +358,8 @@ final class EnrolmentRegistrationCest
             Assert::assertTrue($progress['complete']);
             $I->amOnRoute('/registration/view', ['id' => $draft->id]);
             $I->seeElement('#registration-completeness [aria-valuenow="100"]');
-            $I->dontSeeElement('#registration-finalize button[disabled]');
+            $I->seeElement('#registration-finalize button[type="submit"]');
+            $I->dontSeeElementInDOM('#registration-finalize button[type="submit"][disabled]');
             $I->sendAjaxPostRequest($finalize, ['expectedVersion' => 2]);
             $draft->refresh();
             Assert::assertTrue($draft->isFinalized());
