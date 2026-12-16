@@ -75,8 +75,9 @@ final class EnrolmentSidebarTest extends Unit
                 ['/applicant/index'],
                 ['/applicant-family/index'],
                 ['/applicant-grade/index'],
+                ['/applicant-report/index'],
             ], array_column($menu[3]['items'], 'url'));
-            $this->assertSame([true, false, false, false], array_column($menu[3]['items'], 'active'));
+            $this->assertSame([true, false, false, false, false], array_column($menu[3]['items'], 'active'));
         } finally {
             Yii::$app->controller = $originalController;
             Yii::$app->set('user', $originalUser);
