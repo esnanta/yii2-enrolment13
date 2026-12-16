@@ -7,6 +7,7 @@ use common\models\Applicant;
 use common\models\ApplicantDocument;
 use common\models\RegistrationDocuments;
 use console\components\LegacyDocumentImporter;
+use Yii;
 use yii\helpers\FileHelper;
 
 final class LegacyDocumentImporterTest extends Unit
@@ -20,8 +21,8 @@ final class LegacyDocumentImporterTest extends Unit
         $source = $directory . '/source';
         FileHelper::createDirectory($source, 0700);
         $private = $directory . '/private';
-        $original = $_ENV['REGISTRATION_DOCUMENT_PATH'] ?? null;
-        $_ENV['REGISTRATION_DOCUMENT_PATH'] = $private;
+        $original = Yii::$app->params['registrationDocumentPath'] ?? null;
+        Yii::$app->params['registrationDocumentPath'] = $private;
         $transaction = $db->beginTransaction();
         try {
             $applicant = new Applicant(['title' => 'Legacy document test applicant']);
@@ -71,9 +72,9 @@ final class LegacyDocumentImporterTest extends Unit
         } finally {
             $transaction->rollBack();
             if ($original === null) {
-                unset($_ENV['REGISTRATION_DOCUMENT_PATH']);
+                unset(Yii::$app->params['registrationDocumentPath']);
             } else {
-                $_ENV['REGISTRATION_DOCUMENT_PATH'] = $original;
+                Yii::$app->params['registrationDocumentPath'] = $original;
             }
             FileHelper::removeDirectory($directory);
         }
