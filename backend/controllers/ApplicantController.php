@@ -7,14 +7,26 @@ use backend\models\search\ApplicantSearch;
 use common\base\BaseController;
 use common\models\Applicant;
 use common\models\Event;
+use common\models\Religion;
 use common\models\User;
+use DomainException;
 use Yii;
+use yii\db\StaleObjectException;
+use yii\filters\VerbFilter;
 use yii\helpers\ArrayHelper;
+use yii\web\ConflictHttpException;
 use yii\web\NotFoundHttpException;
 use yii\web\Response;
 
 class ApplicantController extends BaseController
 {
+    public function behaviors(): array
+    {
+        return [
+            'verbs' => ['class' => VerbFilter::class, 'actions' => ['approve' => ['POST'], 'reject' => ['POST']]],
+        ];
+    }
+
     public function actionIndex(): string
     {
         $this->checkAccess(User::ROLE_ADMINISTRATOR);
@@ -38,9 +50,16 @@ class ApplicantController extends BaseController
 
         $model = new ApplicantCreateForm();
         $request = Yii::$app->request;
-        if ($request->isPost && $model->load($request->post()) && ($applicant = $model->save()) !== null) {
-            $this->flashSuccess(Yii::t('backend', 'Applicant created.'));
-            return $this->redirect(['view', 'id' => $applicant->id]);
+        if ($request->isPost && $model->load($request->post())) {
+            try {
+                $applicant = $model->save();
+            } catch (DomainException $exception) {
+                throw new ConflictHttpException($exception->getMessage());
+            }
+            if ($applicant !== null) {
+                $this->flashSuccess(Yii::t('backend', 'Applicant created.'));
+                return $this->redirect(['view', 'id' => $applicant->id]);
+            }
         }
 
         return $this->render('create', ['model' => $model, 'events' => $this->eventOptions()]);
@@ -56,7 +75,7 @@ class ApplicantController extends BaseController
     {
         $this->checkAccess(User::ROLE_ADMINISTRATOR);
 
-        $model = Applicant::find()->byId($id)->with([
+        $model = $this->findApplicant($id, [
             'event',
             'religion',
             'approvedBy',
@@ -65,11 +84,7 @@ class ApplicantController extends BaseController
             'applicantDocuments.document',
             'applicantGrades.course',
             'applicantGrades.semester',
-        ])->one();
-
-        if ($model === null) {
-            throw new NotFoundHttpException(Yii::t('backend', 'The requested record was not found.'));
-        }
+        ]);
 
         return $this->render('view', [
             'model' => $model,
@@ -80,6 +95,88 @@ class ApplicantController extends BaseController
                 3 => Yii::t('backend', 'Guardian'),
             ],
         ]);
+    }
+
+    public function actionUpdate(int $id): string|Response
+    {
+        $this->checkAccess(User::ROLE_ADMINISTRATOR);
+        $model = $this->findApplicant($id);
+        $model->scenario = Applicant::SCENARIO_ADMIN_EDIT;
+        $request = Yii::$app->request;
+
+        if ($request->isPost) {
+            $version = $this->requireExpectedVersion($model, $request->post('expectedVersion'));
+            if ($model->load($request->post())) {
+                try {
+                    if ($model->save()) {
+                        if (!$model->matchesLockVersion($version)) {
+                            $this->flashSuccess(Yii::t('backend', 'Applicant updated.'));
+                        } else {
+                            $this->requireExpectedVersion($this->findApplicant($id), $version);
+                        }
+                        return $this->redirect(['view', 'id' => $id]);
+                    }
+                } catch (StaleObjectException $exception) {
+                    throw new ConflictHttpException(Yii::t('common', 'The record has changed. Reload it before trying again.'));
+                }
+            }
+        }
+
+        return $this->render('update', [
+            'model' => $model,
+            'religions' => ArrayHelper::map(Religion::find()->select(['id', 'title'])
+                ->orderBy(['title' => SORT_ASC, 'id' => SORT_ASC])->asArray()->all(), 'id', 'title'),
+        ]);
+    }
+
+    public function actionDelete(int $id): Response
+    {
+        $this->checkAccess(User::ROLE_ADMINISTRATOR);
+        $model = $this->findApplicant($id);
+        $this->requireExpectedVersion($model, Yii::$app->request->post('expectedVersion'));
+        try {
+            if (Event::withRegistrationLock($model->delete(...)) !== 1) {
+                throw new ConflictHttpException(Yii::t('common', 'The record has changed. Reload it before trying again.'));
+            }
+        } catch (DomainException $exception) {
+            throw new ConflictHttpException($exception->getMessage());
+        }
+        $this->flashSuccess(Yii::t('backend', 'Applicant deleted.'));
+
+        return $this->redirect(['index']);
+    }
+
+    public function actionApprove(int $id): Response
+    {
+        return $this->saveDecision($id, Applicant::APPROVAL_STATUS_APPROVE);
+    }
+
+    public function actionReject(int $id): Response
+    {
+        return $this->saveDecision($id, Applicant::APPROVAL_STATUS_REJECT);
+    }
+
+    private function saveDecision(int $id, int $decision): Response
+    {
+        $this->checkAccess(User::ROLE_ADMINISTRATOR);
+        $model = $this->findApplicant($id);
+        $version = $this->requireExpectedVersion($model, Yii::$app->request->post('expectedVersion'));
+        try {
+            if (!$model->setApprovalDecision($decision, (int) Yii::$app->user->id, $version)) {
+                throw new ConflictHttpException(Yii::t('backend', 'The admission decision could not be saved.'));
+            }
+        } catch (StaleObjectException $exception) {
+            throw new ConflictHttpException(Yii::t('common', 'The record has changed. Reload it before trying again.'));
+        }
+        $this->flashSuccess(Yii::t('backend', 'Admission decision saved.'));
+
+        return $this->redirect(['view', 'id' => $id]);
+    }
+
+    private function findApplicant(int $id, array $relations = []): Applicant
+    {
+        return Applicant::find()->byId($id)->with($relations)->one()
+            ?? throw new NotFoundHttpException(Yii::t('backend', 'The requested record was not found.'));
     }
 
     private function statusLabels(): array

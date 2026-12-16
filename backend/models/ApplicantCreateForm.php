@@ -43,6 +43,14 @@ class ApplicantCreateForm extends Model
 
     public function save(): ?Applicant
     {
+        if ($this->event_id === null || $this->event_id === '') {
+            return $this->saveDraft();
+        }
+        return Event::withRegistrationLock($this->saveDraft(...));
+    }
+
+    private function saveDraft(): ?Applicant
+    {
         if (!$this->validate()) {
             return null;
         }

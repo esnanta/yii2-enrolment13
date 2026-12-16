@@ -9,6 +9,7 @@ use yii\db\StaleObjectException;
 
 class Applicant extends BaseApplicant
 {
+    public const SCENARIO_ADMIN_EDIT = 'adminEdit';
     public const GENDER_STATUS_MALE = 1;
     public const GENDER_STATUS_FEMALE = 2;
     public const BLOOD_TYPE_A = 1;
@@ -36,6 +37,9 @@ class Applicant extends BaseApplicant
     public function rules(): array
     {
         return array_merge(parent::rules(), [
+            ['title', 'trim', 'on' => self::SCENARIO_ADMIN_EDIT],
+            ['title', 'required', 'on' => self::SCENARIO_ADMIN_EDIT],
+            ['email', 'email', 'on' => self::SCENARIO_ADMIN_EDIT],
             ['gender_status', 'in', 'range' => [self::GENDER_STATUS_MALE, self::GENDER_STATUS_FEMALE]],
             ['blood_type', 'in', 'range' => [self::BLOOD_TYPE_A, self::BLOOD_TYPE_B, self::BLOOD_TYPE_AB, self::BLOOD_TYPE_O]],
             ['child_status', 'in', 'range' => [self::CHILD_STATUS_BIOLOGICAL, self::CHILD_STATUS_STEP, self::CHILD_STATUS_ADOPTED]],
@@ -51,6 +55,17 @@ class Applicant extends BaseApplicant
                 return $value;
             }, 'skipOnEmpty' => true],
             ['date_birth', 'datetime', 'format' => 'php:Y-m-d H:i:s', 'timeZone' => 'UTC'],
+        ]);
+    }
+
+    public function scenarios(): array
+    {
+        return array_replace(parent::scenarios(), [
+            self::SCENARIO_ADMIN_EDIT => [
+                'title', 'nick_name', 'identity_number', 'gender_status', 'birth_place', 'date_birth',
+                'email', 'phone_number', 'religion_id', 'citizenship_status',
+                'address_street', 'address_village', 'address_sub_district', 'address_city', 'address_province',
+            ],
         ]);
     }
 

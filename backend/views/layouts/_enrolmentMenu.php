@@ -17,8 +17,8 @@ $references = [
 ];
 
 $details = [
+    ['event', User::ROLE_ADMINISTRATOR, Yii::t('backend', 'Event pendaftaran')],
     ['applicant', User::ROLE_ADMINISTRATOR, Yii::t('backend', 'Applicants')],
-    ['event', User::ROLE_ADMINISTRATOR, Yii::t('backend', 'Registration events')],
     ['applicant-almamater', 'applicantAlmamater.index', Yii::t('backend', 'Previous schools')],
     ['applicant-document', 'applicantDocument.index', Yii::t('backend', 'Documents')],
     ['applicant-family', 'applicantFamily.index', Yii::t('backend', 'Family')],
@@ -41,17 +41,19 @@ $visibleItems = static function (array $links): array {
 };
 
 $menu = [];
+$showRegistrationOnDashboard = Yii::$app->controller?->uniqueId === 'dashboard'
+    && Yii::$app->user->can(User::ROLE_ADMINISTRATOR);
 foreach ([
-    [Yii::t('backend', 'Registrasi'), 'clipboard-list', $details],
-    [Yii::t('backend', 'Master data'), 'database', $references],
-] as [$label, $icon, $links]) {
+    [Yii::t('backend', 'Registrasi'), 'clipboard-list', $details, $showRegistrationOnDashboard],
+    [Yii::t('backend', 'Master data'), 'database', $references, false],
+] as [$label, $icon, $links, $expanded]) {
     $items = $visibleItems($links);
     if ($items !== []) {
         $menu[] = [
             'label' => $label,
             'url' => '#',
             'icon' => FAS::icon($icon, ['class' => ['nav-icon']]),
-            'options' => ['class' => 'nav-item has-treeview'],
+            'options' => ['class' => 'nav-item has-treeview' . ($expanded ? ' menu-open' : '')],
             'items' => $items,
         ];
     }
