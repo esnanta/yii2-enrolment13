@@ -7,6 +7,8 @@ return [
     'enablePrettyUrl' => true,
     'showScriptName' => false,
     'rules' => [
+        '' => 'registration/home',
+
         // Pages
         ['pattern' => 'page/<slug>', 'route' => 'page/view'],
 

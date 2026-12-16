@@ -18,6 +18,7 @@ $references = [
 
 $details = [
     ['applicant', User::ROLE_ADMINISTRATOR, Yii::t('backend', 'Applicants')],
+    ['event', User::ROLE_ADMINISTRATOR, Yii::t('backend', 'Registration events')],
     ['applicant-almamater', 'applicantAlmamater.index', Yii::t('backend', 'Previous schools')],
     ['applicant-document', 'applicantDocument.index', Yii::t('backend', 'Documents')],
     ['applicant-family', 'applicantFamily.index', Yii::t('backend', 'Family')],

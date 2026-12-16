@@ -125,14 +125,8 @@ class Event extends BaseEvent
             throw new DomainException('Event activation requires its own transaction.');
         }
 
-        $mutex = new MysqlMutex(['db' => $db]);
-        $lock = $db->schema->getRawTableName(static::tableName()) . ':activation';
-        if (!$mutex->acquire($lock, 5)) {
-            throw new DomainException('The current event is being changed. Try again.');
-        }
-
-        try {
-            $saved = $db->transaction(function () use ($status, $expectedVersion): self {
+        $saved = static::withRegistrationLock(function () use ($db, $status, $expectedVersion): self {
+            return $db->transaction(function () use ($status, $expectedVersion): self {
                 $event = static::findOne($this->getOldPrimaryKey());
                 if ($event === null || !$event->matchesLockVersion($expectedVersion)) {
                     throw new StaleObjectException('The enrolment event version has changed.');
@@ -148,9 +142,7 @@ class Event extends BaseEvent
                 $event->saveActivation($status);
                 return $event;
             });
-        } finally {
-            $mutex->release($lock);
-        }
+        });
 
         foreach (['is_active', 'verlock', 'updated_at', 'updated_by'] as $attribute) {
             $this->setAttribute($attribute, $saved->$attribute);
@@ -158,6 +150,23 @@ class Event extends BaseEvent
         }
 
         return true;
+    }
+
+    /** Serialize registration writes with changes to the active event and its schedule. */
+    public static function withRegistrationLock(callable $operation): mixed
+    {
+        $db = static::getDb();
+        $mutex = new MysqlMutex(['db' => $db]);
+        $lock = $db->schema->getRawTableName(static::tableName()) . ':activation';
+        if (!$mutex->acquire($lock, 5)) {
+            throw new DomainException('The current event is being changed. Try again.');
+        }
+
+        try {
+            return $operation();
+        } finally {
+            $mutex->release($lock);
+        }
     }
 
     private function saveActivation(int $status): void
