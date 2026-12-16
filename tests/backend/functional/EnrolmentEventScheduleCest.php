@@ -120,11 +120,12 @@ final class EnrolmentEventScheduleCest
         Assert::assertTrue($applicant->softDelete());
 
         LoginPage::openBy($I)->login('webmaster', 'webmaster');
-        $sidebarLink = '.main-sidebar .menu-open a[href$="/event/index"]';
+        $sidebarLink = '//ul[contains(concat(" ", normalize-space(@class), " "), " nav-sidebar ")]'
+            . '/li[a[contains(@href, "/dashboard/index")]]/following-sibling::li[1]/a[contains(@href, "/event/index")]';
         $I->see('Event pendaftaran', $sidebarLink);
         $I->click($sidebarLink);
         $I->seeResponseCodeIs(200);
-        $I->seeElement('.main-sidebar .menu-open a.active[href$="/event/index"]');
+        $I->seeElement('.main-sidebar .nav-sidebar > li > a.active[href$="/event/index"]');
         $I->seeLink('Detail', Url::to(['/event/view', 'id' => $unused->id]));
         $I->amOnRoute('/event/view', ['id' => $unused->id]);
         $I->see('Unused synthetic event');

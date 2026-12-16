@@ -64,20 +64,19 @@ final class EnrolmentSidebarTest extends Unit
 
             $user->allowed = ['loginToBackend', 'administrator', 'applicantFamily.index', 'applicantGrade.index'];
             Yii::$app->controller = new Controller('dashboard', Yii::$app);
-            $this->assertStringContainsString('menu-open', (require $partial)[3]['options']['class']);
+            $this->assertStringContainsString('menu-open', (require $partial)[2]['options']['class']);
 
             Yii::$app->controller = new Controller('event', Yii::$app);
             $menu = require $partial;
-            $this->assertSame(['/dashboard/index'], $menu[0]['url']);
-            $this->assertSame(Yii::t('backend', 'Registration'), $menu[3]['label']);
+            $this->assertSame(['/user-profile/index'], $menu[0]['url']);
+            $this->assertSame(Yii::t('backend', 'Registration'), $menu[2]['label']);
             $this->assertSame([
-                ['/event/index'],
                 ['/applicant/index'],
                 ['/applicant-family/index'],
                 ['/applicant-grade/index'],
                 ['/applicant-report/index'],
-            ], array_column($menu[3]['items'], 'url'));
-            $this->assertSame([true, false, false, false, false], array_column($menu[3]['items'], 'active'));
+            ], array_column($menu[2]['items'], 'url'));
+            $this->assertSame([false, false, false, false], array_column($menu[2]['items'], 'active'));
         } finally {
             Yii::$app->controller = $originalController;
             Yii::$app->set('user', $originalUser);
