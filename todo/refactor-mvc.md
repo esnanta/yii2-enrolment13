@@ -3,7 +3,8 @@
 See [roadmap](roadmap.md). Planned work is not implemented until verified. Each batch requires approved scope, focused diff review and recorded local verification.
 
 ## Batch 25 — Authentication and profile MVC
-- [ ] Adapt user/profile flow to template.
+- [x] Add `/user-profile/index` and the permission-filtered My profile sidebar link. The route uses the Starter Kit `UserProfile` model and profile form for the signed-in backend account.
+- [x] Verify profile field validation, own-account edits, guest denial, and avatar upload and selection on synthetic data.
 - [x] Verify real administrator login, the protected user list, stylesheet, redirects and logout against `yii2_enrolment` through a temporary Apache virtual host.
 - [x] Owner enabled the [local Apache site](../docs/local/README.md) on port 80 and confirmed login on the normal local URL.
 
@@ -30,9 +31,11 @@ See [roadmap](roadmap.md). Planned work is not implemented until verified. Each 
 ### Batch 28B — Applicant management
 
 - [x] Generate the four Applicant detail CRUDs through `generator/crud-transaction`. Verify collapsed search, action buttons, the graduation and birth date ranges, and versioned grade updates in Codeception (1 test, 120 assertions).
-- [ ] Apply the approved access policy for the four detail CRUDs before exposing their routes. Test grants were limited to the disposable database.
+- [x] Add administrator permissions for the four detail CRUDs and display each sidebar link only with its index permission.
+- [x] Generate the administrator manual creation form for a draft Applicant with an optional event. Verify invalid input, valid drafts, ignored workflow fields and denied manager access.
+- [x] Apply the Applicant administration RBAC migration to local `yii2_enrolment`. Verify 21 permissions for administrator and zero for manager and user. The focused Codeception run passed with 5 tests and 208 assertions.
 
-- [ ] Implement applicant administration CRUD and approval for authorized backend staff. Applicant self-registration belongs to Batch 29.
+- [ ] Implement the remaining Applicant administration edit, delete and decision workflows. Applicant self-registration belongs to Batch 29.
 - [ ] Test workflows and stale versions.
 
 ## Batch 29 — Applicant frontend MVC
@@ -58,11 +61,14 @@ See [roadmap](roadmap.md). Planned work is not implemented until verified. Each 
 - [ ] Test authorized uploads/downloads.
 
 ## Batch 31 — Reports and statistics
+- [x] Batch 31A. Default the backend home to the dashboard and show received, finalized, pending and approved applicant counts by event. Prefer the active event and offer an all-events view. Show daily activity in Jakarta time with the existing Flot asset and a table.
+- [x] Verify dashboard, sidebar, login and Applicant regressions through the isolated MySQL socket. Codeception passed with 11 tests and 158 assertions.
 - [ ] Adapt reports and status mapping.
 - [ ] Compare outputs against fixture.
 
 ## Batch 32 — Menu and RBAC integration
 - [x] Activate permission-filtered Data Master navigation with the project RBAC migration.
+- [x] Group Applicants and their four detail screens under Registrasi. Keep each item permission-filtered. Backend staff can view dashboard aggregates, and existing Applicant access controls the links from dashboard cards.
 - [ ] Add navigation and permissions for the remaining workflows when implemented.
 - [ ] Test least privilege.
 

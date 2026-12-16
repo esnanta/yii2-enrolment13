@@ -50,14 +50,14 @@
 | 22 | [Optimistic locking, audit and validation](refactor-model.md#batch-22--optimistic-locking-audit-and-validation) | Current model and Data Master write paths audited. Codeception passed on isolated MySQL. Upcoming MVC write paths are reviewed when implemented. |
 | 23 | [Verify Dektrium/Mootensai exclusion](refactor-model.md#batch-23--verify-dektriummootensai-exclusion) | Verified absent from dependencies and runtime. Codeception login, RBAC and generator checks passed. |
 | 24 | Model verification | Pending |
-| 25 | Authentication and profile MVC | Pending |
+| 25 | [Authentication and profile MVC](refactor-mvc.md#batch-25--authentication-and-profile-mvc) | Backend sign-in verified. The My profile page uses the Starter Kit form and supports own-account edits and avatars. |
 | 26 | Master data MVC | Nine reference CRUDs active locally. Authorized and denied flows tested on synthetic data. |
 | 27 | Event MVC | Pending |
-| 28 | [Applicant backend MVC](refactor-mvc.md#batch-28--applicant-backend-mvc) | 28A administrator list and detail screens implemented and tested. The application database has no applicants. 28B CRUD and approval are pending. |
+| 28 | [Applicant backend MVC](refactor-mvc.md#batch-28--applicant-backend-mvc) | Administrator list, details and manual draft creation implemented. Four detail CRUDs have permission-filtered sidebar links. Applicant edit, delete and approval workflows remain pending. |
 | 29 | Applicant frontend MVC | Pending |
 | 30 | Upload and storage | Pending |
-| 31 | Reports and statistics | Pending |
-| 32 | Menu and RBAC integration | Pending |
+| 31 | [Reports and statistics](refactor-mvc.md#batch-31--reports-and-statistics) | 31A backend dashboard and event summaries implemented. Reports and fixture comparison remain pending. |
+| 32 | [Menu and RBAC integration](refactor-mvc.md#batch-32--menu-and-rbac-integration) | Dashboard and permission-filtered Registrasi menu implemented. Navigation for future workflows remains pending. |
 | 33 | Bootstrap 4 | Pending |
 | 34 | Symfony Mailer | Pending |
 | 35 | Functional verification | Pending |
