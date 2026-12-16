@@ -409,3 +409,14 @@ transaction. The test removes the synthetic event and applicant rows that it cre
 ```bash
 php -d output_buffering=65536 vendor/bin/codecept run -c tests/backend functional EnrolmentEventScheduleCest -o 'modules: config: Yii2: transaction: false'
 ```
+
+## Applicant report
+
+Run the report and sidebar tests with a dedicated TEST_DB. The cases verify the preview
+dimensions, Excel filters, legacy grade calculation, archived record visibility, text cell
+types for identifiers and formula-like strings, and administrator access.
+
+```bash
+php -d output_buffering=65536 vendor/bin/codecept run -c tests/backend functional EnrolmentApplicantReportCest
+php vendor/bin/codecept run -c tests/backend unit EnrolmentSidebarTest
+```
