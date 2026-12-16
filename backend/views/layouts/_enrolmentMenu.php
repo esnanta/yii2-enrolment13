@@ -17,7 +17,6 @@ $references = [
 ];
 
 $details = [
-    ['event', User::ROLE_ADMINISTRATOR, Yii::t('backend', 'Registration events')],
     ['applicant', User::ROLE_ADMINISTRATOR, Yii::t('backend', 'Applicants')],
     ['applicant-almamater', 'applicantAlmamater.index', Yii::t('backend', 'Previous schools')],
     ['applicant-document', 'applicantDocument.index', Yii::t('backend', 'Documents')],
@@ -69,11 +68,6 @@ if ($menu !== []) {
 
 if (Yii::$app->user->can('loginToBackend')) {
     array_unshift($menu, [
-        'label' => Yii::t('backend', 'Dashboard'),
-        'url' => ['/dashboard/index'],
-        'icon' => FAS::icon('tachometer-alt', ['class' => ['nav-icon']]),
-        'active' => Yii::$app->controller?->uniqueId === 'dashboard',
-    ], [
         'label' => Yii::t('backend', 'My profile'),
         'url' => ['/user-profile/index'],
         'icon' => FAS::icon('user-circle', ['class' => ['nav-icon']]),

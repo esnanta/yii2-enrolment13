@@ -10,6 +10,7 @@ use backend\assets\BackendAsset;
 use backend\modules\system\models\SystemLog;
 use backend\widgets\MainSidebarMenu;
 use common\models\TimelineEvent;
+use common\models\User;
 use yii\bootstrap4\Alert;
 use yii\helpers\ArrayHelper;
 use yii\log\Logger;
@@ -201,6 +202,20 @@ $logEntries[] = [
                         [
                             'label' => Yii::t('backend', 'Main'),
                             'options' => ['class' => 'nav-header'],
+                        ],
+                        [
+                            'label' => Yii::t('backend', 'Dashboard'),
+                            'url' => ['/dashboard/index'],
+                            'icon' => FAS::icon('tachometer-alt', ['class' => ['nav-icon']]),
+                            'active' => Yii::$app->controller?->uniqueId === 'dashboard',
+                            'visible' => Yii::$app->user->can('loginToBackend'),
+                        ],
+                        [
+                            'label' => Yii::t('backend', 'Events'),
+                            'url' => ['/event/index'],
+                            'icon' => FAR::icon('circle', ['class' => ['nav-icon']]),
+                            'active' => Yii::$app->controller?->uniqueId === 'event',
+                            'visible' => Yii::$app->user->can(User::ROLE_ADMINISTRATOR),
                         ],
                         [
                             'label' => Yii::t('backend', 'Timeline'),
