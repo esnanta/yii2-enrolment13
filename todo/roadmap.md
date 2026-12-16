@@ -52,9 +52,9 @@
 | 24 | Model verification | Pending |
 | 25 | [Authentication and profile MVC](refactor-mvc.md#batch-25--authentication-and-profile-mvc) | Backend sign-in verified. The My profile page uses the Starter Kit form and supports own-account edits and avatars. |
 | 26 | Master data MVC | Nine reference CRUDs active locally. Authorized and denied flows tested on synthetic data. |
-| 27 | Event MVC | Pending |
+| 27 | Event MVC | Administrator event scheduling and activation implemented and verified. |
 | 28 | [Applicant backend MVC](refactor-mvc.md#batch-28--applicant-backend-mvc) | Administrator list, details and manual draft creation implemented. Four detail CRUDs have permission-filtered sidebar links. Applicant edit, delete and approval workflows remain pending. |
-| 29 | Applicant frontend MVC | Pending |
+| 29 | Applicant frontend MVC | Admissions home and self-service biodata draft-to-finalization flow implemented. Related detail forms remain pending. |
 | 30 | Upload and storage | Pending |
 | 31 | [Reports and statistics](refactor-mvc.md#batch-31--reports-and-statistics) | 31A backend dashboard and event summaries implemented. Reports and fixture comparison remain pending. |
 | 32 | [Menu and RBAC integration](refactor-mvc.md#batch-32--menu-and-rbac-integration) | Dashboard and permission-filtered Registrasi menu implemented. Navigation for future workflows remains pending. |

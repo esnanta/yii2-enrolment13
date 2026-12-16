@@ -16,8 +16,8 @@ See [roadmap](roadmap.md). Planned work is not implemented until verified. Each 
 - [ ] Adapt reference screens with workflow-specific fields separately.
 
 ## Batch 27 — Event MVC
-- [ ] Adapt registration period workflows.
-- [ ] Test active event behavior.
+- [x] Provide administrator controls to create event periods, enable or close registration, and activate or deactivate an event. Interpret form dates as inclusive Jakarta calendar days.
+- [x] Verify scheduling, activation, closing, and stale-version rejection in Codeception.
 
 ## Batch 28 — Applicant backend MVC
 ### Batch 28A — Applicant list and details
@@ -39,9 +39,11 @@ See [roadmap](roadmap.md). Planned work is not implemented until verified. Each 
 - [ ] Test workflows and stale versions.
 
 ## Batch 29 — Applicant frontend MVC
-- [ ] Implement applicant registration and self-service in the frontend. Keep the staff management workflow in the backend.
+- [x] Route the frontend home to admissions information and reuse Starter Kit signup and login. Allow one self-service draft per account and active event.
+- [x] Save draft biodata and finalize a complete draft while registration is open. Require name, birth date, and phone number. Assign the registration number inside the finalization transaction.
+- [x] Verify ownership, duplicate draft requests, closed registration, incomplete and stale submissions, and read-only access after finalization.
 - [ ] Replace legacy EducationalStage fixed-ID queries in ApplicantController and verify fresh applicant flows with noncanonical reference IDs before operational use.
-- [ ] Test ownership and submission.
+- [ ] Connect school, family, and grades to the self-service workflow. Document uploads belong to Batch 30.
 
 ## Batch 30 — Upload and storage
 - [ ] Use `yii2-enrolment` storage integration for file uploads and downloads. example:

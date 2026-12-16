@@ -26,7 +26,8 @@ See [roadmap](roadmap.md). Planned work is not implemented until verified. Each 
 - [x] Adapt draft initialization, finalization and approval decisions in `Applicant`. `newForRegistration()` selects the current open event and initializes the account and email in memory. Finalization and approval write the applicant status fields with the submitted version.
 - [x] Resolve SD and SMP through the catalog titles `SD Sederajat` and `SMP Sederajat`. Missing references yield no school and ambiguous matches fail explicitly. Preserve existing IDs and retain these titles while they serve as reference keys.
 - [x] Verify custom logic and relations with Codeception on fresh synthetic MySQL data. Four tests and 96 assertions passed, including lock contention, rollback, stale writes and reference IDs unrelated to the legacy IDs.
-- [ ] Complete registration creation in Batch 29, including office context, serial allocation and associated detail rows. Design serial allocation around the existing duplicate record number found in Batch 10 before moving the legacy `MBA` counter into the new flow.
+- [x] Create account-owned drafts and use the existing office when exactly one is available. Assign the legacy `MBA` number during finalization and skip existing numbers.
+- [ ] Connect related school, family, and grade records to self-service registration.
 
 ## Batch 21 — Refactor search models
 - [x] Add backend search models for Event and Applicant using Yii's `ActiveDataProvider` and the existing soft-delete query scope. Preserve the EducationalStage CRUD search model.
