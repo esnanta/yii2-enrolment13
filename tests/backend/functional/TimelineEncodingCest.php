@@ -57,7 +57,7 @@ class TimelineEncodingCest
             'deleted_at' => $now,
         ], $now - 1);
 
-        $I->amOnPage('/');
+        $I->amOnRoute('/timeline-event/index');
         $I->seeResponseCodeIs(200);
         $I->seeInSource(self::ENCODED_MARKUP);
         $I->dontSeeInSource(self::MARKUP);
@@ -76,7 +76,7 @@ class TimelineEncodingCest
             'created_at' => $now,
         ])->execute();
 
-        $I->amOnPage('/');
+        $I->amOnRoute('/timeline-event/index');
         $I->seeResponseCodeIs(200);
         $I->seeInSource(self::ENCODED_MARKUP);
         $I->dontSeeInSource(self::MARKUP);

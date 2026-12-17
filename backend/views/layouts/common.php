@@ -10,6 +10,7 @@ use backend\assets\BackendAsset;
 use backend\modules\system\models\SystemLog;
 use backend\widgets\MainSidebarMenu;
 use common\models\TimelineEvent;
+use common\models\User;
 use yii\bootstrap4\Alert;
 use yii\helpers\ArrayHelper;
 use yii\log\Logger;
@@ -90,6 +91,12 @@ $logEntries[] = [
             'encodeLabels' => false,
             'items' => [
                 [
+                    'label' => FAS::icon('home', ['class' => 'mr-1', 'aria-hidden' => 'true'])
+                        . Html::encode(Yii::t('backend', 'Back to frontend')),
+                    'url' => Yii::$app->urlManagerFrontend->createAbsoluteUrl(['/registration/home']),
+                    'linkOptions' => ['id' => 'backend-frontend-link'],
+                ],
+                [
                     // timeline events
                     'label' => FAR::icon('bell').' <span class="badge badge-success navbar-badge">'.TimelineEvent::find()->today()->count().'</span>',
                     'url'  => ['/timeline-event/index']
@@ -127,7 +134,11 @@ $logEntries[] = [
                                 '.Html::a(Yii::t('backend', 'Account'), ['/sign-in/account'], ['class' => 'btn btn-default btn-flat']).'
                             </div>
                             <div class="float-right">
-                                '.Html::a(Yii::t('backend', 'Logout'), ['/sign-in/logout'], ['class' => 'btn btn-default btn-flat', 'data-method' => 'post']).'
+                                '.Html::button(Yii::t('backend', 'Logout'), [
+                                    'class' => 'btn btn-default btn-flat',
+                                    'data-toggle' => 'modal',
+                                    'data-target' => '#backend-logout-confirmation',
+                                ]).'
                             </div>
                         </li>
                     </ul>
@@ -149,6 +160,11 @@ $logEntries[] = [
 
     <?php NavBar::end(); ?>
     <!-- /navbar -->
+
+    <?= $this->render('@common/views/_logoutConfirmation.php', [
+        'idPrefix' => 'backend-logout',
+        'logoutRoute' => ['/sign-in/logout'],
+    ]) ?>
 
     <!-- main sidebar -->
     <aside class="main-sidebar sidebar-dark-primary elevation-4 <?php echo $keyStorage->get('adminlte.sidebar-no-expand') ? 'sidebar-no-expand' : null ?>">
@@ -201,6 +217,20 @@ $logEntries[] = [
                         [
                             'label' => Yii::t('backend', 'Main'),
                             'options' => ['class' => 'nav-header'],
+                        ],
+                        [
+                            'label' => Yii::t('backend', 'Dashboard'),
+                            'url' => ['/dashboard/index'],
+                            'icon' => FAS::icon('tachometer-alt', ['class' => ['nav-icon']]),
+                            'active' => Yii::$app->controller?->uniqueId === 'dashboard',
+                            'visible' => Yii::$app->user->can('loginToBackend'),
+                        ],
+                        [
+                            'label' => Yii::t('backend', 'Events'),
+                            'url' => ['/event/index'],
+                            'icon' => FAR::icon('circle', ['class' => ['nav-icon']]),
+                            'active' => Yii::$app->controller?->uniqueId === 'event',
+                            'visible' => Yii::$app->user->can(User::ROLE_ADMINISTRATOR),
                         ],
                         [
                             'label' => Yii::t('backend', 'Timeline'),
@@ -413,7 +443,7 @@ $logEntries[] = [
         <?php echo Html::a(FAS::icon('chevron-up'), '#', [
             'class' => ['btn', 'btn-primary', 'back-to-top'],
             'role' => 'button',
-            'aria-label' => 'Scroll to top',
+            'aria-label' => Yii::t('backend', 'Scroll to top'),
         ]) ?>
     </div>
     <!-- /content wrapper -->

@@ -1,7 +1,20 @@
 <?php
 
-$this->title = Yii::t('backend', 'Update {modelClass}', ['modelClass' => Yii::t('backend', 'Religion')]);
-$this->params['breadcrumbs'][] = ['label' => Yii::t('backend', 'Religion'), 'url' => ['index']];
-$this->params['breadcrumbs'][] = $this->title;
+/**
+ * @var yii\web\View $this
+ * @var common\models\Religion $model
+ */
+
+$label = $model->title ?? (string) $model->getPrimaryKey();
+$this->title = rtrim(Yii::t('backend', 'Update {modelClass}: ', ['modelClass' => Yii::t('backend', 'Religion')])) . ' ' . $label;
+$this->params['breadcrumbs'][] = ['label' => Yii::t('backend', 'Religions'), 'url' => ['index']];
+$this->params['breadcrumbs'][] = ['label' => $label, 'url' => ['view', 'id' => $model->id]];
+$this->params['breadcrumbs'][] = Yii::t('backend', 'Update');
 ?>
-<?= $this->render('_form', ['model' => $model]) ?>
+<div class="religion-update">
+
+    <?= $this->render('_form', [
+        'model' => $model,
+    ]) ?>
+
+</div>

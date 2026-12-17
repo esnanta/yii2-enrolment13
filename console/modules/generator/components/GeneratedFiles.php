@@ -27,12 +27,65 @@ final class GeneratedFiles
             $operation = match (true) {
                 $before === null => 'create',
                 $content === $before => 'unchanged',
-                $allowReplacement => 'replace',
+                $allowReplacement && !str_contains($before, '@generator-preserve') => 'replace',
                 default => 'preserved',
             };
             $planned[$path] = ['operation' => $operation, 'before' => $before, 'content' => $content];
         }
         return $planned;
+    }
+
+    /** Plan one transaction resource together so protected actions never get incompatible forms. */
+    public function planTransaction(
+        array $files,
+        bool $overwrite,
+        bool $viewsOnly,
+        bool $preserve,
+        ?string $reviewedHash
+    ): array {
+        $plan = $this->plan($files, false);
+        if ($preserve) {
+            return array_map(static fn (array $item) => ['operation' => 'preserved'] + $item, $plan);
+        }
+
+        $targets = [];
+        $blocked = false;
+        foreach ($plan as $path => $item) {
+            $relative = $this->relative($path);
+            $view = str_starts_with($relative, 'backend/views/');
+            if (!$view && !str_starts_with($relative, 'backend/controllers/')) {
+                continue;
+            }
+            $targets[$path] = $item['before'];
+            if ($item['operation'] !== 'preserved') {
+                continue;
+            }
+            if (str_contains($item['before'], '@generator-preserve') || !$view && !$overwrite) {
+                $blocked = true;
+            }
+        }
+
+        // Only the exact reviewed legacy bundle can relinquish its original preserve markers.
+        if ($blocked && $overwrite && $reviewedHash !== null && !in_array(null, $targets, true)) {
+            ksort($targets);
+            $digest = hash_init('sha256');
+            foreach ($targets as $before) {
+                hash_update($digest, hash('sha256', $before, true));
+            }
+            $blocked = !hash_equals($reviewedHash, hash_final($digest));
+        }
+
+        foreach (array_keys($targets) as $path) {
+            if ($plan[$path]['operation'] === 'unchanged') {
+                continue;
+            }
+            if ($blocked) {
+                $plan[$path]['operation'] = 'preserved';
+            } elseif ($overwrite || ($viewsOnly && str_starts_with($this->relative($path), 'backend/views/'))) {
+                $plan[$path]['operation'] = $targets[$path] === null ? 'create' : 'replace';
+            }
+        }
+        return $plan;
     }
 
     public function relative(string $path): string

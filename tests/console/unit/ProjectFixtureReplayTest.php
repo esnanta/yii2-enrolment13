@@ -10,6 +10,25 @@ use yii\console\ExitCode;
 
 class ProjectFixtureReplayTest extends Unit
 {
+    public function testApplicantMigrationReceivesApprovalOnlyFromTheConfiguredRunner(): void
+    {
+        $runner = new class ('project-legacy-migrate', Yii::$app, [
+            'migrationPath' => Yii::getAlias('@common/migrations/project/legacy'),
+            'db' => Yii::$app->db,
+        ]) extends ProjectLegacyMigrateController {
+            public function applicantMigration(): \m261213_151000_reconcile_applicant_tables
+            {
+                return $this->createMigration(FixtureMigrations::APPLICANTS);
+            }
+        };
+
+        $this->assertFalse($runner->applicantMigration()->applicationConversionApproved);
+        $this->assertNotContains('applicationConversionApproved', $runner->options('up'));
+
+        $runner->applicationConversionApproved = true;
+        $this->assertTrue($runner->applicantMigration()->applicationConversionApproved);
+    }
+
     public function testReplayAcceptsOnlyAuditedPrefixesWithLaterFilesPresent(): void
     {
         foreach (['legacy' => FixtureMigrations::LEGACY, 'db' => FixtureMigrations::PROJECT] as $stream => $versions) {

@@ -2,8 +2,6 @@
 
 namespace common\models\query;
 
-use common\base\BaseQuery;
-
-class ApplicantDocumentQuery extends BaseQuery
+class ApplicantDocumentQuery extends ApplicantDetailQuery
 {
 }

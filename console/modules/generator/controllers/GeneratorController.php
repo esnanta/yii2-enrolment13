@@ -4,6 +4,7 @@ namespace console\modules\generator\controllers;
 
 use console\modules\generator\_gii\model\Generator;
 use console\modules\generator\components\ReferenceCrudGenerator;
+use console\modules\generator\Module;
 use console\modules\generator\components\BaseGenerator;
 use console\modules\generator\components\GeneratedFiles;
 use RuntimeException;
@@ -14,13 +15,15 @@ use yii\console\ExitCode;
 use yii\db\ActiveQuery;
 use yii\db\ActiveRecord;
 
-/** Generate enrolment models with the project Gii templates. */
+/** Generate project models and CRUD scaffolds with Yii Gii. */
 class GeneratorController extends Controller
 {
     private const FOUNDATION = 'Shared foundation';
 
     public bool $dryRun = false;
     public bool $showCode = false;
+    public bool $overwriteViews = false;
+    public bool $overwrite = false;
     public string $tables = '';
 
     public function options($actionID): array
@@ -31,6 +34,9 @@ class GeneratorController extends Controller
         }
         if ($actionID === 'base') {
             return [...$options, 'dryRun', 'showCode'];
+        }
+        if (in_array($actionID, ['crud', 'crud-reference', 'crud-transaction'], true)) {
+            return [...$options, 'dryRun', 'showCode', 'tables', 'overwriteViews', 'overwrite'];
         }
         return [...$options, 'dryRun', 'showCode', 'tables'];
     }
@@ -101,14 +107,20 @@ class GeneratorController extends Controller
         return $this->runCrud($this->tables);
     }
 
-    private function runCrud(string $selection): int
+    /** Preview or create backend MVC for the configured transaction tables. */
+    public function actionCrudTransaction(): int
+    {
+        return $this->runCrud($this->tables, true);
+    }
+
+    private function runCrud(string $selection, bool $transaction = false): int
     {
         if (!$this->giiAvailable()) {
             return ExitCode::UNSPECIFIED_ERROR;
         }
-        return $this->generate(function () use ($selection): array {
+        return $this->generate(function () use ($selection, $transaction): array {
             $this->verifyFoundation();
-            return (new ReferenceCrudGenerator())->renderBackend($this->modelGenerator(), $selection);
+            return (new ReferenceCrudGenerator())->renderBackend($this->modelGenerator(), $selection, $transaction);
         });
     }
 
@@ -146,10 +158,33 @@ class GeneratorController extends Controller
             $writer = new GeneratedFiles(Yii::getAlias('@base'));
             $plans = [];
             foreach ($render() as $category => $files) {
-                $plan = $writer->plan($files, $category === 'Base models');
+                if (str_starts_with($category, ReferenceCrudGenerator::TRANSACTION_PREFIX)) {
+                    $name = substr($category, strlen(ReferenceCrudGenerator::TRANSACTION_PREFIX));
+                    $config = Module::projectConfig();
+                    $metadata = $config['crudMetadata'][$name] ?? [];
+                    $plan = $writer->planTransaction(
+                        $files,
+                        $this->overwrite,
+                        $this->overwriteViews,
+                        $metadata['preserveCrud'] ?? false,
+                        isset($metadata['administrativeDetailWriter']) ? ($config['reviewedDetailHashes'][$name] ?? null) : null,
+                    );
+                } elseif ($category === 'Backend CRUD' && ($this->overwriteViews || $this->overwrite)) {
+                    $viewRoot = Yii::getAlias('@backend/views') . '/';
+                    $controllerRoot = Yii::getAlias('@backend/controllers') . '/';
+                    $replaceable = array_filter(
+                        $files,
+                        fn (string $path): bool => str_starts_with($path, $viewRoot)
+                            || ($this->overwrite && str_starts_with($path, $controllerRoot)),
+                        ARRAY_FILTER_USE_KEY,
+                    );
+                    $plan = $writer->plan($replaceable, true) + $writer->plan(array_diff_key($files, $replaceable), false);
+                } else {
+                    $plan = $writer->plan($files, $category === 'Base models');
+                }
                 foreach ($plan as $path => $item) {
                     $this->stdout("[{$item['operation']}] " . $writer->relative($path) . PHP_EOL);
-                    if ($this->showCode && in_array($item['operation'], ['create', 'replace'], true)) {
+                    if ($this->showCode && $item['operation'] !== 'unchanged') {
                         $this->stdout($item['content'] . PHP_EOL);
                     }
                 }

@@ -1,135 +1,115 @@
 <?php
 
+use console\modules\generator\_gii\crud\Generator;
 use yii\helpers\Inflector;
 use yii\helpers\StringHelper;
 
-/**
- * @var yii\web\View $this
- * @var yii\gii\generators\crud\Generator $generator
- */
+/** @var Generator $generator */
 
-$urlParams = $generator->generateUrlParams();
-$nameAttribute = $generator->getNameAttribute();
-$permission = lcfirst(StringHelper::basename($generator->modelClass));
-
-$buildGridColumn = static function (string $name, string $format = 'text') use ($generator): string {
-    $result = "[\n";
-    $result .= "    'attribute' => '{$name}',\n";
-
-    $value = $generator->valueExpression($name);
-    if ($value !== null) {
-        $result .= "    'value' => static fn (\$model) => {$value},\n";
-    }
-    if ($format !== 'text' && $value === null) {
-        $result .= "    'format' => '{$format}',\n";
-    }
-
-    $result .= '],';
-
-    return $result;
-};
+$permission = $generator->permissionPrefix();
+$title = Inflector::pluralize(Inflector::camel2words(StringHelper::basename($generator->modelClass)));
+$attributes = $generator->getGridColumnNames();
+$hasAdvancedSearch = $generator->getAdvancedSearchColumns() !== [];
+$withOptions = $generator->getReferences() !== [];
+$advancedUsesOptions = $generator->getOptionsAttributes($generator->getAdvancedSearchColumns()) !== [];
 
 echo "<?php\n";
 ?>
 
-use yii\helpers\Html;
+use common\widgets\ActionColumn;
+<?php if ($generator->usesSelect2($attributes)): ?>
+use kartik\select2\Select2;
+<?php endif; ?>
 use rmrevin\yii\fontawesome\FAS;
-use <?php echo $generator->indexWidgetType === 'grid' ? "yii\\grid\\GridView" : "yii\\widgets\\ListView" ?>;
+use yii\grid\GridView;
+use yii\grid\SerialColumn;
+use yii\helpers\Html;
+<?php if ($generator->usesAjax($attributes)): ?>
+use yii\helpers\Url;
+<?php endif; ?>
 
 /**
  * @var yii\web\View $this
-<?php echo !empty($generator->searchModelClass) ? " * @var " . $generator->searchModelClass . " \$searchModel\n" : '' ?>
+ * @var <?= $generator->searchModelClass ?> $searchModel
  * @var yii\data\ActiveDataProvider $dataProvider
+<?php if ($withOptions): ?>
  * @var array $options
+<?php endif; ?>
  */
 
-$this->title = <?php echo $generator->generateString(Inflector::pluralize(Inflector::camel2words(StringHelper::basename($generator->modelClass)))) ?>;
+$this->title = <?= $generator->generateString($title) ?>;
 $this->params['breadcrumbs'][] = $this->title;
-?>
-<div class="<?php echo Inflector::camel2id(StringHelper::basename($generator->modelClass)) ?>-index">
+<?= "?>\n" ?>
+
+<div class="<?= $generator->getControllerID() ?>-index">
     <div class="card">
         <div class="card-header">
-            <?= "<?php if (Yii::\$app->user->can('{$permission}.create')): ?>" ?>
-            <?php echo "<?php echo " ?>Html::a(FAS::icon('user-plus').' '.<?php echo $generator->generateModelActionLabel('Add New {modelClass}') ?>, ['create'], ['class' => 'btn btn-success']); ?>
-            <?= '<?php endif; ?>' ?>
+            <?= "<?php if (Yii::\$app->user->can('$permission.create')): ?>\n" ?>
+                <?= "<?= Html::a(FAS::icon('plus') . ' ' . " . $generator->generateModelActionLabel('Add New {modelClass}') . ", ['create'], [\n" ?>
+                    'class' => 'btn btn-success',
+                ]) <?= "?>\n" ?>
+            <?= '<?php endif; ?>' . "\n" ?>
+            <?= '<?= Html::a(Yii::t(\'backend\', \'Reset\'), [\'index\'], [\'class\' => \'btn btn-secondary\']) ?>' . "\n" ?>
         </div>
 
-        <div class="card-body <?php echo $generator->indexWidgetType === 'grid'? 'p-0': '' ?>">
-    <?php if (!empty($generator->searchModelClass)) : ?>
-        <?php if ($generator->indexWidgetType === 'grid'): ?>
-            <details class="p-3" <?php echo "<?php echo " ?>Yii::$app->request->get($searchModel->formName()) !== null ? 'open' : '' ?>>
-                <summary><?php echo "<?php echo " ?>\yii\helpers\Html::encode(Yii::t('backend', 'Search')) ?></summary>
-                <?php echo "<?php echo " ?>$this->render('_search', ['model' => $searchModel, 'options' => $options]); ?>
-            </details>
-        <?php else: ?>
-            <?php echo "<?php echo " ?>$this->render('_search', ['model' => $searchModel, 'options' => $options]); ?>
-        <?php endif; ?>
-    <?php endif; ?>
-
-    <?php if ($generator->indexWidgetType === 'grid') : ?>
-        <?php echo "<?php echo " ?>GridView::widget([
-                'layout' => "{items}\n<div class=\"p-2\">{pager}</div>",
-                'options' => [
-                    'class' => ['gridview', 'w-100'],
-                ],
-                'tableOptions' => [
-                    'class' => ['table', 'table-striped', 'table-bordered', 'mb-0', 'table-sm', 'w-100', 'text-wrap', 'text-break'],
-                    'style' => 'table-layout: fixed;',
-                ],
+        <div class="card-body p-0">
+<?php if ($hasAdvancedSearch): ?>
+            <?= "<?= \$this->render('_search', ['model' => \$searchModel"
+                . ($advancedUsesOptions ? ", 'options' => \$options" : '') . "]) ?>\n" ?>
+<?php endif; ?>
+            <?= '<?= Html::errorSummary($searchModel, [\'class\' => \'error-summary m-3\']) ?>' . "\n" ?>
+            <?= '<?= GridView::widget([' . "\n" ?>
                 'dataProvider' => $dataProvider,
+                'filterModel' => $searchModel,
+                'layout' => "<div class=\"table-responsive\">{items}</div>\n<div class=\"p-2\">{pager}</div>",
+                'options' => ['class' => 'grid-view enrolment-crud-grid'],
+                'tableOptions' => ['class' => 'table table-striped table-bordered table-sm'],
                 'columns' => [
+                    ['class' => SerialColumn::class],
+<?php foreach ($attributes as $name): ?>
+<?php
+    $value = $generator->valueExpression($name);
+    $filter = $generator->gridFilterCode($name);
+    $format = $generator->generateColumnFormat($generator->getTableSchema()->columns[$name]);
+    if ($value === null && $filter === null && is_string($format)) {
+        echo '                    ' . var_export($name . ($format === 'text' ? '' : ":$format"), true) . ",\n";
+        continue;
+    }
+?>
                     [
-                        'class' => 'yii\grid\SerialColumn',
-                        'options' => ['style' => 'width: 6%;'],
+                        'attribute' => '<?= $name ?>',
+<?php if ($value !== null): ?>
+                        'value' => static fn (<?= '\\' . $generator->modelClass ?> $model) => <?= $value ?>,
+<?php elseif (is_array($format)): ?>
+                        'format' => ['<?= $format[0] ?>', <?= $format[1] ?>],
+<?php elseif ($format !== 'text'): ?>
+                        'format' => '<?= $format ?>',
+<?php endif; ?>
+<?php if ($filter !== null): ?>
+                        'filter' => <?= str_replace("\n", "\n                        ", $filter) ?>,
+<?php endif; ?>
                     ],
-
-                    <?php
-                    foreach ($generator->getGridColumnNames() as $name) {
-                        $column = $generator->getTableSchema()->columns[$name];
-                        echo $buildGridColumn($name, $generator->generateColumnFormat($column)) . "\n                    ";
-                    }
-        ?>
-
+<?php endforeach; ?>
                     [
-                        'class' => \common\widgets\ActionColumn::class,
-                        'buttons' => [
-                            'delete' => static fn ($url, $model) => Html::a(
-                                FAS::icon('trash', ['aria' => ['hidden' => true], 'class' => ['fa-fw']]),
-                                $url,
-                                [
-                                    'class' => ['btn', 'btn-danger', 'btn-xs', 'text-wrap', 'text-break', 'mw-100', 'mb-1'],
-                                    'title' => Yii::t('yii', 'Delete'),
-                                    'aria-label' => Yii::t('yii', 'Delete'),
-                                    'data-pjax' => '0',
-                                    'data-method' => 'post',
-                                    'data-confirm' => Yii::t('yii', 'Are you sure you want to delete this item?'),
-                                    'data-params' => [<?= var_export($versionField, true) ?> => $model->verlock],
-                                ]
-                            ),
-                        ],
+                        'class' => ActionColumn::class,
+                        'permissionPrefix' => '<?= $permission ?>',
+                        'versionAttribute' => 'verlock',
+                        'versionField' => <?= var_export($generator->versionField, true) ?>,
+                        'contentOptions' => ['class' => 'text-nowrap'],
+<?php if ($generator->administrativeDetailWriter !== null): ?>
                         'visibleButtons' => [
-<?php foreach (['view', 'update', 'delete'] as $action): ?>
-                            '<?= $action ?>' => static fn ($model) => Yii::$app->user->can('<?= $permission . '.' . $action ?>', ['model' => $model]),
+<?php foreach (['update', 'delete'] as $action): ?>
+                            '<?= $action ?>' => static fn ($model): bool => !$model->applicant?->isFinalized()
+                                && Yii::$app->user->can('<?= "$permission.$action" ?>', ['model' => $model]),
 <?php endforeach; ?>
                         ],
-                        'options' => ['style' => 'width: 12%;'],
+<?php endif; ?>
                     ],
                 ],
-            ]); ?>
-    <?php else: ?>
-        <?php echo "<?php echo " ?>ListView::widget([
-                'dataProvider' => $dataProvider,
-                'itemOptions' => ['class' => 'item'],
-                'itemView' => function ($model, $key, $index, $widget) {
-                    return Html::a(Html::encode($model-><?php echo $nameAttribute ?>), ['view', <?php echo $urlParams ?>]);
-                },
-            ]) ?>
-    <?php endif; ?>
-
+            ]) <?= "?>\n" ?>
         </div>
         <div class="card-footer">
-            <?php echo "<?php echo " ?>getDataProviderSummary($dataProvider) ?>
+            <?= '<?= getDataProviderSummary($dataProvider) ?>' . "\n" ?>
         </div>
     </div>
-
 </div>

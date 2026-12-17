@@ -3,27 +3,56 @@
 use yii\helpers\Html;
 use yii\widgets\DetailView;
 
-$this->title = $model->title ?: (string) $model->id;
-$this->params['breadcrumbs'][] = ['label' => Yii::t('backend', 'Residence'), 'url' => ['index']];
+/**
+ * @var yii\web\View $this
+ * @var common\models\Residence $model
+ */
+
+$this->title = $model->title ?? (string) $model->getPrimaryKey();
+$this->params['breadcrumbs'][] = ['label' => Yii::t('backend', 'Residences'), 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
 ?>
 
-<?php if (Yii::$app->user->can('residence.update', ['model' => $model])): ?>
-    <p><?= Html::a(Yii::t('backend', 'Update'), ['update', 'id' => $model->id], ['class' => 'btn btn-primary']) ?></p>
-<?php endif ?>
-
-<?php if (Yii::$app->user->can('residence.delete', ['model' => $model])): ?>
-    <?= Html::beginForm(['delete', 'id' => $model->id], 'post') ?>
-    <?= Html::hiddenInput('expectedVersion', (string) $model->verlock) ?>
-    <?= Html::submitButton(Yii::t('backend', 'Delete'), ['class' => 'btn btn-danger', 'data-confirm' => Yii::t('backend', 'Delete this record?')]) ?>
-    <?= Html::endForm() ?>
-<?php endif ?>
-
-<?= DetailView::widget([
-    'model' => $model,
-    'attributes' => [
-        'id',
-        'title',
-        'description',
-    ],
-]) ?>
+<div class="residence-view">
+    <div class="card">
+        <div class="card-header d-flex flex-wrap align-items-center">
+            <?php if (Yii::$app->user->can('residence.index')): ?>
+                <?= Html::a(Yii::t('yii', 'Back'), ['index'], ['class' => 'btn btn-secondary mr-2 my-1']) ?>
+            <?php endif; ?>
+            <?php if (Yii::$app->user->can('residence.update', ['model' => $model])): ?>
+                <?= Html::a(Yii::t('backend', 'Update'), ['update', 'id' => $model->id], [
+                    'class' => 'btn btn-primary mr-2 my-1',
+                ]) ?>
+            <?php endif; ?>
+            <?php if (Yii::$app->user->can('residence.delete', ['model' => $model])): ?>
+                <?= Html::beginForm(['delete', 'id' => $model->id], 'post', ['class' => 'd-inline-flex my-1']) ?>
+                <?= Html::hiddenInput('expectedVersion', (string) $model->verlock) ?>
+                <?= Html::submitButton(Yii::t('backend', 'Delete'), [
+                    'class' => 'btn btn-danger',
+                    'data-confirm' => Yii::t('backend', 'Are you sure you want to delete this item?'),
+                ]) ?>
+                <?= Html::endForm() ?>
+            <?php endif; ?>
+        </div>
+        <div class="card-body table-responsive">
+            <?= DetailView::widget([
+                'model' => $model,
+                'options' => ['class' => 'table table-striped table-bordered detail-view enrolment-crud-detail'],
+                'attributes' => [
+                    'title',
+                    'description:ntext',
+                    'created_at:datetime',
+                    [
+                        'attribute' => 'created_by',
+                        'value' => $model->createdBy?->username,
+                    ],
+                    'updated_at:datetime',
+                    [
+                        'attribute' => 'updated_by',
+                        'value' => $model->updatedBy?->username,
+                    ],
+                ],
+            ]) ?>
+        </div>
+    </div>
+</div>

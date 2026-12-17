@@ -7,7 +7,7 @@ use common\behaviors\UuidBehavior;
 use yii\db\ActiveRecord;
 use yii\db\StaleObjectException;
 
-/** Persistence contract for the versioned enrolment tables. */
+/** Persistence contract for the versioned project tables. */
 abstract class BaseActiveRecord extends ActiveRecord
 {
     public const INTERNAL_ATTRIBUTES = [

@@ -1,33 +1,56 @@
 <?php
 
-use yii\grid\ActionColumn;
+use common\widgets\ActionColumn;
+use rmrevin\yii\fontawesome\FAS;
 use yii\grid\GridView;
+use yii\grid\SerialColumn;
 use yii\helpers\Html;
 
-$this->title = Yii::t('backend', 'Religion');
+/**
+ * @var yii\web\View $this
+ * @var backend\models\search\ReligionSearch $searchModel
+ * @var yii\data\ActiveDataProvider $dataProvider
+ */
+
+$this->title = Yii::t('backend', 'Religions');
 $this->params['breadcrumbs'][] = $this->title;
 ?>
 
-<?php if (Yii::$app->user->can('religion.create')): ?>
-    <p><?= Html::a(Yii::t('backend', 'Create'), ['create'], ['class' => 'btn btn-primary']) ?></p>
-<?php endif ?>
+<div class="religion-index">
+    <div class="card">
+        <div class="card-header">
+            <?php if (Yii::$app->user->can('religion.create')): ?>
+                <?= Html::a(FAS::icon('plus') . ' ' . Yii::t('backend', 'Add New {modelClass}', ['modelClass' => Yii::t('backend', 'Religion')]), ['create'], [
+                    'class' => 'btn btn-success',
+                ]) ?>
+            <?php endif; ?>
+            <?= Html::a(Yii::t('backend', 'Reset'), ['index'], ['class' => 'btn btn-secondary']) ?>
+        </div>
 
-<?= $this->render('_search', ['model' => $searchModel]) ?>
-
-<div class="table-responsive">
-<?= GridView::widget([
-    'dataProvider' => $dataProvider,
-    'columns' => [
-        'id',
-        'title',
-        [
-            'class' => ActionColumn::class,
-            'template' => '{view} {update}',
-            'visibleButtons' => [
-                'view' => static fn ($model): bool => Yii::$app->user->can('religion.view', ['model' => $model]),
-                'update' => static fn ($model): bool => Yii::$app->user->can('religion.update', ['model' => $model]),
-            ],
-        ],
-    ],
-]) ?>
+        <div class="card-body p-0">
+            <?= $this->render('_search', ['model' => $searchModel]) ?>
+            <?= Html::errorSummary($searchModel, ['class' => 'error-summary m-3']) ?>
+            <?= GridView::widget([
+                'dataProvider' => $dataProvider,
+                'filterModel' => $searchModel,
+                'layout' => "<div class=\"table-responsive\">{items}</div>\n<div class=\"p-2\">{pager}</div>",
+                'options' => ['class' => 'grid-view enrolment-crud-grid'],
+                'tableOptions' => ['class' => 'table table-striped table-bordered table-sm'],
+                'columns' => [
+                    ['class' => SerialColumn::class],
+                    'title',
+                    [
+                        'class' => ActionColumn::class,
+                        'permissionPrefix' => 'religion',
+                        'versionAttribute' => 'verlock',
+                        'versionField' => 'expectedVersion',
+                        'contentOptions' => ['class' => 'text-nowrap'],
+                    ],
+                ],
+            ]) ?>
+        </div>
+        <div class="card-footer">
+            <?= getDataProviderSummary($dataProvider) ?>
+        </div>
+    </div>
 </div>

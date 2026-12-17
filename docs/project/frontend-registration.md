@@ -1,0 +1,88 @@
+# Frontend registration
+
+Open [Registration](http://enrolment.localhost/registration) after signing in. The sidebar
+lists Profile, Applicant, Family, Almamater, Grade, Document and Summary. Profile opens the
+starter-kit account page. Use Applicant to save a draft and upload its photo. Until a draft
+exists, the four detail links are disabled and their index pages lead to Applicant.
+
+## Registration numbers
+
+Saving a new draft assigns its registration number. For example, `MBA2600001`
+is the first available number in 2026. All events and offices share the annual
+sequence, which changes at midnight on January 1 in Asia/Jakarta. Abandoned
+drafts retain their numbers. Finalization and reopening preserve the number.
+
+An older draft without a number receives one on a full save or a save that
+includes `record_number`, such as finalization. Editing only the draft biodata
+or uploading a portrait leaves the number unchanged.
+
+## Event and ownership
+
+The default context is the signed-in user's applicant for `Event::findCurrent()`. Activation
+disables the previous event. Ambiguous active events prevent automatic registration.
+The server assigns the owner and checks the selected event against the active registration
+window. Event changes across intakes are rejected. Create a separate applicant when the
+next intake opens.
+
+Summary lists other registrations. Opening one carries the verified applicant ID through
+the sidebar, including the return from Profile. Historical applicants outside the active
+window and finalized registrations are read-only. Profile remains a separate account setting.
+
+Creation checks for an existing applicant under the event activation mutex. This serializes
+frontend starts. The database has no unique user/event key, so independent writers must
+also coordinate with this lock. Updates verify the owner and submitted parent version.
+Detail updates additionally check the parent relation and submitted detail version.
+
+## Registration screens
+
+The registration pages use the existing AdminLTE layout. The content header shows the page
+title and a breadcrumb back to the selected Summary. The Applicant page has separate
+biodata and portrait forms. The portrait card appears after the first save.
+
+Family, Almamater, Grade and Document each have a list, a detail page and dedicated create
+and update pages. Each pair of forms shares its own entity partial. The lists use Yii
+GridView, a 20-row ArrayDataProvider, serial numbers and the shared ActionColumn with
+applicant-specific links. The eye opens the detail, the edit icon opens the form and the
+download icon retrieves a managed document. Read-only records have no edit or add actions.
+On narrow screens the Family and Almamater lists omit secondary dates and phone numbers.
+Open the detail to see those fields.
+
+The registration stylesheet supplies wrapping and sizing for the CRUD grid, detail table,
+file inputs and summary cards. It loads alongside AdminLTE on registration pages without
+loading the backend asset bundle.
+
+## Summary and finalization
+
+Summary shows completion and registration status in separate info boxes. The section table
+links to each screen. The percentage counts satisfied requirements in `RegistrationDetails::completeness()`.
+Applicant includes biodata and the stored photo. Family checks both parents and a guardian
+when present. Almamater checks school fields. Grade checks semester/course combinations
+and Document checks readable files for the configured document types. Profile indicates
+whether the account has a linked profile. It contributes no weight and does not block
+finalization.
+
+A complete draft remains a draft until the owner confirms the POST on Summary. The server
+checks the open event, draft, version and completeness again under the registration lock
+and transaction. Finalized records offer the packet and participant card. Missing data on
+a finalized record triggers a warning and the actual percentage remains visible.
+
+## Routes
+
+| Purpose | Current route | Compatibility |
+| --- | --- | --- |
+| Home and Summary | `/`, `/registration` | `/registration/index` and `/registration/view?id=…` still open Summary |
+| Profile | `/user/default/index` | Optional `registrationId` preserves navigation |
+| Applicant | `/applicant/index` | The former combined view now links to Applicant |
+| Draft and photo | `/applicant/start`, `update`, `upload-portrait`, `portrait` | Same actions under `/registration` remain accepted |
+| Detail | `/applicant-{family,almamater,grade,document}/index`, `create`, `update`, `view` and POST `save` | `/registration/detail` dispatches old GET and POST requests, including `section=school` for Almamater |
+| Private attachment | `/applicant-document/download` | `/registration/download` remains accepted |
+| Finalization and printing | POST `/registration/finalize`, GET `/registration/print-card` and `/registration/print-document` | Unchanged |
+
+Old list URLs with a `detailId` open the update page for editable drafts and the detail
+page for read-only records. Successful saves and Cancel return to the same applicant's
+list. A validation failure redisplays the relevant form with the submitted fields and
+errors. The browser requires reselecting any file.
+
+Detail forms use an explicit applicant `id` and an optional `detailId`. The legacy start
+request with only `eventId` resumes an existing registration. Repeating a new Applicant
+form submission returns a conflict and leaves the original data intact.

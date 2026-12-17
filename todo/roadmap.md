@@ -1,74 +1,10 @@
-# Enrolment migration and refactor roadmap
+# Enrolment open work
 
-**Branch:** dev-template. **Status:** owner retention decisions recorded; guarded fixture import and clearing verified locally; Batch 06 fixture conversion verified; Batch 10 legacy fixture verified; Batch 11 complete (owner verified 17 tests/1346 assertions; disposable TEST_DB cleared, fixture restoration waived). Batch 12 individual replay, audit and standalone RBAC rebuild passed. Batch 13 owner cleanup and final audit passed. Batch 14 setup and update implemented. Batch 15 fresh and converted database comparison recorded.
+Work on `dev-template`. See the [project console guide](../docs/project/console-project.md) for installation, updates and fixture recovery.
 
-## Approved architecture
-
-- In-place database upgrade; preserve owner-approved data and IDs. Source of truth: [legacy SQL](../common/migrations/project/seed/sql/zttrhcuc_psb.sql) (38 tables, tx_). Target DB_TABLE_PREFIX=t_; use Yii table placeholders in regular code. Rename profile to user_profile.
-- Preserve starter-kit AppController, historical migrations and Bootstrap 4; follow demographic project extensions and generator. Native Yii2 ActiveRecord/verlock, no Mootensai; Symfony Mailer instead of Swiftmailer.
-- Use existing template authentication, user/profile, RBAC, OAuth (if needed), session and token features; do not adopt Dektrium. All dependency additions, removals, replacements and upgrades require prior owner approval.
-- Separate base DB/RBAC, project DB/RBAC, optional seed and legacy migration histories. Project/setup for fresh installs after app/setup; project/update for existing database; project/import-legacy for isolated fixture preparation only.
-- Never auto-run optional seeds or fixture import. Preserve personal data confidentiality, backup before upgrade, reject unexpected schema states; no destructive resets on production.
-- Owner-approved retention: user, profile, applicant, applicant_family, applicant_grade, applicant_document, religion, occupation, income, semester, course. Additional owner-approved retention and drop candidates in [audit](migration-batch-01.md).
-- Work on dev-template; integration into dev and then master requires separate owner approval. Verify branch state at integration.
-
-## Stages
-
-| Stage | Batches | Checklist |
-| --- | --- | --- |
-| Preparation and audit | 01–05 | [migration](migration.md) |
-| Database migration | 06–15 | [migration](migration.md) |
-| Models and generator | 16–24 | [refactor model](refactor-model.md) |
-| MVC and presentation | 25–35 | [refactor MVC](refactor-mvc.md) |
-| Closeout | 36–44 | [finalization](finalization.md) |
-
-## Batch index
-
-| Batch | Work | Status |
-| --- | --- | --- |
-| 01 | Audit legacy tables | Retention approved; targeted static review complete; runtime checks pending |
-| 02 | Update documentation and checklists | Complete; owner local verification reported |
-| 03 | Implement guarded fixture import and clearing | Complete; owner verified 38 tables, 39 FKs, 21,689 rows and six RBAC orphans |
-| 04 | Map legacy and target schema | Fixture checks recorded; mapping decisions carried forward |
-| 05 | Configure migration streams | Complete; owner verified 3 tests/37 assertions and four routes |
-| 06 | Convert prefix tx_ to t_ | Fixture conversion verified; repeatability/recovery pending |
-| 07 | Migrate user and user_profile | Mapping started; account policy decisions pending |
-| 08 | Reconcile starter-kit schema/history | Fixture verified; carry-forward gates and Batch 12 RBAC remain |
-| 09 | Migrate reference tables | Legacy fixture verified; fresh schema parity confirmed in Batch 15 |
-| 10 | Migrate applicant and details | Legacy fixture verified; fresh schema parity confirmed in Batch 15 |
-| 11 | Optional project seed | Complete; owner verified 17 tests/1346 assertions; TEST_DB empty; rebuild legacy fixture when required |
-| 12 | [Rebuild RBAC](migration-batch-12.md) | Standalone rebuild verified. Shared administrator confirmation implemented. Access tests passed. Full single-command replay and recovery pending |
-| 13 | [Remove obsolete legacy tables](migration-batch-13.md) | Owner verified 48 retained tables and 10 history rows |
-| 14 | Implement project/setup and project/update | Setup and repeat update tested. Full raw conversion remains unverified. |
-| 15 | [Database migration closeout](migration-batch-15.md) | Fresh and converted database comparison complete. Raw conversion rehearsal remains open. |
-| 16 | [Audit dependencies](refactor-batch-16.md) | Complete. Generator can reuse Yii Gii. Dependency remediation requires separate approval. |
-| 17 | Adopt console generator | Model and search previews verified. The generator can create the shared foundation. |
-| 18 | Shared foundation model, query and controller | Foundation templates tested and generated. |
-| 19 | Generate base models | 19 base models, canonical models and queries generated and linted. |
-| 20 | Refactor extended models | Pending |
-| 21 | Refactor search models | Pending |
-| 22 | Optimistic locking, audit and validation | Pending |
-| 23 | Verify Dektrium/Mootensai exclusion | Pending |
-| 24 | Model verification | Pending |
-| 25 | Authentication and profile MVC | Pending |
-| 26 | Master data MVC | Nine reference CRUDs active locally. Authorized and denied flows tested on synthetic data. |
-| 27 | Event MVC | Pending |
-| 28 | Applicant backend MVC | Pending |
-| 29 | Applicant frontend MVC | Pending |
-| 30 | Upload and storage | Pending |
-| 31 | Reports and statistics | Pending |
-| 32 | Menu and RBAC integration | Pending |
-| 33 | Bootstrap 4 | Pending |
-| 34 | Symfony Mailer | Pending |
-| 35 | Functional verification | Pending |
-| 36 | Audit unused legacy source | Pending |
-| 37 | Clean up dependencies and code | Pending |
-| 38 | Fresh installation verification | Pending |
-| 39 | Existing database upgrade verification | Pending |
-| 40 | Shared hosting verification | Pending |
-| 41 | Full regression testing | Pending |
-| 42 | Finalize documentation | Pending |
-| 43 | Integrate dev-template into dev | Pending |
-| 44 | Review and integrate dev into master | Pending |
-
-Batch numbers are logical work units, not mandatory commit counts. Test each migration batch on the imported fixture; reset only an explicitly verified disposable target. Do not mark unexecuted tests as passed.
+- [Migration safety and recovery](migration.md)
+- [Model verification and dependencies](refactor-model.md)
+- [Backend CRUD review, access and document import](refactor-mvc.md)
+- [ ] After publication, verify DNS, TLS, authentication and storage on the hosting provider.
+- [ ] Obtain owner approval and check branch state before integrating `dev-template` into `dev`. Review the integration and run regression tests.
+- [ ] Obtain separate release approval before integrating `dev` into `master`. Verify the target and record the outcome. Never push directly to `master`.

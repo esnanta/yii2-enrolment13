@@ -5,6 +5,7 @@ namespace console\modules\generator\_gii\model;
 use console\modules\generator\Module;
 use RuntimeException;
 use Yii;
+use yii\db\Schema;
 use yii\db\TableSchema;
 use yii\gii\generators\model\Generator as NativeGenerator;
 use yii\helpers\Inflector;
@@ -20,6 +21,15 @@ final class Generator extends NativeGenerator
     public static function groups(): array
     {
         return Module::projectConfig()['modelGroups'];
+    }
+
+    public static function dateRangeSupport(): array
+    {
+        $source = file_get_contents(__DIR__ . '/templates/DateRange.php');
+        if ($source === false) {
+            throw new RuntimeException('Unable to read the project date range template.');
+        }
+        return [Yii::getAlias('@backend/models/search/DateRange.php') => $source];
     }
 
     public function selectTables(?string $group, string $selection): array
@@ -40,7 +50,7 @@ final class Generator extends NativeGenerator
                 $name = substr($name, strlen($prefix));
             }
             if (!in_array($name, $allowed, true)) {
-                throw new RuntimeException('Selection contains an unconfigured enrolment table.');
+                throw new RuntimeException('Selection contains an unconfigured project table.');
             }
             $tables[$name] = $name;
         }
@@ -119,7 +129,7 @@ final class Generator extends NativeGenerator
     {
         $db = $this->getDbConnection();
         if (array_diff($tables, $this->selectTables(null, ''))) {
-            throw new RuntimeException('Selection contains an unconfigured enrolment table.');
+            throw new RuntimeException('Selection contains an unconfigured project table.');
         }
         if (!preg_match('/^[a-zA-Z0-9_]*$/D', $db->tablePrefix)) {
             throw new RuntimeException('Unsupported table prefix for Gii.');
@@ -134,18 +144,26 @@ final class Generator extends NativeGenerator
         }
 
         $files = [];
-        $internalColumns = array_fill_keys(Module::projectConfig()['internalColumns'], true);
+        $config = Module::projectConfig();
+        $internalColumns = array_fill_keys($config['internalColumns'], true);
         $relations = $searchOnly ? [] : $this->generateRelations();
         $canonical = array_map(
             static fn (string $table): string => Inflector::id2camel($table, '_'),
             $this->selectTables(null, '')
         );
-        $canonical[] = 'User';
+        $canonical = [...$canonical, ...($config['additionalRelationModels'] ?? [])];
         foreach ($schemas as $table => $schema) {
             $class = $this->generateClassName($schema->fullName);
             $params = ['class' => $class];
             if ($searchOnly) {
                 $params['fields'] = array_diff_key($schema->columns, $internalColumns);
+                $params['timeZone'] = $config['searchTimeZone'] ?? 'UTC';
+                foreach ($params['fields'] as $column) {
+                    if (in_array($column->type, [Schema::TYPE_DATE, Schema::TYPE_DATETIME, Schema::TYPE_TIMESTAMP], true)) {
+                        $files['Search support'] ??= self::dateRangeSupport();
+                        break;
+                    }
+                }
                 $files['Search models']["$searchRoot/{$class}Search.php"] = $this->render('search.php', $params);
                 continue;
             }

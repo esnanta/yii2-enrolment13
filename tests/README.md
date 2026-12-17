@@ -179,9 +179,9 @@ Keep the server running while executing the acceptance suites. CI and the taskct
 
 ## Console fixture command tests
 
-Run `php vendor/bin/codecept run -c tests/console unit ProjectImportLegacyTest` and `php vendor/bin/codecept run -c tests/console unit ProjectClearDbTest` against the dedicated test configuration. These unit tests do not perform destructive database operations. Manual clearing/import verification requires a separate disposable schema as described in [project console documentation](../docs/console_project.md).
+Run `php vendor/bin/codecept run -c tests/console unit ProjectImportLegacyTest` and `php vendor/bin/codecept run -c tests/console unit ProjectClearDbTest` against the dedicated test configuration. These unit tests do not perform destructive database operations. Manual clearing/import verification requires a separate disposable schema as described in [project console documentation](../docs/project/console-project.md).
 
-Run `php vendor/bin/codecept run -c tests/console unit ProjectLegacyFixtureRunnerTest` to check the replay order, two prompts, cancellation and failure handling with simulated steps. For full interactive verification, follow [the fixture replay procedure](../docs/console_project.md#interactive-fixture-replay) on a separate empty disposable target. Preserve any populated fixture awaiting RBAC verification.
+Run `php vendor/bin/codecept run -c tests/console unit ProjectLegacyFixtureRunnerTest` to check the replay order, two prompts, cancellation and failure handling with simulated steps. For full interactive verification, follow [the fixture replay procedure](../docs/project/console-project.md#interactive-fixture-replay) on a separate empty disposable target. Preserve any populated fixture awaiting RBAC verification.
 
 ## Troubleshooting
 
@@ -201,7 +201,7 @@ Failure reports and screenshots are written to the output directory configured b
 
 ## Related documentation
 
-- [Project console and migration workflows](../docs/console_project.md)
+- [Project console and migration workflows](../docs/project/console-project.md)
 - [Test agent instructions](AGENTS.md)
 - [Testing principles](../.agents/testing_principles.md)
 
@@ -225,7 +225,7 @@ Run only on the explicitly cleared disposable TEST_DB named yii2_enrolment_test,
 RUN_PROJECT_SEED_ISOLATION=1 php vendor/bin/codecept run -c tests/console unit ProjectReferenceSeedIsolationTest -o "modules: config: Yii2: transaction: false"
 ```
 
-After verification, explicitly clear the synthetic objects and restore the protected converted fixture backup if retention is required. For the owner-approved disposable Batch 11D run, backup/restore was waived and the final clear verified TEST_DB empty. Rebuild the converted fixture before fixture-dependent work. Owner verified 8dc8abaf: 1 test/1152 assertions. See [Batch 11](../todo/migration-batch-11.md).
+After verification, explicitly clear the synthetic objects and restore the protected converted fixture backup if retention is required. For the owner-approved disposable Batch 11D run, backup/restore was waived and the final clear verified TEST_DB empty. Rebuild the converted fixture before fixture-dependent work. Owner verified 8dc8abaf: 1 test/1152 assertions.
 
 ## Batch 13 isolated migration test
 
@@ -300,4 +300,146 @@ soft-delete paths. It also checks stale versions and manager and user restrictio
 
 ```bash
 php -d output_buffering=65536 vendor/bin/codecept run -c tests/backend functional EnrolmentMasterCrudCest
+```
+
+## Batch 20 enrolment model verification
+
+Use a dedicated synthetic MySQL database named `enrolment_models_test`. Set the
+`TEST_DB_*` variables for this schema and keep `DB_DSN` on a separate target.
+Start with an empty schema and leave the optional project seeds unapplied. The
+event test commits its synthetic fixtures to exercise a separate connection
+and removes its own event rows afterward. The other persistence tests roll
+back their changes.
+
+```bash
+php -d variables_order=EGPCS tests/bin/yii migrate/up --interactive=0
+php -d variables_order=EGPCS tests/bin/yii rbac-migrate/up --interactive=0
+php -d variables_order=EGPCS tests/bin/yii project-migrate/up --interactive=0
+php -d variables_order=EGPCS tests/bin/yii project-rbac-migrate/up --interactive=0
+RUN_ENROLMENT_MODEL_TEST=1 php -d variables_order=EGPCS vendor/bin/codecept run -c tests/common unit EnrolmentDomainModelTest
+```
+
+### Applicant record numbers
+
+Use the migrated synthetic `enrolment_models_test` above with empty Applicant and
+Counter tables. Export the same `TEST_DB_*` variables for both PHP processes or
+configure them in the local environment file. The concurrency test requires
+`proc_open` and starts a second PHP CLI process with an independent connection
+while the first allocation is pending. It commits synthetic rows and removes
+them in `finally`. Run it without other writers. After an interruption, check
+for leftover synthetic rows before running it again.
+
+```bash
+RUN_ENROLMENT_MODEL_TEST=1 php -d variables_order=EGPCS vendor/bin/codecept run -c tests/common unit ApplicantRecordNumberTest
+```
+
+Switch `TEST_DB_*` to a separate disposable functional database with all four
+migration streams applied before running the registration and backend cases.
+
+```bash
+php -d variables_order=EGPCS -d output_buffering=65536 vendor/bin/codecept run -c tests/frontend functional EnrolmentRegistrationCest
+php -d variables_order=EGPCS -d output_buffering=65536 vendor/bin/codecept run -c tests/backend functional EnrolmentApplicantCest
+```
+
+## Batch 21 backend search verification
+
+Use a separate synthetic MySQL database named `enrolment_search_test`. Point
+`TEST_DB_*` to that schema and apply the same four migration commands listed in
+the Batch 20 section. The tests roll back their fixtures.
+
+```bash
+RUN_ENROLMENT_SEARCH_TEST=1 php -d variables_order=EGPCS vendor/bin/codecept run -c tests/backend unit EnrolmentSearchModelTest
+php -d variables_order=EGPCS vendor/bin/codecept run -c tests/backend unit ReferenceCrudAccessTest
+```
+
+## Batch 22 optimistic locking and audit verification
+
+Use dedicated synthetic MySQL schemas through `TEST_DB_*`. The model test uses
+`enrolment_models_test` with the four migrations from Batch 20 and no optional
+seeds. Run the CRUD and access tests on a separate disposable schema with the
+same migrations because the functional suite loads its own auth fixtures.
+Run the generator foundation test on the empty `enrolment_foundation_test`
+schema. Set the connection for each schema before running its group.
+
+```bash
+RUN_ENROLMENT_MODEL_TEST=1 php -d variables_order=EGPCS vendor/bin/codecept run -c tests/common unit EnrolmentDomainModelTest
+```
+
+```bash
+php -d variables_order=EGPCS -d output_buffering=65536 vendor/bin/codecept run -c tests/backend functional EnrolmentMasterCrudCest
+php -d variables_order=EGPCS vendor/bin/codecept run -c tests/backend unit ReferenceCrudAccessTest
+```
+
+```bash
+RUN_PROJECT_FOUNDATION_TEST=1 php -d variables_order=EGPCS vendor/bin/codecept run -c tests/console unit ProjectFoundationIsolationTest -o 'modules: config: Yii2: transaction: false'
+```
+
+## Batch 28A Applicant screens
+
+Set `TEST_DB_*` to a disposable MySQL schema with all four migrations from
+Batch 20 applied. The functional test creates synthetic applicants and related
+records and uses the starter-kit authentication fixtures.
+
+```bash
+php -d variables_order=EGPCS -d output_buffering=65536 vendor/bin/codecept run -c tests/backend functional EnrolmentApplicantCest
+php -d variables_order=EGPCS vendor/bin/codecept run -c tests/backend unit EnrolmentSidebarTest
+```
+
+## Backend dashboard
+
+Run on a disposable migrated MySQL schema with empty project Event and Applicant tables.
+The dashboard test creates synthetic events and applicants and checks the backend home,
+event filters, counts, date boundaries, and manager access.
+
+```bash
+php -d variables_order=EGPCS -d output_buffering=65536 vendor/bin/codecept run -c tests/backend functional EnrolmentDashboardCest
+php -d variables_order=EGPCS vendor/bin/codecept run -c tests/backend unit EnrolmentSidebarTest
+```
+
+After CRUD template changes, rerun the Applicant and Data Master functional tests on a
+disposable migrated schema. The index checks the Font Awesome actions and the collapsed
+search panel. The detail check verifies that Update and the POST Delete form share a row.
+Run `EnrolmentSearchModelTest` on the Batch 21 schema to check optional date bounds and
+the inclusive final day in Jakarta. Use the generator dry run to inspect new dates and
+confirm existing search models are preserved.
+
+The generated Applicant detail CRUD test uses a disposable migrated schema with no
+Applicant detail permissions. It grants the permissions temporarily inside the test
+and verifies the four screens, both date ranges, lookup permissions, the selected applicant
+and parent version changes after updating and deleting a grade.
+
+```bash
+php -d variables_order=EGPCS -d output_buffering=65536 vendor/bin/codecept run -c tests/backend functional EnrolmentApplicantDetailCrudCest
+```
+
+## Backend user profile
+
+Use a disposable schema with the starter-kit and project migrations. The profile test
+uses the starter-kit login fixtures and a temporary filesystem for avatar uploads.
+
+```bash
+php -d variables_order=EGPCS -d output_buffering=65536 vendor/bin/codecept run -c tests/backend functional EnrolmentUserProfileCest
+php -d variables_order=EGPCS -d output_buffering=65536 vendor/bin/codecept run -c tests/backend functional EnrolmentLoginCest
+php -d variables_order=EGPCS vendor/bin/codecept run -c tests/backend unit EnrolmentSidebarTest
+```
+
+## Event scheduling and deletion
+
+Run the Event functional test on a dedicated TEST_DB with the Codeception transaction wrapper
+disabled for this run. Event activation acquires the MySQL registration lock and commits its own
+transaction. The test removes the synthetic event and applicant rows that it creates.
+
+```bash
+php -d output_buffering=65536 vendor/bin/codecept run -c tests/backend functional EnrolmentEventScheduleCest -o 'modules: config: Yii2: transaction: false'
+```
+
+## Applicant report
+
+Run the report and sidebar tests with a dedicated TEST_DB. The cases verify the preview
+dimensions, Excel filters, legacy grade calculation, archived record visibility, text cell
+types for identifiers and formula-like strings, and administrator access.
+
+```bash
+php -d output_buffering=65536 vendor/bin/codecept run -c tests/backend functional EnrolmentApplicantReportCest
+php vendor/bin/codecept run -c tests/backend unit EnrolmentSidebarTest
 ```

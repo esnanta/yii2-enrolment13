@@ -3,13 +3,14 @@
  * This is the template for generating a CRUD controller class file.
  */
 
+use console\modules\generator\_gii\crud\Generator;
 use yii\db\ActiveRecordInterface;
 use yii\helpers\StringHelper;
 
 
 /**
  * @var yii\web\View $this
- * @var yii\gii\generators\crud\Generator $generator
+ * @var Generator $generator
  */
 
 $controllerClass = StringHelper::basename($generator->controllerClass);
@@ -25,8 +26,24 @@ $pks = $class::primaryKey();
 $urlParams = $generator->generateUrlParams();
 $actionParams = $generator->generateActionParams();
 $actionParamComments = $generator->generateActionParamComments();
-$permissionPrefix = lcfirst($modelClass);
-$optionsCode = $generator->referenceOptionsCode();
+$permissionPrefix = $generator->permissionPrefix();
+$versionField = var_export($generator->versionField, true);
+$references = $generator->getReferences();
+$lookup = $generator->getLookupReferences();
+$writeDetail = $generator->administrativeDetailWriter;
+$gridRelations = $generator->getGridRelations();
+$gridRelationList = implode(', ', array_map(static fn (string $name): string => var_export($name, true), $gridRelations));
+$formReferences = $generator->getOptionsAttributes($generator->getFormColumnNames());
+$formReferenceList = implode(', ', array_map(static fn (string $name): string => var_export($name, true), $formReferences));
+$indexReferenceList = implode(', ', array_map(static fn (string $name): string => var_export($name, true), array_keys($references)));
+$viewRelations = $generator->getReferenceRelations($generator->getDisplayColumnNames());
+if ($generator->showAuditFields) {
+    $viewRelations = [...$viewRelations, 'createdBy', 'updatedBy'];
+}
+if ($writeDetail !== null && !in_array('applicant', $viewRelations, true)) {
+    $viewRelations[] = 'applicant';
+}
+$viewRelationsList = implode(', ', array_map(static fn (string $name): string => var_export($name, true), $viewRelations));
 $baseControllerClass = ltrim((string) $generator->baseControllerClass, '\\');
 
 if (
@@ -67,13 +84,12 @@ echo "<?php\n";
 
 namespace <?php echo StringHelper::dirname(ltrim($generator->controllerClass, '\\')) ?>;
 
+<?php if ($writeDetail !== null): ?>
+use DomainException;
+<?php endif; ?>
 use Yii;
 use <?php echo ltrim($generator->modelClass, '\\') ?>;
-<?php if (!empty($generator->searchModelClass)): ?>
 use <?php echo ltrim($generator->searchModelClass, '\\') . (isset($searchModelAlias) ? " as $searchModelAlias" : "") ?>;
-<?php else: ?>
-use yii\data\ActiveDataProvider;
-<?php endif; ?>
 use <?php echo $baseControllerClass ?>;
 use yii\db\Exception;
 use yii\db\StaleObjectException;
@@ -82,13 +98,15 @@ use yii\web\ForbiddenHttpException;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
 use yii\web\Response;
+<?php if ($lookup !== []): ?>
+use yii\web\BadRequestHttpException;
+<?php endif; ?>
 
 /**
  * <?php echo $controllerClass ?> implements the CRUD actions for the <?php echo $modelClass ?> model.
  */
 class <?php echo $controllerClass ?> extends <?php echo StringHelper::basename($baseControllerClass) . "\n" ?>
 {
-
     public function behaviors(): array
     {
         return [
@@ -96,6 +114,9 @@ class <?php echo $controllerClass ?> extends <?php echo StringHelper::basename($
                 'class' => VerbFilter::class,
                 'actions' => [
                     'delete' => ['post'],
+<?php if ($lookup !== []): ?>
+                    'lookup' => ['get'],
+<?php endif; ?>
                 ],
             ],
         ];
@@ -110,29 +131,63 @@ class <?php echo $controllerClass ?> extends <?php echo StringHelper::basename($
     {
         $this->checkAccess('<?php echo $permissionPrefix ?>.index');
 
-<?php if (!empty($generator->searchModelClass)): ?>
-        $searchModel = new <?php echo isset($searchModelAlias) ? $searchModelAlias : $searchModelClass ?>();
+        $searchModel = new <?= $searchModelAlias ?? $searchModelClass ?>();
         $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
+<?php if ($gridRelations !== []): ?>
+        // Existing application-owned search models may predate the relation columns.
+        $dataProvider->query->with([<?= $gridRelationList ?>]);
+<?php endif; ?>
 
-        <?= $optionsCode . "\n" ?>
         return $this->render('index', [
-            'options' => $options,
             'searchModel' => $searchModel,
             'dataProvider' => $dataProvider,
-        ]);
-<?php else: ?>
-        $dataProvider = new ActiveDataProvider([
-            'query' => <?php echo $modelClass ?>::find(),
-        ]);
-
-        <?= $optionsCode . "\n" ?>
-        return $this->render('index', [
-            'options' => $options,
-            'dataProvider' => $dataProvider,
-        ]);
+<?php if ($references !== []): ?>
+            'options' => $this->referenceOptions($searchModel, [<?= $indexReferenceList ?>]),
 <?php endif; ?>
+        ]);
     }
 
+<?php if ($lookup !== []): ?>
+    public function actionLookup(string $attribute, string $q = '', int $page = 1): Response
+    {
+        $this->checkAccess('<?= $permissionPrefix ?>.index');
+        [$class, $value, $display, $permission, $scope] = match ($attribute) {
+<?php foreach ($lookup as $name => $reference): ?>
+            '<?= $name ?>' => [
+                <?= '\\' . $reference['model'] ?>::class, '<?= $reference['value'] ?>', '<?= $reference['display'] ?>',
+                <?= var_export($reference['permission'], true) ?>, <?= var_export($reference['where'] ?? null, true) ?>,
+            ],
+<?php endforeach; ?>
+            default => throw new NotFoundHttpException(),
+        };
+        $this->checkAccess($permission);
+
+        $q = trim($q);
+        if ($page < 1 || $page > 100 || mb_strlen($q) > 100) {
+            throw new BadRequestHttpException();
+        }
+        if (mb_strlen($q) < 2) {
+            return $this->asJson(['results' => [], 'pagination' => ['more' => false]]);
+        }
+
+        $pageSize = 20;
+        $rows = $class::find()
+            ->select(['id' => $value, 'text' => $display])
+            ->andWhere($scope ?? [])
+            ->andWhere(['like', $display, $q])
+            ->orderBy([$display => SORT_ASC, $value => SORT_ASC])
+            ->offset(($page - 1) * $pageSize)
+            ->limit($pageSize + 1)
+            ->asArray()
+            ->all();
+
+        return $this->asJson([
+            'results' => array_slice($rows, 0, $pageSize),
+            'pagination' => ['more' => $page < 100 && count($rows) > $pageSize],
+        ]);
+    }
+
+<?php endif; ?>
     /**
      * Displays a single <?php echo $modelClass ?> model.
      * <?php echo implode("\n     * ", $actionParamComments) . "\n" ?>
@@ -143,7 +198,7 @@ class <?php echo $controllerClass ?> extends <?php echo StringHelper::basename($
     public function actionView(<?php echo $typedActionParams ?>): string
     {
         $this->checkAccess('<?php echo $permissionPrefix ?>.view');
-        $model = $this->findModel(<?php echo $actionParams ?>);
+        $model = $this->findModel(<?= $actionParams . ($viewRelations === [] ? '' : ", [$viewRelationsList]") ?>);
         $this->checkAccess('<?php echo $permissionPrefix ?>.view', $model);
 
         return $this->render('view', [
@@ -164,19 +219,29 @@ class <?php echo $controllerClass ?> extends <?php echo StringHelper::basename($
 
         $model = new <?php echo $modelClass ?>();
 
-        if (
-            Yii::$app->request->isPost &&
-            $model->load(Yii::$app->request->post()) &&
-            $model->save()
-        ) {
-            $this->flashSuccess(Yii::t('backend', 'Data saved successfully.'));
-            return $this->redirect(['view', <?php echo $urlParams ?>]);
+        if (Yii::$app->request->isPost && $model->load(Yii::$app->request->post())) {
+<?php if ($writeDetail !== null): ?>
+            try {
+                $saved = <?= "$writeDetail(\$model, \$model->save(...));\n" ?>
+            } catch (DomainException $exception) {
+                throw new ConflictHttpException($exception->getMessage());
+            } catch (StaleObjectException) {
+                throw new ConflictHttpException(Yii::t('common', 'The record has changed. Reload it before trying again.'));
+            }
+<?php else: ?>
+            $saved = $model->save();
+<?php endif; ?>
+            if ($saved) {
+                $this->flashSuccess(Yii::t('backend', 'Data saved successfully.'));
+                return $this->redirect(['view', <?php echo $urlParams ?>]);
+            }
         }
 
-        <?= $optionsCode . "\n" ?>
         return $this->render('create', [
-            'options' => $options,
             'model' => $model,
+<?php if ($formReferences !== []): ?>
+            'options' => $this->referenceOptions($model, [<?= $formReferenceList ?>]),
+<?php endif; ?>
         ]);
     }
 
@@ -192,17 +257,25 @@ class <?php echo $controllerClass ?> extends <?php echo StringHelper::basename($
     public function actionUpdate(<?php echo $typedActionParams ?>): Response|string
     {
         $this->checkAccess('<?php echo $permissionPrefix ?>.update');
-        $model = $this->findModel(<?php echo $actionParams ?>);
+        $model = $this->findModel(<?= $actionParams . ($writeDetail === null ? '' : ", ['applicant']") ?>);
         $this->checkAccess('<?php echo $permissionPrefix ?>.update', $model);
+<?php if ($writeDetail !== null): ?>
+        if ($model->applicant?->isFinalized()) {
+            throw new ConflictHttpException(Yii::t('common', 'This application is already finalized.'));
+        }
+<?php endif; ?>
 
         if (Yii::$app->request->isPost) {
-            $version = $this->requireExpectedVersion($model, Yii::$app->request->post(<?= var_export($versionField, true) ?>));
+            $version = $this->requireExpectedVersion($model, Yii::$app->request->post(<?= $versionField ?>));
             try {
-                if ($model->load(Yii::$app->request->post()) && $model->save()) {
+                if (
+                    $model->load(Yii::$app->request->post())
+                    && <?= ($writeDetail === null ? '$model->save()' : "$writeDetail(\$model, \$model->save(...))") . "\n" ?>
+                ) {
                     // Native Yii may skip SQL for clean instances. Check the persisted version in that case.
                     if ((int) $model->verlock === $version &&
                         (string) $model::find()->byId($model->getPrimaryKey())->select('verlock')->scalar() !== (string) $version) {
-                        throw new StaleObjectException();
+                        throw new StaleObjectException('The record version has changed.');
                     }
                     if ((int) $model->verlock !== $version) {
                         $this->flashSuccess(Yii::t('backend', 'Data updated successfully.'));
@@ -211,17 +284,22 @@ class <?php echo $controllerClass ?> extends <?php echo StringHelper::basename($
                 }
                 // A domain save may report a stale locked source by returning false.
                 if ((string) $model::find()->byId($model->getPrimaryKey())->select('verlock')->scalar() !== (string) $version) {
-                    throw new StaleObjectException();
+                    throw new StaleObjectException('The record version has changed.');
                 }
-            } catch (StaleObjectException $e) {
+<?php if ($writeDetail !== null): ?>
+            } catch (DomainException $exception) {
+                throw new ConflictHttpException($exception->getMessage());
+<?php endif; ?>
+            } catch (StaleObjectException) {
                 throw new ConflictHttpException(Yii::t('common', 'The record has changed. Reload it before trying again.'));
             }
         }
 
-        <?= $optionsCode . "\n" ?>
         return $this->render('update', [
-            'options' => $options,
             'model' => $model,
+<?php if ($formReferences !== []): ?>
+            'options' => $this->referenceOptions($model, [<?= $formReferenceList ?>]),
+<?php endif; ?>
         ]);
     }
 
@@ -238,15 +316,21 @@ class <?php echo $controllerClass ?> extends <?php echo StringHelper::basename($
         $this->checkAccess('<?php echo $permissionPrefix ?>.delete');
         $model = $this->findModel(<?php echo $actionParams ?>);
         $this->checkAccess('<?php echo $permissionPrefix ?>.delete', $model);
-        $this->requireExpectedVersion($model, Yii::$app->request->post(<?= var_export($versionField, true) ?>));
+        $this->requireExpectedVersion($model, Yii::$app->request->post(<?= $versionField ?>));
         try {
+<?php if ($writeDetail !== null): ?>
+            $deleted = <?= "$writeDetail(\$model, static fn (): bool => \$model->delete() === 1);\n" ?>
+        } catch (DomainException $exception) {
+            throw new ConflictHttpException($exception->getMessage());
+<?php else: ?>
             $deleted = $model->delete() === 1;
-        } catch (StaleObjectException $e) {
+<?php endif; ?>
+        } catch (StaleObjectException) {
             throw new ConflictHttpException(Yii::t('common', 'The record has changed. Reload it before trying again.'));
         }
         if (!$deleted) {
             $errors = $model->getFirstErrors();
-            throw new \yii\web\ConflictHttpException(
+            throw new ConflictHttpException(
                 $errors === []
                     ? Yii::t('common', 'Unable to delete the record.')
                     : reset($errors)
@@ -257,7 +341,6 @@ class <?php echo $controllerClass ?> extends <?php echo StringHelper::basename($
         return $this->redirect(['index']);
     }
 
-
     /**
      * Finds the <?php echo $modelClass ?> model based on its primary key value.
      * If the model is not found, a 404 HTTP exception will be thrown.
@@ -265,23 +348,44 @@ class <?php echo $controllerClass ?> extends <?php echo StringHelper::basename($
      * @return <?php echo $modelClass ?> the loaded model
      * @throws NotFoundHttpException if the model cannot be found
      */
-    protected function findModel(<?php echo $typedActionParams ?>): <?php echo $modelClass ?>
+    protected function findModel(<?= $typedActionParams ?><?= $viewRelations !== [] ? ', array $relations = []' : '' ?>): <?= $modelClass . "\n" ?>
     {
 <?php
-if (count($pks) === 1) {
-    $condition = '$id';
-} else {
-    $condition = [];
-    foreach ($pks as $pk) {
-        $condition[] = "'$pk' => \$$pk";
-    }
-    $condition = '[' . implode(', ', $condition) . ']';
+$parts = [];
+foreach ($pks as $pk) {
+    $parts[] = "'$pk' => " . (count($pks) === 1 ? '$id' : "\$$pk");
 }
+$condition = '[' . implode(', ', $parts) . ']';
 ?>
-        if (($model = <?php echo $modelClass ?>::findOne(<?php echo $condition ?>)) !== null) {
+        $model = <?= $modelClass ?>::find()->andWhere(<?= $condition ?>)<?= $viewRelations !== [] ? '->with($relations)' : '' ?>->one();
+        if ($model !== null) {
             return $model;
         }
 
         throw new NotFoundHttpException(Yii::t('app', 'The requested page does not exist.'));
     }
+<?php if ($references !== []): ?>
+
+    private function referenceOptions(<?= $modelClass ?> $model, array $attributes): array
+    {
+        $options = [];
+        foreach ($attributes as $attribute) {
+            $options[$attribute] = match ($attribute) {
+<?php foreach ($references as $name => $reference): ?>
+<?php if ($reference['mode'] === 'ajax'): ?>
+                '<?= $name ?>' => is_scalar($model-><?= $name ?>) && $model-><?= $name ?> !== ''
+                    && Yii::$app->user->can('<?= $permissionPrefix ?>.index')
+                    && Yii::$app->user->can(<?= var_export($reference['permission'], true) ?>)
+                    ? <?= $generator->referenceOptionsCode($name, $reference) . "\n" ?>
+                    : [],
+<?php else: ?>
+                '<?= $name ?>' => <?= $generator->referenceOptionsCode($name, $reference) ?>,
+<?php endif; ?>
+<?php endforeach; ?>
+            };
+        }
+
+        return $options;
+    }
+<?php endif; ?>
 }

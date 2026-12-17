@@ -4,6 +4,5 @@
  * already merged there, so only acceptance-specific overrides belong here.
  */
 return [
-    // php -S serves the app under /frontend/web/index-test.php, so "/" would 404 after login.
-    'homeUrl' => '/frontend/web/index-test.php/site/index',
+    'homeUrl' => '/frontend/web/index-test.php/',
 ];

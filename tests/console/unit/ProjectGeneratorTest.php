@@ -74,8 +74,24 @@ class ProjectGeneratorTest extends Unit
     public function testPreviewRendersNativeRulesAndCanonicalRelationsWithoutWriting(): void
     {
         $religion = $this->table('t_religion');
+        $applicant = $this->table('t_applicant');
         $user = $this->table('t_user');
+        $grade = $this->table('t_applicant_grade');
+        $course = $this->table('t_course');
+        $course->columns['title'] = $this->column('title', 'string', true, null, 100);
+        $grade->columns['applicant_id'] = $this->column('applicant_id', 'integer', true);
+        $grade->columns['course_id'] = $this->column('course_id', 'integer', true);
+        $grade->columns['grade'] = $this->column('grade', 'decimal', true);
+        $grade->columns['grade']->scale = 2;
+        $grade->foreignKeys = [
+            ['t_applicant', 'applicant_id' => 'id'],
+            ['t_course', 'course_id' => 'id'],
+        ];
         $religion->columns['title'] = $this->column('title', 'string', true, null, 100);
+        $applicant->columns['title'] = $this->column('title', 'string', true, null, 100);
+        $applicant->columns['date_birth'] = $this->column('date_birth', 'datetime', true);
+        $applicant->columns['final_status'] = $this->column('final_status', 'integer', true);
+        $applicant->columns['approval_status'] = $this->column('approval_status', 'integer', true);
         $religion->foreignKeys['creator'] = ['t_user', 'created_by' => 'id'];
         $original = Yii::$app->db;
         $db = new class (['dsn' => 'mysql:host=invalid', 'tablePrefix' => 't_']) extends Connection {
@@ -86,7 +102,13 @@ class ProjectGeneratorTest extends Unit
                 return $this->fixtureSchema;
             }
         };
-        $db->fixtureSchema = new class (['db' => $db, 'tables' => [$religion->name => $religion, $user->name => $user]]) extends Schema {
+        $db->fixtureSchema = new class (['db' => $db, 'tables' => [
+            $religion->name => $religion,
+            $applicant->name => $applicant,
+            $user->name => $user,
+            $course->name => $course,
+            $grade->name => $grade,
+        ]]) extends Schema {
             public array $tables;
 
             public function getTableSchemas($schema = '', $refresh = false)
@@ -136,7 +158,7 @@ class ProjectGeneratorTest extends Unit
                 $this->assertNotEmpty(token_get_all($content, TOKEN_PARSE));
             }
 
-            $this->verifyDemographicCrudPreview($generator);
+            $this->verifyCrudPreviews($generator);
 
             $controller = new GeneratorController('generator', Yii::$app, ['interactive' => false]);
             $this->assertSame(ExitCode::UNSPECIFIED_ERROR, $controller->runAction('model', ['religion']));
@@ -156,7 +178,7 @@ class ProjectGeneratorTest extends Unit
         }
     }
 
-    private function verifyDemographicCrudPreview(Generator $generator): void
+    private function verifyCrudPreviews(Generator $generator): void
     {
         $root = Yii::getAlias('@backend');
         $crud = (new ReferenceCrudGenerator())->renderBackend($generator, 'religion')['Backend CRUD'];
@@ -169,6 +191,46 @@ class ProjectGeneratorTest extends Unit
         $this->assertStringContainsString("hiddenInput('expectedVersion'", $crud["$root/views/religion/_form.php"]);
         $this->assertStringContainsString("post('expectedVersion')", $crud["$root/controllers/ReligionController.php"]);
         $this->assertStringNotContainsString('loadSafely(', $crud["$root/controllers/ReligionController.php"]);
+
+        $transaction = (new ReferenceCrudGenerator())->renderBackend($generator, 'applicant', true)['Transaction CRUD Applicant'];
+        $this->assertCount(8, $transaction);
+        $this->assertArrayHasKey("$root/views/applicant/update.php", $transaction);
+        $this->assertArrayNotHasKey("$root/models/ApplicantCreateForm.php", $transaction);
+        $this->assertStringContainsString("'Asia/Jakarta'", $transaction["$root/models/search/ApplicantSearch.php"]);
+        foreach ($transaction as $content) {
+            $this->assertNotEmpty(token_get_all($content, TOKEN_PARSE));
+        }
+        $writer = new GeneratedFiles(Yii::getAlias('@base'));
+        $plan = $writer->plan($transaction, true);
+        $this->assertSame('preserved', $plan["$root/controllers/ApplicantController.php"]['operation']);
+        $this->assertSame('preserved', $plan["$root/views/applicant/create.php"]['operation']);
+
+        $crudGenerator = new ReferenceCrudGenerator();
+        $grade = $crudGenerator->renderBackend($generator, 'applicant_grade', true)['Transaction CRUD ApplicantGrade'];
+        $this->assertSame($grade, $crudGenerator->renderBackend($generator, 'applicant_grade', true)['Transaction CRUD ApplicantGrade']);
+        foreach ($grade as $content) {
+            $this->assertNotEmpty(token_get_all($content, TOKEN_PARSE));
+        }
+        $form = $grade["$root/views/applicant-grade/_form.php"];
+        $this->assertStringContainsString("input('number', ['step' => '0.01'])", $form);
+        $this->assertStringContainsString("dropDownList(\$options['course_id']", $form);
+        $this->assertStringContainsString("Url::to(['lookup', 'attribute' => 'applicant_id'])", $form);
+        $this->assertStringContainsString("\$model->course?->title", $grade["$root/views/applicant-grade/view.php"]);
+        $index = $grade["$root/views/applicant-grade/index.php"];
+        $this->assertStringContainsString("'filterModel' => \$searchModel", $index);
+        $this->assertStringContainsString("'versionAttribute' => 'verlock'", $index);
+        $search = $grade["$root/models/search/ApplicantGradeSearch.php"];
+        $this->assertStringContainsString("->with(['applicant', 'course'])", $search);
+        $this->assertStringContainsString("['grade', 'number']", $search);
+        $controller = $grade["$root/controllers/ApplicantGradeController.php"];
+        $this->assertStringContainsString("checkAccess('applicantGrade.index')", $controller);
+        $this->assertStringContainsString("'applicant.index',", $controller);
+        $this->assertStringContainsString("Registration::writeAdministrativeDetail(", $controller);
+        $this->assertStringContainsString("->query->with(['applicant', 'course'])", $controller);
+        $this->assertSame(['preserved'], array_unique(array_column(
+            $writer->planTransaction($transaction, true, false, true, null),
+            'operation'
+        )));
     }
 
     public function testCounterAcceptsItsStringKeyAndRejectsNullableVerlock(): void
@@ -181,6 +243,48 @@ class ProjectGeneratorTest extends Unit
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('verlock');
         Generator::assertCompatibleSchema($schema, 'counter');
+    }
+
+    public function testReviewedTransactionOverwriteProtectsChangedBundlesAndSearches(): void
+    {
+        $root = sys_get_temp_dir() . '/enrolment-detail-' . bin2hex(random_bytes(8));
+        FileHelper::createDirectory("$root/backend/controllers");
+        FileHelper::createDirectory("$root/backend/views/detail");
+        FileHelper::createDirectory("$root/backend/models/search");
+        try {
+            $writer = new GeneratedFiles($root);
+            $controller = "$root/backend/controllers/DetailController.php";
+            $view = "$root/backend/views/detail/index.php";
+            $search = "$root/backend/models/search/DetailSearch.php";
+            $legacy = '<?php // @generator-preserve';
+            file_put_contents($controller, $legacy);
+            file_put_contents($view, 'old view');
+            file_put_contents($search, 'custom search');
+            $files = [$view => 'new view', $controller => 'new controller', $search => 'new search'];
+            $hash = hash('sha256', hash('sha256', $legacy, true) . hash('sha256', 'old view', true));
+            foreach ([[false, false, $hash], [false, true, $hash], [true, false, null]] as [$all, $views, $review]) {
+                $plan = $writer->planTransaction($files, $all, $views, false, $review);
+                $this->assertSame('preserved', $plan[$controller]['operation']);
+                $this->assertSame('preserved', $plan[$view]['operation']);
+            }
+
+            file_put_contents($view, 'local edit');
+            $blocked = $writer->planTransaction($files, true, false, false, $hash);
+            $this->assertSame('preserved', $blocked[$controller]['operation']);
+            $this->assertSame('preserved', $blocked[$view]['operation']);
+            file_put_contents($view, 'old view');
+            $plan = $writer->planTransaction($files, true, false, false, $hash);
+            $this->assertSame('replace', $plan[$controller]['operation']);
+            $this->assertSame('replace', $plan[$view]['operation']);
+            $this->assertSame('preserved', $plan[$search]['operation']);
+            $writer->write($plan);
+            $this->assertSame('custom search', file_get_contents($search));
+            $repeat = $writer->planTransaction($files, true, false, false, $hash);
+            $this->assertSame('unchanged', $repeat[$controller]['operation']);
+            $this->assertSame('unchanged', $repeat[$view]['operation']);
+        } finally {
+            FileHelper::removeDirectory($root);
+        }
     }
 
     public function testOnlySchemaOwnedFilesCanBeReplacedAndLateFilesArePreserved(): void
@@ -204,6 +308,10 @@ class ProjectGeneratorTest extends Unit
             $this->assertSame('custom model', file_get_contents($extended));
             $this->assertSame('generated query', file_get_contents($query));
             $this->assertSame('new base', file_get_contents($base));
+
+            $custom = "$root/models/Custom.php";
+            file_put_contents($custom, '<?php /** @generator-preserve */');
+            $this->assertSame('preserved', $writer->plan([$custom => '<?php // generated'], true)[$custom]['operation']);
 
             $search = "$root/models/ReligionSearch.php";
             $planned = $writer->plan([$search => 'generated search', $query => 'replacement query'], false);

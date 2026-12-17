@@ -25,11 +25,8 @@ $I->see('Incorrect username or password.', '.alert.alert-danger');
 $I->amGoingTo('try to login with correct credentials');
 $loginPage->login('webmaster', 'webmaster');
 $I->expectTo('see that user is logged');
-$I->seeLink('Logout');
+$I->seeResponseCodeIs(200);
+$I->see('New student admissions', 'h1');
+$I->see('Logout', '.main-sidebar button');
 $I->dontSeeLink('Login');
 $I->dontSeeLink('Signup');
-/** Uncomment if using WebDriver
- * $I->click('Logout (erau)');
- * $I->dontSeeLink('Logout (erau)');
- * $I->seeLink('Login');
- */

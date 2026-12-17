@@ -10,6 +10,25 @@ use yii\web\User;
 
 final class EnrolmentSidebarTest extends Unit
 {
+    public function testBackendMessagesFollowTheSelectedLanguage(): void
+    {
+        $language = Yii::$app->language;
+        try {
+            Yii::$app->language = 'id-ID';
+            $this->assertSame('Event pendaftaran', Yii::t('backend', 'Registration events'));
+            $this->assertSame('Aturan RBAC', Yii::t('backend', 'RBAC Rules'));
+            $this->assertSame('Data berhasil disimpan.', Yii::t('backend', 'Data saved successfully.'));
+            $this->assertSame('Halo, Tester', Yii::t('backend', 'Hello, {username}', ['username' => 'Tester']));
+
+            Yii::$app->language = 'en-US';
+            $this->assertSame('Registration events', Yii::t('backend', 'Registration events'));
+            $this->assertSame('RBAC Rules', Yii::t('backend', 'RBAC Rules'));
+            $this->assertSame('Data saved successfully.', Yii::t('backend', 'Data saved successfully.'));
+        } finally {
+            Yii::$app->language = $language;
+        }
+    }
+
     public function testSidebarFiltersRoutesAndKeepsTheCurrentReferenceActive(): void
     {
         $originalUser = Yii::$app->getComponents()['user'];
@@ -36,6 +55,28 @@ final class EnrolmentSidebarTest extends Unit
                 ['/religion/index'],
             ], array_column($group['items'], 'url'));
             $this->assertSame([true, false], array_column($group['items'], 'active'));
+
+            $user->allowed = ['applicantFamily.index', 'applicantDocument.view'];
+            Yii::$app->controller = new Controller('applicant-family', Yii::$app);
+            $group = (require $partial)[1];
+            $this->assertSame([['/applicant-family/index']], array_column($group['items'], 'url'));
+            $this->assertSame([true], array_column($group['items'], 'active'));
+
+            $user->allowed = ['loginToBackend', 'administrator', 'applicantFamily.index', 'applicantGrade.index'];
+            Yii::$app->controller = new Controller('dashboard', Yii::$app);
+            $this->assertStringContainsString('menu-open', (require $partial)[2]['options']['class']);
+
+            Yii::$app->controller = new Controller('event', Yii::$app);
+            $menu = require $partial;
+            $this->assertSame(['/user-profile/index'], $menu[0]['url']);
+            $this->assertSame(Yii::t('backend', 'Registration'), $menu[2]['label']);
+            $this->assertSame([
+                ['/applicant/index'],
+                ['/applicant-family/index'],
+                ['/applicant-grade/index'],
+                ['/applicant-report/index'],
+            ], array_column($menu[2]['items'], 'url'));
+            $this->assertSame([false, false, false, false], array_column($menu[2]['items'], 'active'));
         } finally {
             Yii::$app->controller = $originalController;
             Yii::$app->set('user', $originalUser);

@@ -1,14 +1,17 @@
 <?php
 
+use console\modules\generator\_gii\crud\Generator;
 use yii\helpers\Inflector;
 use yii\helpers\StringHelper;
 
 /**
  * @var yii\web\View $this
- * @var yii\gii\generators\crud\Generator $generator
+ * @var Generator $generator
  */
 
 $urlParams = $generator->generateUrlParams();
+
+$withOptions = $generator->getOptionsAttributes($generator->getFormColumnNames()) !== [];
 
 echo "<?php\n";
 ?>
@@ -16,19 +19,24 @@ echo "<?php\n";
 /**
  * @var yii\web\View $this
  * @var <?php echo ltrim($generator->modelClass, '\\') ?> $model
+<?php if ($withOptions): ?>
  * @var array $options
+<?php endif; ?>
  */
 
-$this->title = <?php echo $generator->generateModelActionLabel('Update {modelClass}: ') ?> . ' ' . $model-><?php echo $generator->getNameAttribute() ?>;
+$label = $model-><?= $generator->getNameAttribute() ?> ?? (string) $model->getPrimaryKey();
+$this->title = rtrim(<?= $generator->generateModelActionLabel('Update {modelClass}: ') ?>) . ' ' . $label;
 $this->params['breadcrumbs'][] = ['label' => <?php echo $generator->generateString(Inflector::pluralize(Inflector::camel2words(StringHelper::basename($generator->modelClass)))) ?>, 'url' => ['index']];
-$this->params['breadcrumbs'][] = ['label' => $model-><?php echo $generator->getNameAttribute() ?>, 'url' => ['view', <?php echo $urlParams ?>]];
+$this->params['breadcrumbs'][] = ['label' => $label, 'url' => ['view', <?php echo $urlParams ?>]];
 $this->params['breadcrumbs'][] = <?php echo $generator->generateString('Update') ?>;
 ?>
 <div class="<?php echo Inflector::camel2id(StringHelper::basename($generator->modelClass)) ?>-update">
 
-    <?php echo "<?php echo " ?>$this->render('_form', [
+    <?= '<?= ' ?>$this->render('_form', [
         'model' => $model,
+<?php if ($withOptions): ?>
         'options' => $options,
-    ]) ?>
+<?php endif; ?>
+    ]) <?= "?>\n" ?>
 
 </div>
