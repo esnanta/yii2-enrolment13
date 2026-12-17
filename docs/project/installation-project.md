@@ -1,34 +1,84 @@
 # Project installation
 
-Project deployment instructions. For starter-kit dependencies, see [installation.md](../installation.md).
+Run the commands from the project checkout unless a step specifies another directory. Choose Taskctl or the direct console workflow, run one command at a time, and stop if a step fails. Taskctl updates need the Linux `script` utility for interactive prompts. Use the console update if it is unavailable. See the [README requirements](../../README.md#requirements) and the [project console guide](console-project.md).
 
-## Database installation and upgrade
+## Local development
 
-1. For a new empty database, initialize the starter kit and review the project setup plan:
+### Prepare the local checkout
 
-   ```bash
-   php console/yii app/setup
-   php console/yii project/setup --dry-run
-   ```
+```bash
+git clone --branch dev-template https://github.com/esnanta/yii2-enrolment13.git
+cd yii2-enrolment13
+test -f .env || cp .env.dist .env
+```
 
-2. After verifying the setup and target, apply the project setup:
+For a new installation, create an empty MySQL database and account. Set `DB_DSN`, `DB_USERNAME`, `DB_PASSWORD`, and `DB_TABLE_PREFIX=t_` in `.env`, then configure the URLs under [Local Apache](#local-apache). For an existing checkout, pull the changes and keep the existing `.env` and keys.
 
-   ```bash
-   php console/yii project/setup
-   ```
+```bash
+git pull --ff-only origin dev-template
+```
 
-3. Optional: apply reference seed data separately:
+### Fresh local installation
 
-   ```bash
-   php console/yii project-seed-migrate/up
-   ```
+**Taskctl**
 
-4. For an existing database, back it up and test `project/update --dry-run` on a disposable copy before applying `project/update`.
-5. For a raw `tx_` database, follow the [legacy conversion procedure](console-project.md#one-time-conversion-of-the-known-legacy-source). The guarded fixture import is only for disposable test databases.
+```bash
+taskctl -c taskctl.enrolment.yaml run prepare-local
+taskctl -c taskctl.enrolment.yaml run setup-base
+taskctl -c taskctl.enrolment.yaml run setup-plan
+# Review the target and dry-run result before applying.
+taskctl -c taskctl.enrolment.yaml run setup
+```
 
-See the [README Quickstart](../../README.md#quickstart) and [project console guide](console-project.md) for commands and migration order.
+**Console**
 
-## Local Apache
+```bash
+composer install --prefer-dist --optimize-autoloader && npm ci && npm run build
+php console/yii app/setup
+php console/yii project/setup --dry-run
+# Review the target and dry-run result before applying.
+php console/yii project/setup
+```
+
+Run the optional reference seed separately with `taskctl -c taskctl.enrolment.yaml run seed` or `php console/yii project-seed-migrate/up`. Change the [default account passwords](../installation.md#default-accounts) before exposing a fresh installation.
+
+### Migrate the legacy database locally
+
+The audited legacy source uses `tx_` tables. Export it and restore it into a separate empty schema. Replace the example hosts, accounts, and schema names. Keep the dump outside the checkout and web root.
+
+```bash
+umask 077
+mysqldump -h 127.0.0.1 -u backup_user -p --single-transaction --no-tablespaces --set-gtid-purged=OFF enrolment_legacy > "$HOME/enrolment-legacy.sql"
+mysql -h 127.0.0.1 -u migration_user -p enrolment_conversion < "$HOME/enrolment-legacy.sql"
+```
+
+Set `YII_ENV=dev` or `test` in the conversion checkout. Point `DB_DSN` at the restored schema using a TCP MySQL host, set the matching credentials, and keep `DB_TABLE_PREFIX=t_`. Use the normal console entry point below so it reads the `DB_*` settings. The guarded fixture import is a separate workflow for disposable test databases.
+
+Use one of the update sequences below. Review the target and plan, stop writers on the conversion schema, and verify the active legacy administrator’s ID before answering the prompts. Run the plan again after the conversion. If the database is already converted or initialized, use the same update sequence after taking a backup. See [legacy conversion preconditions](console-project.md#one-time-conversion-of-the-known-legacy-source).
+
+**Taskctl**
+
+```bash
+taskctl -c taskctl.enrolment.yaml run prepare-local
+taskctl -c taskctl.enrolment.yaml run update-plan
+# Review the target and dry-run result before applying.
+taskctl -c taskctl.enrolment.yaml run update
+taskctl -c taskctl.enrolment.yaml run update-plan
+```
+
+**Console**
+
+```bash
+composer install --prefer-dist --optimize-autoloader && npm ci && npm run build
+php console/yii project/update --dry-run
+# Review the target and dry-run result before applying.
+php console/yii project/update
+php console/yii project/update --dry-run
+```
+
+Run the legacy conversion in an interactive terminal. If the local checkout still has `<generated_key>` placeholders after conversion, use `taskctl -c taskctl.enrolment.yaml run keys` or `php console/yii app/set-keys` before opening the application.
+
+### Local Apache
 
 The [Enrolment virtual host](enrolment-apache.conf) follows the local Yii2 Demographic Apache
 setup. It maps the frontend, backend, and storage to their `web` directories, uses the PHP 8.4
@@ -66,7 +116,7 @@ FPM socket, and allows local requests.
    The [backend root](http://enrolment.localhost/yii2-enrolment13/backend/) opens the dashboard
    after sign-in. If the site does not load, confirm `enrolment.localhost` resolves locally.
 
-### Debug toolbar runtime
+#### Debug toolbar runtime
 
 If the toolbar takes several seconds and returns 404 while the page loads, check for Yii
 permission errors in `backend/runtime/debug`. A missing request tag can cause six one-second
@@ -118,30 +168,102 @@ profiles are local runtime files.
 
 2. For another architecture, substitute its archive name in the download, checksum, and extraction commands. Add `$HOME/.local/bin` to `PATH`; verify with `taskctl --version`.
 
-### Build and install
+### Fresh hosting installation
 
-1. From the private checkout, install production dependencies and build assets:
+Prepare the private checkout and configure `.env` as shown under [Prepare the host](#prepare-the-host). The install check accepts `<generated_key>` placeholders. Starter Kit setup generates the keys and initializes the empty database.
 
-   ```bash
-   cd "$HOME/repositories/yii2-enrolment13"
-   composer install --no-dev --prefer-dist --optimize-autoloader
-   npm ci
-   npm run build
-   php scripts/hosting/check-env.php install
-   ```
+```bash
+mkdir -p "$HOME/repositories"
+cd "$HOME/repositories"
+git clone --branch dev-template https://github.com/esnanta/yii2-enrolment13.git
+cd yii2-enrolment13
+test -f .env || cp .env.dist .env
+```
 
-   The install check allows `<generated_key>` placeholders. Set the three application keys before publication.
-2. Follow **Database installation and upgrade** above. Confirm every migration succeeds.
-3. Check and publish:
+**Taskctl**
 
-   ```bash
-   taskctl -c taskctl.hosting.yaml run check
-   taskctl -c taskctl.hosting.yaml run deploy
-   ```
+```bash
+taskctl -c taskctl.enrolment.yaml run prepare-hosting
+taskctl -c taskctl.hosting.yaml run check-install
+taskctl -c taskctl.enrolment.yaml run setup-base
+taskctl -c taskctl.enrolment.yaml run setup-plan
+# Review the target and dry-run result before applying.
+taskctl -c taskctl.enrolment.yaml run setup
+```
 
-   Without Taskctl, run `php scripts/hosting/check-env.php` and `bash scripts/hosting/deploy.sh`.
-4. Enter a dedicated DocumentRoot relative to `$HOME`, such as `/enrolment.example.com` or `/public_html/enrolment`. Confirm the target and calculated index depth when prompted.
-5. Back up data before updates. Publication is not atomic; inspect failures before retrying. It preserves hosting PHP configuration, certificate challenge directories, runtime assets, uploads, and database contents. Conflicting rewrite rules, unexpected files, and symlinks require review or stop publication. Verify routes, authentication, storage, and upload protection.
+**Console**
+
+```bash
+composer install --no-dev --prefer-dist --optimize-autoloader && npm ci && npm run build
+php scripts/hosting/check-env.php install
+php console/yii app/setup
+php console/yii project/setup --dry-run
+# Review the target and dry-run result before applying.
+php console/yii project/setup
+```
+
+Confirm the migrations succeeded, change the [default account passwords](../installation.md#default-accounts), then [publish the application](#publish-the-application).
+
+### Migrate the legacy database to hosting
+
+Convert the raw `tx_` database in a separate `dev` or `test` checkout by following [Migrate the legacy database locally](#migrate-the-legacy-database-locally). Pause writes to the old application before taking the final backup so the export includes the latest records. Export the verified conversion, transfer the dump privately, then restore it into an empty hosting database. The export runs on the conversion host and the restore runs on the hosting account.
+
+```bash
+# On the conversion host.
+umask 077
+mysqldump -h 127.0.0.1 -u migration_user -p --single-transaction --no-tablespaces --set-gtid-purged=OFF enrolment_conversion > "$HOME/enrolment-converted.sql"
+
+# On hosting, once the converted dump has been transferred to the account's home directory.
+mysql -h localhost -u hosting_user -p enrolment_hosting < "$HOME/enrolment-converted.sql"
+```
+
+Point the production `.env` at the restored database with `YII_ENV=prod` and `DB_TABLE_PREFIX=t_`. Use the update sequence below to verify the migration histories and apply any pending migrations. For an existing Enrolment installation, back up its database and uploads, then use the same sequence on the existing database. Preserve its `.env` and keys. For a checkout that still has `<generated_key>` placeholders, use `taskctl -c taskctl.enrolment.yaml run keys` or `php console/yii app/set-keys` before publication.
+
+```bash
+cd "$HOME/repositories/yii2-enrolment13"
+git pull --ff-only origin dev-template
+```
+
+**Taskctl**
+
+```bash
+taskctl -c taskctl.enrolment.yaml run prepare-hosting
+taskctl -c taskctl.hosting.yaml run check-install
+taskctl -c taskctl.enrolment.yaml run update-plan
+# Review the target and dry-run result before applying.
+taskctl -c taskctl.enrolment.yaml run update
+taskctl -c taskctl.enrolment.yaml run update-plan
+```
+
+**Console**
+
+```bash
+composer install --no-dev --prefer-dist --optimize-autoloader && npm ci && npm run build
+php scripts/hosting/check-env.php install
+php console/yii project/update --dry-run
+# Review the target and dry-run result before applying.
+php console/yii project/update
+php console/yii project/update --dry-run
+```
+
+If the old project has an applicant document archive, follow the [archive import procedure](#applicant-documents) before publication.
+
+### Publish the application
+
+**Taskctl**
+
+```bash
+taskctl -c taskctl.hosting.yaml run check
+taskctl -c taskctl.hosting.yaml run deploy
+```
+
+**Console**
+
+```bash
+php scripts/hosting/check-env.php && bash scripts/hosting/deploy.sh
+```
+
+Enter a dedicated DocumentRoot relative to `$HOME`, such as `/enrolment.example.com` or `/public_html/enrolment`. Confirm the target and calculated index depth when prompted. The publisher checks for conflicting rewrite rules, unexpected files, and symlinks. Inspect any failure before retrying. After publication, verify HTTPS, frontend and backend login, storage, and upload protection.
 
 ## Applicant finalization
 
@@ -154,21 +276,25 @@ profiles are local runtime files.
 1. Applicants can upload one PDF, JPG, or PNG (up to 5 MB) per document type while the draft is editable. Authorized applicants and staff download files through Yii routes.
 2. A portrait is required before finalization. JPEG, PNG, GIF, and WebP images are cropped to 215 × 215 JPEG. New files are stored in `storage/applicant/documents`, outside the web root; preserve this directory across deployments and grant the PHP account read/write access. Set suitable PHP upload and POST limits.
 3. Existing files in `backend/runtime/registration-documents` remain available. To move them, copy the existing `registration/` subdirectory into `storage/applicant/documents` and retain filenames.
-4. To import an old `backend/web/uploads/document` archive, transfer it to private hosting storage and set `.env` to the directory containing the files:
+4. To import an old `backend/web/uploads/document` archive, transfer it to a directory outside the web root and set `.env` to the directory containing the files:
 
    ```dotenv
    LEGACY_REGISTRATION_DOCUMENT_PATH=/home/account/private/enrolment/legacy-documents
    ```
 
-5. As the PHP application account, audit the matches:
+5. As the PHP application account, audit the matches with Taskctl or the console.
 
    ```bash
+   taskctl -c taskctl.enrolment.yaml run documents-audit
+   # Direct console equivalent:
    php console/yii legacy-documents/import
    ```
 
-6. Verify the database and match counts, then import:
+6. Verify the database and match counts, then choose one import command.
 
    ```bash
+   taskctl -c taskctl.enrolment.yaml run documents-import
+   # Direct console equivalent:
    php console/yii legacy-documents/import --apply=1
    ```
 
