@@ -319,6 +319,28 @@ php -d variables_order=EGPCS tests/bin/yii project-rbac-migrate/up --interactive
 RUN_ENROLMENT_MODEL_TEST=1 php -d variables_order=EGPCS vendor/bin/codecept run -c tests/common unit EnrolmentDomainModelTest
 ```
 
+### Applicant record numbers
+
+Use the migrated synthetic `enrolment_models_test` above with empty Applicant and
+Counter tables. Export the same `TEST_DB_*` variables for both PHP processes or
+configure them in the local environment file. The concurrency test requires
+`proc_open` and starts a second PHP CLI process with an independent connection
+while the first allocation is pending. It commits synthetic rows and removes
+them in `finally`. Run it without other writers. After an interruption, check
+for leftover synthetic rows before running it again.
+
+```bash
+RUN_ENROLMENT_MODEL_TEST=1 php -d variables_order=EGPCS vendor/bin/codecept run -c tests/common unit ApplicantRecordNumberTest
+```
+
+Switch `TEST_DB_*` to a separate disposable functional database with all four
+migration streams applied before running the registration and backend cases.
+
+```bash
+php -d variables_order=EGPCS -d output_buffering=65536 vendor/bin/codecept run -c tests/frontend functional EnrolmentRegistrationCest
+php -d variables_order=EGPCS -d output_buffering=65536 vendor/bin/codecept run -c tests/backend functional EnrolmentApplicantCest
+```
+
 ## Batch 21 backend search verification
 
 Use a separate synthetic MySQL database named `enrolment_search_test`. Point

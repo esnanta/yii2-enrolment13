@@ -4,8 +4,6 @@ namespace common\models;
 
 use common\base\BaseActiveRecord;
 use common\behaviors\AuditBehavior;
-use DateTimeImmutable;
-use DateTimeZone;
 use DomainException;
 use Throwable;
 use Yii;
@@ -201,9 +199,6 @@ final class Registration
                     return $applicant;
                 }
 
-                if (trim((string) $applicant->record_number) === '') {
-                    $applicant->record_number = $this->nextNumber();
-                }
                 $applicant->final_status = Applicant::FINAL_STATUS_YES;
                 $applicant->date_final = gmdate('Y-m-d H:i:s');
                 if (!$applicant->save(true, ['record_number', 'final_status', 'date_final'])) {
@@ -238,23 +233,5 @@ final class Registration
         ], ['id' => $applicant->id, 'verlock' => $version, 'is_deleted' => 0]) !== 1) {
             throw new StaleObjectException('This draft changed after it was opened.');
         }
-    }
-
-    private function nextNumber(): string
-    {
-        $prefix = 'MBA' . (new DateTimeImmutable('now', new DateTimeZone('Asia/Jakarta')))->format('y');
-        $counter = Counter::find()->withDeleted()->byId($prefix)->one() ?? new Counter(['id' => $prefix]);
-        if ($counter->is_deleted) {
-            throw new DomainException('The registration number sequence is unavailable.');
-        }
-        do {
-            $counter->counter = (int) $counter->counter + 1;
-            $number = $prefix . str_pad((string) $counter->counter, 5, '0', STR_PAD_LEFT);
-        } while (Applicant::find()->withDeleted()->andWhere(['record_number' => $number])->exists());
-
-        if (!$counter->save()) {
-            throw new DomainException('A registration number could not be assigned.');
-        }
-        return $number;
     }
 }

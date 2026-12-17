@@ -611,6 +611,7 @@ final class EnrolmentRegistrationCest
         $I->sendAjaxPostRequest($start, ['eventId' => $event->id]);
         $draft = Applicant::findOne(['user_id' => $owner->id, 'event_id' => $event->id]);
         Assert::assertInstanceOf(Applicant::class, $draft);
+        Assert::assertSame($prefix . '00002', $draft->record_number);
         $I->sendAjaxPostRequest($start, ['eventId' => $event->id]);
         Assert::assertSame(1, (int) Applicant::find()->andWhere(['user_id' => $owner->id])->count());
         $I->amOnRoute('registration/view', ['id' => $unowned->id]);
@@ -758,7 +759,7 @@ final class EnrolmentRegistrationCest
             $I->sendAjaxPostRequest($finalize, ['expectedVersion' => 2]);
             $draft->refresh();
             Assert::assertTrue($draft->isFinalized());
-            Assert::assertSame($prefix . '00002', $draft->record_number);
+            Assert::assertSame($prefix . '00003', $draft->record_number);
             Assert::assertSame(Applicant::APPROVAL_STATUS_UNCONFIRM, $draft->approval_status);
             Assert::assertSame(3, (int) $draft->verlock);
             $I->amOnRoute('/registration/view', ['id' => $draft->id]);
@@ -812,7 +813,7 @@ final class EnrolmentRegistrationCest
             $draft->refresh();
             Assert::assertTrue($draft->isFinalized());
             Assert::assertSame('Edited after reopening', $draft->title);
-            Assert::assertSame($prefix . '00002', $draft->record_number);
+            Assert::assertSame($prefix . '00003', $draft->record_number);
             Assert::assertSame(6, (int) $draft->verlock);
 
             Event::updateAll(['is_open_registration' => Event::IS_OPEN_REGISTRATION_DISABLED], ['id' => $event->id]);

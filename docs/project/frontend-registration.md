@@ -5,6 +5,17 @@ lists Profile, Applicant, Family, Almamater, Grade, Document and Summary. Profil
 starter-kit account page. Use Applicant to save a draft and upload its photo. Until a draft
 exists, the four detail links are disabled and their index pages lead to Applicant.
 
+## Registration numbers
+
+Saving a new draft assigns its registration number. For example, `MBA2600001`
+is the first available number in 2026. All events and offices share the annual
+sequence, which changes at midnight on January 1 in Asia/Jakarta. Abandoned
+drafts retain their numbers. Finalization and reopening preserve the number.
+
+An older draft without a number receives one on a full save or a save that
+includes `record_number`, such as finalization. Editing only the draft biodata
+or uploading a portrait leaves the number unchanged.
+
 ## Event and ownership
 
 The default context is the signed-in user's applicant for `Event::findCurrent()`. Activation

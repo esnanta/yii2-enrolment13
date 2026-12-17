@@ -91,6 +91,55 @@ class Applicant extends BaseApplicant
         return new static(['user_id' => $owner->id, 'event_id' => $event->id, 'email' => $owner->email]);
     }
 
+    public function transactions(): array
+    {
+        return array_fill_keys(array_keys($this->scenarios()), self::OP_INSERT | self::OP_UPDATE);
+    }
+
+    protected function insertInternal($attributes = null)
+    {
+        return $this->persistWithNumber(true, $attributes);
+    }
+
+    protected function updateInternal($attributes = null)
+    {
+        return $this->persistWithNumber(false, $attributes);
+    }
+
+    private function persistWithNumber(bool $insert, ?array $attributes): bool|int
+    {
+        // BaseActiveRecord selects audit columns from dirty attributes before calling beforeSave().
+        if (($attributes !== null && !in_array('record_number', $attributes, true))
+            || trim((string) $this->record_number) !== '') {
+            return $insert ? parent::insertInternal($attributes) : parent::updateInternal($attributes);
+        }
+
+        $old = $insert ? null : $this->getOldAttributes();
+        if (!$insert) {
+            // A partial insert or SELECT may leave the persisted number unknown.
+            $number = array_key_exists('record_number', $old)
+                ? $old['record_number']
+                : static::find()->withDeleted()->byId($this->getOldPrimaryKey())->select('record_number')->scalar();
+            if (trim((string) $number) !== '') {
+                $this->record_number = $number;
+                return parent::updateInternal($attributes);
+            }
+        }
+
+        $previous = $this->getAttributes();
+        $saved = false;
+        try {
+            $this->record_number = Counter::getSerialNumber('MBA');
+            $saved = $insert ? parent::insertInternal($attributes) : parent::updateInternal($attributes);
+            return $saved;
+        } finally {
+            if (!$saved) {
+                $this->setAttributes($previous, false);
+                $this->setOldAttributes($old);
+            }
+        }
+    }
+
     public function isFinalized(): bool
     {
         return (int) $this->final_status === self::FINAL_STATUS_YES;
