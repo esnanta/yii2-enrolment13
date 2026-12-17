@@ -27,6 +27,11 @@ The four project controllers and controllerMap entries are implemented. Each has
 
 Only run starter-kit setup on a new database. Verify every child step succeeded before proceeding.
 
+For Taskctl, use the project's `taskctl.enrolment.yaml` tasks `setup-base`,
+`setup-plan`, and `setup` in that order. The `update-plan` and `update`
+tasks use the same Yii console commands for both ordinary updates and legacy
+conversion. See the [README command sequence](../README.md#commands).
+
 ```bash
 php console/yii app/setup
 php console/yii project/setup --dry-run

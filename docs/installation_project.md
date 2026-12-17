@@ -5,7 +5,7 @@ Project-specific deployment instructions. For general starter-kit installation a
 ## Database installation and upgrade
 
 Use `DB_TABLE_PREFIX=t_` in the private application configuration. See the
-[README command sequence](../README.md#instalasi-dan-update) and the
+[README command sequence](../README.md#commands) and the
 [project console guide](console_project.md) for the correct migration order.
 
 For a new empty database, run `app/setup` first, check that all Starter Kit steps
@@ -44,7 +44,7 @@ with the [Composer instructions](https://getcomposer.org/download/) and
 [Taskctl 1.4.2 release](https://github.com/taskctl/taskctl/releases/tag/1.4.2).
 Choose the Linux archive for your architecture, verify its SHA-256 against
 `checksums.txt`, and install the extracted executable in `$HOME/.local/bin`.
-See the [README command sequence](../README.md#instalasi-dan-update).
+See the [README command sequence](../README.md#commands).
 
 Configure production `.env` in the private checkout. Set `YII_ENV=prod`,
 `YII_DEBUG=0`, `LINK_ASSETS=0`, and `DB_TABLE_PREFIX=t_`. Create the MySQL
