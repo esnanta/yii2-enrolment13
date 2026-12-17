@@ -244,7 +244,7 @@ return [
     'Your account has been successfully saved' => 'Akun anda telah disimpan',
     'Your activation link: {url}' => 'LInk aktivasi anda: {url}',
     '{app-name} | Your login information' => '{app-name} | Informasi login anda',
-    'Create' => 'Buat',
+    'Create' => 'Simpan',
     'Create Rule' => '',
     'If you forgot your password you can reset it <a href="{link}">here</a>' => 'Jika anda lupa password anda dapat meresetnya di <a href="{link}">sini</a>',
     'Resend activation email' => 'Kirim ulang surel aktivasi',
