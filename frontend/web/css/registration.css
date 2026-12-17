@@ -1,0 +1,34 @@
+.enrolment-crud-grid table {
+    margin-bottom: 0;
+}
+
+.enrolment-crud-grid td,
+.enrolment-crud-detail {
+    overflow-wrap: anywhere;
+    white-space: normal;
+}
+
+.enrolment-crud-detail {
+    table-layout: fixed;
+}
+
+.enrolment-crud-form .form-control-file {
+    max-width: 100%;
+}
+
+#registration-context .text-break,
+#registration-completeness .info-box-content {
+    min-width: 0;
+}
+
+#registration-completeness .info-box-text {
+    white-space: normal;
+}
+
+.enrolment-crud-grid th {
+    overflow-wrap: normal;
+}
+
+#registration-completeness .progress {
+    height: 0.5rem;
+}
