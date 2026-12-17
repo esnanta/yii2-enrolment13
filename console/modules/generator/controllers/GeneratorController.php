@@ -4,6 +4,7 @@ namespace console\modules\generator\controllers;
 
 use console\modules\generator\_gii\model\Generator;
 use console\modules\generator\components\ReferenceCrudGenerator;
+use console\modules\generator\Module;
 use console\modules\generator\components\BaseGenerator;
 use console\modules\generator\components\GeneratedFiles;
 use RuntimeException;
@@ -157,7 +158,18 @@ class GeneratorController extends Controller
             $writer = new GeneratedFiles(Yii::getAlias('@base'));
             $plans = [];
             foreach ($render() as $category => $files) {
-                if ($category === 'Backend CRUD' && ($this->overwriteViews || $this->overwrite)) {
+                if (str_starts_with($category, ReferenceCrudGenerator::TRANSACTION_PREFIX)) {
+                    $name = substr($category, strlen(ReferenceCrudGenerator::TRANSACTION_PREFIX));
+                    $config = Module::projectConfig();
+                    $metadata = $config['crudMetadata'][$name] ?? [];
+                    $plan = $writer->planTransaction(
+                        $files,
+                        $this->overwrite,
+                        $this->overwriteViews,
+                        $metadata['preserveCrud'] ?? false,
+                        isset($metadata['administrativeDetailWriter']) ? ($config['reviewedDetailHashes'][$name] ?? null) : null,
+                    );
+                } elseif ($category === 'Backend CRUD' && ($this->overwriteViews || $this->overwrite)) {
                     $viewRoot = Yii::getAlias('@backend/views') . '/';
                     $controllerRoot = Yii::getAlias('@backend/controllers') . '/';
                     $replaceable = array_filter(

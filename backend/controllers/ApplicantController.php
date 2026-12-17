@@ -69,13 +69,23 @@ class ApplicantController extends BaseController
             }
         }
 
-        return $this->render('create', ['model' => $model, 'events' => $this->eventOptions()]);
+        return $this->render('create', [
+            'model' => $model,
+            'events' => $this->eventOptions(),
+            'religions' => $this->religionOptions(),
+        ]);
     }
 
     private function eventOptions(): array
     {
         return ArrayHelper::map(Event::find()->select(['id', 'title'])
             ->orderBy(['date_start' => SORT_DESC, 'id' => SORT_DESC])->asArray()->all(), 'id', 'title');
+    }
+
+    private function religionOptions(): array
+    {
+        return ArrayHelper::map(Religion::find()->select(['id', 'title'])
+            ->orderBy(['title' => SORT_ASC, 'id' => SORT_ASC])->asArray()->all(), 'id', 'title');
     }
 
     public function actionView(int $id): string
@@ -148,8 +158,7 @@ class ApplicantController extends BaseController
 
         return $this->render('update', [
             'model' => $model,
-            'religions' => ArrayHelper::map(Religion::find()->select(['id', 'title'])
-                ->orderBy(['title' => SORT_ASC, 'id' => SORT_ASC])->asArray()->all(), 'id', 'title'),
+            'religions' => $this->religionOptions(),
         ]);
     }
 

@@ -34,8 +34,16 @@ return [
         'approved_by' => ['mode' => 'ajax', 'display' => 'username', 'permission' => 'administrator'],
         'event_id' => ['mode' => 'searchable'],
     ],
+    // Reviewed controller and six views at a5ecb5cb, sorted by path.
+    'reviewedDetailHashes' => [
+        'ApplicantAlmamater' => '660f21cab5636508d180a8f396e5a2547085d1a8a5dbd6167ef5ba9070c05779',
+        'ApplicantDocument' => 'f05cbdcd0c70cee1633b62f871889be4459689b86895d82cea3b175cf707ae10',
+        'ApplicantFamily' => 'fdf02143fcafb1af5a4ce9ef821906a6244d1338dfb8ec20cec0693e31a09343',
+        'ApplicantGrade' => 'e252dcbf06f637e1ba8333724cd5d33db79879ff17341abae08ef0a6243fbc4c',
+    ],
     'crudMetadata' => [
         'Applicant' => [
+            'preserveCrud' => true,
             'fieldInputs' => ['email' => 'email'],
             'helpers' => [
                 'final_status' => "\\backend\\models\\ApplicantReport::statusOptions('final_status')",

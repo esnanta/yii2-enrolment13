@@ -383,7 +383,8 @@ confirm existing search models are preserved.
 
 The generated Applicant detail CRUD test uses a disposable migrated schema with no
 Applicant detail permissions. It grants the permissions temporarily inside the test
-and verifies the four screens and both date ranges.
+and verifies the four screens, both date ranges, lookup permissions, the selected applicant
+and parent version changes after updating and deleting a grade.
 
 ```bash
 php -d variables_order=EGPCS -d output_buffering=65536 vendor/bin/codecept run -c tests/backend functional EnrolmentApplicantDetailCrudCest

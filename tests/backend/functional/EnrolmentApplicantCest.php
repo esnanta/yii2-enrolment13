@@ -12,6 +12,7 @@ use common\models\Course;
 use common\models\Document;
 use common\models\EducationalStage;
 use common\models\Event;
+use common\models\Religion;
 use common\models\Semester;
 use PHPUnit\Framework\Assert;
 use tests\backend\_pages\LoginPage;
@@ -340,6 +341,63 @@ final class EnrolmentApplicantCest
             $I->sendAjaxPostRequest(Url::to(['/applicant/' . $action, 'id' => 1]), ['expectedVersion' => 0]);
             $I->seeResponseCodeIs(403);
         }
+    }
+
+    public function administratorCanCreateAndEditDraftBiodata(FunctionalTester $I): void
+    {
+        $this->applyAdministrationPermissions();
+        $religion = new Religion(['title' => 'Synthetic religion']);
+        $event = new Event(['title' => 'Synthetic biodata event']);
+        $this->save($religion, $event);
+        LoginPage::openBy($I)->login('webmaster', 'webmaster');
+        $I->amOnRoute('applicant/create');
+        $I->dontSeeElement('#applicant-create input[name="expectedVersion"]');
+        $fields = [
+            'title' => 'Synthetic complete draft',
+            'event_id' => $event->id,
+            'nick_name' => 'Sample',
+            'identity_number' => '0012345678901234',
+            'birth_place' => 'Bandung',
+            'gender_status' => Applicant::GENDER_STATUS_FEMALE,
+            'religion_id' => $religion->id,
+            'citizenship_status' => Applicant::CITIZENSHIP_STATUS_WNI,
+            'email' => 'draft@example.test',
+            'phone_number' => '08123456789',
+            'address_street' => 'Sample Street 15',
+            'address_village' => 'Sample Village',
+            'address_sub_district' => 'Sample District',
+            'address_city' => 'Bandung',
+            'address_province' => 'West Java',
+        ];
+        $input = ['ApplicantCreateForm[date_birth]' => '2015-04-17'];
+        foreach ($fields as $attribute => $value) {
+            $input["ApplicantCreateForm[$attribute]"] = (string) $value;
+        }
+
+        $I->submitForm('#applicant-create', ['ApplicantCreateForm[email]' => 'invalid'] + $input);
+        $I->seeElement('#applicant-create .field-applicantcreateform-email .is-invalid');
+        $I->seeInField('ApplicantCreateForm[address_street]', $fields['address_street']);
+        Assert::assertNull(Applicant::findOne(['title' => $fields['title']]));
+
+        $I->submitForm('#applicant-create', $input);
+        $applicant = Applicant::findOne(['title' => $fields['title']]);
+        Assert::assertInstanceOf(Applicant::class, $applicant);
+        foreach ($fields as $attribute => $value) {
+            Assert::assertSame($value, $applicant->$attribute, $attribute);
+        }
+        Assert::assertSame('2015-04-17 12:00:00', $applicant->date_birth);
+        Assert::assertFalse($applicant->isFinalized());
+
+        $I->amOnRoute('applicant/update', ['id' => $applicant->id]);
+        $I->dontSeeElement('#applicant-update [name="Applicant[event_id]"]');
+        $I->seeInField('expectedVersion', '0');
+        $I->seeInField('Applicant[date_birth]', '2015-04-17');
+        $I->seeInField('Applicant[identity_number]', $fields['identity_number']);
+        $I->submitForm('#applicant-update', ['Applicant[address_city]' => 'Updated city']);
+        $applicant->refresh();
+        Assert::assertSame('Updated city', $applicant->address_city);
+        Assert::assertSame($event->id, $applicant->event_id);
+        Assert::assertSame(1, (int) $applicant->verlock);
     }
 
     public function administratorCanCreateADraftAndSeeTheFourDetailLinks(FunctionalTester $I): void

@@ -19,10 +19,7 @@ if ($modelClass === $searchModelClass) {
 $rules = $generator->generateSearchRules();
 $dateRanges = $generator->dateRangeColumns();
 $searchConditions = $generator->generateSearchConditions();
-$relations = $generator->getReferenceRelations($generator->getGridColumnNames());
-if ($generator->administrativeDetailWriter !== null && !in_array('applicant', $relations, true)) {
-    $relations[] = 'applicant';
-}
+$relations = $generator->getGridRelations();
 $relationCode = implode(', ', array_map(static fn (string $name): string => var_export($name, true), $relations));
 $model = new $generator->modelClass();
 $defaultOrder = $generator->defaultOrder();

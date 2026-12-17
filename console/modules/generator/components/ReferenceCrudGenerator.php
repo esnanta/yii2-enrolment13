@@ -14,6 +14,8 @@ use yii\helpers\Inflector;
 /** Configure shared Gii templates for the selected backend resources. */
 final class ReferenceCrudGenerator
 {
+    public const TRANSACTION_PREFIX = 'Transaction CRUD ';
+
     public function renderBackend(ModelGenerator $models, string $selection, bool $transaction = false): array
     {
         $config = Module::projectConfig();
@@ -23,7 +25,7 @@ final class ReferenceCrudGenerator
             throw new RuntimeException('Use the reference CRUD generator only for tables with simple editable fields.');
         }
 
-        $files = [];
+        $resources = [];
         $groups = [];
         $backend = Yii::getAlias('@backend');
         foreach ($tables as $table) {
@@ -73,11 +75,12 @@ final class ReferenceCrudGenerator
             if ($generator->dateRangeColumns() !== []) {
                 $groups['Search support'] ??= ModelGenerator::dateRangeSupport();
             }
+            $category = $transaction ? self::TRANSACTION_PREFIX . $name : 'Backend CRUD';
             foreach ($generator->generate() as $file) {
-                $files[$file->path] = $file->content;
+                $resources[$category][$file->path] = $file->content;
             }
         }
 
-        return $groups + ['Backend CRUD' => $files];
+        return $groups + $resources;
     }
 }

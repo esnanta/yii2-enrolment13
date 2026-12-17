@@ -73,11 +73,36 @@ The controller loads selected labels for editing and redisplay. Review lookup sc
 display fields for each resource before enabling a route.
 
 The grid uses native filters and the Starter Kit ActionColumn with optional permission and
-version settings. Extra filters and date ranges appear in a collapsible form. Search models
-eager-load displayed relations. DetailView uses the application formatter and related labels.
+version settings. Extra filters and date ranges appear in a collapsible form. Generated searches eager-load displayed relations. Controllers also request grid relations
+when using existing application-owned searches. DetailView uses the application formatter and related labels.
 CSS is scoped to generated screens. A port needs the matching ActionColumn options and the
 installed Kartik Select2 widget for searchable fields.
 
-Review all eight files per resource as a unit. Existing searches remain protected even with
-overwrite enabled. A new grid paired with an older search can lose eager loading or use
-different numeric filters. Preserve custom workflow actions and merge changes manually.
+## Transaction overwrite
+
+Run the preview against a migrated test schema. Review the controller, six views and search
+for each resource. Run the second command interactively only after reviewing the preview.
+
+```bash
+php tests/bin/yii generator/crud-transaction --overwrite --dry-run --show-code --interactive=0
+php tests/bin/yii generator/crud-transaction --overwrite
+```
+
+Use the same `--tables=applicant_grade` on both commands to limit the selection. Each changed
+resource has a separate confirmation. Declining any prompt cancels the batch before writing.
+
+- The main Applicant workflow uses `preserveCrud`. Its controller and views stay application-owned,
+  including the shared `_form.php` for Create and Update. Both accept biodata and address fields.
+  Create allows a name-only draft and an optional event. Update retains the event and submits
+  the expected version. Existing search models always remain protected.
+  Their filters and sort orders continue to apply, including the existing grade text match.
+- The four detail controllers use `Registration::writeAdministrativeDetail()` for writes. The
+  templates retain finalized-record restrictions, RBAC checks, POST delete and expected versions.
+- A protected controller or view blocks partial replacement of that resource. The only exception
+  is a full `--overwrite` of an exact reviewed legacy detail bundle from commit `a5ecb5cb`.
+  The configured SHA-256 digest covers the concatenated binary SHA-256 hashes of the controller
+  and six views sorted by path. A missing file or changed byte prevents this exception.
+  A views-only run also skips a resource if its controller needs updating.
+- After the upgrade, the generated controllers and views use normal explicit overwrite rules.
+  Add `@generator-preserve` to protect subsequent customizations. Review unexpected
+  `preserved` results before proceeding. Never update a digest just to bypass a local change.

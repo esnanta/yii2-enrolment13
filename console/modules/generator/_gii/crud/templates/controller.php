@@ -31,6 +31,8 @@ $versionField = var_export($generator->versionField, true);
 $references = $generator->getReferences();
 $lookup = $generator->getLookupReferences();
 $writeDetail = $generator->administrativeDetailWriter;
+$gridRelations = $generator->getGridRelations();
+$gridRelationList = implode(', ', array_map(static fn (string $name): string => var_export($name, true), $gridRelations));
 $formReferences = $generator->getOptionsAttributes($generator->getFormColumnNames());
 $formReferenceList = implode(', ', array_map(static fn (string $name): string => var_export($name, true), $formReferences));
 $indexReferenceList = implode(', ', array_map(static fn (string $name): string => var_export($name, true), array_keys($references)));
@@ -131,6 +133,10 @@ class <?php echo $controllerClass ?> extends <?php echo StringHelper::basename($
 
         $searchModel = new <?= $searchModelAlias ?? $searchModelClass ?>();
         $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
+<?php if ($gridRelations !== []): ?>
+        // Existing application-owned search models may predate the relation columns.
+        $dataProvider->query->with([<?= $gridRelationList ?>]);
+<?php endif; ?>
 
         return $this->render('index', [
             'searchModel' => $searchModel,

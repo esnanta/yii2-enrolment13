@@ -12,9 +12,9 @@ $this->params['breadcrumbs'][] = $this->title;
 ?>
 <div class="applicant-family-create">
 
-    <?php echo $this->render('_form', [
+    <?= $this->render('_form', [
         'model' => $model,
-        'options' => $options ?? [],
+        'options' => $options,
     ]) ?>
 
 </div>

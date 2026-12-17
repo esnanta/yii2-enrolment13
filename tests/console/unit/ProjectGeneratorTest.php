@@ -192,7 +192,7 @@ class ProjectGeneratorTest extends Unit
         $this->assertStringContainsString("post('expectedVersion')", $crud["$root/controllers/ReligionController.php"]);
         $this->assertStringNotContainsString('loadSafely(', $crud["$root/controllers/ReligionController.php"]);
 
-        $transaction = (new ReferenceCrudGenerator())->renderBackend($generator, 'applicant', true)['Backend CRUD'];
+        $transaction = (new ReferenceCrudGenerator())->renderBackend($generator, 'applicant', true)['Transaction CRUD Applicant'];
         $this->assertCount(8, $transaction);
         $this->assertArrayHasKey("$root/views/applicant/update.php", $transaction);
         $this->assertArrayNotHasKey("$root/models/ApplicantCreateForm.php", $transaction);
@@ -206,8 +206,8 @@ class ProjectGeneratorTest extends Unit
         $this->assertSame('preserved', $plan["$root/views/applicant/create.php"]['operation']);
 
         $crudGenerator = new ReferenceCrudGenerator();
-        $grade = $crudGenerator->renderBackend($generator, 'applicant_grade', true)['Backend CRUD'];
-        $this->assertSame($grade, $crudGenerator->renderBackend($generator, 'applicant_grade', true)['Backend CRUD']);
+        $grade = $crudGenerator->renderBackend($generator, 'applicant_grade', true)['Transaction CRUD ApplicantGrade'];
+        $this->assertSame($grade, $crudGenerator->renderBackend($generator, 'applicant_grade', true)['Transaction CRUD ApplicantGrade']);
         foreach ($grade as $content) {
             $this->assertNotEmpty(token_get_all($content, TOKEN_PARSE));
         }
@@ -226,7 +226,11 @@ class ProjectGeneratorTest extends Unit
         $this->assertStringContainsString("checkAccess('applicantGrade.index')", $controller);
         $this->assertStringContainsString("'applicant.index',", $controller);
         $this->assertStringContainsString("Registration::writeAdministrativeDetail(", $controller);
-        $this->assertSame('preserved', $writer->plan($grade, true)["$root/controllers/ApplicantGradeController.php"]['operation']);
+        $this->assertStringContainsString("->query->with(['applicant', 'course'])", $controller);
+        $this->assertSame(['preserved'], array_unique(array_column(
+            $writer->planTransaction($transaction, true, false, true, null),
+            'operation'
+        )));
     }
 
     public function testCounterAcceptsItsStringKeyAndRejectsNullableVerlock(): void
@@ -239,6 +243,48 @@ class ProjectGeneratorTest extends Unit
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('verlock');
         Generator::assertCompatibleSchema($schema, 'counter');
+    }
+
+    public function testReviewedTransactionOverwriteProtectsChangedBundlesAndSearches(): void
+    {
+        $root = sys_get_temp_dir() . '/enrolment-detail-' . bin2hex(random_bytes(8));
+        FileHelper::createDirectory("$root/backend/controllers");
+        FileHelper::createDirectory("$root/backend/views/detail");
+        FileHelper::createDirectory("$root/backend/models/search");
+        try {
+            $writer = new GeneratedFiles($root);
+            $controller = "$root/backend/controllers/DetailController.php";
+            $view = "$root/backend/views/detail/index.php";
+            $search = "$root/backend/models/search/DetailSearch.php";
+            $legacy = '<?php // @generator-preserve';
+            file_put_contents($controller, $legacy);
+            file_put_contents($view, 'old view');
+            file_put_contents($search, 'custom search');
+            $files = [$view => 'new view', $controller => 'new controller', $search => 'new search'];
+            $hash = hash('sha256', hash('sha256', $legacy, true) . hash('sha256', 'old view', true));
+            foreach ([[false, false, $hash], [false, true, $hash], [true, false, null]] as [$all, $views, $review]) {
+                $plan = $writer->planTransaction($files, $all, $views, false, $review);
+                $this->assertSame('preserved', $plan[$controller]['operation']);
+                $this->assertSame('preserved', $plan[$view]['operation']);
+            }
+
+            file_put_contents($view, 'local edit');
+            $blocked = $writer->planTransaction($files, true, false, false, $hash);
+            $this->assertSame('preserved', $blocked[$controller]['operation']);
+            $this->assertSame('preserved', $blocked[$view]['operation']);
+            file_put_contents($view, 'old view');
+            $plan = $writer->planTransaction($files, true, false, false, $hash);
+            $this->assertSame('replace', $plan[$controller]['operation']);
+            $this->assertSame('replace', $plan[$view]['operation']);
+            $this->assertSame('preserved', $plan[$search]['operation']);
+            $writer->write($plan);
+            $this->assertSame('custom search', file_get_contents($search));
+            $repeat = $writer->planTransaction($files, true, false, false, $hash);
+            $this->assertSame('unchanged', $repeat[$controller]['operation']);
+            $this->assertSame('unchanged', $repeat[$view]['operation']);
+        } finally {
+            FileHelper::removeDirectory($root);
+        }
     }
 
     public function testOnlySchemaOwnedFilesCanBeReplacedAndLateFilesArePreserved(): void

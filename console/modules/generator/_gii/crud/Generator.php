@@ -175,6 +175,15 @@ class Generator extends NativeGenerator
         return array_values(array_unique(array_column($references, 'relation')));
     }
 
+    public function getGridRelations(): array
+    {
+        $relations = $this->getReferenceRelations($this->getGridColumnNames());
+        if ($this->administrativeDetailWriter !== null && !in_array('applicant', $relations, true)) {
+            $relations[] = 'applicant';
+        }
+        return $relations;
+    }
+
     public function getLookupReferences(): array
     {
         return array_filter($this->getReferences(), static fn (array $reference): bool => $reference['mode'] === 'ajax');

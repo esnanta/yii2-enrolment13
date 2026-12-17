@@ -212,7 +212,7 @@ php console/yii generator/model applicant --dry-run --show-code
 php console/yii generator/crud-reference --dry-run
 ```
 
-`--overwrite-views` and `--overwrite` apply only to CRUD generation and require a reviewed dry run. Existing search models and files marked `@generator-preserve` remain protected. The module route `code-generator/generator/...` calls the same actions. For file ownership, options, and target application configuration, see the [generator module guide](../../console/modules/generator/README.md).
+`--overwrite-views` and `--overwrite` apply only to CRUD generation and require a reviewed dry run. Existing search models remain protected. Transaction CRUD keeps the main Applicant workflow intact and prompts separately for each changed detail resource. See [transaction overwrite](../../console/modules/generator/README.md#transaction-overwrite) for the exact legacy versions eligible for replacement despite their original `@generator-preserve` markers. The module route `code-generator/generator/...` calls the same actions. For file ownership, options, and target application configuration, see the [generator module guide](../../console/modules/generator/README.md).
 
 ## Other starter-kit commands
 
