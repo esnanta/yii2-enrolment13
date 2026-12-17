@@ -10,6 +10,8 @@ use yii\db\Query;
 /** Pinned migration inventories for replaying the audited disposable fixture. */
 final class FixtureMigrations
 {
+    public const APPLICANTS = 'm261213_151000_reconcile_applicant_tables';
+
     public const LEGACY = [
         'm261213_120000_convert_legacy_prefix',
         'm261213_121000_adapt_legacy_user',
@@ -17,7 +19,7 @@ final class FixtureMigrations
         'm261213_125000_reconcile_legacy_page',
         'm261213_130000_reconcile_starter_kit_seed',
         'm261213_141000_reconcile_reference_tables',
-        'm261213_151000_reconcile_applicant_tables',
+        self::APPLICANTS,
     ];
 
     public const CLEANUP = 'm261214_120000_drop_legacy_rbac';
