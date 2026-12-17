@@ -95,8 +95,8 @@ class ProjectController extends Controller
     private function convertSource(ProjectDatabaseInspector $inspector, array $plan): int
     {
         $db = Yii::$app->db;
-        if (!in_array(YII_ENV, ['dev', 'test'], true)) {
-            throw new \DomainException('Raw conversion requires the audited dev/test migration environment.');
+        if (!in_array(YII_ENV, ['dev', 'test', 'prod'], true)) {
+            throw new \DomainException('Raw conversion requires a dev, test or production environment.');
         }
         try {
             $target = self::parseDsn($db->dsn);
@@ -347,7 +347,7 @@ class ProjectController extends Controller
      */
     public function actionConvertPrefix(): int
     {
-        if (!in_array(YII_ENV, ['dev', 'test'], true) || !$this->interactive
+        if (!$this->canRunLegacyStage() || !$this->interactive
             || !defined('STDIN') || !stream_isatty(STDIN)) {
             $this->stderr("Conversion requires a dev/test environment and an interactive terminal.\n");
             return ExitCode::UNSPECIFIED_ERROR;
@@ -400,7 +400,7 @@ class ProjectController extends Controller
      */
     public function actionConvertIdentity(): int
     {
-        if (!in_array(YII_ENV, ['dev', 'test'], true) || !$this->interactive
+        if (!$this->canRunLegacyStage() || !$this->interactive
             || !defined('STDIN') || !stream_isatty(STDIN)) {
             $this->stderr("Conversion requires a dev/test environment and an interactive terminal.\n");
             return ExitCode::UNSPECIFIED_ERROR;
@@ -469,7 +469,7 @@ class ProjectController extends Controller
      */
     public function actionAuditStarterKit(): int
     {
-        if (!in_array(YII_ENV, ['dev', 'test'], true)) {
+        if (!$this->canRunLegacyStage()) {
             $this->stderr("Audit requires dev/test.\n");
             return ExitCode::UNSPECIFIED_ERROR;
         }
@@ -500,7 +500,7 @@ class ProjectController extends Controller
      */
     public function actionReconcilePage(): int
     {
-        if (!in_array(YII_ENV, ['dev', 'test'], true) || !$this->interactive
+        if (!$this->canRunLegacyStage() || !$this->interactive
             || !defined('STDIN') || !stream_isatty(STDIN)) {
             $this->stderr("Page conversion requires dev/test and an interactive terminal.\n");
             return ExitCode::UNSPECIFIED_ERROR;
@@ -559,7 +559,7 @@ class ProjectController extends Controller
      */
     public function actionReconcileStarterKit(): int
     {
-        if (!in_array(YII_ENV, ['dev','test'], true) || !$this->interactive
+        if (!$this->canRunLegacyStage() || !$this->interactive
             || !defined('STDIN') || !stream_isatty(STDIN)) {
             $this->stderr("Reconciliation requires dev/test and an interactive terminal.\n");
             return ExitCode::UNSPECIFIED_ERROR;
@@ -649,7 +649,7 @@ class ProjectController extends Controller
      */
     public function actionVerifyStarterKit(): int
     {
-        if (!in_array(YII_ENV, ['dev', 'test'], true)) {
+        if (!$this->canRunLegacyStage()) {
             $this->stderr("Verification requires dev/test.\n");
             return ExitCode::UNSPECIFIED_ERROR;
         }
@@ -716,7 +716,7 @@ class ProjectController extends Controller
      */
     public function actionAuditReferenceTables(): int
     {
-        if (!in_array(YII_ENV, ['dev', 'test'], true)) {
+        if (!$this->canRunLegacyStage()) {
             $this->stderr("Audit requires dev/test.\n");
             return ExitCode::UNSPECIFIED_ERROR;
         }
@@ -753,7 +753,7 @@ class ProjectController extends Controller
      */
     public function actionPreflightReferences(): int
     {
-        if (!in_array(YII_ENV,['dev','test'],true)) {
+        if (!$this->canRunLegacyStage()) {
             return ExitCode::UNSPECIFIED_ERROR;
         }
         $db=null;
@@ -793,7 +793,7 @@ class ProjectController extends Controller
      */
     public function actionReconcileReferences(): int
     {
-        if (!in_array(YII_ENV,['dev','test'],true) || !$this->interactive
+        if (!$this->canRunLegacyStage() || !$this->interactive
             || !defined('STDIN') || !stream_isatty(STDIN)) {
             $this->stderr("Reference conversion requires dev/test and an interactive terminal.\n");
             return ExitCode::UNSPECIFIED_ERROR;
@@ -879,7 +879,7 @@ class ProjectController extends Controller
 
     private function finishReferenceBatch(bool $record): int
     {
-        if (!in_array(YII_ENV,['dev','test'],true) || ($record && (!$this->interactive
+        if (!$this->canRunLegacyStage() || ($record && (!$this->interactive
             || !defined('STDIN') || !stream_isatty(STDIN)))) {
             $this->stderr("Reference history requires dev/test; recording requires an interactive terminal.\n");
             return ExitCode::UNSPECIFIED_ERROR;
@@ -1038,7 +1038,7 @@ class ProjectController extends Controller
      */
     public function actionAuditApplicants(): int
     {
-        if (!in_array(YII_ENV, ['dev', 'test'], true)) {
+        if (!$this->canRunLegacyStage()) {
             $this->stderr("Audit requires dev/test.\n");
             return ExitCode::UNSPECIFIED_ERROR;
         }
@@ -1099,7 +1099,7 @@ class ProjectController extends Controller
         $db=null;
         $stage='fixture guards';
         try {
-            if (!in_array(YII_ENV,['dev','test'],true)) {
+            if (!$this->canRunLegacyStage()) {
                 throw new RuntimeException('Expected dev/test.');
             }
             [$target,$arguments,$password]=$this->legacyConnection();
@@ -1120,7 +1120,10 @@ class ProjectController extends Controller
             }
             $stage='approved applicant mapping';
             require_once Yii::getAlias('@common/migrations/project/legacy/m261213_151000_reconcile_applicant_tables.php');
-            $migration=new \m261213_151000_reconcile_applicant_tables(['db'=>$db]);
+            $migration = new \m261213_151000_reconcile_applicant_tables([
+                'db' => $db,
+                'applicationConversionApproved' => $this->isApprovedApplicationConversion(),
+            ]);
             $migration->preflight();
             $this->stdout("Applicant preflight passed; no data or schema changed.\n");
             if (!$execute) {
@@ -1131,7 +1134,7 @@ class ProjectController extends Controller
             $expected=['m000000_000000_base','m261213_120000_convert_legacy_prefix','m261213_121000_adapt_legacy_user',
                 'm261213_122000_adapt_legacy_profile','m261213_125000_reconcile_legacy_page',
                 'm261213_130000_reconcile_starter_kit_seed','m261213_141000_reconcile_reference_tables'];
-            $next='m261213_151000_reconcile_applicant_tables';
+            $next = FixtureMigrations::APPLICANTS;
             $path=Yii::getAlias('@common/migrations/project/legacy');
             $actual=(new \yii\db\Query())->select('version')->from($historyTable)->orderBy('version')->column($db);
             $files=array_map(static fn($v)=>$path.'/'.$v.'.php',array_merge(array_slice($expected,1),[$next]));
@@ -1146,6 +1149,7 @@ class ProjectController extends Controller
             $stage='legacy migration execution';
             $runner=new ProjectLegacyMigrateController('project-legacy-migrate',Yii::$app,[
                 'quietFixture' => $this->quietFixture,
+                'applicationConversionApproved' => $this->isApprovedApplicationConversion(),
                 'db'=>$db,'migrationPath'=>$path,'migrationTable'=>$historyTable,'interactive'=>false,
             ]);
             if ((int)$runner->runAction('up',[1])!==0) {
@@ -1194,7 +1198,7 @@ class ProjectController extends Controller
 
     private function finishApplicantBatch(bool $record): int
     {
-        if (!in_array(YII_ENV,['dev','test'],true) || ($record && (!$this->interactive
+        if (!$this->canRunLegacyStage() || ($record && (!$this->interactive
             || !defined('STDIN') || !stream_isatty(STDIN)))) {
             $this->stderr("Applicant verification requires dev/test; recording requires an interactive terminal.\n");
             return ExitCode::UNSPECIFIED_ERROR;
@@ -1410,7 +1414,7 @@ class ProjectController extends Controller
 
     private function runRbac(bool $execute): int
     {
-        if (!in_array(YII_ENV, ['dev', 'test'], true) || env('DB_TABLE_PREFIX') !== 't_'
+        if (!$this->canRunLegacyStage() || env('DB_TABLE_PREFIX') !== 't_'
             || ($execute && (!$this->interactive || !defined('STDIN') || !stream_isatty(STDIN)
                 || !stream_isatty(STDOUT)))) {
             $this->stderr("RBAC requires dev/test with t_ prefix and interactive execution for writes.\n");
@@ -1498,7 +1502,7 @@ class ProjectController extends Controller
 
     private function runLegacyCleanup(bool $execute): int
     {
-        if (!in_array(YII_ENV, ['dev', 'test'], true) || env('DB_TABLE_PREFIX') !== 't_'
+        if (!$this->canRunLegacyStage() || env('DB_TABLE_PREFIX') !== 't_'
             || ($execute && (!$this->interactive || !defined('STDIN') || !stream_isatty(STDIN)))) {
             $this->stderr("Cleanup requires dev/test with t_ prefix and an interactive terminal for writes.\n");
             return ExitCode::UNSPECIFIED_ERROR;
@@ -1566,6 +1570,16 @@ class ProjectController extends Controller
         } finally {
             $db?->close();
         }
+    }
+
+    private function canRunLegacyStage(): bool
+    {
+        return $this->isApprovedApplicationConversion() || in_array(YII_ENV, ['dev', 'test'], true);
+    }
+
+    private function isApprovedApplicationConversion(): bool
+    {
+        return $this->replayTarget !== null && isset($this->conversion['admin']);
     }
 
     private function testConnection(): array
