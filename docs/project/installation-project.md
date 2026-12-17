@@ -57,6 +57,8 @@ taskctl -c taskctl.enrolment.yaml run setup-base
 taskctl -c taskctl.enrolment.yaml run setup-plan
 # Review the target and dry-run result before applying.
 taskctl -c taskctl.enrolment.yaml run setup
+# If you need seed data
+taskctl -c taskctl.enrolment.yaml run seed
 ```
 
 **Or use console**
@@ -67,15 +69,7 @@ php console/yii app/setup
 php console/yii project/setup --dry-run
 # Review the target and dry-run result before applying.
 php console/yii project/setup
-```
-
-After setup, you can populate empty reference tables by running the optional seed. Choose one command.
-
-```bash
-# Taskctl
-taskctl -c taskctl.enrolment.yaml run seed
-
-# Direct Yii console equivalent
+# If you need seed data
 php console/yii project-seed-migrate/up
 ```
 
