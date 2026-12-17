@@ -1,7 +1,7 @@
 # Batch 13 — obsolete legacy tables
 
 Scope is the isolated post-Batch-12 fixture only. The owner approved the following eight tables
-(1,211 rows total) and ran the [console procedure](../docs/console_project.md#batch-13--obsolete-fixture-tables).
+(1,211 rows total) and ran the [console procedure](../docs/project/console-project.md#batch-13--obsolete-fixture-tables).
 
 | Table | Rows | Audit finding |
 | --- | ---: | --- |

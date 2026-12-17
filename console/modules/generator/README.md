@@ -46,5 +46,5 @@ application controller map takes precedence over a registered module with the sa
 Templates and their rendering classes travel with this directory. File ownership, interactive
 confirmation, and overwrite protections remain the same. Add `@generator-preserve` to
 an application-owned file to preserve it even when an explicit overwrite option is used. See the
-[project console guide](../../../docs/console_project.md#project-code-generation) for the Enrolment
+[project console guide](../../../docs/project/console-project.md#project-code-generation) for the Enrolment
 commands and scopes.

@@ -1,21 +1,69 @@
 # Project installation
 
-Project deployment instructions. For starter-kit dependencies, see [installation.md](installation.md).
+Project deployment instructions. For starter-kit dependencies, see [installation.md](../installation.md).
 
 ## Database installation and upgrade
 
 1. Set `DB_TABLE_PREFIX=t_` in the private `.env`.
 2. For a new empty database, run `app/setup`, verify it succeeds, then review and apply `project/setup --dry-run` and `project/setup`. Run the optional reference seed separately.
 3. For an existing database, back it up and test `project/update --dry-run` on a disposable copy before applying `project/update`.
-4. For a raw `tx_` database, follow the [legacy conversion procedure](console_project.md#one-time-conversion-of-the-known-legacy-source). The guarded fixture import is only for disposable test databases.
+4. For a raw `tx_` database, follow the [legacy conversion procedure](console-project.md#one-time-conversion-of-the-known-legacy-source). The guarded fixture import is only for disposable test databases.
 
-See the [README Quickstart](../README.md#quickstart) and [project console guide](console_project.md) for commands and migration order.
+See the [README Quickstart](../../README.md#quickstart) and [project console guide](console-project.md) for commands and migration order.
 
 ## Local Apache
 
-1. Follow the [local virtual host guide](local/README.md).
-2. Set `FRONTEND_HOST_INFO=http://enrolment.localhost` and leave `FRONTEND_BASE_URL` empty.
-3. Open [the frontend](http://enrolment.localhost/). The guide includes backend and storage URLs.
+The [Enrolment virtual host](enrolment-apache.conf) follows the local Yii2 Demographic Apache
+setup. It maps the frontend, backend, and storage to their `web` directories, uses the PHP 8.4
+FPM socket, and allows local requests.
+
+1. From the repository root, enable the required Apache modules and install the site.
+
+   ```bash
+   sudo a2enmod rewrite proxy_fcgi alias &&
+   sudo install -m 0644 docs/project/enrolment-apache.conf /etc/apache2/sites-available/enrolment.conf
+   ```
+
+2. If the checkout is elsewhere, use `sudoedit /etc/apache2/sites-available/enrolment.conf`
+   to set `ENROLMENT_ROOT` to its absolute path. Enable the site and reload Apache.
+
+   ```bash
+   sudo a2ensite enrolment.conf &&
+   sudo apache2ctl configtest &&
+   sudo systemctl reload apache2
+   ```
+
+3. Configure `.env` with these local URLs.
+
+   ```dotenv
+   FRONTEND_HOST_INFO=http://enrolment.localhost
+   FRONTEND_BASE_URL=
+   BACKEND_HOST_INFO=http://enrolment.localhost
+   BACKEND_BASE_URL=/yii2-enrolment13/backend
+   STORAGE_HOST_INFO=http://enrolment.localhost
+   STORAGE_BASE_URL=/yii2-enrolment13/storage
+   ```
+
+4. Open the [frontend](http://enrolment.localhost/). Sign in through the
+   [backend login](http://enrolment.localhost/yii2-enrolment13/backend/sign-in/login).
+   The [backend root](http://enrolment.localhost/yii2-enrolment13/backend/) opens the dashboard
+   after sign-in. If the site does not load, confirm `enrolment.localhost` resolves locally.
+
+### Debug toolbar runtime
+
+If the toolbar takes several seconds and returns 404 while the page loads, check for Yii
+permission errors in `backend/runtime/debug`. A missing request tag can cause six one-second
+retries.
+
+If PHP-FPM runs as `www-data`, grant it access to the Debug runtime directory.
+
+```bash
+mkdir -p backend/runtime/debug &&
+setfacl -m u:www-data:rwx,g::---,o::--- backend/runtime/debug
+```
+
+Keep the Debug IP allowlist and verify that both the backend page and toolbar load. Debug
+profiles are local runtime files.
 
 ## Shared hosting
 

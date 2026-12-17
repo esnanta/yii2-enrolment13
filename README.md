@@ -12,7 +12,7 @@ A Yii2 application for self-service enrolment, event and applicant management, a
 | Composer | 2.x | PHP dependencies |
 | Node.js and npm | 24 or newer | Asset builds |
 | Apache | 2.4 or newer | Local development and hosting |
-| Taskctl | 1.4.2 (optional) | Setup, update, and publishing shortcuts; see [hosting setup](docs/installation_project.md#install-taskctl-optional) |
+| Taskctl | 1.4.2 (optional) | Setup, update, and publishing shortcuts; see [hosting setup](docs/project/installation-project.md#install-taskctl-optional) |
 | MySQL client | — | Legacy database conversion |
 | `script` utility | — | Interactive Taskctl legacy updates |
 
@@ -29,7 +29,7 @@ Apache must support rewrite rules; the local configuration also uses `proxy_fcgi
     cp .env.dist .env
     ```
 
-3. Configure `.env` for the database and set `DB_TABLE_PREFIX=t_`. For local Apache, configure the frontend, backend, and storage URLs as described in the [local Apache guide](docs/local/README.md).
+3. Configure `.env` for the database and set `DB_TABLE_PREFIX=t_`. For local Apache, configure the frontend, backend, and storage URLs as described in the [local Apache guide](docs/project/installation-project.md#local-apache).
 4. Install dependencies, build assets, and run the database setup:
 
     ```bash
@@ -46,18 +46,18 @@ Apache must support rewrite rules; the local configuration also uses `proxy_fcgi
     php console/yii project/setup
     ```
 
-6. Configure the [local Apache virtual host](docs/local/README.md) and open [http://enrolment.localhost/](http://enrolment.localhost/).
+6. Configure the [local Apache virtual host](docs/project/installation-project.md#local-apache) and open [http://enrolment.localhost/](http://enrolment.localhost/).
 
-For hosting installation, existing databases, or legacy conversion, follow the [project installation guide](docs/installation_project.md) and [project console guide](docs/console_project.md). Change the [default account passwords](docs/installation.md#default-accounts) before going live.
+For hosting installation, existing databases, or legacy conversion, follow the [project installation guide](docs/project/installation-project.md) and [project console guide](docs/project/console-project.md). Change the [default account passwords](docs/installation.md#default-accounts) before going live.
 
 ## Documentation
 
 ### Guides
 
-- [Installation](docs/installation_project.md)
+- [Installation](docs/project/installation-project.md)
 - [Configuration](docs/configuration.md)
 - [Components](docs/components.md)
-- [Console commands](docs/console_project.md)
+- [Console commands](docs/project/console-project.md)
 - [Testing](docs/testing.md)
 - [FAQ](docs/faq.md)
 

@@ -179,9 +179,9 @@ Keep the server running while executing the acceptance suites. CI and the taskct
 
 ## Console fixture command tests
 
-Run `php vendor/bin/codecept run -c tests/console unit ProjectImportLegacyTest` and `php vendor/bin/codecept run -c tests/console unit ProjectClearDbTest` against the dedicated test configuration. These unit tests do not perform destructive database operations. Manual clearing/import verification requires a separate disposable schema as described in [project console documentation](../docs/console_project.md).
+Run `php vendor/bin/codecept run -c tests/console unit ProjectImportLegacyTest` and `php vendor/bin/codecept run -c tests/console unit ProjectClearDbTest` against the dedicated test configuration. These unit tests do not perform destructive database operations. Manual clearing/import verification requires a separate disposable schema as described in [project console documentation](../docs/project/console-project.md).
 
-Run `php vendor/bin/codecept run -c tests/console unit ProjectLegacyFixtureRunnerTest` to check the replay order, two prompts, cancellation and failure handling with simulated steps. For full interactive verification, follow [the fixture replay procedure](../docs/console_project.md#interactive-fixture-replay) on a separate empty disposable target. Preserve any populated fixture awaiting RBAC verification.
+Run `php vendor/bin/codecept run -c tests/console unit ProjectLegacyFixtureRunnerTest` to check the replay order, two prompts, cancellation and failure handling with simulated steps. For full interactive verification, follow [the fixture replay procedure](../docs/project/console-project.md#interactive-fixture-replay) on a separate empty disposable target. Preserve any populated fixture awaiting RBAC verification.
 
 ## Troubleshooting
 
@@ -201,7 +201,7 @@ Failure reports and screenshots are written to the output directory configured b
 
 ## Related documentation
 
-- [Project console and migration workflows](../docs/console_project.md)
+- [Project console and migration workflows](../docs/project/console-project.md)
 - [Test agent instructions](AGENTS.md)
 - [Testing principles](../.agents/testing_principles.md)
 

@@ -1,6 +1,6 @@
 # Project Console Extensions
 
-This guide covers Enrolment's migration and generator commands. Fresh installation and the full upgrade of the audited legacy fixture passed local verification, including a repeat update with no pending migrations. See the [verification checklist](../todo/finalization.md#batch-38--fresh-installation-verification) and the [Starter Kit console guide](console.md).
+This guide covers Enrolment's migration and generator commands. Fresh installation and the full upgrade of the audited legacy fixture passed local verification, including a repeat update with no pending migrations. See the [verification checklist](../../todo/finalization.md#batch-38--fresh-installation-verification) and the [Starter Kit console guide](../console.md).
 
 ## Migration streams
 
@@ -30,7 +30,7 @@ Only run starter-kit setup on a new database. Verify every child step succeeded 
 For Taskctl, use the project's `taskctl.enrolment.yaml` tasks `setup-base`,
 `setup-plan`, and `setup` in that order. The `update-plan` and `update`
 tasks use the same Yii console commands for both ordinary updates and legacy
-conversion. See the [README Quickstart](../README.md#quickstart) for fresh
+conversion. See the [README Quickstart](../../README.md#quickstart) for fresh
 installation steps.
 
 ```bash
@@ -47,7 +47,7 @@ php console/yii project-seed-migrate/up
 
 ## Legacy test fixture (implemented; owner-verified locally)
 
-The authoritative schema and dataset is [zttrhcuc_psb.sql](../common/migrations/project/seed/sql/zttrhcuc_psb.sql) on dev-template (38 tables, tx_ prefix). Earlier dumps are not a migration baseline.
+The authoritative schema and dataset is [zttrhcuc_psb.sql](../../common/migrations/project/seed/sql/zttrhcuc_psb.sql) on dev-template (38 tables, tx_ prefix). Earlier dumps are not a migration baseline.
 
 ```bash
 php console/yii project/import-legacy
@@ -65,11 +65,11 @@ This separate destructive command uses the same TEST_DB_* target guards and MySQ
 
 ## Recorded fixture verification
 
-Owner verified commit `3c350e06`: 17 unit tests, 23 assertions; clear of 38 objects, successful import with 38 tables, 39 foreign keys and 21,689 rows, six orphan references in `tx_auth_item_child_ibfk_2`, nonempty import refusal and clear cancellation. Preserve the populated fixture for Batch 04; do not run app/setup or clear-db against it. See [migration checklist](../todo/migration.md) for remaining deployment safety gates.
+Owner verified commit `3c350e06`: 17 unit tests, 23 assertions; clear of 38 objects, successful import with 38 tables, 39 foreign keys and 21,689 rows, six orphan references in `tx_auth_item_child_ibfk_2`, nonempty import refusal and clear cancellation. Preserve the populated fixture for Batch 04; do not run app/setup or clear-db against it. See [migration checklist](../../todo/migration.md) for remaining deployment safety gates.
 
 ## Prefix conversion (owner-verified)
 
-`project/convert-prefix` uses the isolated TEST_DB connection, interactive confirmation and the Batch 06 legacy migration. Owner verified 24 renamed tables, 39 FKs and 21,689 preserved legacy rows. See [Batch 06](../todo/migration-batch-06.md). Preserve the converted fixture; repeatability and recovery checks remain pending. Do not run setup or other streams on this intermediate schema.
+`project/convert-prefix` uses the isolated TEST_DB connection, interactive confirmation and the Batch 06 legacy migration. Owner verified 24 renamed tables, 39 FKs and 21,689 preserved legacy rows. See [Batch 06](../../todo/migration-batch-06.md). Preserve the converted fixture; repeatability and recovery checks remain pending. Do not run setup or other streams on this intermediate schema.
 
 ## Existing installation
 
@@ -122,13 +122,13 @@ Use project/update for the known raw application database. Use project/replay-le
 
 ## Verification
 
-Before running project commands, verify implementation and console bootstrap. For the fixture import run php console/yii help project/import-legacy and the console unit test ProjectImportLegacyTest. Verify noninteractive rejection, negative/default confirmation, successful import on an isolated empty fixture schema and rejection on a repeat invocation. Restore TEST_DB_* before other tests. Test clean installation, populated legacy update, repeat update, optional seed isolation, failure propagation and preservation of record IDs, counts, foreign keys, passwords and permissions. Runtime verification is performed locally by the owner. No destructive reset on production. For general base console commands see [console.md](console.md).
+Before running project commands, verify implementation and console bootstrap. For the fixture import run php console/yii help project/import-legacy and the console unit test ProjectImportLegacyTest. Verify noninteractive rejection, negative/default confirmation, successful import on an isolated empty fixture schema and rejection on a repeat invocation. Restore TEST_DB_* before other tests. Test clean installation, populated legacy update, repeat update, optional seed isolation, failure propagation and preservation of record IDs, counts, foreign keys, passwords and permissions. Runtime verification is performed locally by the owner. No destructive reset on production. For general base console commands see [console.md](../console.md).
 
 ## Project code generation
 
 The project console generator uses Yii Gii development dependencies and the configured database
 connection. The controller, helpers and templates live in the
-[console generator module](../console/modules/generator/README.md). Existing `generator/...`
+[console generator module](../../console/modules/generator/README.md). Existing `generator/...`
 commands remain available through the Yii controller map. The native module route is
 `code-generator/generator/...`. The model groups are `reference` and `applicant`. Select tables by logical name or by their
 physical name with the configured prefix. Starter-kit and archive tables are outside the
@@ -220,7 +220,7 @@ below Dashboard in the backend sidebar.
 
 ## Batch 08 starter-kit audit
 
-`php console/yii project/audit-starter-kit` is a read-only dev/test command targeting the guarded isolated TEST_DB fixture after Batch 07. It prints metadata and aggregate counts from `todo/migration-batch-08-check.sql`, not page bodies or user records. It does not create history tables or apply migrations. See [Batch 08](../todo/migration-batch-08.md) for remaining gates. The project page body width migration is intended for fresh or reconciled starter-kit page schemas; do not execute it on the intermediate legacy fixture.
+`php console/yii project/audit-starter-kit` is a read-only dev/test command targeting the guarded isolated TEST_DB fixture after Batch 07. It prints metadata and aggregate counts from `todo/migration-batch-08-check.sql`, not page bodies or user records. It does not create history tables or apply migrations. See [Batch 08](../../todo/migration-batch-08.md) for remaining gates. The project page body width migration is intended for fresh or reconciled starter-kit page schemas; do not execute it on the intermediate legacy fixture.
 
 `php console/yii project/reconcile-page` runs only the Batch 08 page conversion on the isolated fixture after completed Batch 07 history and interactive backup confirmation. It retains page IDs and decoded content (NULL becomes empty), uses stable legacy-page-ID slugs and draft status. Legacy-only fields are removed after mapping verification; preserve them in a protected restorable backup. No starter-kit history is written. Stop on partial failure.
 
@@ -232,7 +232,7 @@ Batch 08 final fixture verification passed per owner report at ba6ded15. Preserv
 
 ## Batch 09 reference audit
 
-`php console/yii project/audit-reference-tables` reads the isolated post-Batch-08 fixture using TEST_DB, validates t_ and utf8mb4 configuration and prints only metadata/aggregates. See [Batch 09](../todo/migration-batch-09.md) for mapping and audit interpretation. It does not modify schema or history.
+`php console/yii project/audit-reference-tables` reads the isolated post-Batch-08 fixture using TEST_DB, validates t_ and utf8mb4 configuration and prints only metadata/aggregates. See [Batch 09](../../todo/migration-batch-09.md) for mapping and audit interpretation. It does not modify schema or history.
 
 `project/preflight-references` checks the Batch 09 legacy conversion without mutation; the audited fixture is expected to report approved counter 2025-to-NULL mappings and UUID replacements; unexpected values still refuse. Do not run legacy or project migrations on the fixture before those gates. See Batch 09 checklist.
 
@@ -246,7 +246,7 @@ Batch 09 legacy fixture closeout: owner verified d59fd18d, 14 schema contracts, 
 
 ## Batch 10 applicant audit
 
-`project/audit-applicants` verifies the complete Batch 09 fixture and exact project DB history before running SELECT-only metadata and aggregate checks on TEST_DB. See [Batch 10](../todo/migration-batch-10.md) for output interpretation and unresolved mapping decisions. No applicant schema or data changes are authorized in this audit.
+`project/audit-applicants` verifies the complete Batch 09 fixture and exact project DB history before running SELECT-only metadata and aggregate checks on TEST_DB. See [Batch 10](../../todo/migration-batch-10.md) for output interpretation and unresolved mapping decisions. No applicant schema or data changes are authorized in this audit.
 
 The standing count in Batch 10 reads deferred `tx_applicant_standing`, not `t_applicant_standing`; the table remains unchanged until Batch 13.
 
@@ -260,9 +260,9 @@ Batch 10 legacy fixture closeout: owner verified 1680e7bd, 16735 applicant recor
 
 ## Batch 11 optional seed contract (owner verified)
 
-See [Batch 11](../todo/migration-batch-11.md). One optional seed migration covers eight reference tables and 62 curated rows. Only physically empty tables are eligible; populated and soft-deleted-only tables are skipped without modification. Use a stopped-writer maintenance window, one InnoDB DML transaction, auto-increment IDs, fresh unique UUIDs, UTC timestamps and NULL actors. No legacy dump runtime dependency, DDL, automatic rollback or setup/update execution. A successful all-skipped migration still records seed history. Owner approved deferring legacy fixed-ID refactoring to model/MVC batches; no code column added. Owner verified targeted tests and isolated runtime verification (17 tests/1346 assertions across verified commits). Fresh applicant operation is gated on resolving those dependencies. The companion SELECT-only audit is intended for the preserved isolated t_ fixture; do not run seed up/new/history on the preserved fixture before 11D.
+See [Batch 11](../../todo/migration-batch-11.md). One optional seed migration covers eight reference tables and 62 curated rows. Only physically empty tables are eligible; populated and soft-deleted-only tables are skipped without modification. Use a stopped-writer maintenance window, one InnoDB DML transaction, auto-increment IDs, fresh unique UUIDs, UTC timestamps and NULL actors. No legacy dump runtime dependency, DDL, automatic rollback or setup/update execution. A successful all-skipped migration still records seed history. Owner approved deferring legacy fixed-ID refactoring to model/MVC batches; no code column added. Owner verified targeted tests and isolated runtime verification (17 tests/1346 assertions across verified commits). Fresh applicant operation is gated on resolving those dependencies. The companion SELECT-only audit is intended for the preserved isolated t_ fixture; do not run seed up/new/history on the preserved fixture before 11D.
 
-Batch 11D adds an opt-in synthetic persistence test, ProjectReferenceSeedIsolationTest, requiring the explicitly cleared yii2_enrolment_test schema and explicit RUN_PROJECT_SEED_ISOLATION=1. It refuses nonempty schemas and never resets or copies the retained fixture. Owner approved sequential reuse and, for this disposable run only, waived backup/restore. At 8dc8abaf isolation passed (1 test/1152 assertions); final interactive project/clear-db removed 16 synthetic objects and verified TEST_DB empty. Rebuild the converted fixture before later fixture-dependent work. Preserve backups for non-disposable data. See [Batch 11](../todo/migration-batch-11.md) for verification scope and carry-forward gates.
+Batch 11D adds an opt-in synthetic persistence test, ProjectReferenceSeedIsolationTest, requiring the explicitly cleared yii2_enrolment_test schema and explicit RUN_PROJECT_SEED_ISOLATION=1. It refuses nonempty schemas and never resets or copies the retained fixture. Owner approved sequential reuse and, for this disposable run only, waived backup/restore. At 8dc8abaf isolation passed (1 test/1152 assertions); final interactive project/clear-db removed 16 synthetic objects and verified TEST_DB empty. Rebuild the converted fixture before later fixture-dependent work. Preserve backups for non-disposable data. See [Batch 11](../../todo/migration-batch-11.md) for verification scope and carry-forward gates.
 
 ## Interactive fixture replay
 
@@ -271,18 +271,18 @@ Use `php console/yii project/replay-legacy` only on an empty, isolated disposabl
 1. Check the displayed database, verify a protected restorable backup and stop concurrent writers. Confirm once to import the sensitive fixture and run conversions, history checks and audits through Batch 10 and the RBAC audit.
 2. After the audit, protect the converted fixture backup. Check the detected active legacy administrator ID and username on the local terminal. Answer yes to grant administrator access and remove the four legacy auth tables. No or Enter stops before RBAC writes and returns a nonzero exit code. Continue later with `project/rebuild-rbac` after checking the fixture.
 
-The default output summarizes eight stages. Use `php console/yii project/replay-legacy --verbose=1` for individual migration and audit output. Warnings and failures remain visible in either mode. Execution stops on the first failure. Inspect the reported step and restore the backup if necessary before retrying. MySQL DDL can commit independently. See the [individual command sequence](../todo/migration-batch-12.md) for troubleshooting.
+The default output summarizes eight stages. Use `php console/yii project/replay-legacy --verbose=1` for individual migration and audit output. Warnings and failures remain visible in either mode. Execution stops on the first failure. Inspect the reported step and restore the backup if necessary before retrying. MySQL DDL can commit independently. See the [individual command sequence](../../todo/migration-batch-12.md) for troubleshooting.
 
 ## Legacy RBAC fixture rebuild
 
 The fixture commands validate the full approved migration file inventory and the history required by each stage. Later approved files may be present. Repeating prefix conversion with existing history is refused.
 
-After the complete Batch 10 fixture has been rebuilt, use `project/audit-rbac` for the read-only checks. The interactive `project/rebuild-rbac` targets isolated TEST_DB in dev/test only. It asks one yes/no question using the same administrator confirmation as replay. Both write commands require terminal input and output. The ID and escaped username appear only in the interactive prompt. The command checks the approved identity and assignments again before history creation and under lock. A missing, ambiguous or inactive administrator blocks execution. Verify the backup and stop writers before approving. It replaces the fixed-ID role migration on this path, reuses both starter-kit permission migrations, verifies the hierarchy and assignments through authManager and records the three equivalent versions in the starter-kit RBAC history. A separate legacy migration then drops the four obsolete auth tables. Existing user and profile data stay in place. See [Batch 12](../todo/migration-batch-12.md) for the replay sequence, irreversible step and recovery limits. The owner verified the standalone rebuild using the earlier manual ID prompt. Full single-command replay with the new confirmation remains pending.
+After the complete Batch 10 fixture has been rebuilt, use `project/audit-rbac` for the read-only checks. The interactive `project/rebuild-rbac` targets isolated TEST_DB in dev/test only. It asks one yes/no question using the same administrator confirmation as replay. Both write commands require terminal input and output. The ID and escaped username appear only in the interactive prompt. The command checks the approved identity and assignments again before history creation and under lock. A missing, ambiguous or inactive administrator blocks execution. Verify the backup and stop writers before approving. It replaces the fixed-ID role migration on this path, reuses both starter-kit permission migrations, verifies the hierarchy and assignments through authManager and records the three equivalent versions in the starter-kit RBAC history. A separate legacy migration then drops the four obsolete auth tables. Existing user and profile data stay in place. See [Batch 12](../../todo/migration-batch-12.md) for the replay sequence, irreversible step and recovery limits. The owner verified the standalone rebuild using the earlier manual ID prompt. Full single-command replay with the new confirmation remains pending.
 
 ## Batch 13 — obsolete fixture tables
 
 Replay stops at Batch 12. Use this separate sequence only on the isolated MySQL 8 dev/test fixture.
-Review the printed TEST_DB target and [eight candidates](../todo/migration-batch-13.md).
+Review the printed TEST_DB target and [eight candidates](../../todo/migration-batch-13.md).
 Verify a restore of the pre-cleanup backup and stop all writers before answering yes.
 The command asks once (default no). It cannot verify the backup or stop writers for you.
 

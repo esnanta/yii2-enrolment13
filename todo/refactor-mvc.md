@@ -6,7 +6,7 @@ See [roadmap](roadmap.md). Planned work is not implemented until verified. Each 
 - [x] Add `/user-profile/index` and the permission-filtered My profile sidebar link. The route uses the Starter Kit `UserProfile` model and profile form for the signed-in backend account.
 - [x] Verify profile field validation, own-account edits, guest denial, and avatar upload and selection on synthetic data.
 - [x] Verify real administrator login, the protected user list, stylesheet, redirects and logout against `yii2_enrolment` through a temporary Apache virtual host.
-- [x] Owner enabled the [local Apache site](../docs/local/README.md) on port 80 and confirmed login on the normal local URL.
+- [x] Owner enabled the [local Apache site](../docs/project/installation-project.md#local-apache) on port 80 and confirmed login on the normal local URL.
 
 ## Batch 26 — Master data MVC
 - [x] Generate backend CRUD for nine simple reference tables with protected writes and version checks.

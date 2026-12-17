@@ -117,7 +117,7 @@ Configure a real transport before deploying.
 | --- | --- |
 | `GLIDE_SIGN_KEY` | Signing key for Glide image URLs |
 | `GLIDE_MAX_IMAGE_SIZE` | Largest image Glide will process, in bytes |
-| `LEGACY_REGISTRATION_DOCUMENT_PATH` | Private source directory for the [legacy registration document import](installation_project.md#applicant-documents) |
+| `LEGACY_REGISTRATION_DOCUMENT_PATH` | Private source directory for the [legacy registration document import](project/installation-project.md#applicant-documents) |
 
 The File module uses `STORAGE_HOST_INFO` and `STORAGE_BASE_URL` to build the public asset URL.
 Registration documents share the Storage application's filesystem under

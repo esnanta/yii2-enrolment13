@@ -61,7 +61,7 @@ Before changing code:
 
 - Read this `AGENTS.md` and any applicable nested `AGENTS.md` before working in a subdirectory. Read `tests/AGENTS.md` for agent-specific testing instructions.
 - Read the relevant project documentation, especially `README.md` and related files under `docs/`.
-- Read `docs/console_project.md` before changing starter-kit, project, or RBAC migrations.
+- Read `docs/project/console-project.md` before changing starter-kit, project, or RBAC migrations.
 - Read `.agents/se_principle.md` when making design, abstraction, architecture, or refactoring decisions.
 - Inspect the existing implementation, dependencies, migrations, and tests related to the task.
 - Prefer the existing Yii2 conventions and project structure over introducing new patterns.
@@ -161,7 +161,7 @@ Keep the starter-kit and project migration streams separate. The approved enrolm
 - Project database schema migrations belong under `common/migrations/project/db/` and use `project-migrate`. Optional seed migrations belong under `common/migrations/project/seed/` and use `project-seed-migrate` with independent history; never run project seeds automatically in setup/update. Keep small seed datasets directly in PHP migrations. Required data transformations belong in schema or legacy migrations, not optional seeds.
 - The authoritative legacy schema and data fixture is `common/migrations/project/seed/sql/zttrhcuc_psb.sql` (tx_ prefix); target configuration is `DB_TABLE_PREFIX=t_`. Resolve source names explicitly only during legacy conversion; never hardcode target names in regular migrations. Verify collisions and history before renaming.
 - Implemented `project/import-legacy` (owner-verified locally) is a separate, interactive dev/test-only fixture import into an explicitly verified empty disposable database. Never invoke it in setup/update or normal seeds; do not log data or credentials. Protect the dump as sensitive data.
-- Implemented `project/clear-db` (owner-verified locally) only clears an explicitly confirmed disposable TEST_DB schema; it refuses DB_DSN, never rebuilds or imports automatically, and requires isolated credentials and no concurrent writers. See `docs/console_project.md`.
+- Implemented `project/clear-db` (owner-verified locally) only clears an explicitly confirmed disposable TEST_DB schema; it refuses DB_DSN, never rebuilds or imports automatically, and requires isolated credentials and no concurrent writers. See `docs/project/console-project.md`.
 - One-time in-place legacy conversion belongs under `common/migrations/project/legacy/` and uses `project-legacy-migrate` with independent history. Preserve existing data and primary keys; prefer ALTER and RENAME over replacing tables. Never drop legacy tables until dependencies and retention decisions are verified.
 - Planned `project/setup` orchestrates project schema and RBAC after `app/setup` on a new installation. Planned `project/update` orchestrates existing-database preflight, legacy conversion and verified baseline where needed, then pending base and project schema/RBAC migrations and validation. Do not call `app/setup` on legacy databases. Stop on any failed step; never baseline unverified effects. Back up and test on a disposable copy before production updates.
 - Project RBAC migrations belong under `common/migrations/project/rbac/` and use `project-rbac-migrate` (independent project RBAC history).
@@ -175,7 +175,7 @@ Keep the starter-kit and project migration streams separate. The approved enrolm
 - Use Yii2 migration APIs for table, index, and foreign-key changes.
 - Keep migrations incremental and reversible when practical.
 - Never use `fresh` on any project migration stream; it would drop the full schema before applying only project migrations.
-- For a destructive development reset, follow `docs/console_project.md` and rebuild in this order: `migrate/fresh`, `rbac-migrate/up`, then `project-migrate/up`, then `project-rbac-migrate/up`.
+- For a destructive development reset, follow `docs/project/console-project.md` and rebuild in this order: `migrate/fresh`, `rbac-migrate/up`, then `project-migrate/up`, then `project-rbac-migrate/up`.
 - The test database remains a separate target configured through `TEST_DB_*` values.
 
 ## Project optimistic locking

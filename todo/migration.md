@@ -1,6 +1,6 @@
 # Enrolment database migration checklist
 
-See [roadmap](roadmap.md) and [console architecture](../docs/console_project.md). Planned work is not implemented until verified. Each batch requires approved scope, focused diff review and recorded local verification.
+See [roadmap](roadmap.md) and [console architecture](../docs/project/console-project.md). Planned work is not implemented until verified. Each batch requires approved scope, focused diff review and recorded local verification.
 
 ## Batch 01 — Audit legacy tables
 - [x] Record revised 38-table inventory and FK dependencies in [Batch 01 audit](migration-batch-01.md).

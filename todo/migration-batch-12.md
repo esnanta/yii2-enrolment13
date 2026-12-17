@@ -36,7 +36,7 @@ On isolated MySQL 8.0.46 with synthetic fixtures, backend login and RBAC passed 
 
 ## Fixture replay on a future empty target
 
-Use [project/replay-legacy](../docs/console_project.md#interactive-fixture-replay) for a new empty disposable TEST_DB. For troubleshooting, the individual sequence below stops at the audit. Choose one path. Never run app/setup, raw migration streams or optional seeds on this fixture.
+Use [project/replay-legacy](../docs/project/console-project.md#interactive-fixture-replay) for a new empty disposable TEST_DB. For troubleshooting, the individual sequence below stops at the audit. Choose one path. Never run app/setup, raw migration streams or optional seeds on this fixture.
 
 ```bash
 (
