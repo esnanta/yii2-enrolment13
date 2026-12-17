@@ -1,69 +1,64 @@
-# Yii 2 Starter Kit
+# Yii2 Enrolment
 
-[![Packagist Version](https://img.shields.io/packagist/v/yii2-starter-kit/yii2-starter-kit.svg)](https://packagist.org/packages/yii2-starter-kit/yii2-starter-kit)
-[![Packagist Downloads](https://img.shields.io/packagist/dt/yii2-starter-kit/yii2-starter-kit.svg)](https://packagist.org/packages/yii2-starter-kit/yii2-starter-kit)
-[![Build](https://github.com/yii-starter-kit/yii2-starter-kit/actions/workflows/main.yml/badge.svg?branch=main)](https://github.com/yii-starter-kit/yii2-starter-kit/actions/workflows/main.yml)
+Aplikasi penerimaan peserta didik dengan pendaftaran mandiri di frontend dan pengelolaan event, pendaftar, serta laporan di backend.
 
-An application template for building advanced websites on Yii 2. It ships the parts most projects
-rebuild from scratch: authentication with RBAC, a content-managed backend, a REST API,
-internationalisation, file storage and a Docker development stack.
+## Instalasi dan update
 
-It is aimed at developers. The result is a starting point for your own application, not a
-finished product.
+Siapkan PHP 8.4+, MySQL 8, Composer 2, dan Node.js 24+. Buat database dan akun MySQL terlebih dahulu. Isi `.env` dengan koneksi database tujuan dan `DB_TABLE_PREFIX=t_`.
 
-## Requirements
+- **Lokal.** Gunakan [panduan Apache lokal](docs/local/README.md) dan buka frontend di [http://enrolment.localhost/](http://enrolment.localhost/).
+- **Shared hosting.** Simpan checkout di `$HOME/repositories/yii2-enrolment13`. Siapkan subdomain HTTPS dan DocumentRoot lewat panel hosting. Ikuti [pengaturan URL dan produksi](docs/installation_project.md#shared-hosting). Untuk memasang Taskctl tanpa sudo, unduh arsip sesuai arsitektur dari [rilis Taskctl 1.4.2](https://github.com/taskctl/taskctl/releases/tag/1.4.2), verifikasi SHA-256 dari `checksums.txt`, lalu ekstrak binernya.
+- **Database kosong.** Jalankan bagian 4A. Periksa hasil `app/setup` dan dry run sebelum menerapkan migrasi proyek. Seed referensi bersifat opsional.
+- **Database yang sudah berisi data.** Jalankan bagian 4B setelah membuat backup yang dapat dipulihkan. Uji upgrade pada salinan database terlebih dahulu. Konversi tabel `tx_` memerlukan lingkungan dev/test dan koneksi MySQL lewat TCP. [Prosedur konversi legacy](docs/console_project.md#one-time-conversion-of-the-known-legacy-source)
 
-| Requirement | Version | Needed for |
-| --- | --- | --- |
-| PHP | 8.4 or newer | The application. `ext-intl` and `ext-gd` are declared in `composer.json`; `pdo_mysql`, `fileinfo` and `zip` are required at runtime |
-| MySQL | 8.4 or newer | The application and the test suite |
-| Node.js | 24 or newer | Asset builds |
-| Composer | 2.x | Creating and updating the project |
-| Docker with Compose v2 | Current release | The recommended route: the containers provide PHP, Node and MySQL |
-| taskctl | Optional | An alternative to `make` |
+Jalankan bagian di bawah ini sesuai kebutuhan. Pilih **4A atau 4B** sesuai kondisi database.
 
-The Docker route needs only Docker and Composer on the host, because `make build` installs the PHP
-and Node dependencies inside the containers. The manual route in
-[docs/installation.md](docs/installation.md) needs everything in the table.
+```bash
+# 1. Ambil kode. Di hosting, jalankan git clone dari direktori $HOME/repositories.
+git clone --branch dev-template https://github.com/esnanta/yii2-enrolment13.git
+cd yii2-enrolment13
+# Untuk checkout yang sudah ada, sinkronkan kode dengan git pull --ff-only.
+test -f .env || cp .env.dist .env
+# Isi .env sebelum menjalankan perintah database.
 
-## Quickstart
+# 2. Pasang dependensi dan build aset. Di hosting, tambahkan --no-dev ke composer install.
+composer install --prefer-dist --optimize-autoloader
+npm ci
+npm run build
 
-1. Install [Docker](https://docs.docker.com/get-started/get-docker/) with Compose v2.
-2. Create the project:
+# 3. Hosting. Ganti path sumber dengan lokasi biner Taskctl yang sudah diekstrak.
+install -Dm0755 /lokasi/ekstrak/taskctl "$HOME/.local/bin/taskctl"
+export PATH="$HOME/.local/bin:$PATH"
+taskctl --version
+taskctl -c taskctl.hosting.yaml run check-install
 
-    ```bash
-    composer create-project yii2-starter-kit/yii2-starter-kit myproject.com
-    cd myproject.com
-    ```
+# 4A. Instalasi baru, hanya pada database kosong.
+php console/yii app/setup
+php console/yii project/setup --dry-run
+# Terapkan setelah memeriksa hasil setup dan target dry run.
+php console/yii project/setup
+# Opsional: php console/yii project-seed-migrate/up
 
-3. Create the environment file and start the stack:
+# 4B. Update database yang sudah berisi data.
+php console/yii project/update --dry-run
+# Terapkan setelah memeriksa target dan rencana migrasi.
+php console/yii project/update
 
-    ```bash
-    make env     # write .env from .env.dist
-    make build   # start the containers, migrate, build assets
-    ```
+# 5. Hosting. Jalankan setelah instalasi atau update berhasil.
+taskctl -c taskctl.hosting.yaml run check
+taskctl -c taskctl.hosting.yaml run deploy
+```
 
-4. Open [http://yii2-starter-kit.localhost](http://yii2-starter-kit.localhost). If your system
-   does not resolve `*.localhost`, add the four host names to `/etc/hosts` as described in
-   [the installation guide](docs/installation.md#hostnames).
-
-The same stack answers on [http://backend.yii2-starter-kit.localhost](http://backend.yii2-starter-kit.localhost)
-for the backend, on [http://api.yii2-starter-kit.localhost](http://api.yii2-starter-kit.localhost)
-for the API and its Swagger UI, and on [http://localhost:8025](http://localhost:8025) for Mailpit.
-
-`make` is the maintained entry point. Run `make help` to list every target, and `make install` to
-put the Composer and npm packages on the host as well, which you need for IDE autocompletion and
-for `make test-local`. If you use another runner, the `taskctl` pipelines (`taskctl install`,
-`taskctl start`) and the Composer scripts (`composer run-script docker:build`) do the same work.
+Pada instalasi baru, ganti [kata sandi akun bawaan](docs/installation.md#default-accounts) sebelum publikasi.
 
 ## Documentation
 
 ### Guides
 
-- [Installation](docs/installation.md)
+- [Installation](docs/installation_project.md)
 - [Configuration](docs/configuration.md)
 - [Components](docs/components.md)
-- [Console commands](docs/console.md)
+- [Console commands](docs/console_project.md)
 - [Testing](docs/testing.md)
 - [FAQ](docs/faq.md)
 
@@ -75,112 +70,6 @@ for `make test-local`. If you use another runner, the `taskctl` pipelines (`task
 - [Upgrading from 4.x](docs/upgrade-5.0.md)
 - [Security policy](SECURITY.md)
 
-## Features
+## Kredit
 
-### Backend
-- [AdminLTE 3](https://adminlte.io/themes/v3/) dashboard theme
-- Content management: articles, categories, static pages, menus, carousels and text blocks
-- Settings editor backed by the key-value storage component
-- [File manager](https://github.com/MihailDev/yii2-elfinder) and file storage
-- Users and RBAC management
-- Events timeline
-- Log viewer and system information
-- Translation manager
-
-### Development
-- Docker stack with PHP, nginx, MySQL 8.4, Mailpit and Node
-- `.env` configuration
-- [Webpack](https://webpack.js.org/) asset build
-- REST API module with a [Swagger](https://swagger.io/) UI
-- Queue component ([yiisoft/yii2-queue](https://github.com/yiisoft/yii2-queue))
-- Command bus with queued and asynchronous tasks ([trntv/yii2-command-bus](https://github.com/trntv/yii2-command-bus))
-- Key-value storage, [file uploads](https://github.com/yii-starter-kit/yii2-file-kit) and on-demand
-  thumbnails ([yii-starter-kit/yii2-glide](https://github.com/yii-starter-kit/yii2-glide))
-- Sitemap generator
-- Extended IDE autocompletion
-- Codeception suites for the `api`, `backend`, `common`, `console` and `frontend` applications
-
-### Internationalisation
-- Shipped locales: `es`, `fr`, `hu`, `id`, `pl`, `pt-BR`, `ru`, `uk`, `vi` and `zh`, plus English
-- Language switcher and locale detection from the browser
-- Backend translation manager
-
-### Users
-- Sign in, sign up, and profile editing with avatar, locale and personal data
-- Optional activation by email
-- OAuth sign in
-- RBAC with the predefined `guest`, `user`, `manager` and `administrator` roles
-- RBAC migrations
-
-### Widgets and behaviours
-- [WYSIWYG Redactor widget](https://github.com/asofter/yii2-imperavi-redactor),
-  [date and time picker](https://github.com/trntv/yii2-bootstrap-datetimepicker),
-  [Ace editor](https://github.com/trntv/yii2-aceeditor) and
-  [Xhprof debug panel](https://github.com/trntv/yii2-debug-xhprof)
-- `GlobalAccessBehavior` and `CacheInvalidateBehavior`
-- Maintenance mode support ([details](docs/components.md#maintenance-mode))
-
-## Default accounts
-
-The seed migration creates three accounts, one per role. The credentials and the role each one
-holds are listed in [docs/installation.md](docs/installation.md#default-accounts). Change them
-before deploying.
-
-## Contributing
-
-Contributions of every kind are welcome, documentation included. [CONTRIBUTING.md](CONTRIBUTING.md)
-covers local setup and the checks a pull request has to pass.
-[docs/development-workflow.md](docs/development-workflow.md) explains branches,
-[Conventional Commits](https://www.conventionalcommits.org) and the release flow.
-
-```bash
-make hooks      # enable the commit-msg hook, once per clone
-make up         # start the Docker stack
-make verify     # everything a pull request has to pass
-```
-
-## Questions
-
-Open an [issue](https://github.com/yii-starter-kit/yii2-starter-kit/issues) or write to
-[victor@vgr.cl](mailto:victor@vgr.cl), the current maintainer.
-
-## Licence
-
-Released under the BSD-3-Clause licence. See [LICENSE.md](LICENSE.md).
-
-## See also
-
-- [Yii 2 guide](https://github.com/yiisoft/yii2/blob/master/docs/guide/README.md)
-- [Docker documentation](https://docs.docker.com/get-started/)
-
-## Stand with Ukraine 🇺🇦
-
-This starter kit began as the work of [Yevhen Terentiev](https://github.com/trntv), who is
-Ukrainian. In March 2022, days after Russia launched its full-scale invasion, he added the note
-quoted below. The project keeps that position: the war is a crime, and staying silent about it is
-not neutrality. Companies, organisations and individuals who profit from the war, or who look
-away while it happens, are not welcome to use this package.
-
-Everyone else is welcome here, and there are concrete ways to help:
-
-- [UNITED24](https://u24.gov.ua/donate): the official Ukrainian platform for defence, medical,
-  humanitarian and rebuilding projects.
-- [Ukrainian Red Cross](https://redcross.org.ua/en/donate/): humanitarian aid for civilians
-  inside Ukraine.
-- [Razom for Ukraine](https://www.razomforukraine.org/): a US non-profit funding medical and
-  civil defence supplies, with tax-deductible donations.
-
-Sharing verified reporting about war crimes, and asking your representatives to support Ukraine,
-costs nothing and matters just as much. Thank you for taking the time.
-
-> While Russia is destroying my home and my country, killing my friends and neighbors - any
-> russian company, organization, or citizen, who do nothing about it, is prohibited from using
-> this package.
-> For others - please, pray for us, share information about war crimes Russia is conducting in
-> Ukraine, do everything you can to urge your governments to be on the right side of history.
-> Ukraine will prevail! Good triumph over evil! Русский военный корабль, иди нах#й!
-
-
-## Enrolment migration
-
-Development takes place on `dev-template`, with separately approved integration into `dev` and then `master`. See [the roadmap](todo/roadmap.md) and [planned project console architecture](docs/console_project.md). Prefer the existing template authentication, RBAC and dependencies; do not adopt legacy Dektrium or Mootensai. Guarded legacy fixture import and clearing are implemented and owner-verified locally; other project migration routes remain planned.
+Proyek ini dikembangkan dari [Yii2 Starter Kit](https://github.com/yii-starter-kit/yii2-starter-kit) yang dirintis oleh [Yevhen Terentiev](https://github.com/trntv). Lisensi [BSD 3-Clause](LICENSE.md).

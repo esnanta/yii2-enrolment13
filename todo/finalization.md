@@ -35,8 +35,9 @@ See [roadmap](roadmap.md). Planned work is not implemented until verified. Each 
 - [x] Align test home and Timeline routes with the current application, verify redirects after login and signup, and allow the event activation test to commit its own transaction. Mark project-owned Applicant CRUD files for preservation and verify all five Applicant controllers are preserved in an explicit overwrite dry run.
 
 ## Batch 42 — Finalize documentation
-- [ ] Update verified usage and remaining limitations.
-- [ ] Review release readiness.
+- [x] Document the verified local and shared-hosting workflows in the README. Keep all console commands in one block and distinguish empty database setup from existing database updates.
+- [x] Align the detailed installation and migration guides with verified behavior, including the local frontend root URL and Taskctl installation and publication.
+- [x] Review release readiness. Fresh setup, audited legacy upgrade, and the full Codeception regression passed locally. Provider DNS, TLS, authentication, storage, and the original legacy document archive still need owner verification. Branch integration remains pending.
 
 ## Batch 43 — Integrate dev-template into dev
 - [ ] Obtain owner approval and verify branch state.

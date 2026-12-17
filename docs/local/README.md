@@ -18,6 +18,10 @@ sudo apache2ctl configtest &&
 sudo systemctl reload apache2
 ```
 
+Open the frontend at [http://enrolment.localhost/](http://enrolment.localhost/). Set
+`FRONTEND_HOST_INFO=http://enrolment.localhost` and leave `FRONTEND_BASE_URL` empty.
+Use `/yii2-enrolment13/backend` and `/yii2-enrolment13/storage` for the backend and storage base URLs on the same host.
+
 Open [the backend login](http://enrolment.localhost/yii2-enrolment13/backend/sign-in/login).
 The [backend home](http://enrolment.localhost/yii2-enrolment13/backend/) opens the
 dashboard after sign-in. The Yii URL manager maps the backend root to the dashboard.
