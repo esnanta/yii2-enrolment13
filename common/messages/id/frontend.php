@@ -117,6 +117,7 @@ return [
     'Full name' => 'Nama lengkap',
     'Gender' => 'Jenis kelamin',
     'Grade' => 'Nilai',
+    'Initialize grades' => 'Siapkan data nilai',
     'Grades' => 'Nilai',
     'Graduation date' => 'Tanggal lulus',
     'Guardian' => 'Wali',
