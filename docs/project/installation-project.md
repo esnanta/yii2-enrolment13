@@ -47,6 +47,8 @@ sudo a2ensite enrolment.conf && sudo apache2ctl configtest && sudo systemctl rel
 
 Yii uses each app's `HOST_INFO` for the scheme and host and `BASE_URL` for the path prefix. Match `BACKEND_BASE_URL` and `STORAGE_BASE_URL` to the Apache aliases. On an existing installation, edit the aliases in `/etc/apache2/sites-available/enrolment.conf`, then run the config test and reload above. If you change the hostname, update Apache's `ServerName` and the matching `*_HOST_INFO` values. Keep `FRONTEND_BASE_URL` empty when serving the frontend at the domain root.
 
+Both apps use a Yes/No dialog before submitting logout. When they share a hostname, the backend uses its own `_csrf-backend` cookie. Reload any backend tabs that were open before deploying this change so their forms use the updated CSRF token.
+
 ### Fresh local installation
 
 **Use Taskctl**

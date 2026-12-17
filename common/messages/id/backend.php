@@ -286,6 +286,7 @@ return [
     'Level' => 'Tingkatan',
     'Load average' => 'Rata-rata load',
     'Log Time' => 'Log waktu',
+    'Back to frontend' => 'Kembali ke frontend',
     'Logout' => 'Keluar',
     'Logs' => 'Log',
     'Main' => 'Utama',

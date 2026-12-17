@@ -32,4 +32,4 @@ $loginPage = LoginPage::openBy($I);
 $I->amGoingTo('try to login with correct credentials');
 $loginPage->login('webmaster', 'webmaster');
 $I->expectTo('see that user is logged');
-$I->seeLink('Logout');
+$I->see('Logout', '.user-footer button');

@@ -86,7 +86,6 @@ return [
     'Income' => 'Penghasilan',
     'Indonesian' => 'Indonesia',
     'Length of study' => 'Lama studi',
-    'Log out of this account?' => 'Keluar dari akun ini?',
     'Main navigation' => 'Navigasi utama',
     'Mother' => 'Ibu',
     'National school number (NPSN)' => 'Nomor Pokok Sekolah Nasional (NPSN)',

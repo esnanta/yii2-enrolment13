@@ -89,7 +89,7 @@ class SignupCest
         $I->see('New student admissions', 'h1');
         $I->seeLink('Registration');
         $I->seeLink('Profile');
-        $I->seeLink('Logout');
+        $I->see('Logout', '.main-sidebar button');
         $I->seeRecord(User::class, [
             'username' => 'tester',
             'email' => 'tester.email@example.com',

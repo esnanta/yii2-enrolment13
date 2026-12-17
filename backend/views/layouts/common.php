@@ -91,6 +91,12 @@ $logEntries[] = [
             'encodeLabels' => false,
             'items' => [
                 [
+                    'label' => FAS::icon('home', ['class' => 'mr-1', 'aria-hidden' => 'true'])
+                        . Html::encode(Yii::t('backend', 'Back to frontend')),
+                    'url' => Yii::$app->urlManagerFrontend->createAbsoluteUrl(['/registration/home']),
+                    'linkOptions' => ['id' => 'backend-frontend-link'],
+                ],
+                [
                     // timeline events
                     'label' => FAR::icon('bell').' <span class="badge badge-success navbar-badge">'.TimelineEvent::find()->today()->count().'</span>',
                     'url'  => ['/timeline-event/index']
@@ -128,7 +134,11 @@ $logEntries[] = [
                                 '.Html::a(Yii::t('backend', 'Account'), ['/sign-in/account'], ['class' => 'btn btn-default btn-flat']).'
                             </div>
                             <div class="float-right">
-                                '.Html::a(Yii::t('backend', 'Logout'), ['/sign-in/logout'], ['class' => 'btn btn-default btn-flat', 'data-method' => 'post']).'
+                                '.Html::button(Yii::t('backend', 'Logout'), [
+                                    'class' => 'btn btn-default btn-flat',
+                                    'data-toggle' => 'modal',
+                                    'data-target' => '#backend-logout-confirmation',
+                                ]).'
                             </div>
                         </li>
                     </ul>
@@ -150,6 +160,11 @@ $logEntries[] = [
 
     <?php NavBar::end(); ?>
     <!-- /navbar -->
+
+    <?= $this->render('@common/views/_logoutConfirmation.php', [
+        'idPrefix' => 'backend-logout',
+        'logoutRoute' => ['/sign-in/logout'],
+    ]) ?>
 
     <!-- main sidebar -->
     <aside class="main-sidebar sidebar-dark-primary elevation-4 <?php echo $keyStorage->get('adminlte.sidebar-no-expand') ? 'sidebar-no-expand' : null ?>">

@@ -12,7 +12,7 @@ final class EnrolmentLoginCest
     public function administratorCanOpenUserAndRoleListsAfterFormLogin(FunctionalTester $I): void
     {
         LoginPage::openBy($I)->login('webmaster@example.org', 'webmaster');
-        $I->seeLink('Logout');
+        $I->see('Logout', '.user-footer button');
         $this->reloadUser();
         foreach (['/timeline-event/index', '/user/index', '/rbac/rbac-auth-item/index'] as $route) {
             $I->amOnRoute($route);
@@ -23,7 +23,7 @@ final class EnrolmentLoginCest
     public function deactivatedAdministratorLosesAccessOnTheNextRequest(FunctionalTester $I): void
     {
         LoginPage::openBy($I)->login('webmaster', 'webmaster');
-        $I->seeLink('Logout');
+        $I->see('Logout', '.user-footer button');
         User::updateAll(['status' => User::STATUS_NOT_ACTIVE], ['username' => 'webmaster']);
         $this->checkProtectedRoutes($I);
     }
@@ -43,6 +43,24 @@ final class EnrolmentLoginCest
     public function deletedAdministratorCannotSignInByEmail(FunctionalTester $I): void
     {
         $this->checkRejectedAdministrator($I, User::STATUS_DELETED, 'webmaster@example.org');
+    }
+
+    public function headerOpensTheFrontendAndConfirmsLogoutBeforePosting(FunctionalTester $I): void
+    {
+        LoginPage::openBy($I)->login('webmaster', 'webmaster');
+        $I->seeElement('.main-header #backend-frontend-link', [
+            'href' => Yii::$app->urlManagerFrontend->createAbsoluteUrl(['/registration/home']),
+        ]);
+        $I->seeElement('.user-footer button[data-toggle="modal"][data-target="#backend-logout-confirmation"]');
+        $I->seeElement('#backend-logout-form button[type="button"][data-dismiss="modal"]');
+        $I->seeElement('#backend-logout-form button[type="submit"]');
+        $I->seeElement('#backend-logout-form', ['method' => 'post']);
+        $I->amOnRoute('/sign-in/logout');
+        $I->seeResponseCodeIs(405);
+
+        $I->amOnRoute('/timeline-event/index');
+        $I->submitForm('#backend-logout-form', []);
+        $this->checkProtectedRoutes($I);
     }
 
     private function checkRejectedAdministrator(FunctionalTester $I, int $status, string $login): void

@@ -77,6 +77,7 @@ final class EnrolmentRegistrationCest
         $I->dontSee('Registrasi', $sidebar);
         $I->dontSee('Backend', $sidebar);
         $I->dontSee('Backend', $header);
+        $I->dontSeeElement('#frontend-logout-confirmation');
         $I->amOnRoute('/registration/index');
         $I->seeCurrentUrlMatches('~user/sign-in/login~');
 
@@ -87,12 +88,16 @@ final class EnrolmentRegistrationCest
         $I->see('Registrasi', $sidebar . ' .nav-item:nth-child(3)');
         $I->dontSee('Backend', $sidebar);
         $I->dontSee('Backend', $header);
-        $I->seeElement($sidebar . ' a[href*="/user/sign-in/logout"][data-method="post"][data-confirm]');
+        $I->seeElement($sidebar . ' button[data-toggle="modal"][data-target="#frontend-logout-confirmation"]');
+        $I->see('Keluar dari akun ini?', '#frontend-logout-confirmation .modal-title');
+        $I->see('Tidak', '#frontend-logout-form button[type="button"][data-dismiss="modal"]');
+        $I->see('Ya', '#frontend-logout-form button[type="submit"]');
+        $I->seeElement('#frontend-logout-form', ['method' => 'post', 'action' => Url::to(['/user/sign-in/logout'])]);
         $I->amOnRoute('/user/sign-in/logout');
         $I->seeResponseCodeIs(405);
         $I->amOnRoute('/registration/index');
         $I->seeResponseCodeIs(200);
-        $I->sendAjaxPostRequest(Url::to(['/user/sign-in/logout']), []);
+        $I->submitForm('#frontend-logout-form', []);
         $I->amOnRoute('/registration/index');
         $I->seeCurrentUrlMatches('~user/sign-in/login~');
 

@@ -69,11 +69,14 @@ $this->beginPage();
                         ) ?></li>
                     <?php endforeach; ?>
                     <?php if (!$guest): ?>
-                        <li class="nav-item"><?= Html::a(
+                        <li class="nav-item"><?= Html::button(
                             FAS::icon('sign-out-alt', ['class' => 'nav-icon'])
-                                . Html::tag('p', Html::encode(Yii::t('frontend', 'Logout'))),
-                            ['/user/sign-in/logout'],
-                            ['class' => 'nav-link', 'data-method' => 'post', 'data-confirm' => Yii::t('frontend', 'Log out of this account?')],
+                                . Html::tag('span', Html::encode(Yii::t('frontend', 'Logout'))),
+                            [
+                                'class' => 'btn nav-link text-left w-100',
+                                'data-toggle' => 'modal',
+                                'data-target' => '#frontend-logout-confirmation',
+                            ],
                         ) ?></li>
                     <?php endif; ?>
                 </ul>
@@ -91,6 +94,12 @@ $this->beginPage();
         </div>
     </main>
 </div>
+<?php if (!$guest): ?>
+    <?= $this->render('@common/views/_logoutConfirmation.php', [
+        'idPrefix' => 'frontend-logout',
+        'logoutRoute' => ['/user/sign-in/logout'],
+    ]) ?>
+<?php endif; ?>
 <?php $this->endBody(); ?>
 </body>
 </html>
