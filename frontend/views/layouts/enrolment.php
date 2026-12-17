@@ -24,6 +24,7 @@ $showBackend = $this->params['showBackend'] ?? false;
 $route = Yii::$app->controller->route;
 $controller = Yii::$app->controller->uniqueId;
 $items = RegistrationNavigation::links($this->params['registrationId'] ?? null);
+$gradeCourses = $items['grade'][2] ?? [];
 $active = match ($controller) {
     'user/default' => 'profile',
     'registration' => $route === 'registration/home' ? null : 'summary',
@@ -95,6 +96,24 @@ $this->beginPage();
                             </a>
                             <ul class="nav nav-treeview">
                                 <?php foreach ($items as $key => [$label, $url]): ?>
+                                    <?php if ($key === 'grade' && $url !== null && $gradeCourses): ?>
+                                        <li class="nav-item has-treeview<?= $active === 'grade' ? ' menu-open' : '' ?>">
+                                            <a href="#" class="nav-link<?= $active === 'grade' ? ' active' : '' ?>">
+                                                <?= FAS::icon('circle', ['class' => 'nav-icon']) ?>
+                                                <p><?= Html::encode($label) ?><?= FAS::icon('angle-left', ['class' => 'right']) ?></p>
+                                            </a>
+                                            <ul class="nav nav-treeview pl-3">
+                                                <?php foreach ($gradeCourses as $courseId => $courseTitle): ?>
+                                                    <li class="nav-item"><?= Html::a(
+                                                        FAS::icon('circle', ['class' => 'nav-icon']) . Html::tag('p', Html::encode($courseTitle)),
+                                                        $url + ['courseId' => $courseId],
+                                                        ['class' => ['nav-link', $active === 'grade' && ($this->params['gradeCourseId'] ?? null) === (int) $courseId ? 'active' : null]],
+                                                    ) ?></li>
+                                                <?php endforeach; ?>
+                                            </ul>
+                                        </li>
+                                        <?php continue; ?>
+                                    <?php endif; ?>
                                     <?php if ($key === 'family' && $url !== null): ?>
                                         <li class="nav-item has-treeview<?= $active === 'family' ? ' menu-open' : '' ?>">
                                             <a href="#" class="nav-link<?= $active === 'family' ? ' active' : '' ?>">
