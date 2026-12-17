@@ -2,6 +2,8 @@
 
 namespace backend\controllers;
 
+// @generator-preserve: retains project-specific Applicant behavior.
+
 use backend\models\ApplicantCreateForm;
 use backend\models\search\ApplicantSearch;
 use common\base\BaseController;

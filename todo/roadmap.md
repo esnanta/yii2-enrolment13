@@ -69,7 +69,7 @@
 | 38 | Fresh installation verification | Passed on disposable MySQL over a Unix socket. Starter Kit and project migrations produced 44 tables with no pending migrations. |
 | 39 | Existing database upgrade verification | Raw fixture conversion, retained data and RBAC verified. Repeat update left the database checksum unchanged. |
 | 40 | Shared hosting verification | Taskctl, configuration checks and HTTPS publication verified locally. Owner publication and live hosting checks remain pending. |
-| 41 | Full regression testing | Pending |
+| 41 | Full regression testing | All 226 tests passed, including 14 opt-in tests on separate disposable schemas. 3,512 assertions. |
 | 42 | Finalize documentation | Pending |
 | 43 | Integrate dev-template into dev | Pending |
 | 44 | Review and integrate dev into master | Pending |

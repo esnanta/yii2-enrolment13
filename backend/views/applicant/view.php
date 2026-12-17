@@ -1,5 +1,7 @@
 <?php
 
+// @generator-preserve: retains project-specific Applicant behavior.
+
 use common\models\RegistrationDocuments;
 use yii\helpers\Html;
 use yii\widgets\DetailView;

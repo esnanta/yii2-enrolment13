@@ -35,6 +35,8 @@ if (method_exists($I, 'wait')) {
     $I->wait(3); // only for selenium
 }
 $I->expectTo('see that user is logged');
+$I->seeResponseCodeIs(200);
+$I->see('Dashboard', 'h1');
 $I->seeLink('Logout');
 
 /** Uncomment if using WebDriver

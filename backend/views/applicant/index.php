@@ -1,5 +1,7 @@
 <?php
 
+// @generator-preserve: retains project-specific Applicant behavior.
+
 use common\widgets\ActionColumn;
 use rmrevin\yii\fontawesome\FAS;
 use yii\grid\GridView;

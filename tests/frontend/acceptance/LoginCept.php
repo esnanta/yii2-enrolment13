@@ -25,6 +25,8 @@ $I->see('Incorrect username or password.', '.alert.alert-danger');
 $I->amGoingTo('try to login with correct credentials');
 $loginPage->login('webmaster', 'webmaster');
 $I->expectTo('see that user is logged');
+$I->seeResponseCodeIs(200);
+$I->see('New student admissions', 'h1');
 $I->seeLink('Logout');
 $I->dontSeeLink('Login');
 $I->dontSeeLink('Signup');

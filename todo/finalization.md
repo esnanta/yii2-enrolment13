@@ -30,8 +30,9 @@ See [roadmap](roadmap.md). Planned work is not implemented until verified. Each 
 - [ ] Confirm the actual hosting provider's DNS, TLS certificate, authentication and storage after the owner publishes the application.
 
 ## Batch 41 — Full regression testing
-- [ ] Run complete supported suite.
-- [ ] Record results and blockers.
+- [x] Run all configured Codeception suites against a fresh disposable `yii2_enrolment_test` through a MySQL Unix socket. Run HTTP acceptance on a loopback PHP server. The standard run passed 212 tests with 2,027 assertions and skipped 14 opt-in tests.
+- [x] Run all 14 opt-in cases on dedicated disposable schemas. Model, search, foundation, setup, cleanup, and seed isolation checks passed with 1,485 assertions. The seed isolation case used a separate loopback TCP instance as required by its DSN guard.
+- [x] Align test home and Timeline routes with the current application, verify redirects after login and signup, and allow the event activation test to commit its own transaction. Mark project-owned Applicant CRUD files for preservation and verify all five Applicant controllers are preserved in an explicit overwrite dry run.
 
 ## Batch 42 — Finalize documentation
 - [ ] Update verified usage and remaining limitations.

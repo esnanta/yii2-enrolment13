@@ -85,7 +85,15 @@ class SignupCest
         }
 
         $I->expectTo('see that user logged in');
-        $I->click("tester", "a");
-        $I->see("Logout", "a");
+        $I->seeResponseCodeIs(200);
+        $I->see('New student admissions', 'h1');
+        $I->seeLink('Registration');
+        $I->seeLink('Profile');
+        $I->seeLink('Logout');
+        $I->seeRecord(User::class, [
+            'username' => 'tester',
+            'email' => 'tester.email@example.com',
+            'status' => User::STATUS_ACTIVE,
+        ]);
     }
 }

@@ -34,6 +34,11 @@ final class EnrolmentEventScheduleCest
 
     public function administratorCanCreateActivateAndCloseAnEvent(FunctionalTester $I): void
     {
+        // Activation must commit while it holds the registration mutex.
+        $db = \Yii::$app->db;
+        $db->open();
+        $db->getTransaction()?->rollBack();
+        Assert::assertNull(Event::findCurrent());
         LoginPage::openBy($I)->login('webmaster', 'webmaster');
         $title = 'Synthetic admin event ' . bin2hex(random_bytes(4));
         try {
@@ -51,6 +56,7 @@ final class EnrolmentEventScheduleCest
             Assert::assertSame('2026-12-17 16:59:59', $event->date_end);
 
             $I->sendAjaxPostRequest(Url::to(['/event/activate', 'id' => $event->id]), ['expectedVersion' => 0]);
+            $I->seeResponseCodeIs(302);
             $event->refresh();
             Assert::assertSame(Event::IS_ACTIVE_ENABLED, (int) $event->is_active);
             $I->amOnRoute('event/update', ['id' => $event->id]);

@@ -2,6 +2,8 @@
 
 namespace backend\controllers;
 
+// @generator-preserve: retains project-specific Applicant behavior.
+
 use Yii;
 use common\models\ApplicantGrade;
 use common\models\Registration;
