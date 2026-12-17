@@ -10,5 +10,5 @@ use yii\helpers\Html;
             . ($detail->isNewRecord ? Yii::t('frontend', 'Create') : Yii::t('frontend', 'Update')),
         ['class' => $detail->isNewRecord ? 'btn btn-success mr-2' : 'btn btn-primary mr-2']
     ) ?>
-    <?= Html::a(Yii::t('frontend', 'Cancel'), ['index', 'id' => $applicant->id], ['class' => 'btn btn-secondary']) ?>
+    <?= Html::a(Yii::t('frontend', 'Cancel'), $cancelRoute ?? ['index', 'id' => $applicant->id], ['class' => 'btn btn-secondary']) ?>
 </div>

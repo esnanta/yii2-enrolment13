@@ -97,13 +97,16 @@ final class Registration
             $draft->setAttributes(array_intersect_key($input ?? [], array_flip(self::FIELDS)));
             $offices = Office::find()->select('id')->limit(2)->column();
             $draft->office_id = count($offices) === 1 ? $offices[0] : null;
-            if (!$draft->save()) {
-                if ($input !== null && $draft->hasErrors()) {
-                    return $draft;
+            return Applicant::getDb()->transaction(static function () use ($draft, $input): Applicant {
+                if (!$draft->save()) {
+                    if ($input !== null && $draft->hasErrors()) {
+                        return $draft;
+                    }
+                    throw new DomainException('The registration draft could not be saved.');
                 }
-                throw new DomainException('The registration draft could not be saved.');
-            }
-            return $draft;
+                ApplicantFamily::initializeFor($draft);
+                return $draft;
+            });
         });
     }
 

@@ -1,6 +1,7 @@
 <?php
 
 use common\assets\AdminLte;
+use common\models\ApplicantFamily;
 use frontend\controllers\RegistrationBaseController;
 use frontend\models\RegistrationNavigation;
 use rmrevin\yii\fontawesome\FAS;
@@ -94,6 +95,24 @@ $this->beginPage();
                             </a>
                             <ul class="nav nav-treeview">
                                 <?php foreach ($items as $key => [$label, $url]): ?>
+                                    <?php if ($key === 'family' && $url !== null): ?>
+                                        <li class="nav-item has-treeview<?= $active === 'family' ? ' menu-open' : '' ?>">
+                                            <a href="#" class="nav-link<?= $active === 'family' ? ' active' : '' ?>">
+                                                <?= FAS::icon('circle', ['class' => 'nav-icon']) ?>
+                                                <p><?= Html::encode($label) ?><?= FAS::icon('angle-left', ['class' => 'right']) ?></p>
+                                            </a>
+                                            <ul class="nav nav-treeview pl-3">
+                                                <?php foreach (array_combine(ApplicantFamily::FAMILY_TYPES, ['Father', 'Mother', 'Guardian']) as $type => $relationship): ?>
+                                                    <li class="nav-item"><?= Html::a(
+                                                        FAS::icon('circle', ['class' => 'nav-icon']) . Html::tag('p', Html::encode(Yii::t('frontend', $relationship))),
+                                                        $url + ['type' => $type],
+                                                        ['class' => ['nav-link', $active === 'family' && ($this->params['familyType'] ?? null) === $type ? 'active' : null]],
+                                                    ) ?></li>
+                                                <?php endforeach; ?>
+                                            </ul>
+                                        </li>
+                                        <?php continue; ?>
+                                    <?php endif; ?>
                                     <li class="nav-item">
                                         <?php $caption = FAS::icon('circle', ['class' => 'nav-icon'])
                                             . Html::tag('p', Html::encode($label)); ?>

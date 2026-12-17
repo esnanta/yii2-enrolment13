@@ -2,16 +2,16 @@
 
 use yii\widgets\DetailView;
 
-$section = Yii::t('frontend', 'Family');
+$section = $options['family_type'][$detail->family_type] ?? Yii::t('frontend', 'Family');
 $this->title = Yii::t('frontend', '{section} details', ['section' => $section]);
 $this->params['breadcrumbs'] = [
-    ['label' => $section, 'url' => ['index', 'id' => $applicant->id]],
+    ['label' => $section, 'url' => ['index', 'id' => $applicant->id, 'type' => $detail->family_type]],
     Yii::t('frontend', 'Detail'),
 ];
 ?>
 <?= $this->render('/registration/_context', $context) ?>
 <div class="card">
-    <?= $this->render('/registration/_detailToolbar', compact('applicant', 'detail', 'editable')) ?>
+    <?= $this->render('/registration/_detailToolbar', compact('applicant', 'detail', 'editable') + ['backRoute' => ['index', 'id' => $applicant->id, 'type' => $detail->family_type]]) ?>
     <div class="card-body table-responsive">
         <?= DetailView::widget([
             'model' => $detail,
