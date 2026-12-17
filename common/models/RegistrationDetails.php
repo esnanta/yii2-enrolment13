@@ -160,11 +160,12 @@ final class RegistrationDetails
             } elseif ($section === 'grade') {
                 $byPair = [];
                 foreach ($rows as $row) {
-                    $byPair[$row->semester_id][$row->course_id] = $row;
+                    $byPair[$row->semester_id][$row->course_id][] = $row;
                 }
                 foreach (array_keys($options['semester_id']) as $semester) {
                     foreach (array_keys($options['course_id']) as $course) {
-                        $row = $byPair[$semester][$course] ?? null;
+                        $matches = $byPair[$semester][$course] ?? [];
+                        $row = count($matches) === 1 ? $matches[0] : null;
                         ++$required;
                         if ($row !== null && preg_match('/^\\d{1,16}(?:\\.\\d{1,2})?$/D', (string) $row->grade)) {
                             ++$filled;
@@ -201,6 +202,16 @@ final class RegistrationDetails
                 return false;
             }
             unset($input['family_type']);
+        }
+        if ($this->section === 'grade' && !$detail->isNewRecord) {
+            foreach (['course_id', 'semester_id'] as $field) {
+                if (array_key_exists($field, $input)
+                    && (!is_scalar($input[$field]) || (string) $input[$field] !== (string) $detail->$field)) {
+                    $detail->addError($field, Yii::t('frontend', 'This option is unavailable.'));
+                    return false;
+                }
+                unset($input[$field]);
+            }
         }
         $detail->setAttributes(array_intersect_key($input, array_flip($fields)));
         $detail->validate($fields);
