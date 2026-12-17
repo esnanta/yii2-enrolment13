@@ -2,16 +2,16 @@
 
 use yii\widgets\DetailView;
 
-$section = Yii::t('frontend', 'Grade');
+$section = $options['course_id'][$detail->course_id] ?? Yii::t('frontend', 'Grade');
 $this->title = Yii::t('frontend', '{section} details', ['section' => $section]);
 $this->params['breadcrumbs'] = [
-    ['label' => $section, 'url' => ['index', 'id' => $applicant->id]],
+    ['label' => $section, 'url' => ['index', 'id' => $applicant->id, 'courseId' => $detail->course_id]],
     Yii::t('frontend', 'Detail'),
 ];
 ?>
 <?= $this->render('/registration/_context', $context) ?>
 <div class="card">
-    <?= $this->render('/registration/_detailToolbar', compact('applicant', 'detail', 'editable')) ?>
+    <?= $this->render('/registration/_detailToolbar', compact('applicant', 'detail', 'editable') + ['backRoute' => ['index', 'id' => $applicant->id, 'courseId' => $detail->course_id]]) ?>
     <div class="card-body table-responsive">
         <?= DetailView::widget([
             'model' => $detail,
