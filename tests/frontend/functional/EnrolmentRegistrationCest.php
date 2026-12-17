@@ -199,7 +199,7 @@ final class EnrolmentRegistrationCest
         $I->seeNumberOfElements('#registration-completeness tbody tr', 6);
         $I->see('Belum lengkap', '#registration-completeness tbody .text-dark');
         $I->seeElement('#registration-completeness [aria-valuenow="' . RegistrationDetails::completeness($draft)['percent'] . '"]');
-        foreach (['almamater' => 'Almamater', 'grade' => 'Nilai', 'document' => 'Dokumen'] as $route => $label) {
+        foreach (['almamater' => 'Almamater', 'document' => 'Dokumen'] as $route => $label) {
             $I->amOnRoute('/applicant-' . $route . '/index');
             $I->see($label, '.menu-open .nav-treeview .active');
             $I->see('Current name', '#registration-context .mr-3');
@@ -298,6 +298,75 @@ final class EnrolmentRegistrationCest
         Assert::assertSame(1, (int) Applicant::findOne($draft->id)->verlock);
     }
 
+    public function gradesAreInitializedAndOnlyScoresCanBeEdited(FunctionalTester $I): void
+    {
+        $event = new Event(['title' => 'Grade initialization event',
+            'date_start' => gmdate('Y-m-d H:i:s', time() - 60),
+            'date_end' => gmdate('Y-m-d H:i:s', time() + 3600),
+            'is_open_registration' => Event::IS_OPEN_REGISTRATION_ENABLED]);
+        $course = new Course(['title' => 'Synthetic mathematics', 'sequence' => 1]);
+        $otherCourse = new Course(['title' => 'Synthetic science', 'sequence' => 2]);
+        $semester = new Semester(['title' => 'Synthetic first semester', 'sequence' => 1]);
+        $otherSemester = new Semester(['title' => 'Synthetic second semester', 'sequence' => 2]);
+        foreach ([$event, $course, $otherCourse, $semester, $otherSemester] as $record) {
+            Assert::assertTrue($record->save(), json_encode($record->errors));
+        }
+        Event::updateAll(['is_active' => Event::IS_ACTIVE_ENABLED], ['id' => $event->id]);
+        LoginPage::openBy($I)->login('user', 'user');
+        $start = Url::to(['/registration/start']);
+        $I->sendAjaxPostRequest($start, ['eventId' => $event->id]);
+        $I->seeResponseCodeIs(302);
+        $draft = Applicant::findOne(['user_id' => User::findByUsername('user')->id, 'event_id' => $event->id]);
+        $query = ApplicantGrade::find()->andWhere(['applicant_id' => $draft->id]);
+        $count = (int) Course::find()->count() * (int) Semester::find()->count();
+        Assert::assertSame($count, (int) $query->count());
+        Assert::assertSame($count, (int) (clone $query)->andWhere(['grade' => null])->count());
+        $I->sendAjaxPostRequest($start, ['eventId' => $event->id]);
+        Assert::assertSame($count, (int) $query->count());
+        Assert::assertSame(0, RegistrationDetails::completeness($draft)['sections']['grade']['filled']);
+        $I->amOnRoute('/applicant-grade/index', ['id' => $draft->id, 'courseId' => $course->id]);
+        $I->seeLink($course->title);
+        $I->seeLink($otherCourse->title);
+        $I->see($semester->title, '.enrolment-crud-grid');
+        $I->see($otherSemester->title, '.enrolment-crud-grid');
+        $I->dontSeeElement('.card-header a.btn-success');
+        $I->dontSeeElement('.enrolment-crud-grid a.btn-info');
+        $row = (clone $query)->andWhere(['course_id' => $course->id, 'semester_id' => $semester->id])->one();
+        $I->amOnRoute('/applicant-grade/update', ['id' => $draft->id, 'detailId' => $row->id]);
+        $I->seeElement('#applicantgrade-course_id[disabled]');
+        $I->seeElement('#applicantgrade-semester_id[disabled]');
+        $save = Url::to(['/applicant-grade/save', 'id' => $draft->id, 'detailId' => $row->id]);
+        $input = ['expectedVersion' => $draft->verlock, 'detailVersion' => $row->verlock,
+            'ApplicantGrade' => ['grade' => '0', 'course_id' => $otherCourse->id]];
+        $I->sendAjaxPostRequest($save, $input);
+        $row->refresh();
+        Assert::assertNull($row->grade);
+        Assert::assertSame((int) $course->id, (int) $row->course_id);
+        unset($input['ApplicantGrade']['course_id']);
+        $I->sendAjaxPostRequest($save, $input);
+        $I->seeResponseCodeIs(302);
+        $row->refresh();
+        Assert::assertEquals(0, $row->grade);
+        Assert::assertSame(1, RegistrationDetails::completeness($draft)['sections']['grade']['filled']);
+        $I->sendAjaxPostRequest($save, $input);
+        $I->seeResponseCodeIs(409);
+
+        $newSemester = new Semester(['title' => 'Synthetic added semester']);
+        Assert::assertTrue($newSemester->save());
+        $I->amOnRoute('/applicant-grade/index', ['id' => $draft->id, 'courseId' => $course->id]);
+        $I->seeElement('#registration-grade-initialize');
+        Assert::assertSame($count, (int) $query->count());
+        $draft->refresh();
+        $initialize = Url::to(['/applicant-grade/initialize', 'id' => $draft->id, 'courseId' => $course->id]);
+        $I->sendAjaxPostRequest($initialize, ['expectedVersion' => $draft->verlock]);
+        $I->seeResponseCodeIs(302);
+        Assert::assertSame($count + (int) Course::find()->count(), (int) $query->count());
+        $row->refresh();
+        Assert::assertEquals(0, $row->grade);
+        $I->sendAjaxPostRequest($initialize, ['expectedVersion' => $draft->verlock]);
+        $I->seeResponseCodeIs(409);
+    }
+
     public function homeShowsTheOpenEventAndTheNextPublishedRegistration(FunctionalTester $I): void
     {
         $now = time();
@@ -373,7 +442,6 @@ final class EnrolmentRegistrationCest
         $cases = [
             'school' => [ApplicantAlmamater::class, ['educational_stage_id' => $stage->id, 'title' => 'Test school',
                 'date_graduation' => '2025-06-20']],
-            'grade' => [ApplicantGrade::class, ['semester_id' => $semester->id, 'course_id' => $course->id, 'grade' => '88.50']],
         ];
         foreach ($cases as $section => [$class, $attributes]) {
             $I->amOnRoute('/registration/detail', ['id' => $draft->id, 'section' => $section]);
@@ -405,6 +473,13 @@ final class EnrolmentRegistrationCest
             $I->seeElement('.menu-open .nav-treeview a.active[href*="applicant-"]');
             $I->seeNumberOfElements('.breadcrumb li', 3);
         }
+        ApplicantGrade::initializeFor($draft);
+        $I->amOnRoute('/applicant-grade/index', ['id' => $draft->id, 'courseId' => $course->id]);
+        $grade = ApplicantGrade::findOne(['applicant_id' => $draft->id, 'course_id' => $course->id, 'semester_id' => $semester->id]);
+        $I->amOnRoute('/applicant-grade/update', ['id' => $draft->id, 'detailId' => $grade->id]);
+        $I->submitForm('#registration-detail', ['ApplicantGrade[grade]' => '88.50']);
+        Assert::assertEquals(88.50, ApplicantGrade::findOne(['applicant_id' => $draft->id,
+            'course_id' => $course->id, 'semester_id' => $semester->id])->grade);
         $I->amOnRoute('/applicant-family/index', ['id' => $draft->id, 'type' => 1]);
         $I->submitForm('#registration-detail', ['ApplicantFamily[title]' => 'Test family', 'ApplicantFamily[date_birth]' => '1985-07-21']);
         $family = ApplicantFamily::findOne(['applicant_id' => $draft->id, 'family_type' => 1]);
@@ -746,12 +821,13 @@ final class EnrolmentRegistrationCest
                 Assert::assertTrue($family->save(), json_encode($family->errors));
                 Assert::assertNull($family->description);
             }
+            ApplicantGrade::initializeFor($draft);
             $grades = new RegistrationDetails('grade');
             $gradeOptions = $grades->options();
             foreach (array_keys($gradeOptions['semester_id']) as $semesterId) {
                 foreach (array_keys($gradeOptions['course_id']) as $courseId) {
-                    $grade = $grades->record($draft, null);
-                    $grade->setAttributes(['semester_id' => $semesterId, 'course_id' => $courseId, 'grade' => '0.00']);
+                    $grade = ApplicantGrade::findOne(['applicant_id' => $draft->id, 'semester_id' => $semesterId, 'course_id' => $courseId]);
+                    $grade->grade = '0.00';
                     Assert::assertTrue($grade->save(), json_encode($grade->errors));
                 }
             }
@@ -806,7 +882,9 @@ final class EnrolmentRegistrationCest
                 $I->dontSeeElement('#registration-detail');
                 $I->dontSeeElement('.card-header a.btn-success');
                 $I->dontSeeElement('.enrolment-crud-grid .fa-edit');
-                if ($section !== 'family') {
+                if ($section === 'grade') {
+                    $I->amOnRoute('/applicant-grade/view', ['id' => $draft->id, 'detailId' => $row->id]);
+                } elseif ($section !== 'family') {
                     $I->click('.enrolment-crud-grid a.btn-info');
                 }
                 $I->seeElement('table.enrolment-crud-detail');
