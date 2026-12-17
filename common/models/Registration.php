@@ -105,6 +105,7 @@ final class Registration
                     throw new DomainException('The registration draft could not be saved.');
                 }
                 ApplicantFamily::initializeFor($draft);
+                ApplicantGrade::initializeFor($draft);
                 return $draft;
             });
         });
@@ -175,6 +176,20 @@ final class Registration
                 }
                 self::advanceVersion($applicant, $userId);
                 return $result;
+            });
+        });
+    }
+
+    public function initializeGrades(int $userId, int $id, int $version): int
+    {
+        return Event::withRegistrationLock(function () use ($userId, $id, $version): int {
+            return Applicant::getDb()->transaction(function () use ($userId, $id, $version): int {
+                $applicant = $this->editable($userId, $id, $version);
+                $inserted = ApplicantGrade::initializeFor($applicant);
+                if ($inserted > 0) {
+                    self::advanceVersion($applicant, $userId);
+                }
+                return $inserted;
             });
         });
     }
