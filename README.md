@@ -1,55 +1,55 @@
 # Yii2 Enrolment
 
-Aplikasi penerimaan peserta didik dengan pendaftaran mandiri di frontend dan pengelolaan event, pendaftar, serta laporan di backend.
+An enrolment application with self-service registration on the frontend and event, applicant, and report management on the backend.
 
-## Instalasi dan update
+## Installation and updates
 
-Siapkan PHP 8.4+, MySQL 8, Composer 2, dan Node.js 24+. Buat database dan akun MySQL terlebih dahulu. Isi `.env` dengan koneksi database tujuan dan `DB_TABLE_PREFIX=t_`.
+Install PHP 8.4+, MySQL 8, Composer 2, and Node.js 24+. Create the database and MySQL account first. Set `.env` to connect to the target database and configure `DB_TABLE_PREFIX=t_`.
 
-- **Lokal.** Gunakan [panduan Apache lokal](docs/local/README.md) dan buka frontend di [http://enrolment.localhost/](http://enrolment.localhost/).
-- **Shared hosting.** Simpan checkout di `$HOME/repositories/yii2-enrolment13`. Siapkan subdomain HTTPS dan DocumentRoot lewat panel hosting. Ikuti [pengaturan URL dan produksi](docs/installation_project.md#shared-hosting). Untuk memasang Taskctl tanpa sudo, unduh arsip sesuai arsitektur dari [rilis Taskctl 1.4.2](https://github.com/taskctl/taskctl/releases/tag/1.4.2), verifikasi SHA-256 dari `checksums.txt`, lalu ekstrak binernya.
-- **Database kosong.** Jalankan bagian 4A. Periksa hasil `app/setup` dan dry run sebelum menerapkan migrasi proyek. Seed referensi bersifat opsional.
-- **Database yang sudah berisi data.** Jalankan bagian 4B setelah membuat backup yang dapat dipulihkan. Uji upgrade pada salinan database terlebih dahulu. Konversi tabel `tx_` memerlukan lingkungan dev/test dan koneksi MySQL lewat TCP. [Prosedur konversi legacy](docs/console_project.md#one-time-conversion-of-the-known-legacy-source)
+- **Local.** Follow the [local Apache guide](docs/local/README.md) and open the frontend at [http://enrolment.localhost/](http://enrolment.localhost/).
+- **Shared hosting.** Keep the checkout in `$HOME/repositories/yii2-enrolment13`. Configure an HTTPS subdomain and DocumentRoot through your hosting control panel. Follow the [URL and production setup guide](docs/installation_project.md#shared-hosting). To install Taskctl without sudo, download the archive for your architecture from the [Taskctl 1.4.2 release](https://github.com/taskctl/taskctl/releases/tag/1.4.2), verify its SHA-256 checksum against `checksums.txt`, then extract the binary.
+- **Empty database.** Follow section 4A. Review the `app/setup` result and dry run before applying project migrations. Reference seeds are optional.
+- **Database with existing data.** Follow section 4B after creating a restorable backup. Test the upgrade on a copy of the database first. Converting `tx_` tables requires a dev/test environment and a MySQL connection over TCP. [Legacy conversion procedure](docs/console_project.md#one-time-conversion-of-the-known-legacy-source)
 
-Jalankan bagian di bawah ini sesuai kebutuhan. Pilih **4A atau 4B** sesuai kondisi database.
+Run the sections below as needed. Choose **4A or 4B** based on the database state.
 
 ```bash
-# 1. Ambil kode. Di hosting, jalankan git clone dari direktori $HOME/repositories.
+# 1. Get the code. On hosting, run git clone from the $HOME/repositories directory.
 git clone --branch dev-template https://github.com/esnanta/yii2-enrolment13.git
 cd yii2-enrolment13
-# Untuk checkout yang sudah ada, sinkronkan kode dengan git pull --ff-only.
+# For an existing checkout, synchronize the code with git pull --ff-only.
 test -f .env || cp .env.dist .env
-# Isi .env sebelum menjalankan perintah database.
+# Configure .env before running database commands.
 
-# 2. Pasang dependensi dan build aset. Di hosting, tambahkan --no-dev ke composer install.
+# 2. Install dependencies and build assets. On hosting, add --no-dev to composer install.
 composer install --prefer-dist --optimize-autoloader
 npm ci
 npm run build
 
-# 3. Hosting. Ganti path sumber dengan lokasi biner Taskctl yang sudah diekstrak.
-install -Dm0755 /lokasi/ekstrak/taskctl "$HOME/.local/bin/taskctl"
+# 3. Hosting. Replace the source path with the location of the extracted Taskctl binary.
+install -Dm0755 /path/to/extracted/taskctl "$HOME/.local/bin/taskctl"
 export PATH="$HOME/.local/bin:$PATH"
 taskctl --version
 taskctl -c taskctl.hosting.yaml run check-install
 
-# 4A. Instalasi baru, hanya pada database kosong.
+# 4A. New installation, only on an empty database.
 php console/yii app/setup
 php console/yii project/setup --dry-run
-# Terapkan setelah memeriksa hasil setup dan target dry run.
+# Apply after reviewing the setup result and dry-run target.
 php console/yii project/setup
-# Opsional: php console/yii project-seed-migrate/up
+# Optional: php console/yii project-seed-migrate/up
 
-# 4B. Update database yang sudah berisi data.
+# 4B. Update a database that already contains data.
 php console/yii project/update --dry-run
-# Terapkan setelah memeriksa target dan rencana migrasi.
+# Apply after reviewing the target and migration plan.
 php console/yii project/update
 
-# 5. Hosting. Jalankan setelah instalasi atau update berhasil.
+# 5. Hosting. Run after the installation or update succeeds.
 taskctl -c taskctl.hosting.yaml run check
 taskctl -c taskctl.hosting.yaml run deploy
 ```
 
-Pada instalasi baru, ganti [kata sandi akun bawaan](docs/installation.md#default-accounts) sebelum publikasi.
+For a new installation, change the [default account passwords](docs/installation.md#default-accounts) before going live.
 
 ## Documentation
 
@@ -70,6 +70,6 @@ Pada instalasi baru, ganti [kata sandi akun bawaan](docs/installation.md#default
 - [Upgrading from 4.x](docs/upgrade-5.0.md)
 - [Security policy](SECURITY.md)
 
-## Kredit
+## Credits
 
-Proyek ini dikembangkan dari [Yii2 Starter Kit](https://github.com/yii-starter-kit/yii2-starter-kit) yang dirintis oleh [Yevhen Terentiev](https://github.com/trntv). Lisensi [BSD 3-Clause](LICENSE.md).
+This project is based on the [Yii2 Starter Kit](https://github.com/yii-starter-kit/yii2-starter-kit), originally created by [Yevhen Terentiev](https://github.com/trntv). Licensed under the [BSD 3-Clause License](LICENSE.md).
