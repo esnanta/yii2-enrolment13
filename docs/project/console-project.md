@@ -30,7 +30,8 @@ Only run starter-kit setup on a new database. Verify every child step succeeded 
 For Taskctl, use the project's `taskctl.enrolment.yaml` tasks `setup-base`,
 `setup-plan`, and `setup` in that order. The `update-plan` and `update`
 tasks use the same Yii console commands for both ordinary updates and legacy
-conversion. See the [README command sequence](../README.md#commands).
+conversion. See the [README Quickstart](../README.md#quickstart) for fresh
+installation steps.
 
 ```bash
 php console/yii app/setup
