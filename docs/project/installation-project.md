@@ -12,7 +12,7 @@ cd yii2-enrolment13
 test -f .env || cp .env.dist .env
 ```
 
-Create an empty MySQL database and account for a fresh installation. Set the database credentials and local URLs in `.env` using these values as a starting point.
+Create an empty MySQL database and account for a fresh installation. Set the database credentials and local URLs in `.env`, values below only as example.
 
 ```dotenv
 DB_DSN=mysql:host=localhost;dbname=enrolment
@@ -28,7 +28,7 @@ STORAGE_HOST_INFO=http://enrolment.localhost
 STORAGE_BASE_URL=/yii2-enrolment13/storage
 ```
 
-The [local VirtualHost](enrolment-apache.conf) serves the frontend, backend, and storage using PHP 8.4 FPM. Before enabling it, set `ENROLMENT_ROOT` in the installed file to the absolute checkout path if it differs from the example.
+Configure Apache VirtualHost [local VirtualHost](enrolment-apache.conf), it serves the frontend, backend, and storage using PHP 8.4 FPM. Before enabling it, set `ENROLMENT_ROOT` in the installed file to the absolute checkout path if it differs from the example.
 
 ```bash
 sudo a2enmod rewrite proxy_fcgi alias &&
@@ -36,8 +36,6 @@ sudo install -m 0644 docs/project/enrolment-apache.conf /etc/apache2/sites-avail
 # If needed, run: sudoedit /etc/apache2/sites-available/enrolment.conf
 sudo a2ensite enrolment.conf && sudo apache2ctl configtest && sudo systemctl reload apache2
 ```
-
-After database setup, open the [frontend](http://enrolment.localhost/) or the [backend dashboard](http://enrolment.localhost/yii2-enrolment13/backend/) and sign in when prompted. If the site does not load, check that `enrolment.localhost` resolves locally.
 
 ### Fresh local installation
 
