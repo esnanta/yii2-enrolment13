@@ -41,7 +41,9 @@ biodata and portrait forms. The portrait card appears after the first save.
 
 Family expands into Father, Mother and Guardian. Starting a new frontend draft creates all three rows in the same transaction. Each relationship opens its own form or read-only detail; existing draft relationships are preserved and missing legacy rows can be saved from their form. Duplicate legacy relationships require administrative review.
 
-Almamater, Grade and Document each have a list, a detail page and dedicated create
+Grade expands dynamically into the master courses in sequence order. A new draft receives one blank grade for every course/semester pair within the registration transaction. Each course shows a semester grid with edit only; the score is the only editable business field. A blank score is incomplete and zero is valid. Editable older drafts can initialize missing pairs through a versioned POST; existing scores are preserved and duplicate pairs require administrative review. Historical and finalized applicants are never initialized by this action.
+
+Almamater and Document each have a list, a detail page and dedicated create
 and update pages. Each pair of forms shares its own entity partial. The lists use Yii
 GridView, a 20-row ArrayDataProvider, serial numbers and the shared ActionColumn with
 applicant-specific links. The eye opens the detail, the edit icon opens the form and the
@@ -82,7 +84,7 @@ a finalized record triggers a warning and the actual percentage remains visible.
 
 Old list URLs with a `detailId` open the update page for editable drafts and the detail
 page for read-only records. Successful saves and Cancel return to the same applicant's
-list or selected family relationship. A validation failure redisplays the relevant form with the submitted fields and
+list, selected family relationship or selected course. A validation failure redisplays the relevant form with the submitted fields and
 errors. The browser requires reselecting any file.
 
 Detail forms use an explicit applicant `id` and an optional `detailId`. The legacy start
