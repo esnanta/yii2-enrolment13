@@ -4,10 +4,27 @@ Project deployment instructions. For starter-kit dependencies, see [installation
 
 ## Database installation and upgrade
 
-1. Set `DB_TABLE_PREFIX=t_` in the private `.env`.
-2. For a new empty database, run `app/setup`, verify it succeeds, then review and apply `project/setup --dry-run` and `project/setup`. Run the optional reference seed separately.
-3. For an existing database, back it up and test `project/update --dry-run` on a disposable copy before applying `project/update`.
-4. For a raw `tx_` database, follow the [legacy conversion procedure](console-project.md#one-time-conversion-of-the-known-legacy-source). The guarded fixture import is only for disposable test databases.
+1. For a new empty database, initialize the starter kit and review the project setup plan:
+
+   ```bash
+   php console/yii app/setup
+   php console/yii project/setup --dry-run
+   ```
+
+2. After verifying the setup and target, apply the project setup:
+
+   ```bash
+   php console/yii project/setup
+   ```
+
+3. Optional: apply reference seed data separately:
+
+   ```bash
+   php console/yii project-seed-migrate/up
+   ```
+
+4. For an existing database, back it up and test `project/update --dry-run` on a disposable copy before applying `project/update`.
+5. For a raw `tx_` database, follow the [legacy conversion procedure](console-project.md#one-time-conversion-of-the-known-legacy-source). The guarded fixture import is only for disposable test databases.
 
 See the [README Quickstart](../../README.md#quickstart) and [project console guide](console-project.md) for commands and migration order.
 
