@@ -37,6 +37,16 @@ sudo install -m 0644 docs/project/enrolment-apache.conf /etc/apache2/sites-avail
 sudo a2ensite enrolment.conf && sudo apache2ctl configtest && sudo systemctl reload apache2
 ```
 
+`ENROLMENT_ROOT` sets the filesystem path Apache serves. For example, if you move the checkout to `/srv/www/enrolment`, set `Define ENROLMENT_ROOT "/srv/www/enrolment"`. The same public URLs then serve files from the new directories.
+
+| App | Apache serves from | Yii `HOST_INFO` | Yii `BASE_URL` | Public URL |
+| --- | --- | --- | --- | --- |
+| Frontend | `/srv/www/enrolment/frontend/web` | `http://enrolment.localhost` | empty | `http://enrolment.localhost/` |
+| Backend | `/srv/www/enrolment/backend/web` | `http://enrolment.localhost` | `/yii2-enrolment13/backend` | `http://enrolment.localhost/yii2-enrolment13/backend/` |
+| Storage | `/srv/www/enrolment/storage/web` | `http://enrolment.localhost` | `/yii2-enrolment13/storage` | `http://enrolment.localhost/yii2-enrolment13/storage/` |
+
+Yii uses each app's `HOST_INFO` for the scheme and host and `BASE_URL` for the path prefix. For example, to serve the backend at `http://enrolment.localhost/backend/`, change its Apache `Alias` to `/backend` and set `BACKEND_BASE_URL=/backend`. If you change the hostname, update Apache's `ServerName` and the matching `*_HOST_INFO` values. Keep `FRONTEND_BASE_URL` empty when serving the frontend at the domain root.
+
 ### Fresh local installation
 
 **Taskctl**
