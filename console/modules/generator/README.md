@@ -48,3 +48,36 @@ confirmation, and overwrite protections remain the same. Add `@generator-preserv
 an application-owned file to preserve it even when an explicit overwrite option is used. See the
 [project console guide](../../../docs/project/console-project.md#project-code-generation) for the Enrolment
 commands and scopes.
+
+## Backend CRUD review
+
+Preview one master and one transaction against an isolated, migrated test schema.
+
+```bash
+php tests/bin/yii generator/crud course --dry-run --show-code --interactive=0
+php tests/bin/yii generator/crud-transaction --tables=applicant_grade --dry-run --show-code --interactive=0
+```
+
+Backend web Gii still uses the Starter Kit template. Console CRUD uses Gii's own
+`generate()`, `render()` and `CodeFile` with the project template. The console adapter validates
+the selected schema and passes the files to the existing preview and ownership checks.
+The project template adds permission checks, expected versions and administrative detail writes.
+
+Configure shared foreign keys in `crudReferences` and model overrides in `crudMetadata` in
+[generator.php](../../config/generator.php). The generator checks scalar foreign keys against
+has-one links. Review unmatched relations manually. Use `dropdown` for bounded lists,
+`searchable` for local Select2 and `ajax` with a lookup permission for large lists.
+AJAX requires both the resource index permission and the configured permission. It returns
+only IDs and labels, with 20 results per page, at most 100 pages and 2–100 search characters.
+The controller loads selected labels for editing and redisplay. Review lookup scope and
+display fields for each resource before enabling a route.
+
+The grid uses native filters and the Starter Kit ActionColumn with optional permission and
+version settings. Extra filters and date ranges appear in a collapsible form. Search models
+eager-load displayed relations. DetailView uses the application formatter and related labels.
+CSS is scoped to generated screens. A port needs the matching ActionColumn options and the
+installed Kartik Select2 widget for searchable fields.
+
+Review all eight files per resource as a unit. Existing searches remain protected even with
+overwrite enabled. A new grid paired with an older search can lose eager loading or use
+different numeric filters. Preserve custom workflow actions and merge changes manually.

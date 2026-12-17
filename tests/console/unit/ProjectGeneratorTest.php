@@ -76,6 +76,17 @@ class ProjectGeneratorTest extends Unit
         $religion = $this->table('t_religion');
         $applicant = $this->table('t_applicant');
         $user = $this->table('t_user');
+        $grade = $this->table('t_applicant_grade');
+        $course = $this->table('t_course');
+        $course->columns['title'] = $this->column('title', 'string', true, null, 100);
+        $grade->columns['applicant_id'] = $this->column('applicant_id', 'integer', true);
+        $grade->columns['course_id'] = $this->column('course_id', 'integer', true);
+        $grade->columns['grade'] = $this->column('grade', 'decimal', true);
+        $grade->columns['grade']->scale = 2;
+        $grade->foreignKeys = [
+            ['t_applicant', 'applicant_id' => 'id'],
+            ['t_course', 'course_id' => 'id'],
+        ];
         $religion->columns['title'] = $this->column('title', 'string', true, null, 100);
         $applicant->columns['title'] = $this->column('title', 'string', true, null, 100);
         $applicant->columns['date_birth'] = $this->column('date_birth', 'datetime', true);
@@ -95,6 +106,8 @@ class ProjectGeneratorTest extends Unit
             $religion->name => $religion,
             $applicant->name => $applicant,
             $user->name => $user,
+            $course->name => $course,
+            $grade->name => $grade,
         ]]) extends Schema {
             public array $tables;
 
@@ -145,7 +158,7 @@ class ProjectGeneratorTest extends Unit
                 $this->assertNotEmpty(token_get_all($content, TOKEN_PARSE));
             }
 
-            $this->verifyDemographicCrudPreview($generator);
+            $this->verifyCrudPreviews($generator);
 
             $controller = new GeneratorController('generator', Yii::$app, ['interactive' => false]);
             $this->assertSame(ExitCode::UNSPECIFIED_ERROR, $controller->runAction('model', ['religion']));
@@ -165,7 +178,7 @@ class ProjectGeneratorTest extends Unit
         }
     }
 
-    private function verifyDemographicCrudPreview(Generator $generator): void
+    private function verifyCrudPreviews(Generator $generator): void
     {
         $root = Yii::getAlias('@backend');
         $crud = (new ReferenceCrudGenerator())->renderBackend($generator, 'religion')['Backend CRUD'];
@@ -191,6 +204,29 @@ class ProjectGeneratorTest extends Unit
         $plan = $writer->plan($transaction, true);
         $this->assertSame('preserved', $plan["$root/controllers/ApplicantController.php"]['operation']);
         $this->assertSame('preserved', $plan["$root/views/applicant/create.php"]['operation']);
+
+        $crudGenerator = new ReferenceCrudGenerator();
+        $grade = $crudGenerator->renderBackend($generator, 'applicant_grade', true)['Backend CRUD'];
+        $this->assertSame($grade, $crudGenerator->renderBackend($generator, 'applicant_grade', true)['Backend CRUD']);
+        foreach ($grade as $content) {
+            $this->assertNotEmpty(token_get_all($content, TOKEN_PARSE));
+        }
+        $form = $grade["$root/views/applicant-grade/_form.php"];
+        $this->assertStringContainsString("input('number', ['step' => '0.01'])", $form);
+        $this->assertStringContainsString("dropDownList(\$options['course_id']", $form);
+        $this->assertStringContainsString("Url::to(['lookup', 'attribute' => 'applicant_id'])", $form);
+        $this->assertStringContainsString("\$model->course?->title", $grade["$root/views/applicant-grade/view.php"]);
+        $index = $grade["$root/views/applicant-grade/index.php"];
+        $this->assertStringContainsString("'filterModel' => \$searchModel", $index);
+        $this->assertStringContainsString("'versionAttribute' => 'verlock'", $index);
+        $search = $grade["$root/models/search/ApplicantGradeSearch.php"];
+        $this->assertStringContainsString("->with(['applicant', 'course'])", $search);
+        $this->assertStringContainsString("['grade', 'number']", $search);
+        $controller = $grade["$root/controllers/ApplicantGradeController.php"];
+        $this->assertStringContainsString("checkAccess('applicantGrade.index')", $controller);
+        $this->assertStringContainsString("'applicant.index',", $controller);
+        $this->assertStringContainsString("Registration::writeAdministrativeDetail(", $controller);
+        $this->assertSame('preserved', $writer->plan($grade, true)["$root/controllers/ApplicantGradeController.php"]['operation']);
     }
 
     public function testCounterAcceptsItsStringKeyAndRejectsNullableVerlock(): void

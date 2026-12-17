@@ -350,6 +350,8 @@ return [
     'Translation' => 'Terjemahan',
     'Transportation modes' => 'Moda Transportasi',
     'Update' => 'Perbaharui',
+    'Advanced search' => 'Pencarian lanjutan',
+    'Select an option' => 'Pilih opsi',
     'Update {modelClass}: ' => 'Perbaharui {modelClass}:',
     'Uptime' => 'Waktu hidup',
     'Used size' => 'Ukuran digunakan',

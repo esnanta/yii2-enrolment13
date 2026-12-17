@@ -1,35 +1,31 @@
 <?php
 
-use yii\helpers\Html;
 use yii\bootstrap4\ActiveForm;
+use yii\helpers\Html;
 
 /**
  * @var yii\web\View $this
- * @var common\models\EducationalStage $model
- * @var array $options
- * @var yii\bootstrap4\ActiveForm $form
+ * @var backend\models\search\EducationalStageSearch $model
  */
+
+$advancedValues = $model->getAttributes(['description']);
+$open = array_filter($advancedValues, static fn ($value): bool => $value !== null && $value !== '') !== [];
 ?>
 
-<div class="educational-stage-search">
+<details class="p-3" <?= $open ? 'open' : '' ?>>
+    <summary><?= Html::encode(Yii::t('backend', 'Advanced search')) ?></summary>
 
-    <?php $form = ActiveForm::begin([
-        'action' => ['index'],
-        'method' => 'get',
-    ]); ?>
-
-    <?php echo $form->errorSummary($model) ?>
+    <?php $form = ActiveForm::begin(['action' => ['index'], 'method' => 'get', 'options' => ['class' => 'mt-3']]); ?>
+    <?php foreach (['title', 'sequence'] as $attribute): ?>
+        <?php if (is_scalar($model->$attribute) && $model->$attribute !== ''): ?>
+            <?= Html::activeHiddenInput($model, $attribute, ['id' => null]) ?>
+        <?php endif; ?>
+    <?php endforeach; ?>
     <div class="row">
-        <div class="col-12 col-md-6 col-xl-4"><?php echo $form->field($model, 'title') ?></div>
-        <div class="col-12 col-md-6 col-xl-4"><?php echo $form->field($model, 'sequence') ?></div>
-        <div class="col-12 col-md-6 col-xl-4"><?php echo $form->field($model, 'description') ?></div>
-
+        <div class="col-12 col-md-6 col-xl-4">
+            <?= $form->field($model, 'description') ?>
+        </div>
     </div>
-    <div class="form-group">
-        <?php echo Html::submitButton(Yii::t('backend', 'Search'), ['class' => 'btn btn-primary']) ?>
-        <?php echo Html::a(Yii::t('backend', 'Reset'), ['index'], ['class' => 'btn btn-secondary']) ?>
-    </div>
-
+    <?= Html::submitButton(Yii::t('backend', 'Search'), ['class' => 'btn btn-primary']) ?>
     <?php ActiveForm::end(); ?>
-
-</div>
+</details>

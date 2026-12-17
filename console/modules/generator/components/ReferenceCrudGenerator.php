@@ -40,6 +40,7 @@ final class ReferenceCrudGenerator
             }
 
             $route = Inflector::camel2id($name);
+            $metadata = $config['crudMetadata'][$name] ?? [];
             $generator = new CrudGenerator([
                 'template' => 'project',
                 'templates' => ['project' => dirname(__DIR__) . '/_gii/crud/templates'],
@@ -55,20 +56,25 @@ final class ReferenceCrudGenerator
                 'gridProfiles' => $transaction ? $config['transactionGridColumns'] : [$name => $config['crudGridColumns']],
                 'formClass' => $config['crudFormClass'] ?? 'crud-form',
                 'searchTimeZone' => $config['searchTimeZone'] ?? 'UTC',
+                'versionField' => $config['crudVersionField'],
+                'references' => ($metadata['references'] ?? []) + ($config['crudReferences'] ?? []),
+                'helpers' => $metadata['helpers'] ?? [],
+                'fieldInputs' => $metadata['fieldInputs'] ?? [],
+                'numericFields' => $metadata['numericFields'] ?? [],
+                'fieldHints' => $metadata['fieldHints'] ?? [],
+                'defaultOrders' => [$name => $metadata['defaultOrder'] ?? []],
+                'administrativeDetailWriter' => $metadata['administrativeDetailWriter'] ?? null,
+                'indexWidgetType' => 'grid',
             ]);
             if (!$generator->validate()) {
                 throw new RuntimeException(implode(PHP_EOL, $generator->getFirstErrors()));
             }
 
-            $params = ['versionField' => $config['crudVersionField']];
-            $files["$backend/controllers/{$name}Controller.php"] = $generator->render('controller.php', $params);
             if ($generator->dateRangeColumns() !== []) {
                 $groups['Search support'] ??= ModelGenerator::dateRangeSupport();
             }
-            $files["$backend/models/search/{$name}Search.php"] = $generator->render('search.php');
-            foreach (['_form', '_search', 'index', 'view', 'create', 'update'] as $view) {
-                // Rendering indented PHP tags can leave whitespace on otherwise empty lines.
-                $files["$backend/views/$route/$view.php"] = preg_replace('/^[ \t]+$/m', '', $generator->render("views/$view.php", $params));
+            foreach ($generator->generate() as $file) {
+                $files[$file->path] = $file->content;
             }
         }
 

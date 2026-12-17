@@ -225,7 +225,7 @@ Run only on the explicitly cleared disposable TEST_DB named yii2_enrolment_test,
 RUN_PROJECT_SEED_ISOLATION=1 php vendor/bin/codecept run -c tests/console unit ProjectReferenceSeedIsolationTest -o "modules: config: Yii2: transaction: false"
 ```
 
-After verification, explicitly clear the synthetic objects and restore the protected converted fixture backup if retention is required. For the owner-approved disposable Batch 11D run, backup/restore was waived and the final clear verified TEST_DB empty. Rebuild the converted fixture before fixture-dependent work. Owner verified 8dc8abaf: 1 test/1152 assertions. See [Batch 11](../todo/migration-batch-11.md).
+After verification, explicitly clear the synthetic objects and restore the protected converted fixture backup if retention is required. For the owner-approved disposable Batch 11D run, backup/restore was waived and the final clear verified TEST_DB empty. Rebuild the converted fixture before fixture-dependent work. Owner verified 8dc8abaf: 1 test/1152 assertions.
 
 ## Batch 13 isolated migration test
 

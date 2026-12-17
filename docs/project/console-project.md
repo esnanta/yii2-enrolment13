@@ -84,7 +84,7 @@ These commands use `TEST_DB_*`, not the configured application database. Use onl
 | `project/audit-rbac`, `project/rebuild-rbac` | Audit or rebuild permissions for the converted fixture. Rebuild requires interactive approval of the administrator account. |
 | `project/audit-legacy-cleanup`, `project/cleanup-legacy` | Audit or remove approved obsolete fixture tables. Cleanup is destructive and interactive. |
 
-Prefer `project/replay-legacy` for a new fixture. Run individual stages only when following their exact prerequisites and recovery procedure in the [migration checklist](../../todo/migration.md) and its [Batch 12](../../todo/migration-batch-12.md) and [Batch 13](../../todo/migration-batch-13.md) instructions. Verify the displayed target and a restorable backup, and stop concurrent writers before any write command.
+Prefer `project/replay-legacy` for a new fixture. Run individual stages only when following their exact prerequisites and recovery procedure in the [fixture procedure](#manual-fixture-replay). Verify the displayed target and a restorable backup, and stop concurrent writers before any write command.
 
 For the orchestrated fixture workflow, see [Interactive fixture replay](console-project.md#interactive-fixture-replay). For the final obsolete-table cleanup, see [Batch 13](console-project.md#batch-13--obsolete-fixture-tables).
 
@@ -96,7 +96,49 @@ Run only against an empty, isolated disposable `TEST_DB` in `dev` or `test`:
 php console/yii project/replay-legacy
 ```
 
-The command requires an interactive terminal, `DB_TABLE_PREFIX=t_`, and `utf8mb4`. It checks the target before import, requests confirmation for the conversion, then asks separately before granting administrator access and removing legacy authentication tables. Read each displayed target and prompt; a declined prompt stops the workflow. Use `--verbose=1` to print individual stages. MySQL DDL is not fully transactional; restore the backup after partial failure. The [fixture replay notes](../../todo/migration-batch-12.md) describe the sequence and recovery limits.
+The command requires an interactive terminal, `DB_TABLE_PREFIX=t_`, and `utf8mb4`. It checks the target before import, requests confirmation for the conversion, then asks separately before granting administrator access and removing legacy authentication tables. Read each displayed target and prompt; a declined prompt stops the workflow. Use `--verbose=1` to print individual stages. MySQL DDL is not fully transactional; restore the backup after partial failure. The [fixture replay notes](#manual-fixture-replay) describe the sequence and recovery limits.
+
+### Manual fixture replay
+
+Use [project/replay-legacy](#interactive-fixture-replay) for a new empty disposable TEST_DB. For troubleshooting, the individual sequence below stops at the audit. Choose one path. Never run app/setup, raw migration streams or optional seeds on this fixture.
+
+```bash
+(
+set -e
+php console/yii project/import-legacy
+php console/yii project/convert-prefix
+php console/yii project/convert-identity
+php console/yii project/audit-starter-kit
+php console/yii project/reconcile-page
+php console/yii project/reconcile-starter-kit
+php console/yii project/verify-starter-kit
+php console/yii project/audit-reference-tables
+php console/yii project/preflight-references
+php console/yii project/reconcile-references
+php console/yii project/reconcile-reference-history
+php console/yii project/verify-references
+php console/yii project/audit-applicants
+php console/yii project/preflight-applicants
+php console/yii project/reconcile-applicants
+php console/yii project/reconcile-applicant-history
+php console/yii project/verify-applicants
+php console/yii project/audit-rbac
+)
+```
+
+Expect eight legacy and five project history rows including base markers, 86 reference rows, 16,735 applicant/detail rows, empty target RBAC and no RBAC histories. Verify the active legacy administrator identity privately before execution. Do not paste personal data or credentials into reports.
+
+#### Standalone RBAC rebuild after a successful audit
+
+Only after the above checks, verify a restorable Batch 10 backup and stop all writers. Verify the detected ID and username in the local terminal. One yes/no confirmation authorizes the administrator assignment and removal of only tx_auth_assignment, tx_auth_item_child, tx_auth_item and tx_auth_rule. No manual ID entry is required.
+
+```bash
+php console/yii project/rebuild-rbac
+```
+
+Expect three roles, two starter-kit permissions, one ownership rule, six direct hierarchy links, 1,114 assignments, four starter-kit RBAC history rows and nine legacy history rows including base markers. The project RBAC history remains absent. The pre-rebuild audit should now refuse. Check login with controlled accounts. Verify that ordinary users cannot access the backend. The administrator inherits manager access.
+
+MySQL history creation and table drops commit independently. A failed transaction may leave the base history marker. Failed cleanup may leave committed RBAC and partial DDL. Inspect and restore the protected backup before another attempt. Do not mark history manually or run down/redo.
 
 ### Batch 13 — obsolete fixture tables
 
@@ -108,7 +150,30 @@ php console/yii project/cleanup-legacy
 php console/yii project/audit-legacy-cleanup
 ```
 
-Cleanup requires interactive confirmation and cannot be rolled back. See the [Batch 13 procedure](../../todo/migration-batch-13.md).
+Cleanup requires interactive confirmation and cannot be rolled back. The pinned fixture contains these eight candidates.
+
+| Table | Rows | Audit finding |
+| --- | ---: | --- |
+| tx_import_attribute | 18 | Child of tx_import_data, listed first in the DROP |
+| tx_import_data | 1 | One file reference lost on cleanup. Preserve it in the backup. |
+| tx_applicant_standing | 0 | Earlier fixture check only, references applicant |
+| tx_dashblock | 0 | Unused legacy dashboard |
+| tx_notification | 0 | Unused legacy notification store |
+| tx_social_account | 0 | References user. Current OAuth uses user fields. |
+| tx_session | 367 | All expired |
+| tx_token | 825 | References user. Current application uses UserToken. |
+
+No current application runtime consumer was found in the checked branch. The four foreign keys above
+include no retained child referencing a candidate. External file availability was not checked.
+Physical files remain untouched. Keep tx_migration (8 historical rows) and all 47 target tables,
+including assets, 1,114 users and profiles, 1,114 role assignments, 86 reference rows and
+16,735 applicant and detail rows.
+
+The migration rechecks table definitions and data checksums against the in-memory snapshot after
+confirmation. It executes one atomic multi-table InnoDB DROP with foreign key checks enabled,
+then compares all retained tables before Yii records the new version. A later audit checks inventory,
+counts and history without access to the original snapshot. A failed history insert cannot roll back
+the DROP. Do not retry blindly or manually mark a failed migration complete.
 
 ## Legacy registration document import
 

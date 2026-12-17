@@ -2,86 +2,189 @@
 
 namespace backend\controllers;
 
+use Yii;
+use common\models\Religion;
 use backend\models\search\ReligionSearch;
 use common\base\BaseController;
-use common\models\Religion;
-use Yii;
+use yii\db\Exception;
 use yii\db\StaleObjectException;
 use yii\web\ConflictHttpException;
+use yii\web\ForbiddenHttpException;
 use yii\web\NotFoundHttpException;
+use yii\filters\VerbFilter;
 use yii\web\Response;
 
+/**
+ * ReligionController implements the CRUD actions for the Religion model.
+ */
 class ReligionController extends BaseController
 {
+    public function behaviors(): array
+    {
+        return [
+            'verbs' => [
+                'class' => VerbFilter::class,
+                'actions' => [
+                    'delete' => ['post'],
+                ],
+            ],
+        ];
+    }
+
+    /**
+     * Lists all Religion models.
+     * @return string
+     * @throws ForbiddenHttpException
+     */
     public function actionIndex(): string
     {
         $this->checkAccess('religion.index');
+
         $searchModel = new ReligionSearch();
+        $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
 
         return $this->render('index', [
             'searchModel' => $searchModel,
-            'dataProvider' => $searchModel->search(Yii::$app->request->queryParams),
+            'dataProvider' => $dataProvider,
         ]);
     }
 
+    /**
+     * Displays a single Religion model.
+     * @param int $id ID
+     * @return string
+     * @throws ForbiddenHttpException
+     * @throws NotFoundHttpException
+     */
     public function actionView(int $id): string
     {
-        return $this->render('view', ['model' => $this->findModel($id, 'religion.view')]);
+        $this->checkAccess('religion.view');
+        $model = $this->findModel($id, ['createdBy', 'updatedBy']);
+        $this->checkAccess('religion.view', $model);
+
+        return $this->render('view', [
+            'model' => $model,
+        ]);
     }
 
-    public function actionCreate(): string|Response
+    /**
+     * Creates a new Religion model.
+     * If creation is successful, the browser will be redirected to the 'view' page.
+     * @return string|Response
+     * @throws ForbiddenHttpException
+     * @throws Exception
+     */
+    public function actionCreate(): Response|string
     {
         $this->checkAccess('religion.create');
-        $model = new Religion();
-        if (Yii::$app->request->isPost && $model->load(Yii::$app->request->post()) && $model->save()) {
-            $this->flashSuccess(Yii::t('backend', 'Record created.'));
-            return $this->redirect(['view', 'id' => $model->id]);
-        }
-        return $this->render('create', ['model' => $model]);
-    }
 
-    public function actionUpdate(int $id): string|Response
-    {
-        $model = $this->findModel($id, 'religion.update');
-        $request = Yii::$app->request;
-        if ($request->isPost) {
-            $this->requireExpectedVersion($model, $request->post('expectedVersion'));
-            if ($model->load($request->post())) {
-                if ($model->getDirtyAttributes() === []) {
-                    return $this->redirect(['view', 'id' => $model->id]);
-                }
-                try {
-                    if ($model->save()) {
-                        $this->flashSuccess(Yii::t('backend', 'Record updated.'));
-                        return $this->redirect(['view', 'id' => $model->id]);
-                    }
-                } catch (StaleObjectException) {
-                    throw new ConflictHttpException(Yii::t('backend', 'The record has changed. Reload it before trying again.'));
-                }
+        $model = new Religion();
+
+        if (Yii::$app->request->isPost && $model->load(Yii::$app->request->post())) {
+            $saved = $model->save();
+            if ($saved) {
+                $this->flashSuccess(Yii::t('backend', 'Data saved successfully.'));
+                return $this->redirect(['view', 'id' => $model->id]);
             }
         }
-        return $this->render('update', ['model' => $model]);
+
+        return $this->render('create', [
+            'model' => $model,
+        ]);
     }
 
+    /**
+     * Updates an existing Religion model.
+     * If update is successful, the browser will be redirected to the 'view' page.
+     * @param int $id ID
+     * @return Response|string
+     * @throws ForbiddenHttpException
+     * @throws NotFoundHttpException
+     * @throws Exception
+     */
+    public function actionUpdate(int $id): Response|string
+    {
+        $this->checkAccess('religion.update');
+        $model = $this->findModel($id);
+        $this->checkAccess('religion.update', $model);
+
+        if (Yii::$app->request->isPost) {
+            $version = $this->requireExpectedVersion($model, Yii::$app->request->post('expectedVersion'));
+            try {
+                if (
+                    $model->load(Yii::$app->request->post())
+                    && $model->save()
+                ) {
+                    // Native Yii may skip SQL for clean instances. Check the persisted version in that case.
+                    if ((int) $model->verlock === $version &&
+                        (string) $model::find()->byId($model->getPrimaryKey())->select('verlock')->scalar() !== (string) $version) {
+                        throw new StaleObjectException('The record version has changed.');
+                    }
+                    if ((int) $model->verlock !== $version) {
+                        $this->flashSuccess(Yii::t('backend', 'Data updated successfully.'));
+                    }
+                    return $this->redirect(['view', 'id' => $model->id]);
+                }
+                // A domain save may report a stale locked source by returning false.
+                if ((string) $model::find()->byId($model->getPrimaryKey())->select('verlock')->scalar() !== (string) $version) {
+                    throw new StaleObjectException('The record version has changed.');
+                }
+            } catch (StaleObjectException) {
+                throw new ConflictHttpException(Yii::t('common', 'The record has changed. Reload it before trying again.'));
+            }
+        }
+
+        return $this->render('update', [
+            'model' => $model,
+        ]);
+    }
+
+    /**
+     * Deletes an existing Religion model.
+     * If deletion is successful, the browser will be redirected to the 'index' page.
+     * @param int $id ID
+     * @return Response
+     * @throws ForbiddenHttpException
+     * @throws NotFoundHttpException
+     */
     public function actionDelete(int $id): Response
     {
-        $model = $this->findModel($id, 'religion.delete');
+        $this->checkAccess('religion.delete');
+        $model = $this->findModel($id);
+        $this->checkAccess('religion.delete', $model);
         $this->requireExpectedVersion($model, Yii::$app->request->post('expectedVersion'));
-        if ($model->delete() !== 1) {
-            throw new ConflictHttpException(Yii::t('backend', 'The record could not be deleted. Reload it before trying again.'));
+        try {
+            $deleted = $model->delete() === 1;
+        } catch (StaleObjectException) {
+            throw new ConflictHttpException(Yii::t('common', 'The record has changed. Reload it before trying again.'));
         }
-        $this->flashSuccess(Yii::t('backend', 'Record deleted.'));
+        if (!$deleted) {
+            $errors = $model->getFirstErrors();
+            throw new ConflictHttpException(
+                $errors === []
+                    ? Yii::t('common', 'Unable to delete the record.')
+                    : reset($errors)
+            );
+        }
+
+        $this->flashSuccess(Yii::t('backend', 'Data deleted successfully.'));
         return $this->redirect(['index']);
     }
 
-    private function findModel(int $id, string $permission): Religion
+    /**
+     * Finds the Religion model based on its primary key value.
+     * If the model is not found, a 404 HTTP exception will be thrown.
+     * @param int $id ID
+     * @return Religion the loaded model
+     * @throws NotFoundHttpException if the model cannot be found
+     */
+    protected function findModel(int $id, array $relations = []): Religion
     {
-        $this->checkAccess($permission);
-        $model = Religion::findOne($id);
-        if ($model === null) {
-            throw new NotFoundHttpException(Yii::t('backend', 'The requested record was not found.'));
+        $model = Religion::find()->andWhere(['id' => $id])->with($relations)->one();
+        if ($model !== null) {
+            return $model;
         }
-        $this->checkAccess($permission, $model);
-        return $model;
+
+        throw new NotFoundHttpException(Yii::t('app', 'The requested page does not exist.'));
     }
 }

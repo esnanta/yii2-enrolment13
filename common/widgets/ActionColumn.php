@@ -13,6 +13,10 @@ use rmrevin\yii\fontawesome\FAS;
  */
 class ActionColumn extends \yii\grid\ActionColumn
 {
+    public ?string $permissionPrefix = null;
+    public ?string $versionAttribute = null;
+    public string $versionField = 'expectedVersion';
+
     /**
      * {@inheritdoc}
      */
@@ -20,6 +24,12 @@ class ActionColumn extends \yii\grid\ActionColumn
     {
         // do not call parent is then the glyphicons button would be added
         $this->initDefaultButtons();
+        if ($this->permissionPrefix !== null) {
+            foreach (['view', 'update', 'delete'] as $name) {
+                $this->visibleButtons[$name] ??= fn ($model): bool =>
+                    Yii::$app->user->can($this->permissionPrefix . '.' . $name, ['model' => $model]);
+            }
+        }
     }
 
     /**
@@ -73,6 +83,9 @@ class ActionColumn extends \yii\grid\ActionColumn
                     'aria-label' => $title,
                     'data-pjax' => '0',
                 ], $additionalOptions, $this->buttonOptions, $defaultOptions);
+                if ($name === 'delete' && $this->versionAttribute !== null) {
+                    $options['data-params'][$this->versionField] = (string) $model->{$this->versionAttribute};
+                }
                 $icon = FAS::icon($iconName, ['aria' => ['hidden' => true], 'class' => ['fa-fw']]);
                 return Html::a($icon, $url, $options);
             };

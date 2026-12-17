@@ -1,54 +1,57 @@
 <?php
 
-use yii\helpers\Inflector;
-use yii\helpers\StringHelper;
+use console\modules\generator\_gii\crud\Generator;
 
-/**
- * @var yii\web\View $this
- * @var yii\gii\generators\crud\Generator $generator
- */
+/** @var Generator $generator */
 
-/* @var $model \yii\db\ActiveRecord */
-$model = new $generator->modelClass();
-$safeAttributes = $model->safeAttributes();
-$permission = lcfirst(StringHelper::basename($generator->modelClass));
+$attributes = $generator->getFormColumnNames();
+$permission = $generator->permissionPrefix();
+$withOptions = $generator->getOptionsAttributes($attributes) !== [];
 
 echo "<?php\n";
 ?>
 
-use yii\helpers\Html;
+<?php if ($generator->usesSelect2($attributes)): ?>
+use kartik\select2\Select2;
+<?php endif; ?>
 use yii\bootstrap4\ActiveForm;
+use yii\helpers\Html;
+<?php if ($generator->usesAjax($attributes)): ?>
+use yii\helpers\Url;
+<?php endif; ?>
 
 /**
  * @var yii\web\View $this
- * @var <?php echo ltrim($generator->modelClass, '\\') ?> $model
+ * @var <?= $generator->modelClass ?> $model
+<?php if ($withOptions): ?>
  * @var array $options
- * @var yii\bootstrap4\ActiveForm $form
+<?php endif; ?>
  */
-?>
+<?= "?>\n" ?>
 
-<div class="<?php echo Inflector::camel2id(StringHelper::basename($generator->modelClass)) ?>-form">
-    <?php echo "<?php " ?>$form = ActiveForm::begin(['options' => ['class' => <?= var_export($generator->formClass, true) ?>]]); ?>
-        <div class="card">
-            <div class="card-body">
-                <?php echo "<?php echo " ?>$form->errorSummary($model); ?>
-                <?= '<?php if (!$model->isNewRecord): ?>' ?>
-                <?= '<?php echo Html::hiddenInput(' . var_export($versionField, true) . ', (string) $model->verlock); ?>' ?>
-                <?= '<?php endif; ?>' ?>
+<div class="<?= $generator->getControllerID() ?>-form">
+    <?= '<?php $form = ActiveForm::begin([\'options\' => [\'class\' => ' . var_export($generator->formClass, true) . "]]); ?>\n" ?>
+    <div class="card">
+        <div class="card-body">
+            <?= '<?= $form->errorSummary($model) ?>' . "\n" ?>
 
-                <?php foreach ($generator->getColumnNames() as $attribute) {
-                    if (in_array($attribute, $safeAttributes)) {
-                        echo "<?php echo " . $generator->generateActiveField($attribute) . " ?>\n                ";
-                    }
-                } ?>
+            <?= '<?php if (!$model->isNewRecord): ?>' . "\n" ?>
+                <?= '<?= Html::hiddenInput(' . var_export($generator->versionField, true) . ', (string) $model->verlock) ?>' . "\n" ?>
+            <?= '<?php endif; ?>' . "\n" ?>
 
-            </div>
-            <div class="card-footer">
-                <?php echo "<?php echo " ?>Html::submitButton($model->isNewRecord ? <?php echo $generator->generateString('Create') ?> : <?php echo $generator->generateString('Update') ?>, ['class' => $model->isNewRecord ? 'btn btn-success' : 'btn btn-primary']) ?>
-                <?= "<?php if (Yii::\$app->user->can('{$permission}.index')): ?>" ?>
-                <?php echo "<?php echo " ?>Html::a(Yii::t('yii', 'Cancel'), ['index'], ['class' => 'btn btn-secondary ml-2']) ?>
-                <?= '<?php endif; ?>' ?>
-            </div>
+<?php foreach ($attributes as $attribute): ?>
+            <?= '<?= ' . str_replace("\n", "\n            ", $generator->generateActiveField($attribute)) . " ?>\n" ?>
+<?php endforeach; ?>
         </div>
-    <?php echo "<?php " ?>ActiveForm::end(); ?>
+        <div class="card-footer">
+            <?= '<?= Html::submitButton(' . "\n" ?>
+                $model->isNewRecord ? <?= $generator->generateString('Create') ?> : <?= $generator->generateString('Update') ?>,
+                ['class' => $model->isNewRecord ? 'btn btn-success' : 'btn btn-primary']
+            ) <?= "?>\n" ?>
+            <?= "<?php if (Yii::\$app->user->can('$permission.index')): ?>\n" ?>
+                <?= '<?= Html::a(Yii::t(\'yii\', \'Cancel\'), [\'index\'], [\'class\' => \'btn btn-secondary ml-2\']) ?>' . "\n" ?>
+            <?= '<?php endif; ?>' . "\n" ?>
+        </div>
+    </div>
+    <?= '<?php ActiveForm::end(); ?>' . "\n" ?>
 </div>
