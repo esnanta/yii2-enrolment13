@@ -12,11 +12,52 @@ cd yii2-enrolment13
 test -f .env || cp .env.dist .env
 ```
 
-For a new installation, create an empty MySQL database and account. Set `DB_DSN`, `DB_USERNAME`, `DB_PASSWORD`, and `DB_TABLE_PREFIX=t_` in `.env`, then configure the URLs under [Local Apache](#local-apache). For an existing checkout, pull the changes and keep the existing `.env` and keys.
+For a new installation, create an empty MySQL database and account, then set the database connection in `.env`, example:
 
-```bash
-git pull --ff-only origin dev-template
+```dotenv
+DB_DSN=mysql:host=localhost;dbname=enrolment
+DB_USERNAME=enrolment_user
+DB_PASSWORD=change-me
+DB_TABLE_PREFIX=t_
 ```
+### Apache VirtualHost
+
+The [Enrolment virtual host](enrolment-apache.conf) maps the frontend, backend, and storage to their `web` directories, uses the PHP 8.4
+FPM socket, and allows local requests.
+
+1. From the repository root, enable the required Apache modules and install the site.
+
+   ```bash
+   sudo a2enmod rewrite proxy_fcgi alias &&
+   sudo install -m 0644 docs/project/enrolment-apache.conf /etc/apache2/sites-available/enrolment.conf
+   ```
+
+2. If the checkout is elsewhere, use `sudoedit /etc/apache2/sites-available/enrolment.conf`
+   to set `ENROLMENT_ROOT` to its absolute path. Enable the site and reload Apache.
+
+   ```bash
+   sudo a2ensite enrolment.conf &&
+   sudo apache2ctl configtest &&
+   sudo systemctl reload apache2
+   ```
+
+3. Configure `.env` with these local URLs.
+
+   ```dotenv
+   FRONTEND_HOST_INFO=http://enrolment.localhost
+   FRONTEND_BASE_URL=
+   BACKEND_HOST_INFO=http://enrolment.localhost
+   BACKEND_BASE_URL=/yii2-enrolment13/backend
+   STORAGE_HOST_INFO=http://enrolment.localhost
+   STORAGE_BASE_URL=/yii2-enrolment13/storage
+   ```
+
+4. Open the [frontend](http://enrolment.localhost/). Sign in through the
+   [backend login](http://enrolment.localhost/yii2-enrolment13/backend/sign-in/login).
+   The [backend root](http://enrolment.localhost/yii2-enrolment13/backend/) opens the dashboard
+   after sign-in. If the site does not load, confirm `enrolment.localhost` resolves locally.
+
+
 
 ### Fresh local installation
 
@@ -78,43 +119,6 @@ php console/yii project/update --dry-run
 
 Run the legacy conversion in an interactive terminal. If the local checkout still has `<generated_key>` placeholders after conversion, use `taskctl -c taskctl.enrolment.yaml run keys` or `php console/yii app/set-keys` before opening the application.
 
-### Local Apache
-
-The [Enrolment virtual host](enrolment-apache.conf) follows the local Yii2 Demographic Apache
-setup. It maps the frontend, backend, and storage to their `web` directories, uses the PHP 8.4
-FPM socket, and allows local requests.
-
-1. From the repository root, enable the required Apache modules and install the site.
-
-   ```bash
-   sudo a2enmod rewrite proxy_fcgi alias &&
-   sudo install -m 0644 docs/project/enrolment-apache.conf /etc/apache2/sites-available/enrolment.conf
-   ```
-
-2. If the checkout is elsewhere, use `sudoedit /etc/apache2/sites-available/enrolment.conf`
-   to set `ENROLMENT_ROOT` to its absolute path. Enable the site and reload Apache.
-
-   ```bash
-   sudo a2ensite enrolment.conf &&
-   sudo apache2ctl configtest &&
-   sudo systemctl reload apache2
-   ```
-
-3. Configure `.env` with these local URLs.
-
-   ```dotenv
-   FRONTEND_HOST_INFO=http://enrolment.localhost
-   FRONTEND_BASE_URL=
-   BACKEND_HOST_INFO=http://enrolment.localhost
-   BACKEND_BASE_URL=/yii2-enrolment13/backend
-   STORAGE_HOST_INFO=http://enrolment.localhost
-   STORAGE_BASE_URL=/yii2-enrolment13/storage
-   ```
-
-4. Open the [frontend](http://enrolment.localhost/). Sign in through the
-   [backend login](http://enrolment.localhost/yii2-enrolment13/backend/sign-in/login).
-   The [backend root](http://enrolment.localhost/yii2-enrolment13/backend/) opens the dashboard
-   after sign-in. If the site does not load, confirm `enrolment.localhost` resolves locally.
 
 #### Debug toolbar runtime
 
