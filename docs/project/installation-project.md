@@ -69,7 +69,19 @@ php console/yii project/setup --dry-run
 php console/yii project/setup
 ```
 
-Run the optional reference seed separately with `taskctl -c taskctl.enrolment.yaml run seed` or `php console/yii project-seed-migrate/up`. Change the [default account passwords](../installation.md#default-accounts) before exposing a fresh installation.
+After setup, you can populate empty reference tables by running the optional seed. Choose one command.
+
+```bash
+# Taskctl
+taskctl -c taskctl.enrolment.yaml run seed
+
+# Direct Yii console equivalent
+php console/yii project-seed-migrate/up
+```
+
+The `-c` option selects [taskctl.enrolment.yaml](../../taskctl.enrolment.yaml). `run seed` executes the `seed` task defined there, which runs the Yii command shown above and keeps its confirmation prompt.
+
+Change the [default account passwords](../installation.md#default-accounts) before exposing a fresh installation.
 
 ### Migrate the legacy database locally
 
