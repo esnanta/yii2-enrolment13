@@ -4,14 +4,21 @@ An enrolment application with self-service registration on the frontend and even
 
 ## Installation and updates
 
-Install PHP 8.4+, MySQL 8, Composer 2, and Node.js 24+. Create the database and MySQL account first. Set `.env` to connect to the target database and configure `DB_TABLE_PREFIX=t_`.
+Requires PHP 8.4+, MySQL 8, Composer 2, and Node.js 24+. Create the database and its MySQL user, then set the connection and `DB_TABLE_PREFIX=t_` in `.env`.
 
-- **Local.** Follow the [local Apache guide](docs/local/README.md) and open the frontend at [http://enrolment.localhost/](http://enrolment.localhost/).
-- **Shared hosting.** Keep the checkout in `$HOME/repositories/yii2-enrolment13`. Configure an HTTPS subdomain and DocumentRoot through your hosting control panel. Follow the [URL and production setup guide](docs/installation_project.md#shared-hosting). To install Taskctl without sudo, download the archive for your architecture from the [Taskctl 1.4.2 release](https://github.com/taskctl/taskctl/releases/tag/1.4.2), verify its SHA-256 checksum against `checksums.txt`, then extract the binary.
-- **Empty database.** Follow section 4A. Review the `app/setup` result and dry run before applying project migrations. Reference seeds are optional.
-- **Database with existing data.** Follow section 4B after creating a restorable backup. Test the upgrade on a copy of the database first. Converting `tx_` tables requires a dev/test environment and a MySQL connection over TCP. [Legacy conversion procedure](docs/console_project.md#one-time-conversion-of-the-known-legacy-source)
+### Local installation
 
-Run the sections below as needed. Choose **4A or 4B** based on the database state.
+On Debian or Ubuntu with Apache and PHP 8.4 FPM, set all three app origins to `http://enrolment.localhost`. Leave `FRONTEND_BASE_URL` empty and use `/yii2-enrolment13/backend` and `/yii2-enrolment13/storage` for backend and storage. Step 5 installs the VirtualHost. Open [http://enrolment.localhost/](http://enrolment.localhost/).
+
+### Shared hosting
+
+Keep the checkout in `$HOME/repositories/yii2-enrolment13` and configure the HTTPS subdomain and DocumentRoot in the hosting panel. Use that origin for all three apps, with base URLs of empty, `/backend`, and `/storage`, respectively. Set `YII_ENV=prod`, `YII_DEBUG=0`, and `LINK_ASSETS=0`. For step 3, download [Taskctl 1.4.2](https://github.com/taskctl/taskctl/releases/tag/1.4.2), verify the archive against `checksums.txt`, and extract the binary.
+
+### Database migration
+
+Use **4A** for an empty database or **4B** for an existing installation. For an upgrade, create a restorable backup and test the migration on a copy first. Raw `tx_` databases follow the [legacy conversion procedure](docs/console_project.md#one-time-conversion-of-the-known-legacy-source).
+
+Run the steps for your environment.
 
 ```bash
 # 1. Get the code. On hosting, run git clone from the $HOME/repositories directory.
@@ -44,7 +51,14 @@ php console/yii project/update --dry-run
 # Apply after reviewing the target and migration plan.
 php console/yii project/update
 
-# 5. Hosting. Run after the installation or update succeeds.
+# 5. Local installation. Configure Apache once from the checkout.
+sudo a2enmod rewrite proxy_fcgi
+sudo install -m 0644 docs/local/enrolment-apache.conf /etc/apache2/sites-available/enrolment.conf
+# If needed, use sudoedit on the installed file and set ENROLMENT_ROOT to this checkout's absolute path.
+sudo a2ensite enrolment.conf
+sudo apache2ctl configtest && sudo systemctl reload apache2
+
+# 6. Hosting. Run after the installation or update succeeds.
 taskctl -c taskctl.hosting.yaml run check
 taskctl -c taskctl.hosting.yaml run deploy
 ```
