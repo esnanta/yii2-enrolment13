@@ -22,7 +22,7 @@ use yii\helpers\Html;
 <div class="row align-items-center mx-0 mb-4 p-3 border rounded registration-print-keep" id="registration-print-identity">
     <?php if ($hasPortrait): ?>
         <div class="col-auto pl-0">
-            <?= Html::img(['portrait', 'id' => $applicant->id], [
+            <?= Html::img(['/applicant/portrait', 'id' => $applicant->id], [
                 'class' => 'registration-print-photo border rounded',
                 'alt' => Yii::t('frontend', 'Applicant photo'),
                 'width' => 117,

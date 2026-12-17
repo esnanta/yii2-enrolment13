@@ -66,26 +66,43 @@ final class Registration
         }
     }
 
-    public function start(User $owner, int $eventId): Applicant
+    public static function forEvent(int $userId, int $eventId): ?Applicant
     {
-        return Event::withRegistrationLock(function () use ($owner, $eventId): Applicant {
+        $entries = Applicant::find()->andWhere(['user_id' => $userId, 'event_id' => $eventId])->limit(2)->all();
+        if (count($entries) > 1) {
+            throw new DomainException('More than one registration exists for this account and event.');
+        }
+        return $entries[0] ?? null;
+    }
+
+    public static function canEdit(Applicant $applicant, ?Event $event): bool
+    {
+        return !$applicant->isFinalized() && $event?->isRegistrationOpen()
+            && (int) $event->id === (int) $applicant->event_id;
+    }
+
+    public function start(User $owner, int $eventId, ?array $input = null): Applicant
+    {
+        return Event::withRegistrationLock(function () use ($owner, $eventId, $input): Applicant {
             $draft = Applicant::newForRegistration($owner);
             if ((int) $draft->event_id !== $eventId) {
                 throw new DomainException('The active event has changed. Reload registration.');
             }
 
-            $entries = Applicant::find()->andWhere(['user_id' => $owner->id, 'event_id' => $eventId])
-                ->limit(2)->all();
-            if (count($entries) > 1) {
-                throw new DomainException('More than one registration exists for this account and event.');
+            $existing = self::forEvent((int) $owner->id, $eventId);
+            if ($existing !== null) {
+                if ($input !== null) {
+                    throw new DomainException(Yii::t('frontend', 'A registration already exists for this event.'));
+                }
+                return $existing;
             }
-            if ($entries !== []) {
-                return $entries[0];
-            }
-
+            $draft->setAttributes(array_intersect_key($input ?? [], array_flip(self::FIELDS)));
             $offices = Office::find()->select('id')->limit(2)->column();
             $draft->office_id = count($offices) === 1 ? $offices[0] : null;
             if (!$draft->save()) {
+                if ($input !== null && $draft->hasErrors()) {
+                    return $draft;
+                }
                 throw new DomainException('The registration draft could not be saved.');
             }
             return $draft;
@@ -96,8 +113,15 @@ final class Registration
     {
         return Event::withRegistrationLock(function () use ($userId, $id, $version, $input): Applicant {
             $applicant = $this->editable($userId, $id, $version);
+            // Activation is exclusive. A different event cannot also be open for this draft.
+            if (array_key_exists('event_id', $input) && (!is_scalar($input['event_id'])
+                || (string) $input['event_id'] !== (string) $applicant->event_id)) {
+                throw new DomainException(Yii::t('frontend', 'The selected event is unavailable.'));
+            }
             $applicant->setAttributes(array_intersect_key($input, array_flip(self::FIELDS)));
-            $applicant->save(true, self::FIELDS);
+            if (!$applicant->save(true, self::FIELDS) && !$applicant->hasErrors()) {
+                throw new DomainException(Yii::t('frontend', 'Registration details could not be saved.'));
+            }
             return $applicant;
         });
     }
@@ -198,7 +222,7 @@ final class Registration
         }
         self::requireDraft($applicant);
         $event = Event::findCurrent();
-        if ($event === null || (int) $event->id !== (int) $applicant->event_id || !$event->isRegistrationOpen()) {
+        if (!self::canEdit($applicant, $event)) {
             throw new DomainException('Registration is closed for this draft.');
         }
         return $applicant;

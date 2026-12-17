@@ -46,10 +46,10 @@ final class RegistrationDetails
     public static function sections(): array
     {
         return [
-            'school' => Yii::t('frontend', 'Previous school'),
             'family' => Yii::t('frontend', 'Family'),
-            'grade' => Yii::t('frontend', 'Grades'),
-            'document' => Yii::t('frontend', 'Documents'),
+            'school' => Yii::t('frontend', 'Almamater'),
+            'grade' => Yii::t('frontend', 'Grade'),
+            'document' => Yii::t('frontend', 'Document'),
         ];
     }
 
@@ -126,8 +126,12 @@ final class RegistrationDetails
             $sections[$key] = ['label' => $label, 'filled' => $filled, 'required' => $required,
                 'percent' => $required === 0 ? 100 : (int) floor(100 * $filled / $required)];
         };
-        $add('biodata', Yii::t('frontend', 'Biodata'), $count($applicant, Registration::FIELDS), count(Registration::FIELDS));
-        $add('portrait', Yii::t('frontend', 'Applicant photo'), (int) $storage->hasPortrait($applicant->file_name), 1);
+        $biodata = clone $applicant;
+        $biodata->validate(Registration::FIELDS);
+        $valid = array_diff(Registration::FIELDS, array_keys($biodata->errors));
+        $add('applicant', Yii::t('frontend', 'Applicant'),
+            $count($applicant, $valid) + (int) $storage->hasPortrait($applicant->file_name),
+            count(Registration::FIELDS) + 1);
         foreach (self::sections() as $section => $label) {
             $details = new self($section);
             $rows = $details->rows($applicant);

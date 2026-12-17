@@ -1,7 +1,7 @@
 <?php
 
 use common\assets\AdminLte;
-use common\models\User;
+use frontend\models\RegistrationNavigation;
 use rmrevin\yii\fontawesome\FAS;
 use yii\bootstrap4\Alert;
 use yii\helpers\Html;
@@ -16,12 +16,17 @@ $links = [
 if ($guest) {
     $links[] = [Yii::t('frontend', 'Login'), ['/user/sign-in/login'], 'sign-in-alt', 'user/sign-in/login'];
     $links[] = [Yii::t('frontend', 'Signup'), ['/user/sign-in/signup'], 'user-plus', 'user/sign-in/signup'];
-} else {
-    $links[] = [Yii::t('frontend', 'Profile'), ['/user/default/index'], 'user-circle', 'user/default/index'];
-    $links[] = [Yii::t('frontend', 'Registration'), ['/registration/index'], 'clipboard-list', 'registration'];
 }
-$showBackend = !$guest && Yii::$app->user->can(User::ROLE_ADMINISTRATOR);
+$showBackend = $this->params['showBackend'] ?? false;
 $route = Yii::$app->controller->route;
+$controller = Yii::$app->controller->uniqueId;
+$items = RegistrationNavigation::links($this->params['registrationId'] ?? null);
+$active = match ($controller) {
+    'user/default' => 'profile',
+    'registration' => $route === 'registration/home' ? null : 'summary',
+    'applicant' => 'applicant',
+    default => array_search($controller, RegistrationNavigation::DETAILS, true),
+};
 
 $this->beginPage();
 ?>
@@ -59,16 +64,39 @@ $this->beginPage();
         <?= Html::a(Yii::t('frontend', 'Student admissions'), ['/registration/home'], ['class' => 'brand-link text-center']) ?>
         <div class="sidebar">
             <nav class="mt-2" aria-label="<?= Html::encode(Yii::t('frontend', 'Main navigation')) ?>">
-                <ul class="nav nav-pills nav-sidebar flex-column">
+                <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview">
                     <?php foreach ($links as [$label, $url, $icon, $activeRoute]): ?>
                         <li class="nav-item"><?= Html::a(
                             FAS::icon($icon, ['class' => 'nav-icon']) . Html::tag('p', Html::encode($label)),
                             $url,
-                            ['class' => ['nav-link', ($route === $activeRoute
-                                || ($activeRoute === 'registration' && str_starts_with($route, 'registration/') && $route !== 'registration/home')) ? 'active' : null]],
+                            ['class' => ['nav-link', $route === $activeRoute ? 'active' : null]],
                         ) ?></li>
                     <?php endforeach; ?>
                     <?php if (!$guest): ?>
+                        <li class="nav-item has-treeview<?= $active ? ' menu-open' : '' ?>">
+                            <a href="#" class="nav-link<?= $active ? ' active' : '' ?>">
+                                <?= FAS::icon('clipboard-list', ['class' => 'nav-icon']) ?>
+                                <p><?= Html::encode(Yii::t('frontend', 'Registration')) ?>
+                                    <?= FAS::icon('angle-left', ['class' => 'right']) ?>
+                                </p>
+                            </a>
+                            <ul class="nav nav-treeview">
+                                <?php foreach ($items as $key => [$label, $url]): ?>
+                                    <li class="nav-item">
+                                        <?php $caption = FAS::icon('circle', ['class' => 'nav-icon'])
+                                            . Html::tag('p', Html::encode($label)); ?>
+                                        <?php if ($url === null): ?>
+                                            <span class="nav-link disabled" aria-disabled="true"><?= $caption ?></span>
+                                        <?php else: ?>
+                                            <?= Html::a($caption, $url, [
+                                                'class' => ['nav-link', $active === $key ? 'active' : null],
+                                                'aria-current' => $active === $key ? 'page' : null,
+                                            ]) ?>
+                                        <?php endif; ?>
+                                    </li>
+                                <?php endforeach; ?>
+                            </ul>
+                        </li>
                         <li class="nav-item"><?= Html::button(
                             FAS::icon('sign-out-alt', ['class' => 'nav-icon'])
                                 . Html::tag('span', Html::encode(Yii::t('frontend', 'Logout'))),
