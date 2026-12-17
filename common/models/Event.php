@@ -7,6 +7,7 @@ use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
 use DomainException;
+use yii\db\Expression;
 use yii\db\StaleObjectException;
 use yii\mutex\MysqlMutex;
 
@@ -71,6 +72,19 @@ class Event extends BaseEvent
         }
 
         return $events[0] ?? null;
+    }
+
+    public static function findUpcomingRegistration(DateTimeInterface $at): ?self
+    {
+        return static::find()
+            ->andWhere(['>', 'date_start', gmdate('Y-m-d H:i:s', $at->getTimestamp())])
+            ->andWhere(['>=', 'date_end', new Expression('[[date_start]]')])
+            ->andWhere(['or',
+                ['is_using_comingsoon' => self::IS_USING_COMINGSOON_ENABLED],
+                ['is_open_registration' => self::IS_OPEN_REGISTRATION_ENABLED],
+            ])
+            ->orderBy(['date_start' => SORT_ASC, 'id' => SORT_ASC])
+            ->one();
     }
 
     public function isRegistrationOpen(?DateTimeInterface $at = null): bool

@@ -72,17 +72,21 @@ final class EnrolmentRegistrationCest
     public function navigationRespectsAuthenticationAndLogoutRequiresPost(FunctionalTester $I): void
     {
         $sidebar = '.main-sidebar';
+        $header = '.main-header';
         $I->amOnPage('/');
         $I->dontSee('Registrasi', $sidebar);
         $I->dontSee('Backend', $sidebar);
+        $I->dontSee('Backend', $header);
         $I->amOnRoute('/registration/index');
         $I->seeCurrentUrlMatches('~user/sign-in/login~');
 
         LoginPage::openBy($I)->login('user', 'user');
         $I->amOnRoute('/registration/index');
         $I->see('Registrasi', 'h1');
-        $I->see('Registrasi', $sidebar);
+        $I->see('Profil', $sidebar . ' .nav-item:nth-child(2)');
+        $I->see('Registrasi', $sidebar . ' .nav-item:nth-child(3)');
         $I->dontSee('Backend', $sidebar);
+        $I->dontSee('Backend', $header);
         $I->seeElement($sidebar . ' a[href*="/user/sign-in/logout"][data-method="post"][data-confirm]');
         $I->amOnRoute('/user/sign-in/logout');
         $I->seeResponseCodeIs(405);
@@ -94,8 +98,66 @@ final class EnrolmentRegistrationCest
 
         LoginPage::openBy($I)->login('manager', 'manager');
         $I->amOnRoute('/registration/index');
-        $I->see('Backend', $sidebar);
-        $I->seeElement($sidebar . ' a', ['href' => Yii::$app->urlManagerBackend->createAbsoluteUrl(['/dashboard/index'])]);
+        $I->dontSee('Backend', $sidebar);
+        $I->dontSee('Backend', $header);
+
+        $I->sendAjaxPostRequest(Url::to(['/user/sign-in/logout']), []);
+        LoginPage::openBy($I)->login('webmaster', 'webmaster');
+        $I->amOnPage('/');
+        $I->dontSee('Backend', $sidebar);
+        $I->see('Backend', $header);
+        $I->seeElement($header . ' a.ml-auto', [
+            'href' => Yii::$app->urlManagerBackend->createAbsoluteUrl(['/dashboard/index']),
+        ]);
+    }
+
+    public function homeShowsTheOpenEventAndTheNextPublishedRegistration(FunctionalTester $I): void
+    {
+        $now = time();
+        $openEnd = $now + 3600;
+        $nextStart = $now + 86400;
+        $events = [
+            new Event([
+                'title' => 'Open enrolment',
+                'date_start' => gmdate('Y-m-d H:i:s', $now - 3600),
+                'date_end' => gmdate('Y-m-d H:i:s', $openEnd),
+                'is_open_registration' => Event::IS_OPEN_REGISTRATION_ENABLED,
+            ]),
+        ];
+        foreach ([
+            ['Later published enrolment', $nextStart + 86400, Event::IS_USING_COMINGSOON_ENABLED],
+            ['Unpublished enrolment', $nextStart - 3600, Event::IS_USING_COMINGSOON_DISABLED],
+            ['Next published enrolment', $nextStart, Event::IS_USING_COMINGSOON_DISABLED],
+        ] as [$title, $start, $publication]) {
+            $events[] = new Event([
+                'title' => $title,
+                'date_start' => gmdate('Y-m-d H:i:s', $start),
+                'date_end' => gmdate('Y-m-d H:i:s', $start + 86400),
+                'is_using_comingsoon' => $publication,
+                'is_open_registration' => $start === $nextStart
+                    ? Event::IS_OPEN_REGISTRATION_ENABLED
+                    : Event::IS_OPEN_REGISTRATION_DISABLED,
+            ]);
+        }
+        foreach ($events as $event) {
+            Assert::assertTrue($event->save(), json_encode($event->errors));
+        }
+        Event::updateAll(['is_active' => Event::IS_ACTIVE_ENABLED], ['id' => $events[0]->id]);
+
+        $I->amOnPage('/');
+        $I->see('Pendaftaran sedang dibuka.', '.enrolment-schedule-open');
+        $I->see('Open enrolment', '#enrolment-open-title');
+        $I->seeElement('.enrolment-schedule-open time', ['datetime' => gmdate(DATE_ATOM, $openEnd)]);
+        $I->see('Segera dibuka', '.enrolment-schedule-upcoming');
+        $I->see('Next published enrolment', '#enrolment-upcoming-title');
+        $I->seeElement('#enrolment-countdown', ['data-start' => (string) $nextStart]);
+        $I->dontSee('Unpublished enrolment');
+        $I->dontSee('Later published enrolment');
+
+        Event::updateAll(['date_start' => gmdate('Y-m-d H:i:s', $now - 7200), 'date_end' => gmdate('Y-m-d H:i:s', $now - 3600)], ['id' => $events[0]->id]);
+        $I->amOnPage('/');
+        $I->dontSeeElement('.enrolment-schedule-open');
+        $I->see('Next published enrolment', '#enrolment-upcoming-title');
     }
 
     public function applicantCanCompleteDraftDetailsAndUploadAPrivateDocument(FunctionalTester $I): void

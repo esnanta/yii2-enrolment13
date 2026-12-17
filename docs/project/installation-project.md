@@ -23,9 +23,9 @@ DB_TABLE_PREFIX=t_
 FRONTEND_HOST_INFO=http://enrolment.localhost
 FRONTEND_BASE_URL=
 BACKEND_HOST_INFO=http://enrolment.localhost
-BACKEND_BASE_URL=/yii2-enrolment13/backend
+BACKEND_BASE_URL=/backend
 STORAGE_HOST_INFO=http://enrolment.localhost
-STORAGE_BASE_URL=/yii2-enrolment13/storage
+STORAGE_BASE_URL=/storage
 ```
 
 Configure Apache VirtualHost [local VirtualHost](enrolment-apache.conf), it serves the frontend, backend, and storage using PHP 8.4 FPM. Before enabling it, set `ENROLMENT_ROOT` in the installed file to the absolute checkout path if it differs from the example.
@@ -42,10 +42,10 @@ sudo a2ensite enrolment.conf && sudo apache2ctl configtest && sudo systemctl rel
 | App | Apache serves from | Yii `HOST_INFO` | Yii `BASE_URL` | Public URL |
 | --- | --- | --- | --- | --- |
 | Frontend | `/home/user/yii2-enrolment13/frontend/web` | `http://enrolment.localhost` | empty | `http://enrolment.localhost/` |
-| Backend | `/home/user/yii2-enrolment13/backend/web` | `http://enrolment.localhost` | `/yii2-enrolment13/backend` | `http://enrolment.localhost/yii2-enrolment13/backend/` |
-| Storage | `/home/user/yii2-enrolment13/storage/web` | `http://enrolment.localhost` | `/yii2-enrolment13/storage` | `http://enrolment.localhost/yii2-enrolment13/storage/` |
+| Backend | `/home/user/yii2-enrolment13/backend/web` | `http://enrolment.localhost` | `/backend` | `http://enrolment.localhost/backend/` |
+| Storage | `/home/user/yii2-enrolment13/storage/web` | `http://enrolment.localhost` | `/storage` | `http://enrolment.localhost/storage/` |
 
-Yii uses each app's `HOST_INFO` for the scheme and host and `BASE_URL` for the path prefix. For example, to serve the backend at `http://enrolment.localhost/backend/`, change its Apache `Alias` to `/backend` and set `BACKEND_BASE_URL=/backend`. If you change the hostname, update Apache's `ServerName` and the matching `*_HOST_INFO` values. Keep `FRONTEND_BASE_URL` empty when serving the frontend at the domain root.
+Yii uses each app's `HOST_INFO` for the scheme and host and `BASE_URL` for the path prefix. Match `BACKEND_BASE_URL` and `STORAGE_BASE_URL` to the Apache aliases. On an existing installation, edit the aliases in `/etc/apache2/sites-available/enrolment.conf`, then run the config test and reload above. If you change the hostname, update Apache's `ServerName` and the matching `*_HOST_INFO` values. Keep `FRONTEND_BASE_URL` empty when serving the frontend at the domain root.
 
 ### Fresh local installation
 

@@ -9,6 +9,7 @@ use common\models\Event;
 use common\models\Registration;
 use common\models\RegistrationDetails;
 use common\models\RegistrationDocuments;
+use DateTimeImmutable;
 use DomainException;
 use Yii;
 use yii\db\StaleObjectException;
@@ -46,7 +47,15 @@ class RegistrationController extends Controller
 
     public function actionHome(): string
     {
-        return $this->render('home', ['event' => $this->currentEvent()]);
+        $now = new DateTimeImmutable();
+        $current = $this->currentEvent();
+
+        return $this->render('home', [
+            'currentEvent' => $current,
+            'openEvent' => $current?->isRegistrationOpen($now) ? $current : null,
+            'upcomingEvent' => Event::findUpcomingRegistration($now),
+            'now' => $now->getTimestamp(),
+        ]);
     }
 
     public function actionIndex(): string

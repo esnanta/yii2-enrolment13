@@ -2,6 +2,8 @@
 
 A Yii2 application for self-service enrolment, event and applicant management, and Excel applicant reports.
 
+The frontend shows the current registration deadline and a countdown to the next scheduled event. In the backend, choose **Open during the scheduled period** on a future event to show it on the home page. Activate the event when it should accept registrations.
+
 ## Requirements
 
 | Requirement | Version | Needed for |

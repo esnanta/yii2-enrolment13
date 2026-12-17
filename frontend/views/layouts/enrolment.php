@@ -1,6 +1,7 @@
 <?php
 
 use common\assets\AdminLte;
+use common\models\User;
 use rmrevin\yii\fontawesome\FAS;
 use yii\bootstrap4\Alert;
 use yii\helpers\Html;
@@ -16,17 +17,10 @@ if ($guest) {
     $links[] = [Yii::t('frontend', 'Login'), ['/user/sign-in/login'], 'sign-in-alt', 'user/sign-in/login'];
     $links[] = [Yii::t('frontend', 'Signup'), ['/user/sign-in/signup'], 'user-plus', 'user/sign-in/signup'];
 } else {
-    $links[] = [Yii::t('frontend', 'Registration'), ['/registration/index'], 'clipboard-list', 'registration'];
     $links[] = [Yii::t('frontend', 'Profile'), ['/user/default/index'], 'user-circle', 'user/default/index'];
-    if (Yii::$app->user->can('loginToBackend')) {
-        $links[] = [
-            Yii::t('frontend', 'Backend'),
-            Yii::$app->urlManagerBackend->createAbsoluteUrl(['/dashboard/index']),
-            'external-link-alt',
-            null,
-        ];
-    }
+    $links[] = [Yii::t('frontend', 'Registration'), ['/registration/index'], 'clipboard-list', 'registration'];
 }
+$showBackend = !$guest && Yii::$app->user->can(User::ROLE_ADMINISTRATOR);
 $route = Yii::$app->controller->route;
 
 $this->beginPage();
@@ -43,7 +37,7 @@ $this->beginPage();
 <body class="hold-transition sidebar-mini">
 <?php $this->beginBody(); ?>
 <div class="wrapper">
-    <nav class="main-header navbar navbar-expand navbar-dark">
+    <nav class="main-header navbar navbar-expand navbar-white navbar-light">
         <ul class="navbar-nav">
             <li class="nav-item">
                 <?= Html::a(FAS::icon('bars'), '#', [
@@ -52,6 +46,14 @@ $this->beginPage();
                 ]) ?>
             </li>
         </ul>
+        <?php if ($showBackend): ?>
+            <?= Html::a(
+                FAS::icon('external-link-alt', ['class' => 'mr-2', 'aria-hidden' => 'true'])
+                    . Html::encode(Yii::t('frontend', 'Backend')),
+                Yii::$app->urlManagerBackend->createAbsoluteUrl(['/dashboard/index']),
+                ['class' => 'btn btn-outline-primary btn-sm ml-auto'],
+            ) ?>
+        <?php endif; ?>
     </nav>
     <aside class="main-sidebar sidebar-dark-primary elevation-4">
         <?= Html::a(Yii::t('frontend', 'Student admissions'), ['/registration/home'], ['class' => 'brand-link text-center']) ?>
