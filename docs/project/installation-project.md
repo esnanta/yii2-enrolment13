@@ -4,7 +4,7 @@ Run the commands from the project checkout unless a step specifies another direc
 
 ## Local development
 
-### Prepare the local checkout
+### Local checkout and Apache VirtualHost
 
 ```bash
 git clone --branch dev-template https://github.com/esnanta/yii2-enrolment13.git
@@ -12,52 +12,32 @@ cd yii2-enrolment13
 test -f .env || cp .env.dist .env
 ```
 
-For a new installation, create an empty MySQL database and account, then set the database connection in `.env`, example:
+Create an empty MySQL database and account for a fresh installation. Set the database credentials and local URLs in `.env` using these values as a starting point.
 
 ```dotenv
 DB_DSN=mysql:host=localhost;dbname=enrolment
 DB_USERNAME=enrolment_user
 DB_PASSWORD=change-me
 DB_TABLE_PREFIX=t_
+
+FRONTEND_HOST_INFO=http://enrolment.localhost
+FRONTEND_BASE_URL=
+BACKEND_HOST_INFO=http://enrolment.localhost
+BACKEND_BASE_URL=/yii2-enrolment13/backend
+STORAGE_HOST_INFO=http://enrolment.localhost
+STORAGE_BASE_URL=/yii2-enrolment13/storage
 ```
-### Apache VirtualHost
 
-The [Enrolment virtual host](enrolment-apache.conf) maps the frontend, backend, and storage to their `web` directories, uses the PHP 8.4
-FPM socket, and allows local requests.
+The [local VirtualHost](enrolment-apache.conf) serves the frontend, backend, and storage using PHP 8.4 FPM. Before enabling it, set `ENROLMENT_ROOT` in the installed file to the absolute checkout path if it differs from the example.
 
-1. From the repository root, enable the required Apache modules and install the site.
+```bash
+sudo a2enmod rewrite proxy_fcgi alias &&
+sudo install -m 0644 docs/project/enrolment-apache.conf /etc/apache2/sites-available/enrolment.conf
+# If needed, run: sudoedit /etc/apache2/sites-available/enrolment.conf
+sudo a2ensite enrolment.conf && sudo apache2ctl configtest && sudo systemctl reload apache2
+```
 
-   ```bash
-   sudo a2enmod rewrite proxy_fcgi alias &&
-   sudo install -m 0644 docs/project/enrolment-apache.conf /etc/apache2/sites-available/enrolment.conf
-   ```
-
-2. If the checkout is elsewhere, use `sudoedit /etc/apache2/sites-available/enrolment.conf`
-   to set `ENROLMENT_ROOT` to its absolute path. Enable the site and reload Apache.
-
-   ```bash
-   sudo a2ensite enrolment.conf &&
-   sudo apache2ctl configtest &&
-   sudo systemctl reload apache2
-   ```
-
-3. Configure `.env` with these local URLs.
-
-   ```dotenv
-   FRONTEND_HOST_INFO=http://enrolment.localhost
-   FRONTEND_BASE_URL=
-   BACKEND_HOST_INFO=http://enrolment.localhost
-   BACKEND_BASE_URL=/yii2-enrolment13/backend
-   STORAGE_HOST_INFO=http://enrolment.localhost
-   STORAGE_BASE_URL=/yii2-enrolment13/storage
-   ```
-
-4. Open the [frontend](http://enrolment.localhost/). Sign in through the
-   [backend login](http://enrolment.localhost/yii2-enrolment13/backend/sign-in/login).
-   The [backend root](http://enrolment.localhost/yii2-enrolment13/backend/) opens the dashboard
-   after sign-in. If the site does not load, confirm `enrolment.localhost` resolves locally.
-
-
+After database setup, open the [frontend](http://enrolment.localhost/) or the [backend dashboard](http://enrolment.localhost/yii2-enrolment13/backend/) and sign in when prompted. If the site does not load, check that `enrolment.localhost` resolves locally.
 
 ### Fresh local installation
 
