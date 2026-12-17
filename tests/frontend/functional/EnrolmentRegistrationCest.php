@@ -51,7 +51,7 @@ final class EnrolmentRegistrationCest
         LoginPage::openBy($I)->login('user', 'user');
         $I->amOnRoute('/registration/view', ['id' => $draft->id]);
         $I->seeElement('nav[aria-label="Detail pendaftaran"]');
-        $I->seeLink('Sekolah asal');
+        $I->seeLink('Almamater');
         $I->amOnRoute('/registration/detail', ['id' => $draft->id, 'section' => 'family']);
         $I->see('Hubungan keluarga');
         $I->see('Ayah', 'option');
@@ -61,7 +61,7 @@ final class EnrolmentRegistrationCest
         $I->setCookie('_locale', 'en-US');
         $I->amOnRoute('/registration/view', ['id' => $draft->id]);
         $I->seeElement('nav[aria-label="Registration details"]');
-        $I->seeLink('Previous school');
+        $I->seeLink('Almamater');
         $I->amOnRoute('/registration/detail', ['id' => $draft->id, 'section' => 'family']);
         $I->see('Family relationship');
         $I->see('Father', 'option');
@@ -84,8 +84,19 @@ final class EnrolmentRegistrationCest
         LoginPage::openBy($I)->login('user', 'user');
         $I->amOnRoute('/registration/index');
         $I->see('Registrasi', 'h1');
-        $I->see('Profil', $sidebar . ' .nav-item:nth-child(2)');
-        $I->see('Registrasi', $sidebar . ' .nav-item:nth-child(3)');
+        $I->see('Registrasi', '.nav-sidebar[data-widget="treeview"] > .menu-open > a.active');
+        $labels = ['Profil', 'Pendaftar', 'Keluarga', 'Almamater', 'Nilai', 'Dokumen', 'Ringkasan'];
+        foreach ($labels as $index => $label) {
+            $I->see($label, '.nav-treeview > li:nth-child(' . ($index + 1) . ')');
+        }
+        $I->see('Ringkasan', '.nav-treeview .active');
+        $I->seeNumberOfElements('.nav-treeview [aria-disabled="true"]', 4);
+        $I->seeElement('.nav-treeview a[href*="user/default/index"]');
+        $I->dontSeeElement('#registration-finalize');
+        $I->see('Pendaftaran sedang ditutup.');
+        $I->amOnRoute('/applicant/index');
+        $I->dontSeeElement('#registration-draft');
+        $I->see('Pendaftaran sedang ditutup.');
         $I->dontSee('Backend', $sidebar);
         $I->dontSee('Backend', $header);
         $I->seeElement($sidebar . ' button[data-toggle="modal"][data-target="#frontend-logout-confirmation"]');
@@ -114,6 +125,121 @@ final class EnrolmentRegistrationCest
         $I->seeElement($header . ' a.ml-auto', [
             'href' => Yii::$app->urlManagerBackend->createAbsoluteUrl(['/dashboard/index']),
         ]);
+    }
+
+    public function registrationKeepsTheSelectedOwnerAndEvent(FunctionalTester $I): void
+    {
+        $owner = User::findByUsername('user');
+        $other = User::findByUsername('manager');
+        $old = new Event(['title' => 'Previous intake']);
+        $current = new Event([
+            'title' => 'Current intake', 'date_start' => gmdate('Y-m-d H:i:s', time() - 3600),
+            'date_end' => gmdate('Y-m-d H:i:s', time() + 3600),
+            'is_open_registration' => Event::IS_OPEN_REGISTRATION_ENABLED,
+        ]);
+        Assert::assertTrue($old->save());
+        Assert::assertTrue($current->save());
+        Event::updateAll(['is_active' => Event::IS_ACTIVE_ENABLED], ['id' => $current->id]);
+        $history = new Applicant(['user_id' => $owner->id, 'event_id' => $old->id, 'title' => 'Old name']);
+        $foreign = new Applicant(['user_id' => $other->id, 'event_id' => $current->id]);
+        Assert::assertTrue($history->save());
+        Assert::assertTrue($foreign->save());
+        $parent = new ApplicantFamily(['applicant_id' => $history->id, 'family_type' => 1, 'title' => 'Old parent']);
+        Assert::assertTrue($parent->save());
+
+        $I->amOnRoute('/applicant-family/index');
+        $I->seeCurrentUrlMatches('~sign-in/login~');
+        LoginPage::openBy($I)->login('user', 'user');
+        $I->amOnPage('/registration');
+        $I->see('Belum ada pendaftaran untuk event aktif.');
+        $I->seeLink('Previous intake');
+        $I->dontSeeElement('#registration-finalize');
+        $I->amOnRoute('/applicant-family/index');
+        $I->seeCurrentUrlMatches('~applicant/index~');
+        $I->see('user', '#applicant-user_id[disabled] option');
+        $I->seeNumberOfElements('#applicant-user_id option', 1);
+        $I->seeNumberOfElements('#applicant-event_id option', 1);
+        $I->see('Current intake', '#applicant-event_id option');
+        $I->seeElement('#registration-draft[action*="applicant/start"]');
+        $I->see('Pendaftar', '.menu-open .nav-treeview .active');
+
+        $start = Url::to(['/applicant/start']);
+        $data = ['user_id' => $other->id, 'event_id' => $old->id, 'title' => 'Current name'];
+        $I->sendAjaxPostRequest($start, ['Applicant' => $data]);
+        $I->seeResponseCodeIs(409);
+        $data['event_id'] = $current->id;
+        $I->sendAjaxPostRequest($start, ['Applicant' => $data]);
+        $I->seeResponseCodeIs(302);
+        $I->sendAjaxPostRequest($start, ['Applicant' => $data]);
+        $I->seeResponseCodeIs(409);
+        Assert::assertSame(2, (int) Applicant::find()->andWhere(['user_id' => $owner->id])->count());
+        $draft = Applicant::findOne(['user_id' => $owner->id, 'event_id' => $current->id]);
+        Assert::assertSame('Current name', $draft->title);
+        $I->amOnPage('/registration');
+        $I->see('Current name', '#registration-context .mr-3');
+        $I->see('Current intake', '#registration-context .text-right');
+        $I->dontSeeElement('.nav-treeview [aria-disabled]');
+        $I->dontSeeElement('#registration-draft');
+        $I->seeNumberOfElements('#registration-completeness nav .badge', 6);
+        $I->see('Belum lengkap', '#registration-completeness nav .badge-warning');
+        $I->seeElement('#registration-completeness [aria-valuenow="' . RegistrationDetails::completeness($draft)['percent'] . '"]');
+        foreach (['family' => 'Keluarga', 'almamater' => 'Almamater', 'grade' => 'Nilai', 'document' => 'Dokumen'] as $route => $label) {
+            $I->amOnRoute('/applicant-' . $route . '/index');
+            $I->see($label, '.menu-open .nav-treeview .active');
+            $I->see('Current name', '#registration-context .mr-3');
+            $I->see('Current intake', '#registration-context .text-right');
+            $I->seeElement('#registration-detail[action*="applicant-' . $route . '/save"]');
+            $I->amOnRoute('/applicant-' . $route . '/index', ['id' => $foreign->id]);
+            $I->seeResponseCodeIs(404);
+        }
+        $I->amOnRoute('/registration/finalize', ['id' => $draft->id]);
+        $I->seeResponseCodeIs(405);
+        $I->amOnRoute('/applicant/index', ['id' => $foreign->id]);
+        $I->seeResponseCodeIs(404);
+        $I->amOnRoute('/applicant-family/index', ['id' => $draft->id, 'detailId' => $parent->id]);
+        $I->seeResponseCodeIs(404);
+
+        $I->amOnRoute('/registration/view', ['id' => $history->id]);
+        $I->see('Old name', '#registration-context');
+        $I->dontSeeElement('#registration-finalize');
+        $I->click('.nav-treeview a[href*="applicant-family"]');
+        $I->see('Previous intake', '#registration-context .text-right');
+        $I->see('Old parent');
+        $I->dontSeeElement('#registration-detail');
+        $I->see('Keluarga', '.menu-open .nav-treeview .active');
+        $I->click('.nav-treeview a[href*="user/default/index"]');
+        $I->see('Profil', '.menu-open .nav-treeview .active');
+        $I->click('.nav-treeview a[href*="applicant/index"]');
+        $I->see('Previous intake', '#registration-context .text-right');
+        $I->dontSeeElement('#registration-draft');
+        $I->sendAjaxPostRequest(Url::to(['/applicant/update', 'id' => $history->id]), [
+            'expectedVersion' => 0, 'Applicant' => $data,
+        ]);
+        $I->seeResponseCodeIs(409);
+        $data['event_id'] = $old->id;
+        $I->sendAjaxPostRequest(Url::to(['/applicant/update', 'id' => $draft->id]), [
+            'expectedVersion' => 0, 'Applicant' => $data,
+        ]);
+        $I->seeResponseCodeIs(409);
+        Assert::assertSame($old->id, Applicant::findOne($history->id)->event_id);
+        Assert::assertSame($current->id, Applicant::findOne($draft->id)->event_id);
+        Assert::assertSame($history->id, ApplicantFamily::findOne($parent->id)->applicant_id);
+
+        $save = Url::to(['/applicant-family/save', 'id' => $draft->id]);
+        $input = ['expectedVersion' => 0, 'ApplicantFamily' => [
+            'applicant_id' => $foreign->id, 'family_type' => 1, 'title' => 'New parent',
+        ]];
+        $I->sendAjaxPostRequest($save, $input);
+        $I->seeResponseCodeIs(302);
+        $family = ApplicantFamily::findOne(['applicant_id' => $draft->id]);
+        Assert::assertSame('New parent', $family->title);
+        $input['expectedVersion'] = 1;
+        $input['detailVersion'] = 99;
+        $input['ApplicantFamily']['title'] = 'Stale edit';
+        $I->sendAjaxPostRequest(Url::to(['/applicant-family/save', 'id' => $draft->id, 'detailId' => $family->id]), $input);
+        $I->seeResponseCodeIs(409);
+        Assert::assertSame('New parent', ApplicantFamily::findOne($family->id)->title);
+        Assert::assertSame(1, (int) Applicant::findOne($draft->id)->verlock);
     }
 
     public function homeShowsTheOpenEventAndTheNextPublishedRegistration(FunctionalTester $I): void
@@ -186,7 +312,7 @@ final class EnrolmentRegistrationCest
         LoginPage::openBy($I)->login('user', 'user');
         $I->amOnRoute('/registration/view', ['id' => $draft->id]);
         $I->seeElement('.main-sidebar');
-        $I->seeLink('Sekolah asal');
+        $I->seeLink('Almamater');
 
         $cases = [
             'school' => [ApplicantAlmamater::class, ['educational_stage_id' => $stage->id, 'title' => 'Test school',
@@ -246,6 +372,18 @@ final class EnrolmentRegistrationCest
             $I->amOnRoute('/registration/download', ['id' => $draft->id, 'detailId' => $stored->id]);
             $I->seeResponseCodeIs(200);
 
+            $previous = $stored->file_name;
+            $replace = Url::to(['/applicant-document/save', 'id' => $draft->id, 'detailId' => $stored->id]);
+            $input['expectedVersion'] = 5;
+            $input['detailVersion'] = $stored->verlock;
+            ob_start();
+            imagepng($image);
+            $replacement = $I->makeUploadFile('replacement.png', (string) ob_get_clean(), 'image/png');
+            $I->sendMultipartPost($replace, $input, ['attachment' => $replacement]);
+            $stored->refresh();
+            Assert::assertNotSame($previous, $stored->file_name);
+            Assert::assertFileDoesNotExist($directory . '/' . $previous);
+            Assert::assertFileExists($directory . '/' . $stored->file_name);
             $I->sendAjaxPostRequest(Url::to(['/user/sign-in/logout']), []);
             LoginPage::openBy($I)->login('manager', 'manager');
             $I->amOnRoute('/registration/download', ['id' => $draft->id, 'detailId' => $stored->id]);
@@ -322,6 +460,8 @@ final class EnrolmentRegistrationCest
             FileHelper::createDirectory($directory . '/registration');
             Assert::assertTrue(imagejpeg(imagecreatetruecolor(215, 215), $directory . '/' . $final->file_name));
             $I->amOnRoute('/registration/view', ['id' => $final->id]);
+            $I->see('Data pendaftaran yang sudah difinalisasi belum lengkap.', '.alert-warning');
+            $I->dontSeeElement('#registration-completeness [aria-valuenow="100"]');
             foreach ($routes as $route => $label) {
                 $I->seeLink($label);
                 $I->click($label);
@@ -331,7 +471,7 @@ final class EnrolmentRegistrationCest
                 $I->see('Synthetic print school', 'header');
                 $I->see('Synthetic closed intake', 'header');
                 $I->seeInSource('Applicant &lt;Print&gt;');
-                $I->seeElement('img[src*="registration/portrait"]');
+                $I->seeElement('img[src*="applicant/portrait"]');
                 $I->seeElement('#registration-print-button');
                 $I->seeInSource('window.print()');
                 Assert::assertSame('private, no-store', Yii::$app->response->headers->get('Cache-Control'));
@@ -415,7 +555,7 @@ final class EnrolmentRegistrationCest
         $finalize = Url::to(['/registration/finalize', 'id' => $draft->id]);
         $I->sendAjaxPostRequest($finalize, ['expectedVersion' => 0]);
         Assert::assertFalse(Applicant::findOne($draft->id)->isFinalized());
-        $I->amOnRoute('registration/view', ['id' => $draft->id]);
+        $I->amOnRoute('applicant/index', ['id' => $draft->id]);
         $I->submitForm('#registration-draft', [
             'Applicant[title]' => 'Synthetic applicant',
             'Applicant[date_birth]' => '2014-06-15',
@@ -536,7 +676,10 @@ final class EnrolmentRegistrationCest
             Assert::assertSame(100, $progress['percent']);
             Assert::assertTrue($progress['complete']);
             $I->amOnRoute('/registration/view', ['id' => $draft->id]);
-            $I->seeElement('#registration-completeness [aria-valuenow="100"]');
+            $I->seeElement('#registration-completeness .progress-bar.bg-success[aria-valuenow="100"]');
+            $I->see('Draf', '#registration-completeness .badge-secondary');
+            $I->seeNumberOfElements('#registration-completeness nav .badge-success', 6);
+            $I->seeElement('#registration-finalize[method="post"] button[data-confirm]');
             $I->seeElement('#registration-finalize button[type="submit"]');
             $I->dontSeeElement('#registration-finalize button[type="submit"][disabled]');
             $I->sendAjaxPostRequest($finalize, ['expectedVersion' => 2]);
@@ -547,6 +690,10 @@ final class EnrolmentRegistrationCest
             Assert::assertSame(3, (int) $draft->verlock);
             $I->amOnRoute('/registration/view', ['id' => $draft->id]);
             $I->see('Pendaftaran telah difinalisasi.');
+            $I->dontSeeElement('#registration-finalize');
+            $I->sendAjaxPostRequest($finalize, ['expectedVersion' => 3]);
+            $I->seeResponseCodeIs(409);
+            $I->amOnRoute('/applicant/index', ['id' => $draft->id]);
             $I->dontSeeElement('#registration-draft');
             $I->dontSeeElement('#registration-portrait');
             $I->sendAjaxPostRequest(Url::to(['/registration/update', 'id' => $draft->id]), [
@@ -576,7 +723,7 @@ final class EnrolmentRegistrationCest
 
             // Use the transition also exercised by the administrator action in the backend suite.
             Assert::assertTrue($draft->setFinalized(false, 3));
-            $I->amOnRoute('/registration/view', ['id' => $draft->id]);
+            $I->amOnRoute('/applicant/index', ['id' => $draft->id]);
             $I->seeElement('#registration-draft');
             $I->sendAjaxPostRequest(Url::to(['/registration/update', 'id' => $draft->id]), [
                 'expectedVersion' => 4, 'Applicant' => ['title' => 'Edited after reopening'],
