@@ -49,7 +49,7 @@ Yii uses each app's `HOST_INFO` for the scheme and host and `BASE_URL` for the p
 
 ### Fresh local installation
 
-**Taskctl**
+**Use Taskctl**
 
 ```bash
 taskctl -c taskctl.enrolment.yaml run prepare-local
@@ -59,7 +59,7 @@ taskctl -c taskctl.enrolment.yaml run setup-plan
 taskctl -c taskctl.enrolment.yaml run setup
 ```
 
-**Console**
+**Or use console**
 
 ```bash
 composer install --prefer-dist --optimize-autoloader && npm ci && npm run build
