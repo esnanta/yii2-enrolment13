@@ -22,9 +22,28 @@ frontend starts. The database has no unique user/event key, so independent write
 also coordinate with this lock. Updates verify the owner and submitted parent version.
 Detail updates additionally check the parent relation and submitted detail version.
 
+## Registration screens
+
+The registration pages use the existing AdminLTE layout. The content header shows the page
+title and a breadcrumb back to the selected Summary. The Applicant page has separate
+biodata and portrait forms. The portrait card appears after the first save.
+
+Family, Almamater, Grade and Document each have a list, a detail page and dedicated create
+and update pages. Each pair of forms shares its own entity partial. The lists use Yii
+GridView, a 20-row ArrayDataProvider, serial numbers and the shared ActionColumn with
+applicant-specific links. The eye opens the detail, the edit icon opens the form and the
+download icon retrieves a managed document. Read-only records have no edit or add actions.
+On narrow screens the Family and Almamater lists omit secondary dates and phone numbers.
+Open the detail to see those fields.
+
+The registration stylesheet supplies wrapping and sizing for the CRUD grid, detail table,
+file inputs and summary cards. It loads alongside AdminLTE on registration pages without
+loading the backend asset bundle.
+
 ## Summary and finalization
 
-The percentage counts satisfied requirements in `RegistrationDetails::completeness()`.
+Summary shows completion and registration status in separate info boxes. The section table
+links to each screen. The percentage counts satisfied requirements in `RegistrationDetails::completeness()`.
 Applicant includes biodata and the stored photo. Family checks both parents and a guardian
 when present. Almamater checks school fields. Grade checks semester/course combinations
 and Document checks readable files for the configured document types. Profile indicates
@@ -44,9 +63,14 @@ a finalized record triggers a warning and the actual percentage remains visible.
 | Profile | `/user/default/index` | Optional `registrationId` preserves navigation |
 | Applicant | `/applicant/index` | The former combined view now links to Applicant |
 | Draft and photo | `/applicant/start`, `update`, `upload-portrait`, `portrait` | Same actions under `/registration` remain accepted |
-| Detail | `/applicant-{family,almamater,grade,document}/index` and POST `save` | `/registration/detail` dispatches old GET and POST requests, including `section=school` for Almamater |
+| Detail | `/applicant-{family,almamater,grade,document}/index`, `create`, `update`, `view` and POST `save` | `/registration/detail` dispatches old GET and POST requests, including `section=school` for Almamater |
 | Private attachment | `/applicant-document/download` | `/registration/download` remains accepted |
 | Finalization and printing | POST `/registration/finalize`, GET `/registration/print-card` and `/registration/print-document` | Unchanged |
+
+Old list URLs with a `detailId` open the update page for editable drafts and the detail
+page for read-only records. Successful saves and Cancel return to the same applicant's
+list. A validation failure redisplays the relevant form with the submitted fields and
+errors. The browser requires reselecting any file.
 
 Detail forms use an explicit applicant `id` and an optional `detailId`. The legacy start
 request with only `eventId` resumes an existing registration. Repeating a new Applicant

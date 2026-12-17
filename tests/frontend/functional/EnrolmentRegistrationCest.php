@@ -33,6 +33,13 @@ final class EnrolmentRegistrationCest
 {
     public function _before(FunctionalTester $I): void
     {
+        // Codeception starts watching connections after Yii has bootstrapped the application.
+        $db = Yii::$app->db;
+        if ($db->isActive && !$db->getTransaction()) {
+            $db->close();
+        }
+        $db->open();
+        Assert::assertNotNull($db->getTransaction(), 'Synthetic registrations require the suite transaction.');
         $I->setCookie('_locale', 'id-ID');
     }
 
@@ -50,9 +57,10 @@ final class EnrolmentRegistrationCest
 
         LoginPage::openBy($I)->login('user', 'user');
         $I->amOnRoute('/registration/view', ['id' => $draft->id]);
-        $I->seeElement('nav[aria-label="Detail pendaftaran"]');
+        $I->seeElement('table[aria-label="Detail pendaftaran"]');
         $I->seeLink('Almamater');
         $I->amOnRoute('/registration/detail', ['id' => $draft->id, 'section' => 'family']);
+        $I->click('.card-header a.btn-success');
         $I->see('Hubungan keluarga');
         $I->see('Ayah', 'option');
         $I->submitForm('#registration-detail', []);
@@ -60,9 +68,10 @@ final class EnrolmentRegistrationCest
 
         $I->setCookie('_locale', 'en-US');
         $I->amOnRoute('/registration/view', ['id' => $draft->id]);
-        $I->seeElement('nav[aria-label="Registration details"]');
+        $I->seeElement('table[aria-label="Registration details"]');
         $I->seeLink('Almamater');
         $I->amOnRoute('/registration/detail', ['id' => $draft->id, 'section' => 'family']);
+        $I->click('.card-header a.btn-success');
         $I->see('Family relationship');
         $I->see('Father', 'option');
         $I->submitForm('#registration-detail', []);
@@ -83,7 +92,8 @@ final class EnrolmentRegistrationCest
 
         LoginPage::openBy($I)->login('user', 'user');
         $I->amOnRoute('/registration/index');
-        $I->see('Registrasi', 'h1');
+        $I->see('Ringkasan', 'h1');
+        $I->see('Registrasi', '.breadcrumb');
         $I->see('Registrasi', '.nav-sidebar[data-widget="treeview"] > .menu-open > a.active');
         $labels = ['Profil', 'Pendaftar', 'Keluarga', 'Almamater', 'Nilai', 'Dokumen', 'Ringkasan'];
         foreach ($labels as $index => $label) {
@@ -180,15 +190,34 @@ final class EnrolmentRegistrationCest
         $I->see('Current intake', '#registration-context .text-right');
         $I->dontSeeElement('.nav-treeview [aria-disabled]');
         $I->dontSeeElement('#registration-draft');
-        $I->seeNumberOfElements('#registration-completeness nav .badge', 6);
-        $I->see('Belum lengkap', '#registration-completeness nav .badge-warning');
+        $I->seeNumberOfElements('#registration-completeness tbody tr', 6);
+        $I->see('Belum lengkap', '#registration-completeness tbody .text-dark');
         $I->seeElement('#registration-completeness [aria-valuenow="' . RegistrationDetails::completeness($draft)['percent'] . '"]');
         foreach (['family' => 'Keluarga', 'almamater' => 'Almamater', 'grade' => 'Nilai', 'document' => 'Dokumen'] as $route => $label) {
             $I->amOnRoute('/applicant-' . $route . '/index');
             $I->see($label, '.menu-open .nav-treeview .active');
             $I->see('Current name', '#registration-context .mr-3');
             $I->see('Current intake', '#registration-context .text-right');
+            $I->seeNumberOfElements('h1', 1);
+            $I->see($label, '.breadcrumb .active');
+            $I->seeNumberOfElements('.breadcrumb li', 2);
+            $I->seeElement('link[href*="css/registration.css"]');
+            $I->seeElement('.enrolment-crud-grid .table-responsive table.table-striped');
+            $I->dontSeeElement('#registration-detail');
+            $I->click('.card-header a.btn-success');
+            $I->seeCurrentUrlMatches('~applicant-' . $route . '/create~');
+            $I->see($label, '.menu-open .nav-treeview .active');
+            $I->see('Buat', '.breadcrumb .active');
+            $I->seeNumberOfElements('.breadcrumb li', 3);
+            $I->see('Current name', '#registration-context');
+            $I->seeElement('form.enrolment-crud-form input[name="expectedVersion"]');
+            $I->dontSeeElement('input[name="detailVersion"]');
             $I->seeElement('#registration-detail[action*="applicant-' . $route . '/save"]');
+            $I->click('.card-footer a.btn-secondary');
+            $I->seeCurrentUrlMatches('~applicant-' . $route . '/index~');
+            $I->see('Current name', '#registration-context');
+            $I->amOnRoute('/applicant-' . $route . '/create', ['id' => $foreign->id]);
+            $I->seeResponseCodeIs(404);
             $I->amOnRoute('/applicant-' . $route . '/index', ['id' => $foreign->id]);
             $I->seeResponseCodeIs(404);
         }
@@ -196,8 +225,14 @@ final class EnrolmentRegistrationCest
         $I->seeResponseCodeIs(405);
         $I->amOnRoute('/applicant/index', ['id' => $foreign->id]);
         $I->seeResponseCodeIs(404);
-        $I->amOnRoute('/applicant-family/index', ['id' => $draft->id, 'detailId' => $parent->id]);
-        $I->seeResponseCodeIs(404);
+        foreach (['index', 'view', 'update'] as $page) {
+            $I->amOnRoute('/applicant-family/' . $page, ['id' => $draft->id, 'detailId' => $parent->id]);
+            $I->seeResponseCodeIs(404);
+        }
+        $I->amOnRoute('/applicant-family/save', ['id' => $draft->id]);
+        $I->seeResponseCodeIs(405);
+        $I->sendAjaxPostRequest(Url::to(['/applicant-family/create', 'id' => $draft->id]), []);
+        $I->seeResponseCodeIs(405);
 
         $I->amOnRoute('/registration/view', ['id' => $history->id]);
         $I->see('Old name', '#registration-context');
@@ -205,6 +240,13 @@ final class EnrolmentRegistrationCest
         $I->click('.nav-treeview a[href*="applicant-family"]');
         $I->see('Previous intake', '#registration-context .text-right');
         $I->see('Old parent');
+        $I->dontSeeElement('.card-header a.btn-success');
+        $I->amOnRoute('/applicant-family/update', ['id' => $history->id, 'detailId' => $parent->id]);
+        $I->seeCurrentUrlMatches('~applicant-family/view~');
+        $I->see('Old parent', '.enrolment-crud-detail');
+        $I->dontSeeElement('.card-header a.btn-primary');
+        $I->click('.card-header a.btn-secondary');
+        $I->see('Previous intake', '#registration-context');
         $I->dontSeeElement('#registration-detail');
         $I->see('Keluarga', '.menu-open .nav-treeview .active');
         $I->click('.nav-treeview a[href*="user/default/index"]');
@@ -323,6 +365,7 @@ final class EnrolmentRegistrationCest
         foreach ($cases as $section => [$class, $attributes]) {
             $I->amOnRoute('/registration/detail', ['id' => $draft->id, 'section' => $section]);
             $I->seeResponseCodeIs(200);
+            $I->click('.card-header a.btn-success');
             $formName = (new $class())->formName();
             $fields = [];
             foreach ($attributes as $name => $value) {
@@ -333,12 +376,34 @@ final class EnrolmentRegistrationCest
             $record = $class::findOne(['applicant_id' => $draft->id]);
             Assert::assertInstanceOf($class, $record);
             Assert::assertSame($event->id, $record->event_id);
+            $I->seeCurrentUrlMatches('~/index~');
+            $I->dontSeeElement('#registration-detail');
+            $I->seeElement('a.btn-info .fa-eye');
+            $I->seeElement('a.btn-warning .fa-edit');
+            $I->dontSeeElement('.fa-trash');
+            $I->click('a.btn-info');
+            $I->see('Detail', '.breadcrumb .active');
+            $I->seeElement('table.enrolment-crud-detail');
+            $I->click('.card-header a.btn-primary');
+            $I->seeCurrentUrlMatches('~/update~');
+            $I->seeElement('input[name="detailVersion"]');
+            $I->seeElement('#registration-detail .card-footer button.btn-primary');
+            $I->see('Synthetic detail event', '#registration-context');
+            $I->seeElement('.menu-open .nav-treeview a.active[href*="applicant-"]');
+            $I->seeNumberOfElements('.breadcrumb li', 3);
         }
         $draft->refresh();
         Assert::assertSame(3, (int) $draft->verlock);
 
         $school = ApplicantAlmamater::findOne(['applicant_id' => $draft->id]);
         Assert::assertSame('2025-06-20 12:00:00', $school->date_graduation);
+        $I->amOnRoute('/applicant-almamater/index', ['id' => $draft->id, 'detailId' => $school->id]);
+        $I->seeCurrentUrlMatches('~applicant-almamater/update~');
+        $I->submitForm('#registration-detail', ['ApplicantAlmamater[title]' => '']);
+        $I->see('Kolom ini wajib diisi.', '#registration-detail .alert-danger');
+        $I->seeElement('#registration-detail input[name="detailVersion"][value="0"]');
+        $I->seeElement('#registration-detail input[name="expectedVersion"][value="3"]');
+        $I->seeInField('ApplicantAlmamater[title]', '');
         $edit = Url::to(['/registration/detail', 'id' => $draft->id, 'section' => 'school', 'detailId' => $school->id]);
         $editInput = ['expectedVersion' => 2, 'detailVersion' => 0, 'ApplicantAlmamater' => ['title' => 'Corrected school']];
         $I->sendAjaxPostRequest($edit, $editInput);
@@ -372,6 +437,13 @@ final class EnrolmentRegistrationCest
             $I->amOnRoute('/registration/download', ['id' => $draft->id, 'detailId' => $stored->id]);
             $I->seeResponseCodeIs(200);
 
+            $I->amOnRoute('/applicant-document/index', ['id' => $draft->id]);
+            $I->seeElement('a[aria-label="Unduh"]');
+            $I->click('a.btn-info');
+            $I->see('Synthetic certificate', '.enrolment-crud-detail');
+            $I->seeLink('Unduh');
+            $I->click('.card-header a[href*="update"]');
+            $I->seeElement('#registration-detail[enctype="multipart/form-data"] input[type="file"]');
             $previous = $stored->file_name;
             $replace = Url::to(['/applicant-document/save', 'id' => $draft->id, 'detailId' => $stored->id]);
             $input['expectedVersion'] = 5;
@@ -677,8 +749,9 @@ final class EnrolmentRegistrationCest
             Assert::assertTrue($progress['complete']);
             $I->amOnRoute('/registration/view', ['id' => $draft->id]);
             $I->seeElement('#registration-completeness .progress-bar.bg-success[aria-valuenow="100"]');
-            $I->see('Draf', '#registration-completeness .badge-secondary');
-            $I->seeNumberOfElements('#registration-completeness nav .badge-success', 6);
+            $I->see('Draf', '#registration-completeness .info-box-number.text-secondary');
+            $I->see('Siap difinalisasi', '.info-box');
+            $I->seeNumberOfElements('#registration-completeness tbody span.text-success', 6);
             $I->seeElement('#registration-finalize[method="post"] button[data-confirm]');
             $I->seeElement('#registration-finalize button[type="submit"]');
             $I->dontSeeElement('#registration-finalize button[type="submit"][disabled]');
@@ -710,6 +783,11 @@ final class EnrolmentRegistrationCest
                 $I->amOnRoute('/registration/detail', ['id' => $draft->id, 'section' => $section]);
                 $I->seeResponseCodeIs(200);
                 $I->dontSeeElement('#registration-detail');
+                $I->dontSeeElement('.card-header a.btn-success');
+                $I->dontSeeElement('.enrolment-crud-grid .fa-edit');
+                $I->click('.enrolment-crud-grid a.btn-info');
+                $I->seeElement('table.enrolment-crud-detail');
+                $I->dontSeeElement('.card-header a[href*="update"]');
                 $I->sendAjaxPostRequest(Url::to([
                     '/registration/detail', 'id' => $draft->id, 'section' => $section, 'detailId' => $row->id,
                 ]), ['expectedVersion' => 3, 'detailVersion' => $row->verlock, $row->formName() => ['title' => 'Late change']]);

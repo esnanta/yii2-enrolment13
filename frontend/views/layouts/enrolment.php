@@ -1,9 +1,11 @@
 <?php
 
 use common\assets\AdminLte;
+use frontend\controllers\RegistrationBaseController;
 use frontend\models\RegistrationNavigation;
 use rmrevin\yii\fontawesome\FAS;
 use yii\bootstrap4\Alert;
+use yii\bootstrap4\Breadcrumbs;
 use yii\helpers\Html;
 use yii\web\YiiAsset;
 
@@ -27,6 +29,16 @@ $active = match ($controller) {
     'applicant' => 'applicant',
     default => array_search($controller, RegistrationNavigation::DETAILS, true),
 };
+
+$breadcrumbs = Yii::$app->controller instanceof RegistrationBaseController
+    ? ($this->params['breadcrumbs'] ?? []) : [];
+if ($breadcrumbs) {
+    $this->registerCssFile('@web/css/registration.css', ['depends' => AdminLte::class]);
+    array_unshift($breadcrumbs, [
+        'label' => Yii::t('frontend', 'Registration'),
+        'url' => $items['summary'][1],
+    ]);
+}
 
 $this->beginPage();
 ?>
@@ -112,7 +124,23 @@ $this->beginPage();
         </div>
     </aside>
     <main class="content-wrapper" style="min-height: calc(100vh - 57px)">
-        <div class="content pt-3">
+        <?php if ($breadcrumbs): ?>
+            <div class="content-header">
+                <div class="container-fluid">
+                    <div class="row mb-2 align-items-center">
+                        <div class="col-sm-6"><h1 class="m-0 text-dark"><?= Html::encode($this->title) ?></h1></div>
+                        <div class="col-sm-6">
+                            <?= Breadcrumbs::widget([
+                                'homeLink' => false,
+                                'links' => $breadcrumbs,
+                                'options' => ['class' => 'breadcrumb float-sm-right'],
+                            ]) ?>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        <?php endif; ?>
+        <div class="content<?= $breadcrumbs ? '' : ' pt-3' ?>">
             <div class="container-fluid">
                 <?php if (($alert = Yii::$app->session->getFlash('alert')) !== null): ?>
                     <?= Alert::widget($alert) ?>
