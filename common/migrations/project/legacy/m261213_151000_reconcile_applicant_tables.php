@@ -9,6 +9,9 @@ require_once __DIR__.'/../ApplicantSchema.php';
 /** Approved one-time mapping; all source tables preflighted before MySQL DDL. */
 class m261213_151000_reconcile_applicant_tables extends ApplicantSchema
 {
+    /** Set by project/update after approving the verified application database. */
+    public bool $applicationConversionApproved = false;
+
     public static function approvalDate($value): ?string
     {
         if ($value===null) {
@@ -48,8 +51,9 @@ class m261213_151000_reconcile_applicant_tables extends ApplicantSchema
 
     public function preflight(): array
     {
-        if ($this->db->driverName!=='mysql' || $this->db->tablePrefix!=='t_' || !in_array(YII_ENV,['dev','test'],true)) {
-            throw new RuntimeException('Expected isolated MySQL legacy fixture.');
+        if ($this->db->driverName !== 'mysql' || $this->db->tablePrefix !== 't_'
+            || (!$this->applicationConversionApproved && !in_array(YII_ENV, ['dev', 'test'], true))) {
+            throw new RuntimeException('Expected an isolated MySQL legacy fixture or an approved application conversion.');
         }
         $snapshots=[];
         $parents=[];
