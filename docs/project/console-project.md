@@ -92,9 +92,11 @@ and migration histories without fixed applicant or user totals for an installed 
 ### One-time conversion of the known legacy source
 
 Use `project/update --dry-run` on a restored copy of the audited legacy database first. The
-legacy path requires MySQL 8 in dev/test, a host-based DSN, the MySQL client, and the schema and
+legacy path works in dev, test, and production. It requires MySQL 8, a TCP DSN, the MySQL client, and the schema and
 data preconditions from Batches 06–13. The existing stages were written against the known
-legacy snapshot. Their fixture-specific checks still apply to this path.
+legacy snapshot. Their fixture-specific checks still apply to this path. Run `project/update` with
+the application database configured in `DB_*`. Standalone fixture commands use an isolated `TEST_DB_*`
+database in dev/test.
 
 The first confirmation covers the selected target, a verified restorable backup, and stopped
 writers. The second identifies the active legacy administrator and covers the legacy account
@@ -297,3 +299,27 @@ Expect 56 tables before cleanup and 48 afterward, including 10 rows in the legac
 Use the Batch 13 audit after cleanup because the Batch 10 checks need the removed standing table.
 MySQL commits the DROP separately from the Yii history insert. On failure inspect both schema and
 history before further writes. Restore the verified backup to recover. There is no down migration.
+
+
+3. Existing files in `backend/runtime/registration-documents` remain available. To move them, copy the existing `registration/` subdirectory into `storage/applicant/documents` and retain filenames.
+4. To import an old `backend/web/uploads/document` archive, transfer it to a directory outside the web root and set `.env` to the directory containing the files:
+
+   ```dotenv
+   LEGACY_REGISTRATION_DOCUMENT_PATH=/home/account/private/enrolment/legacy-documents
+   ```
+
+5. As the PHP application account, audit the matches with Taskctl or the console.
+
+   ```bash
+   taskctl -c taskctl.enrolment.yaml run documents-audit
+   # Direct console equivalent:
+   php console/yii legacy-documents/import
+   ```
+
+6. Verify the database and match counts, then choose one import command.
+
+   ```bash
+   taskctl -c taskctl.enrolment.yaml run documents-import
+   # Direct console equivalent:
+   php console/yii legacy-documents/import --apply=1
+   ```

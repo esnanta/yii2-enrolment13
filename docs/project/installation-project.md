@@ -75,21 +75,15 @@ php console/yii project-seed-migrate/up
 
 The `-c` option selects [taskctl.enrolment.yaml](../../taskctl.enrolment.yaml). `run seed` executes the `seed` task defined there, which runs the Yii command shown above and keeps its confirmation prompt.
 
-Change the [default account passwords](../installation.md#default-accounts) before exposing a fresh installation.
+## Database updates
 
-### Migrate the legacy database locally
+### Migrate the legacy database
 
-The audited legacy source uses `tx_` tables. Export it and restore it into a separate empty schema. Replace the example hosts, accounts, and schema names. Keep the dump outside the checkout and web root.
+The update commands are the same locally and on hosting. In the migration checkout, point `DB_DSN`, `DB_USERNAME`, and `DB_PASSWORD` in `.env` at the intended database and set `DB_TABLE_PREFIX=t_`.
 
-```bash
-umask 077
-mysqldump -h 127.0.0.1 -u backup_user -p --single-transaction --no-tablespaces --set-gtid-purged=OFF enrolment_legacy > "$HOME/enrolment-legacy.sql"
-mysql -h 127.0.0.1 -u migration_user -p enrolment_conversion < "$HOME/enrolment-legacy.sql"
-```
+For a raw `tx_` database, use a TCP MySQL DSN and run the commands in an interactive terminal with writers stopped. On hosting, use `YII_ENV=prod` and point `DB_DSN` at the old database to convert it in place. Verify the active legacy administrator when prompted. See [legacy conversion preconditions](console-project.md#one-time-conversion-of-the-known-legacy-source).
 
-Set `YII_ENV=dev` or `test` in the conversion checkout. Point `DB_DSN` at the restored schema using a TCP MySQL host, set the matching credentials, and keep `DB_TABLE_PREFIX=t_`. Use the normal console entry point below so it reads the `DB_*` settings. The guarded fixture import is a separate workflow for disposable test databases.
-
-Use one of the update sequences below. Review the target and plan, stop writers on the conversion schema, and verify the active legacy administrator’s ID before answering the prompts. Run the plan again after the conversion. If the database is already converted or initialized, use the same update sequence after taking a backup. See [legacy conversion preconditions](console-project.md#one-time-conversion-of-the-known-legacy-source).
+For a production checkout, use `prepare-hosting` instead of `prepare-local`, or add `--no-dev` to `composer install` in the direct sequence.
 
 **Taskctl**
 
@@ -111,10 +105,10 @@ php console/yii project/update
 php console/yii project/update --dry-run
 ```
 
-Run the legacy conversion in an interactive terminal. If the local checkout still has `<generated_key>` placeholders after conversion, use `taskctl -c taskctl.enrolment.yaml run keys` or `php console/yii app/set-keys` before opening the application.
+If the checkout still has `<generated_key>` placeholders after conversion, use `taskctl -c taskctl.enrolment.yaml run keys` or `php console/yii app/set-keys` before opening the application.
 
 
-#### Debug toolbar runtime
+## Debug toolbar runtime
 
 If the toolbar takes several seconds and returns 404 while the page loads, check for Yii
 permission errors in `backend/runtime/debug`. A missing request tag can cause six one-second
@@ -202,49 +196,9 @@ php console/yii project/setup
 
 Confirm the migrations succeeded, change the [default account passwords](../installation.md#default-accounts), then [publish the application](#publish-the-application).
 
-### Migrate the legacy database to hosting
+### Hosting database updates
 
-Convert the raw `tx_` database in a separate `dev` or `test` checkout by following [Migrate the legacy database locally](#migrate-the-legacy-database-locally). Pause writes to the old application before taking the final backup so the export includes the latest records. Export the verified conversion, transfer the dump privately, then restore it into an empty hosting database. The export runs on the conversion host and the restore runs on the hosting account.
-
-```bash
-# On the conversion host.
-umask 077
-mysqldump -h 127.0.0.1 -u migration_user -p --single-transaction --no-tablespaces --set-gtid-purged=OFF enrolment_conversion > "$HOME/enrolment-converted.sql"
-
-# On hosting, once the converted dump has been transferred to the account's home directory.
-mysql -h localhost -u hosting_user -p enrolment_hosting < "$HOME/enrolment-converted.sql"
-```
-
-Point the production `.env` at the restored database with `YII_ENV=prod` and `DB_TABLE_PREFIX=t_`. Use the update sequence below to verify the migration histories and apply any pending migrations. For an existing Enrolment installation, back up its database and uploads, then use the same sequence on the existing database. Preserve its `.env` and keys. For a checkout that still has `<generated_key>` placeholders, use `taskctl -c taskctl.enrolment.yaml run keys` or `php console/yii app/set-keys` before publication.
-
-```bash
-cd "$HOME/repositories/yii2-enrolment13"
-git pull --ff-only origin dev-template
-```
-
-**Taskctl**
-
-```bash
-taskctl -c taskctl.enrolment.yaml run prepare-hosting
-taskctl -c taskctl.hosting.yaml run check-install
-taskctl -c taskctl.enrolment.yaml run update-plan
-# Review the target and dry-run result before applying.
-taskctl -c taskctl.enrolment.yaml run update
-taskctl -c taskctl.enrolment.yaml run update-plan
-```
-
-**Console**
-
-```bash
-composer install --no-dev --prefer-dist --optimize-autoloader && npm ci && npm run build
-php scripts/hosting/check-env.php install
-php console/yii project/update --dry-run
-# Review the target and dry-run result before applying.
-php console/yii project/update
-php console/yii project/update --dry-run
-```
-
-If the old project has an applicant document archive, follow the [archive import procedure](#applicant-documents) before publication.
+Point the production `.env` at the hosting database and follow [Migrate the legacy database](#migrate-the-legacy-database). Use the same update sequence for a raw `tx_` database and for an existing Enrolment installation. If the old project has an applicant document archive, follow the [archive import procedure](#applicant-documents) before publication.
 
 ### Publish the application
 
@@ -262,42 +216,3 @@ php scripts/hosting/check-env.php && bash scripts/hosting/deploy.sh
 ```
 
 Enter a dedicated DocumentRoot relative to `$HOME`, such as `/enrolment.example.com` or `/public_html/enrolment`. Confirm the target and calculated index depth when prompted. The publisher checks for conflicting rewrite rules, unexpected files, and symlinks. Inspect any failure before retrying. After publication, verify HTTPS, frontend and backend login, storage, and upload protection.
-
-## Applicant finalization
-
-1. Applicants can edit drafts during the event registration window. Finalized applications are read-only in both apps.
-2. An administrator can select **Cancel finalization** on the backend Applicant detail page to return an application to draft. Its registration number is retained; admission decisions remain separate.
-3. Owners of finalized applications can print **Cetak Berkas** and **Cetak Kartu** using the browser's A4 print or Save as PDF. Both views become unavailable if finalization is cancelled.
-
-## Applicant documents
-
-1. Applicants can upload one PDF, JPG, or PNG (up to 5 MB) per document type while the draft is editable. Authorized applicants and staff download files through Yii routes.
-2. A portrait is required before finalization. JPEG, PNG, GIF, and WebP images are cropped to 215 × 215 JPEG. New files are stored in `storage/applicant/documents`, outside the web root; preserve this directory across deployments and grant the PHP account read/write access. Set suitable PHP upload and POST limits.
-3. Existing files in `backend/runtime/registration-documents` remain available. To move them, copy the existing `registration/` subdirectory into `storage/applicant/documents` and retain filenames.
-4. To import an old `backend/web/uploads/document` archive, transfer it to a directory outside the web root and set `.env` to the directory containing the files:
-
-   ```dotenv
-   LEGACY_REGISTRATION_DOCUMENT_PATH=/home/account/private/enrolment/legacy-documents
-   ```
-
-5. As the PHP application account, audit the matches with Taskctl or the console.
-
-   ```bash
-   taskctl -c taskctl.enrolment.yaml run documents-audit
-   # Direct console equivalent:
-   php console/yii legacy-documents/import
-   ```
-
-6. Verify the database and match counts, then choose one import command.
-
-   ```bash
-   taskctl -c taskctl.enrolment.yaml run documents-import
-   # Direct console equivalent:
-   php console/yii legacy-documents/import --apply=1
-   ```
-
-   The import matches exact filenames, validates PDF/JPEG/PNG files, copies privately before updating references, and preserves source files. Resolve duplicate names, missing files, or invalid files against the archive. The command can be rerun after fixing the source. An explicit directory argument overrides the configured path. For TEST_DB, use `php tests/bin/yii`.
-
-## Language
-
-Frontend and backend source messages are in English, with Indonesian message catalogs. Database reference labels and event titles display as entered.
