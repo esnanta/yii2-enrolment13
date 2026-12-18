@@ -5,6 +5,8 @@ namespace frontend\controllers;
 use common\models\Applicant;
 use common\models\Registration;
 use common\models\RegistrationDocuments;
+use common\models\Religion;
+use yii\helpers\ArrayHelper;
 use DomainException;
 use Yii;
 use yii\db\StaleObjectException;
@@ -25,13 +27,14 @@ class ApplicantController extends RegistrationBaseController
     {
         $applicant = $this->resolveApplicant($id);
         if (!$applicant) {
-            $applicant = new Applicant(['user_id' => Yii::$app->user->id]);
+            $applicant = new Applicant(['user_id' => Yii::$app->user->id, 'email' => Yii::$app->user->identity->email]);
         }
         return $this->renderApplication($applicant);
     }
 
     private function renderApplication(Applicant $applicant): string
     {
+        $applicant->scenario = Applicant::SCENARIO_REGISTRATION;
         $event = $this->currentEvent();
         $new = $applicant->isNewRecord;
         $editable = $new ? (bool) $event?->isRegistrationOpen() : Registration::canEdit($applicant, $event);
@@ -41,6 +44,7 @@ class ApplicantController extends RegistrationBaseController
             'editable' => $editable,
             'users' => [Yii::$app->user->id => Yii::$app->user->identity->username],
             'events' => $editable ? [$event->id => $event->title] : [],
+            'religions' => ArrayHelper::map(Religion::find()->orderBy(['title' => SORT_ASC, 'id' => SORT_ASC])->all(), 'id', 'title'),
             'hasPortrait' => !$new && (new RegistrationDocuments())->hasPortrait($applicant->file_name),
         ]);
     }
@@ -56,12 +60,15 @@ class ApplicantController extends RegistrationBaseController
         }
 
         try {
-            $applicant = (new Registration())->start(Yii::$app->user->identity, $eventId, $input);
+            $applicant = (new Registration())->start(Yii::$app->user->identity, $eventId, $input, UploadedFile::getInstanceByName('portrait'));
         } catch (DomainException $exception) {
             throw new ConflictHttpException($exception->getMessage());
         }
         if ($applicant->hasErrors()) {
             return $this->renderApplication($applicant);
+        }
+        if ($applicant->isNewRecord) {
+            return $this->redirect(['index']);
         }
         if ($input !== null) {
             $this->flashSuccess(Yii::t('frontend', 'Draft saved.'));
@@ -75,7 +82,7 @@ class ApplicantController extends RegistrationBaseController
         $version = $this->expectedVersion();
         $input = $this->formInput('Applicant');
         try {
-            $applicant = (new Registration())->updateDraft((int) Yii::$app->user->id, $id, $version, $input);
+            $applicant = (new Registration())->updateDraft((int) Yii::$app->user->id, $id, $version, $input, UploadedFile::getInstanceByName('portrait'));
         } catch (DomainException | StaleObjectException $exception) {
             throw new ConflictHttpException($exception->getMessage());
         }

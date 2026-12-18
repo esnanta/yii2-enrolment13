@@ -2,16 +2,16 @@
 
 use yii\widgets\DetailView;
 
-$section = Yii::t('frontend', 'Almamater');
+$section = $options['educational_stage_id'][$detail->educational_stage_id] ?? Yii::t('frontend', 'Almamater');
 $this->title = Yii::t('frontend', '{section} details', ['section' => $section]);
 $this->params['breadcrumbs'] = [
-    ['label' => $section, 'url' => ['index', 'id' => $applicant->id]],
+    ['label' => $section, 'url' => ['index', 'id' => $applicant->id, 'level' => $this->params['schoolLevel']]],
     Yii::t('frontend', 'Detail'),
 ];
 ?>
 <?= $this->render('/registration/_context', $context) ?>
 <div class="card">
-    <?= $this->render('/registration/_detailToolbar', compact('applicant', 'detail', 'editable')) ?>
+    <?= $this->render('/registration/_detailToolbar', compact('applicant', 'detail', 'editable') + ['backRoute' => ['index', 'id' => $applicant->id, 'level' => $this->params['schoolLevel']]]) ?>
     <div class="card-body table-responsive">
         <?= DetailView::widget([
             'model' => $detail,
@@ -43,13 +43,13 @@ $this->params['breadcrumbs'] = [
                     'value' => $options['tuition_payer'][$detail->tuition_payer] ?? null,
                 ],
                 ['attribute' => 'study_time_length', 'label' => Yii::t('frontend', 'Length of study')],
-                ['attribute' => 'date_graduation', 'label' => Yii::t('frontend', 'Graduation date'), 'format' => 'date'],
-                ['attribute' => 'certificate_serial_number', 'label' => Yii::t('frontend', 'Certificate serial number')],
-                [
-                    'attribute' => 'examination_serial_number',
-                    'label' => Yii::t('frontend', 'Examination result serial number'),
-                ],
-                ['attribute' => 'examination_card_number', 'label' => Yii::t('frontend', 'Examination candidate number')],
+//                ['attribute' => 'date_graduation', 'label' => Yii::t('frontend', 'Graduation date'), 'format' => 'date'],
+//                ['attribute' => 'certificate_serial_number', 'label' => Yii::t('frontend', 'Certificate serial number')],
+//                [
+//                    'attribute' => 'examination_serial_number',
+//                    'label' => Yii::t('frontend', 'Examination result serial number'),
+//                ],
+//                ['attribute' => 'examination_card_number', 'label' => Yii::t('frontend', 'Examination candidate number')],
                 ['attribute' => 'address_street', 'label' => Yii::t('frontend', 'Address')],
                 ['attribute' => 'address_village', 'label' => Yii::t('frontend', 'Village / urban village')],
                 ['attribute' => 'address_sub_district', 'label' => Yii::t('frontend', 'Subdistrict')],

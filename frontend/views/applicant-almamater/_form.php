@@ -5,7 +5,7 @@ use yii\helpers\Html;
 
 $form = ActiveForm::begin([
     'id' => 'registration-detail',
-    'action' => ['save', 'id' => $applicant->id, 'detailId' => $detail->id],
+    'action' => ['save', 'id' => $applicant->id, 'detailId' => $detail->id, 'level' => $this->params['schoolLevel']],
     'options' => ['class' => 'enrolment-crud-form'],
 ]);
 ?>
@@ -20,7 +20,7 @@ $form = ActiveForm::begin([
         <div class="row">
             <div class="col-md-6">
                 <?= $form->field($detail, 'educational_stage_id')
-                    ->dropDownList($options['educational_stage_id'], ['prompt' => Yii::t('frontend', 'Select')])
+                    ->dropDownList($options['educational_stage_id'], ['disabled' => true])
                     ->label(Yii::t('frontend', 'Education level')) ?>
             </div>
             <div class="col-md-6">
@@ -54,31 +54,31 @@ $form = ActiveForm::begin([
                     ->label(Yii::t('frontend', 'Length of study')) ?>
             </div>
         </div>
-        <h2 class="h5 mb-3"><?= Yii::t('frontend', 'Graduation') ?></h2>
-        <div class="row">
-            <div class="col-md-6">
-                <?= $form->field($detail, 'date_graduation')
-                    ->input('date', ['value' => substr((string) $detail->date_graduation, 0, 10)])
-                    ->label(Yii::t('frontend', 'Graduation date')) ?>
-            </div>
-            <div class="col-md-6">
-                <?= $form->field($detail, 'certificate_serial_number')->textInput()
-                    ->label(Yii::t('frontend', 'Certificate serial number')) ?>
-            </div>
-            <div class="col-md-6">
-                <?= $form->field($detail, 'examination_serial_number')->textInput()
-                    ->label(Yii::t('frontend', 'Examination result serial number')) ?>
-            </div>
-            <div class="col-md-6">
-                <?= $form->field($detail, 'examination_card_number')->textInput()
-                    ->label(Yii::t('frontend', 'Examination candidate number')) ?>
-            </div>
-        </div>
-        <h2 class="h5 mb-3"><?= Yii::t('frontend', 'Address and contact') ?></h2>
+<!--        <h2 class="h5 mb-3">--><?php //= Yii::t('frontend', 'Graduation') ?><!--</h2>-->
+<!--        <div class="row">-->
+<!--            <div class="col-md-6">-->
+<!--                --><?php //= $form->field($detail, 'date_graduation')
+//                    ->input('date', ['value' => substr((string) $detail->date_graduation, 0, 10)])
+//                    ->label(Yii::t('frontend', 'Graduation date')) ?>
+<!--            </div>-->
+<!--            <div class="col-md-6">-->
+<!--                --><?php //= $form->field($detail, 'certificate_serial_number')->textInput()
+//                    ->label(Yii::t('frontend', 'Certificate serial number')) ?>
+<!--            </div>-->
+<!--            <div class="col-md-6">-->
+<!--                --><?php //= $form->field($detail, 'examination_serial_number')->textInput()
+//                    ->label(Yii::t('frontend', 'Examination result serial number')) ?>
+<!--            </div>-->
+<!--            <div class="col-md-6">-->
+<!--                --><?php //= $form->field($detail, 'examination_card_number')->textInput()
+//                    ->label(Yii::t('frontend', 'Examination candidate number')) ?>
+<!--            </div>-->
+<!--        </div>-->
+        <h2 class="h5 mb-3"><?= Yii::t('frontend', 'Address') ?></h2>
         <div class="row">
             <div class="col-12">
                 <?= $form->field($detail, 'address_street')->textInput()
-                    ->label(Yii::t('frontend', 'Address')) ?>
+                    ->label(Yii::t('frontend', 'Address Street')) ?>
             </div>
             <div class="col-md-6">
                 <?= $form->field($detail, 'address_village')->textInput()
@@ -120,6 +120,6 @@ $form = ActiveForm::begin([
             </div>
         </div>
     </div>
-    <?= $this->render('/registration/_formFooter', compact('applicant', 'detail')) ?>
+    <?= $this->render('/registration/_formFooter', compact('applicant', 'detail') + ['cancelRoute' => ['index', 'id' => $applicant->id, 'level' => $this->params['schoolLevel']]]) ?>
 </div>
 <?php ActiveForm::end(); ?>

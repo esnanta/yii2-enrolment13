@@ -49,7 +49,6 @@ final class RegistrationNavigation
     {
         $params = $id === null ? [] : ['id' => $id];
         $links = [
-            'profile' => [Yii::t('frontend', 'Profile'), ['/user/default/index', 'registrationId' => $id]],
             'applicant' => [Yii::t('frontend', 'Applicant'), ['/applicant/index'] + $params],
         ];
         foreach (RegistrationDetails::sections() as $key => $label) {

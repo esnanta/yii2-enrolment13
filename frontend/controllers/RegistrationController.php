@@ -61,7 +61,6 @@ class RegistrationController extends RegistrationBaseController
             'open' => $event?->isRegistrationOpen(),
             'editable' => $applicant && Registration::canEdit($applicant, $event),
             'completeness' => $applicant ? RegistrationDetails::completeness($applicant) : null,
-            'profileComplete' => $user->identity->userProfile !== null,
         ]);
     }
 
@@ -117,7 +116,7 @@ class RegistrationController extends RegistrationBaseController
         if (!$applicant->isFinalized()) {
             throw new NotFoundHttpException();
         }
-        $this->layout = 'registration-print';
+        $this->context($applicant);
         return $applicant;
     }
 

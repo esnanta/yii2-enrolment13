@@ -25,6 +25,7 @@ Apache must support rewrite rules; the local configuration also uses `proxy_fcgi
 The installation guide covers fresh installations and migration from the old `tx_` database. Both environments support Taskctl or direct console commands.
 
 - [Local development](docs/project/installation-project.md#local-development), including Apache at `http://enrolment.localhost/`.
+- [Manual local legacy migration rehearsal](docs/project/installation-project.md#manual-local-rehearsal-from-the-legacy-sql-fixture), from the disposable SQL fixture through console validation and screen tests.
 - [Shared hosting](docs/project/installation-project.md#shared-hosting), including HTTPS publication.
 
 ## Documentation

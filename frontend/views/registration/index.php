@@ -26,7 +26,7 @@ $this->params['breadcrumbs'] = [$this->title];
     $final = $applicant->isFinalized();
     $percent = $completeness['percent'];
     $links = RegistrationNavigation::links($applicant->id);
-    $sections = ['profile' => ['percent' => $profileComplete ? 100 : 0]] + $completeness['sections'];
+    $sections = $completeness['sections'];
     ?>
     <section id="registration-completeness">
         <div class="row">
@@ -63,7 +63,7 @@ $this->params['breadcrumbs'] = [$this->title];
                             <?php elseif ($completeness['complete']): ?>
                                 <?= Yii::t('frontend', 'Ready to finalize') ?>
                             <?php else: ?>
-                                <?= Yii::t('frontend', 'Complete the missing requirements.') ?>
+                                <?= Yii::t('frontend', 'Finalization is available even with incomplete data.') ?>
                             <?php endif; ?>
                         </small>
                     </div>
@@ -90,11 +90,7 @@ $this->params['breadcrumbs'] = [$this->title];
                         <tr>
                             <th scope="row" class="pl-3 align-middle font-weight-normal">
                                 <?= Html::encode($links[$key][0]) ?>
-                                <?php if ($key === 'profile'): ?>
-                                    <small class="d-block text-muted"><?= Yii::t('frontend', 'Profile does not affect finalization.') ?></small>
-                                <?php else: ?>
-                                    <small class="text-muted ml-1"><?= $section['filled'] ?>/<?= $section['required'] ?></small>
-                                <?php endif; ?>
+                                <small class="text-muted ml-1"><?= $section['filled'] ?>/<?= $section['required'] ?></small>
                             </th>
                             <td class="align-middle">
                                 <span class="<?= $complete ? 'text-success' : 'text-dark' ?>">
@@ -124,17 +120,23 @@ $this->params['breadcrumbs'] = [$this->title];
                     <?= Html::a(Yii::t('frontend', 'Print registration packet'), ['print-document', 'id' => $applicant->id], ['class' => 'btn btn-outline-primary my-1 mr-2']) ?>
                     <?= Html::a(Yii::t('frontend', 'Print participant card'), ['print-card', 'id' => $applicant->id], ['class' => 'btn btn-outline-primary my-1 mr-2']) ?>
                 <?php elseif ($editable): ?>
+                    <?php if (!$completeness['complete']): ?>
+                        <p class="alert alert-warning" role="alert"><?= Html::encode(Yii::t('frontend',
+                            'Registration data is only {percent}% complete. You may finalize, but incomplete data cannot be edited afterward.', ['percent' => $percent])) ?></p>
+                    <?php endif; ?>
                     <div class="d-flex flex-wrap align-items-center justify-content-between">
                         <span class="mr-2 my-1">
                             <?= $completeness['complete'] ? Yii::t('frontend', 'All required data is complete.')
-                                : Yii::t('frontend', 'Complete all required registration data before finalizing.') ?>
+                                : Yii::t('frontend', 'Some registration data is incomplete.') ?>
                         </span>
                         <?= Html::beginForm(['finalize', 'id' => $applicant->id], 'post', ['id' => 'registration-finalize']) ?>
                         <?= Html::hiddenInput('expectedVersion', (string) $applicant->verlock) ?>
                         <?= Html::submitButton(FAS::icon('check') . ' ' . Yii::t('frontend', 'Finalize'), [
                             'class' => 'btn btn-success',
-                            'disabled' => !$completeness['complete'],
-                            'data-confirm' => Yii::t('frontend', 'Finalize this registration? The data will become read-only.'),
+                            'type' => 'submit',
+                            'data-confirm' => $completeness['complete']
+                                ? Yii::t('frontend', 'Finalize this registration? The data will become read-only.')
+                                : Yii::t('frontend', 'Some registration data is incomplete. Finalize anyway? The data will become read-only.'),
                         ]) ?>
                         <?= Html::endForm() ?>
                     </div>

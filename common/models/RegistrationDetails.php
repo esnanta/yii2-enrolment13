@@ -41,6 +41,10 @@ final class RegistrationDetails
         'document_id' => Document::class,
     ];
 
+    private const IGNORED_SCHOOL_FIELDS = [
+        'date_graduation', 'certificate_serial_number', 'examination_serial_number', 'examination_card_number',
+    ];
+
     public const DATE_FIELDS = ['date_birth', 'date_graduation'];
 
     public static function sections(): array
@@ -106,7 +110,12 @@ final class RegistrationDetails
     /** Required fields for finalization, independently of draft validation. */
     public function requiredFields(): array
     {
-        return array_values(array_diff($this->fields(), ['description', 'certificate_serial_number']));
+        $optional = ['description'];
+        if ($this->section === 'school') {
+            // Legacy graduation fields are candidates for removal and do not contribute to completeness.
+            $optional = array_merge($optional, self::IGNORED_SCHOOL_FIELDS);
+        }
+        return array_values(array_diff($this->fields(), $optional));
     }
 
     public static function completeness(Applicant $applicant): array
@@ -129,11 +138,14 @@ final class RegistrationDetails
                 'percent' => $required === 0 ? 100 : (int) floor(100 * $filled / $required)];
         };
         $biodata = clone $applicant;
+        $biodata->scenario = Applicant::SCENARIO_REGISTRATION;
         $biodata->validate(Registration::FIELDS);
-        $valid = array_diff(Registration::FIELDS, array_keys($biodata->errors));
+        $requiredBiodata = Registration::requiredBiodataFields();
+        $valid = array_diff($requiredBiodata, array_keys($biodata->errors));
+        $invalidOptional = count(array_intersect(Registration::OPTIONAL_FIELDS, array_keys($biodata->errors)));
         $add('applicant', Yii::t('frontend', 'Applicant'),
             $count($applicant, $valid) + (int) $storage->hasPortrait($applicant->file_name),
-            count(Registration::FIELDS) + 1);
+            count($requiredBiodata) + 1 + $invalidOptional);
         foreach (self::sections() as $section => $label) {
             $details = new self($section);
             $rows = $details->rows($applicant);
@@ -142,8 +154,18 @@ final class RegistrationDetails
             $filled = 0;
             $required = 0;
             if ($section === 'school') {
-                foreach ($rows ?: [null] as $row) {
-                    $filled += $count($row, $fields, $options);
+                $byStage = [];
+                foreach ($rows as $row) {
+                    $byStage[$row->educational_stage_id][] = $row;
+                }
+                foreach (EducationalStage::PREVIOUS_SCHOOL_LEVELS as $level => $title) {
+                    try {
+                        $stage = EducationalStage::findPreviousSchoolStage($level);
+                    } catch (DomainException) {
+                        $stage = null;
+                    }
+                    $matches = $stage === null ? [] : ($byStage[$stage->id] ?? []);
+                    $filled += $count(count($matches) === 1 ? $matches[0] : null, $fields, $options);
                     $required += count($fields);
                 }
             } elseif ($section === 'family') {
@@ -202,6 +224,19 @@ final class RegistrationDetails
                 return false;
             }
             unset($input['family_type']);
+        }
+        if ($this->section === 'school') {
+            $field = 'educational_stage_id';
+            if (array_key_exists($field, $input)
+                && (!is_scalar($input[$field]) || (string) $input[$field] !== (string) $detail->$field)) {
+                $detail->addError($field, Yii::t('frontend', 'This option is unavailable.'));
+                return false;
+            }
+            unset($input[$field]);
+            // Preserve historical graduation data; these fields are not exposed in the form.
+            foreach (self::IGNORED_SCHOOL_FIELDS as $field) {
+                unset($input[$field]);
+            }
         }
         if ($this->section === 'grade' && !$detail->isNewRecord) {
             foreach (['course_id', 'semester_id'] as $field) {
