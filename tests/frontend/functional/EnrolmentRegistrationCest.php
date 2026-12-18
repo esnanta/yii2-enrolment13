@@ -99,13 +99,13 @@ final class EnrolmentRegistrationCest
         $I->see('Ringkasan', 'h1');
         $I->see('Registrasi', '.breadcrumb');
         $I->see('Registrasi', '.nav-sidebar[data-widget="treeview"] > .menu-open > a.active');
-        $labels = ['Profil', 'Pendaftar', 'Keluarga', 'Almamater', 'Nilai', 'Dokumen', 'Ringkasan'];
+        $labels = ['Pendaftar', 'Keluarga', 'Almamater', 'Nilai', 'Dokumen', 'Ringkasan'];
         foreach ($labels as $index => $label) {
             $I->see($label, '.nav-treeview > li:nth-child(' . ($index + 1) . ')');
         }
         $I->see('Ringkasan', '.nav-treeview .active');
         $I->seeNumberOfElements('.nav-treeview [aria-disabled="true"]', 4);
-        $I->seeElement('.nav-treeview a[href*="user/default/index"]');
+        $I->dontSeeElement('.nav-treeview a[href*="user/default/index"]');
         $I->dontSeeElement('#registration-finalize');
         $I->see('Pendaftaran sedang ditutup.');
         $I->amOnRoute('/applicant/index');
@@ -202,7 +202,8 @@ final class EnrolmentRegistrationCest
         $I->see('Current intake', '#registration-context .text-right');
         $I->dontSeeElement('.nav-treeview [aria-disabled]');
         $I->dontSeeElement('#registration-draft');
-        $I->seeNumberOfElements('#registration-completeness tbody tr', 6);
+        $I->seeNumberOfElements('#registration-completeness tbody tr', 5);
+        $I->dontSee('Profil', '#registration-completeness tbody');
         $I->see('Belum lengkap', '#registration-completeness tbody .text-dark');
         $I->seeElement('#registration-completeness [aria-valuenow="' . RegistrationDetails::completeness($draft)['percent'] . '"]');
         foreach (['document' => 'Dokumen'] as $route => $label) {
@@ -261,8 +262,7 @@ final class EnrolmentRegistrationCest
         $I->see('Previous intake', '#registration-context');
         $I->dontSeeElement('#registration-detail');
         $I->see('Ayah', '.menu-open .nav-treeview .active');
-        $I->click('.nav-treeview a[href*="user/default/index"]');
-        $I->see('Profil', '.menu-open .nav-treeview .active');
+        $I->dontSeeElement('.nav-treeview a[href*="user/default/index"]');
         $I->click('.nav-treeview a[href*="applicant/index"]');
         $I->see('Previous intake', '#registration-context .text-right');
         $I->dontSeeElement('#registration-draft');
@@ -962,7 +962,7 @@ final class EnrolmentRegistrationCest
             $I->seeElement('#registration-completeness .progress-bar.bg-success[aria-valuenow="100"]');
             $I->see('Draf', '#registration-completeness .info-box-number.text-secondary');
             $I->see('Siap difinalisasi', '.info-box');
-            $I->seeNumberOfElements('#registration-completeness tbody span.text-success', 6);
+            $I->seeNumberOfElements('#registration-completeness tbody span.text-success', 5);
             $I->seeElement('#registration-finalize[method="post"] button[data-confirm]');
             $I->seeElement('#registration-finalize button[type="submit"]');
             $I->dontSeeElement('#registration-finalize button[type="submit"][disabled]');
