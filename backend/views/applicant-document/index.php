@@ -1,122 +1,99 @@
 <?php
 
-use kartik\grid\GridView;
+use common\widgets\ActionColumn;
+use kartik\select2\Select2;
+use rmrevin\yii\fontawesome\FAS;
+use yii\grid\GridView;
+use yii\grid\SerialColumn;
 use yii\helpers\Html;
-use yii\widgets\Pjax;
+use yii\helpers\Url;
 
 /**
  * @var yii\web\View $this
+ * @var backend\models\search\ApplicantDocumentSearch $searchModel
  * @var yii\data\ActiveDataProvider $dataProvider
- * @var \common\models\ApplicantDocumentSearch $searchModel
+ * @var array $options
  */
 
-$this->title = 'Applicant Documents';
+$this->title = Yii::t('backend', 'Applicant Documents');
 $this->params['breadcrumbs'][] = $this->title;
 ?>
+
 <div class="applicant-document-index">
+    <div class="card">
+        <div class="card-header">
+            <?php if (Yii::$app->user->can('applicantDocument.create')): ?>
+                <?= Html::a(FAS::icon('plus') . ' ' . Yii::t('backend', 'Add New {modelClass}', ['modelClass' => Yii::t('backend', 'Applicant Document')]), ['create'], [
+                    'class' => 'btn btn-success',
+                ]) ?>
+            <?php endif; ?>
+            <?= Html::a(Yii::t('backend', 'Reset'), ['index'], ['class' => 'btn btn-secondary']) ?>
+        </div>
 
-    <?php // echo $this->render('_search', ['model' => $searchModel]); ?>
-
-    <p>
-        <?php /* echo Html::a('Create Applicant Document', ['create'], ['class' => 'btn btn-success'])*/  ?>
-    </p>
-
-    <?php Pjax::begin(); echo GridView::widget([
-        'dataProvider' => $dataProvider,
-        'filterModel' => $searchModel,
-        'columns' => [
-            ['class' => 'yii\grid\SerialColumn'],
-            [
-                'attribute' => 'applicant_record_number',
-                'label' => Yii::$app->params['Attribute_RecordNumber'],
-                'format'=>'html',
-                'value' => function($model){
-                    if ($model->applicant_id)
-                    {return Html::a($model->applicant->record_number, $model->applicant->getUrl());}
-                    else
-                    {return NULL;}
-                },                
-            ],              
-            [
-                'attribute' => 'applicant_title',
-                'label' => Yii::$app->params['Attribute_Applicant'],
-                'format'=>'html',
-                'value' => function($model){
-                    if ($model->applicant_id)
-                    {return $model->applicant->title;}
-                    else
-                    {return NULL;}
-                },                
-            ],               
-            'title',
-            [
-                    'attribute' => 'document_id',
-                    'format'=>'html',
-                    'label' => Yii::$app->params['Attribute_Document'],
-                    'value' => function($model){
-                        if ($model->document_id)
-                        {return ($model->document_id!=null) ? $model->document->title:'';}
-                        else
-                        {return NULL;}
-                    },
-                    'filterType' => GridView::FILTER_SELECT2,
-                    'filter' => $documentList,
-                    'filterWidgetOptions' => [
-                        'pluginOptions' => ['allowClear' => true],
+        <div class="card-body p-0">
+            <?= $this->render('_search', ['model' => $searchModel, 'options' => $options]) ?>
+            <?= Html::errorSummary($searchModel, ['class' => 'error-summary m-3']) ?>
+            <?= GridView::widget([
+                'dataProvider' => $dataProvider,
+                'filterModel' => $searchModel,
+                'layout' => "<div class=\"table-responsive\">{items}</div>\n<div class=\"p-2\">{pager}</div>",
+                'options' => ['class' => 'grid-view enrolment-crud-grid'],
+                'tableOptions' => ['class' => 'table table-striped table-bordered table-sm'],
+                'columns' => [
+                    ['class' => SerialColumn::class],
+                    [
+                        'attribute' => 'applicant_id',
+                        'value' => static fn (\common\models\ApplicantDocument $model) => $model->applicant?->title,
+                        'filter' => Select2::widget([
+                            'model' => $searchModel,
+                            'attribute' => 'applicant_id',
+                            'data' => $options['applicant_id'],
+                            'options' => ['placeholder' => Yii::t('backend', 'Select an option')],
+                            'pluginOptions' => [
+                                'allowClear' => true,
+                                'minimumInputLength' => 2,
+                                'ajax' => [
+                                    'url' => Url::to(['lookup', 'attribute' => 'applicant_id']),
+                                    'dataType' => 'json',
+                                    'delay' => 250,
+                                ],
+                            ],
+                        ]),
                     ],
-                    'filterInputOptions' => ['placeholder' => 'Dokumen', 'id' => 'grid-applicant-document-search-document_id']
-            ],
-            //'quantity',
-            [
-                    'attribute' => 'document_status',
-                    'format'=>'html',
-                    'label' => Yii::$app->params['Attribute_Status'],
-                    'value' => function($model){
-                        if ($model->document_status)
-                        {return ($model->document_status!=null) ? $model->getOneDocumentType($model->document_status):'-';}
-                        else
-                        {return NULL;}
-                    },
-                    'filterType' => GridView::FILTER_SELECT2,
-                    'filter' => $documentStatusList,
-                    'filterWidgetOptions' => [
-                        'pluginOptions' => ['allowClear' => true],
+                    [
+                        'attribute' => 'document_id',
+                        'value' => static fn (\common\models\ApplicantDocument $model) => $model->document?->title,
+                        'filter' => $options['document_id'],
                     ],
-                    'filterInputOptions' => ['placeholder' => 'Status', 'id' => 'grid-applicant-document-search-document_status']
-            ],
-            [
-                'class' => 'common\widgets\ActionColumn',
-                'contentOptions' => ['style' => 'white-space:nowrap;'],
-                'template'=>'{update} {view}',                
-                'buttons' => [
-                    'update' => function ($url, $model) {
-                        return Html::a('<span class="glyphicon glyphicon-pencil"></span>',
-                            Yii::$app->urlManager->createUrl(['applicant-document/view', 'id' => $model->id, 'edit' => 't']),
-                            [
-                                'title' => Yii::t('yii', 'Edit'),
-                                'class'=>'btn btn-sm btn-info',
-                            ]
-                        );
-                    }
+                    'title',
+                    [
+                        'attribute' => 'quantity',
+                        'format' => 'integer',
+                        'filter' => Html::activeInput('number', $searchModel, 'quantity', ['class' => 'form-control', 'step' => '1']),
+                    ],
+                    [
+                        'attribute' => 'document_status',
+                        'format' => 'integer',
+                        'filter' => Html::activeInput('number', $searchModel, 'document_status', ['class' => 'form-control', 'step' => '1']),
+                    ],
+                    [
+                        'class' => ActionColumn::class,
+                        'permissionPrefix' => 'applicantDocument',
+                        'versionAttribute' => 'verlock',
+                        'versionField' => 'expectedVersion',
+                        'contentOptions' => ['class' => 'text-nowrap'],
+                        'visibleButtons' => [
+                            'update' => static fn ($model): bool => !$model->applicant?->isFinalized()
+                                && Yii::$app->user->can('applicantDocument.update', ['model' => $model]),
+                            'delete' => static fn ($model): bool => !$model->applicant?->isFinalized()
+                                && Yii::$app->user->can('applicantDocument.delete', ['model' => $model]),
+                        ],
+                    ],
                 ],
-            ],
-        ],
-        'responsive' => true,
-        'hover' => true,
-        'condensed' => true,
-        'floatHeader' => false,
-                        
-        'bordered' => true,
-        'striped' => false,
-        'responsiveWrap' => false,
-
-        'panel' => [
-            'heading' => '<h3 class="panel-title"><i class="glyphicon glyphicon-th-list"></i> '.Html::encode($this->title).' </h3>',
-            'type' => 'info',
-            //'before' => Html::a('<i class="glyphicon glyphicon-plus"></i> Add', ['create'], ['class' => 'btn btn-success']),
-            'after' => Html::a('<i class="glyphicon glyphicon-repeat"></i> Reset List', ['index'], ['class' => 'btn btn-info']),
-            'showFooter' => false
-        ],
-    ]); Pjax::end(); ?>
-
+            ]) ?>
+        </div>
+        <div class="card-footer">
+            <?= getDataProviderSummary($dataProvider) ?>
+        </div>
+    </div>
 </div>

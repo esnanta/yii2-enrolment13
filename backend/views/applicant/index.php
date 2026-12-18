@@ -1,130 +1,73 @@
 <?php
 
-use kartik\grid\GridView;
+// @generator-preserve: retains project-specific Applicant behavior.
+
+use common\widgets\ActionColumn;
+use rmrevin\yii\fontawesome\FAS;
+use yii\grid\GridView;
+use yii\grid\SerialColumn;
 use yii\helpers\Html;
-use yii\widgets\Pjax;
 
 /**
  * @var yii\web\View $this
+ * @var backend\models\search\ApplicantSearch $searchModel
  * @var yii\data\ActiveDataProvider $dataProvider
- * @var \common\models\ApplicantSearch $searchModel
+ * @var array $events
+ * @var array $statuses
  */
 
-$this->title = 'Applicants';
+$this->title = Yii::t('backend', 'Applicants');
 $this->params['breadcrumbs'][] = $this->title;
 ?>
+
 <div class="applicant-index">
-
-    <?php  //echo $this->render('_search', ['model' => $searchModel]); ?>
-
-    <p>
-        <?php /* echo Html::a('Create Applicant', ['create'], ['class' => 'btn btn-success'])*/  ?>
-    </p>
-
-    <?php Pjax::begin(); echo GridView::widget([
-        'dataProvider' => $dataProvider,
-        'filterModel' => $searchModel,
-        'columns' => [
-            ['class' => 'yii\grid\SerialColumn'],
-            [           
-                'attribute' => 'email',
-                'label' => 'Email',
-                'format'=>'html',
-                'value' => function($model){
-                    if ($model->email)
-                    {return $model->email;}
-                    else
-                    {return NULL;}
-                },                
-            ],             
-            'record_number',
-            'title',
-            'phone_number',
-            'address_city',
-//            [
-//                    'attribute' => 'gender_status',
-//                    'format'=>'html',
-//                    'label' => Yii::$app->params['Attribute_GenderStatus'],
-//                    'value' => function($model){
-//                        if ($model->gender_status)
-//                        {return ($model->gender_status!=null) ? $model->getOneGenderStatus($model->gender_status):'-';}
-//                        else
-//                        {return NULL;}
-//                    },
-//                    'filterType' => GridView::FILTER_SELECT2,
-//                    'filter' => $genderStatusList,
-//                    'filterWidgetOptions' => [
-//                        'pluginOptions' => ['allowClear' => true],
-//                    ],
-//                    'filterInputOptions' => ['placeholder' => 'Status', 'id' => 'grid-applicant-search-gender_status']
-//            ], 
-            [
-                    'attribute' => 'final_status',
-                    'format'=>'html',
-                    'label' => Yii::$app->params['Attribute_FinalStatus'],
-                    'value' => function($model){
-                        if ($model->final_status)
-                        {return ($model->final_status!=null) ? $model->getOneFinalStatus($model->final_status):'';}
-                        else
-                        {return NULL;}
-                    },
-                    'filterType' => GridView::FILTER_SELECT2,
-                    'filter' => $finalStatusList,
-                    'filterWidgetOptions' => [
-                        'pluginOptions' => ['allowClear' => true],
+    <div class="card">
+        <div class="card-header">
+            <?php if (Yii::$app->user->can('applicant.create')): ?>
+                <?= Html::a(FAS::icon('plus') . ' ' . Html::encode(Yii::t('backend', 'Add New Applicant')), ['create'], [
+                    'class' => 'btn btn-success',
+                ]) ?>
+            <?php endif; ?>
+            <?= Html::a(Yii::t('backend', 'Reset'), ['index'], ['class' => 'btn btn-secondary']) ?>
+        </div>
+        <div class="card-body p-0">
+            <?= $this->render('_search', ['model' => $searchModel]) ?>
+            <?= Html::errorSummary($searchModel, ['class' => 'error-summary m-3']) ?>
+            <?= GridView::widget([
+                'dataProvider' => $dataProvider,
+                'filterModel' => $searchModel,
+                'emptyText' => Yii::t('backend', 'No applicants found.'),
+                'layout' => "<div class=\"table-responsive\">{items}</div>\n<div class=\"p-2\">{pager}</div>",
+                'options' => ['class' => 'grid-view enrolment-crud-grid'],
+                'tableOptions' => ['class' => 'table table-striped table-bordered table-sm'],
+                'columns' => [
+                    ['class' => SerialColumn::class],
+                    'record_number',
+                    ['attribute' => 'title', 'label' => Yii::t('backend', 'Name')],
+                    [
+                        'attribute' => 'event_id',
+                        'label' => Yii::t('backend', 'Event'),
+                        'value' => 'event.title',
+                        'filter' => $events,
                     ],
-                    'filterInputOptions' => ['placeholder' => '', 'id' => 'grid-outlet-search-final_status']
-            ],                             
-            [
-                    'attribute' => 'approval_status',
-                    'format'=>'html',
-                    'label' => Yii::$app->params['Attribute_ApprovalStatus'],
-                    'value' => function($model){
-                        if ($model->approval_status)
-                        {return ($model->approval_status!=null) ? $model->getOneApprovalStatus($model->approval_status):'';}
-                        else
-                        {return NULL;}
-                    },
-                    'filterType' => GridView::FILTER_SELECT2,
-                    'filter' => $approvalStatusList,
-                    'filterWidgetOptions' => [
-                        'pluginOptions' => ['allowClear' => true],
+                    [
+                        'attribute' => 'final_status',
+                        'label' => Yii::t('backend', 'Finalization'),
+                        'value' => static fn ($row) => $statuses['final'][$row->final_status] ?? null,
+                        'filter' => $statuses['final'],
                     ],
-                    'filterInputOptions' => ['placeholder' => '', 'id' => 'grid-outlet-search-approval_status']
-            ], 
-            [
-                'class' => 'common\widgets\ActionColumn',
-                'contentOptions' => ['style' => 'white-space:nowrap;'],
-                'template'=>'{update} {view}',                
-                'buttons' => [
-                    'update' => function ($url, $model) {
-                        return Html::a('<span class="glyphicon glyphicon-pencil"></span>',
-                            Yii::$app->urlManager->createUrl(['applicant/view', 'id' => $model->id, 'title'=>$model->title,'edit' => 't']),
-                            [
-                                'title' => Yii::t('yii', 'Edit'),
-                                'class'=>'btn btn-sm btn-info',
-                            ]
-                        );
-                    }
+                    [
+                        'attribute' => 'approval_status',
+                        'label' => Yii::t('backend', 'Approval'),
+                        'value' => static fn ($row) => $statuses['approval'][$row->approval_status] ?? null,
+                        'filter' => $statuses['approval'],
+                    ],
+                    ['class' => ActionColumn::class, 'template' => '{view}'],
                 ],
-            ],
-        ],
-        'responsive' => true,
-        'hover' => true,
-        'condensed' => true,
-        'floatHeader' => false,
-                        
-        'bordered' => true,
-        'striped' => false,
-        'responsiveWrap' => false,
-
-        'panel' => [
-            'heading' => '<h3 class="panel-title"><i class="glyphicon glyphicon-th-list"></i> '.Html::encode($this->title).' </h3>',
-            'type' => 'info',
-            //'before' => Html::a('<i class="glyphicon glyphicon-plus"></i> Add', ['create'], ['class' => 'btn btn-success']),
-            'after' => Html::a('<i class="glyphicon glyphicon-repeat"></i> Reset List', ['index'], ['class' => 'btn btn-info']),
-            'showFooter' => false
-        ],
-    ]); Pjax::end(); ?>
-
+            ]) ?>
+        </div>
+        <div class="card-footer">
+            <?= getDataProviderSummary($dataProvider) ?>
+        </div>
+    </div>
 </div>

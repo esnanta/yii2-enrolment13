@@ -1,564 +1,154 @@
 <?php
 
-use kartik\datecontrol\DateControl;
-use kartik\detail\DetailView;
-use kartik\select2\Select2;
-use kartik\widgets\FileInput;
+// @generator-preserve: retains project-specific Applicant behavior.
+
+use common\models\RegistrationDocuments;
 use yii\helpers\Html;
+use yii\widgets\DetailView;
 
-/**
- * @var yii\web\View $this
- * @var \common\models\Applicant $model
- */
-
-$this->title = $model->record_number.' - '.$model->title;
-$this->params['breadcrumbs'][] = ['label' => 'Applicants', 'url' => ['index']];
+$this->title = $model->title ?: Yii::t('backend', 'Applicant #{id}', ['id' => $model->id]);
+$this->params['breadcrumbs'][] = ['label' => Yii::t('backend', 'Applicants'), 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
 
-$finalIcon      = ($model->final_status== \common\models\Applicant::FINAL_STATUS_NO) ? '<i class="fa fa-check"></i> Finalisasi':'<i class="fa fa-remove"></i> Batalkan';
-$finalText      = ($model->final_status== \common\models\Applicant::FINAL_STATUS_NO) ? 'Final':'Batal';
-$finalButton    = ($model->final_status== \common\models\Applicant::FINAL_STATUS_NO) ? 'btn btn-sm btn-success pull-right':'btn btn-sm btn-danger pull-right';
-
-$finalCancelButton = Html::a($finalIcon,
-                            Yii::$app->urlManager->createUrl(['applicant/finalize', 'id' => $model->id]),
-                            [
-                                'title' => Yii::t('yii', $finalText),
-                                'class'=> $finalButton,
-                            ]);
+$actions = [
+    ['approve', Yii::t('backend', 'Approve'), Yii::t('backend', 'Approve this application?'), 'success'],
+    ['reject', Yii::t('backend', 'Reject'), Yii::t('backend', 'Reject this application?'), 'warning'],
+];
+if ($model->isFinalized()) {
+    $actions[] = ['cancel-finalization', Yii::t('backend', 'Cancel finalization'),
+        Yii::t('backend', 'Return this application to draft?'), 'danger'];
+} else {
+    $actions[] = ['delete', Yii::t('backend', 'Delete'),
+        Yii::t('backend', 'Remove this application from the active list?'), 'danger'];
+}
 ?>
+
 <div class="applicant-view">
-    <div class="nav-tabs-custom">
-        <ul class="nav nav-tabs">
-            <li class="active"><a href="#tab_1" data-toggle="tab">Biodata</a></li>
-            <li class=""><a href="#tab_2" data-toggle="tab">Almamater</a></li>
-            <li class=""><a href="#tab_3" data-toggle="tab">Ayah</a></li>
-            <li class=""><a href="#tab_4" data-toggle="tab">Ibu</a></li>
-            <li class=""><a href="#tab_5" data-toggle="tab">Wali</a></li>
-            <li class=""><a href="#tab_6" data-toggle="tab">Nilai</a></li>
-            <li class=""><a href="#tab_7" data-toggle="tab">Dokumen</a></li>
-        </ul>
-        <div class="tab-content">
-            <div class="tab-pane active" id="tab_1">
-                <?= DetailView::widget([
-                    'model' => $model,
-                    'condensed' => false,
-                    'hover' => true,
-                    'mode' => Yii::$app->request->get('edit') == 't' ? DetailView::MODE_EDIT : DetailView::MODE_VIEW,
-                    'panel' => [
-                        'heading' => $this->title,
-                        'type' => DetailView::TYPE_INFO,
+    <div class="card">
+        <div class="card-header d-flex flex-wrap align-items-center">
+            <?= Html::a(Yii::t('yii', 'Back'), ['index'], ['class' => 'btn btn-secondary mr-2 my-1']) ?>
+            <?php if (!$model->isFinalized()): ?>
+                <?= Html::a(Yii::t('backend', 'Update'), ['update', 'id' => $model->id], ['class' => 'btn btn-primary mr-2 my-1']) ?>
+            <?php endif; ?>
+            <?php foreach ($actions as [$action, $label, $confirmation, $style]): ?>
+                <?= Html::beginForm([$action, 'id' => $model->id], 'post', ['id' => 'applicant-' . $action, 'class' => 'd-inline-flex mr-2 my-1']) ?>
+                <?= Html::hiddenInput('expectedVersion', (string) $model->verlock) ?>
+                <?= Html::submitButton($label, ['class' => 'btn btn-' . $style, 'data-confirm' => $confirmation]) ?>
+                <?= Html::endForm() ?>
+            <?php endforeach; ?>
+        </div>
+        <div class="card-body table-responsive">
+            <?= DetailView::widget([
+                'model' => $model,
+                'options' => ['class' => 'table table-striped table-bordered detail-view enrolment-crud-detail'],
+                'attributes' => [
+                    'record_number',
+                    ['attribute' => 'title', 'label' => Yii::t('backend', 'Name')],
+                    'nick_name',
+                    'event.title:text:' . Yii::t('backend', 'Event'),
+                    'email:email',
+                    'phone_number',
+                    'birth_place',
+                    'date_birth:date',
+                    'religion.title:text:' . Yii::t('backend', 'Religion'),
+                    'address_street',
+                    'address_village',
+                    'address_sub_district',
+                    'address_city',
+                    'address_province',
+                    [
+                        'attribute' => 'final_status',
+                        'label' => Yii::t('backend', 'Finalization'),
+                        'value' => $statuses['final'][$model->final_status] ?? null,
                     ],
-                    'attributes' => [
-                        [
-                            'attribute'=>'email',
-                            'value'=>(!empty($model->email)) ? $model->email:'-',
-                            'type'=>DetailView::INPUT_SELECT2,
-                            'options' => ['id' => 'user_id', 'prompt' => '', 'disabled'=>false],
-                            'items' => $userList,
-                            'widgetOptions'=>[
-                                'class'=> Select2::className(),
-                                'data'=>$userList,
-                            ],
-                            //'valueColOptions'=>['style'=>'width:30%']
-                        ],
-                        [
-                            'attribute' => 'image',
-                            'value' => ($model->getImageUrl()),
-                            'format' => ['image',['width'=>'130','height'=>'150']],
-
-                            'type'=>DetailView::INPUT_WIDGET,
-                            'widgetOptions'=>[
-                                'class'=> FileInput::classname(),
-                            ]
-                        ],
-                        [
-                            'group'=>true,
-                            'label'=>'',
-                            'rowOptions'=>['class'=>'default']
-                        ],
-
-                        [
-                            'group'=>true,
-                            'label'=>'Finalisasi',
-                            'rowOptions'=>['class'=>'default']
-                        ],
-
-                        [
-                            'columns' => [
-                                [
-                                    'attribute'=>'final_status',
-                                    'format'=>'html',
-                                    'value'=>(!empty($model->final_status)) ? $model->getOneFinalStatus($model->final_status).$finalCancelButton:'-',
-                                    'type'=>DetailView::INPUT_SELECT2,
-                                    'options' => ['id' => 'final_status', 'prompt' => '', 'disabled'=>false],
-                                    'items' => $finalStatusList,
-                                    'widgetOptions'=>[
-                                        'class'=> Select2::className(),
-                                        'data'=>$finalStatusList,
-                                    ],
-                                    'valueColOptions'=>['style'=>'width:30%']
-                                ],
-                                [
-                                    'attribute'=>'date_final',
-                                    'format'=>'date',
-                                    'type'=>DetailView::INPUT_WIDGET,
-                                    'widgetOptions'=>[
-                                        'class'=>DateControl::classname(),
-                                        'type'=>DateControl::FORMAT_DATE,
-                                    ],
-                                    'valueColOptions'=>['style'=>'width:30%']
-                                ],
-                            ],
-                        ],
-
-                        [
-                            'columns' => [
-                                [
-                                    'attribute'=>'approval_status',
-                                    'format'=>'html',
-                                    'value'=>(!empty($model->approval_status)) ? $model->getOneApprovalStatus($model->approval_status):'-',
-                                    'type'=>DetailView::INPUT_SELECT2,
-                                    'options' => ['id' => 'approval_status', 'prompt' => '', 'disabled'=>false],
-                                    'items' => $approvalStatusList,
-                                    'widgetOptions'=>[
-                                        'class'=> Select2::className(),
-                                        'data'=>$approvalStatusList,
-                                    ],
-                                    'valueColOptions'=>['style'=>'width:30%']
-                                ],
-                                [
-                                    'attribute'=>'date_approval',
-                                    'format'=>'date',
-                                    'type'=>DetailView::INPUT_WIDGET,
-                                    'widgetOptions'=>[
-                                        'class'=>DateControl::classname(),
-                                        'type'=>DateControl::FORMAT_DATE,
-                                    ],
-                                    'valueColOptions'=>['style'=>'width:30%']
-                                ],
-                            ],
-                        ],
-
-                        [
-                            'group'=>true,
-                            'label'=>'Biodata',
-                            'rowOptions'=>['class'=>'default']
-                        ],
-
-                        [
-                            'columns' => [
-                                [
-                                    'attribute' => 'title',
-                                    'type'=>DetailView::INPUT_TEXT,
-                                    'valueColOptions'=>['style'=>'width:30%']
-                                ],
-                                [
-                                    'attribute' => 'nick_name',
-                                    'type'=>DetailView::INPUT_TEXT,
-                                    'valueColOptions'=>['style'=>'width:30%']
-                                ],
-                            ],
-                        ],
-
-                        [
-                            'columns' => [
-                                [
-                                    'attribute' => 'identity_number',
-                                    'type'=>DetailView::INPUT_TEXT,
-                                    'valueColOptions'=>['style'=>'width:30%']
-                                ],
-                                [
-                                    'attribute' => 'birth_certificate_number',
-                                    'type'=>DetailView::INPUT_TEXT,
-                                    'valueColOptions'=>['style'=>'width:30%']
-                                ],
-                            ],
-                        ],
-
-                        [
-                            'columns' => [
-                                [
-                                    'attribute' => 'birth_place',
-                                    'type'=>DetailView::INPUT_TEXT,
-                                    'valueColOptions'=>['style'=>'width:30%']
-                                ],
-                                [
-                                    'attribute'=>'date_birth',
-                                    'format'=>'date',
-                                    'type'=>DetailView::INPUT_WIDGET,
-                                    'widgetOptions'=>[
-                                        'class'=>DateControl::classname(),
-                                        'type'=>DateControl::FORMAT_DATE,
-                                    ],
-                                    'valueColOptions'=>['style'=>'width:30%']
-                                ],
-                            ],
-                        ],
-                        [
-                            'columns' => [
-                                [
-                                    'attribute'=>'religion_id',
-                                    'format'=>'html',
-                                    'value'=>(!empty($model->religion_id)) ? $model->religion->title:'-',
-                                    'type'=>DetailView::INPUT_SELECT2,
-                                    'options' => ['id' => 'religion_id', 'prompt' => '', 'disabled'=>false],
-                                    'items' => $religionList,
-                                    'widgetOptions'=>[
-                                        'class'=> Select2::className(),
-                                        'data'=>$religionList,
-                                    ],
-                                    'valueColOptions'=>['style'=>'width:30%']
-                                ],
-                                [
-                                    'attribute'=>'citizenship_status',
-                                    'format'=>'html',
-                                    'value'=>(!empty($model->citizenship_status)) ? $model->getOneCitizenshipStatus($model->citizenship_status):'-',
-                                    'type'=>DetailView::INPUT_SELECT2,
-                                    'options' => ['id' => 'citizenship_status', 'prompt' => '', 'disabled'=>false],
-                                    'items' => $citizenshipList,
-                                    'widgetOptions'=>[
-                                        'class'=> Select2::className(),
-                                        'data'=>$citizenshipList,
-                                    ],
-                                    'valueColOptions'=>['style'=>'width:30%']
-                                ],
-                            ],
-                        ],
-                        [
-                            'columns' => [
-                                [
-                                    'attribute'=>'gender_status',
-                                    'format'=>'html',
-                                    'value'=>(!empty($model->gender_status)) ? $model->getOneGenderStatus($model->gender_status):'-',
-                                    'type'=>DetailView::INPUT_SELECT2,
-                                    'options' => ['id' => 'gender_status', 'prompt' => '', 'disabled'=>false],
-                                    'items' => $ganderList,
-                                    'widgetOptions'=>[
-                                        'class'=> Select2::className(),
-                                        'data'=>$ganderList,
-                                    ],
-                                    'valueColOptions'=>['style'=>'width:30%']
-                                ],
-                                [
-                                    'attribute'=>'blood_type',
-                                    'format'=>'html',
-                                    'value'=>(!empty($model->blood_type)) ? $model->getOneBloodType($model->blood_type):'-',
-                                    'type'=>DetailView::INPUT_SELECT2,
-                                    'options' => ['id' => 'blood_type', 'prompt' => '', 'disabled'=>false],
-                                    'items' => $bloodTypeList,
-                                    'widgetOptions'=>[
-                                        'class'=> Select2::className(),
-                                        'data'=>$bloodTypeList,
-                                    ],
-                                    'valueColOptions'=>['style'=>'width:30%']
-                                ],
-                            ],
-                        ],
-
-                        [
-                            'columns' => [
-                                [
-                                    'attribute' => 'height',
-                                    'type'=>DetailView::INPUT_TEXT,
-                                    'valueColOptions'=>['style'=>'width:30%']
-                                ],
-                                [
-                                    'attribute' => 'weight',
-                                    'type'=>DetailView::INPUT_TEXT,
-                                    'valueColOptions'=>['style'=>'width:30%']
-                                ],
-                            ],
-                        ],
-
-                        [
-                            'group'=>true,
-                            'label'=>'Alamat',
-                            'rowOptions'=>['class'=>'default']
-                        ],
-                        [
-                            'columns' => [
-                                [
-                                    'attribute' => 'address_street',
-                                    'type'=>DetailView::INPUT_TEXT,
-                                    'valueColOptions'=>['style'=>'width:30%']
-                                ],
-                                [
-                                    'attribute' => 'address_village',
-                                    'type'=>DetailView::INPUT_TEXT,
-                                    'valueColOptions'=>['style'=>'width:30%']
-                                ],
-                            ],
-                        ],
-                        [
-                            'columns' => [
-                                [
-                                    'attribute' => 'address_sub_district',
-                                    'type'=>DetailView::INPUT_TEXT,
-                                    'valueColOptions'=>['style'=>'width:30%']
-                                ],
-                                [
-                                    'attribute' => 'address_city',
-                                    'type'=>DetailView::INPUT_TEXT,
-                                    'valueColOptions'=>['style'=>'width:30%']
-                                ],
-                            ],
-                        ],
-                        [
-                            'columns' => [
-                                [
-                                    'attribute' => 'address_province',
-                                    'type'=>DetailView::INPUT_TEXT,
-                                    'valueColOptions'=>['style'=>'width:30%']
-                                ],
-                                [
-                                    'attribute' => 'phone_number',
-                                    'type'=>DetailView::INPUT_TEXT,
-                                    'valueColOptions'=>['style'=>'width:30%']
-                                ],
-                            ],
-                        ],
-
-                        [
-                            'group'=>true,
-                            'label'=>'Keluarga',
-                            'rowOptions'=>['class'=>'default']
-                        ],
-
-                        [
-                            'columns' => [
-                                [
-                                    'attribute' => 'birth_order',
-                                    'type'=>DetailView::INPUT_TEXT,
-                                    'valueColOptions'=>['style'=>'width:30%']
-                                ],
-                                [
-                                    'attribute'=>'child_status',
-                                    'format'=>'html',
-                                    'value'=>(!empty($model->child_status)) ? $model->getOneChildStatus($model->child_status):'-',
-                                    'type'=>DetailView::INPUT_SELECT2,
-                                    'options' => ['id' => 'child_status', 'prompt' => '', 'disabled'=>false],
-                                    'items' => $childStatusList,
-                                    'widgetOptions'=>[
-                                        'class'=> Select2::className(),
-                                        'data'=>$childStatusList,
-                                    ],
-                                    'valueColOptions'=>['style'=>'width:30%']
-                                ],
-                            ],
-                        ],
-                        [
-                            'columns' => [
-                                [
-                                    'attribute' => 'number_of_sibling',
-                                    'type'=>DetailView::INPUT_TEXT,
-                                    'valueColOptions'=>['style'=>'width:30%']
-                                ],
-                                [
-                                    'attribute' => 'number_of_step_sibling',
-                                    'type'=>DetailView::INPUT_TEXT,
-                                    'valueColOptions'=>['style'=>'width:30%']
-                                ],
-                            ],
-                        ],
-
-                        [
-                            'columns' => [
-                                [
-                                    'attribute' => 'number_of_dependent',
-                                    'type'=>DetailView::INPUT_TEXT,
-                                    'valueColOptions'=>['style'=>'width:30%']
-                                ],
-                                [
-                                    'attribute' => 'native_language',
-                                    'type'=>DetailView::INPUT_TEXT,
-                                    'valueColOptions'=>['style'=>'width:30%']
-                                ],
-                            ],
-                        ],
-
-                        [
-                            'group'=>true,
-                            'label'=>'Lainnya',
-                            'rowOptions'=>['class'=>'default']
-                        ],
-                        [
-                            'attribute' => 'hobby',
-                            'type'=>DetailView::INPUT_TEXTAREA,
-                            //'valueColOptions'=>['style'=>'width:30%']
-                        ],
-                        [
-                            'attribute' => 'illness',
-                            'type'=>DetailView::INPUT_TEXTAREA,
-                            //'valueColOptions'=>['style'=>'width:30%']
-                        ],
-                        [
-                            'attribute' => 'disability',
-                            'type'=>DetailView::INPUT_TEXTAREA,
-                            //'valueColOptions'=>['style'=>'width:30%']
-                        ],
-                        [
-                            'group'=>true,
-                            'label'=>'Deskripsi',
-                            'rowOptions'=>['class'=>'default']
-                        ],
-
-                        [
-                            'columns' => [
-                                [
-                                    'attribute' => 'description',
-                                    'type'=>DetailView::INPUT_TEXTAREA,
-                                    //'valueColOptions'=>['style'=>'width:30%']
-                                ],
-                            ],
-                        ],
-
-                        [
-                            'group'=>true,
-                            'label'=>'Sistem',
-                            'rowOptions'=>['class'=>'default']
-                        ],
-
-                        [
-                            'columns' => [
-                                [
-                                    'attribute'=>'created_at',
-                                    'format'=>'date',
-                                    'type'=>DetailView::INPUT_HIDDEN,
-                                    'valueColOptions'=>['style'=>'width:30%']
-                                ],
-                                [
-                                    'attribute'=>'updated_at',
-                                    'format'=>'date',
-                                    'type'=>DetailView::INPUT_HIDDEN,
-                                    'valueColOptions'=>['style'=>'width:30%']
-                                ],
-                            ],
-                        ],
-                        [
-                            'columns' => [
-                                [
-                                    'attribute'=>'created_by',
-                                    'value'=>($model->created_by!=null) ? \common\models\User::getName($model->created_by):'',
-                                    'type'=>DetailView::INPUT_HIDDEN,
-                                    'valueColOptions'=>['style'=>'width:30%']
-                                ],
-                                [
-                                    'attribute'=>'updated_by',
-                                    'value'=>($model->updated_by!=null) ? \common\models\User::getName($model->updated_by):'',
-                                    'type'=>DetailView::INPUT_HIDDEN,
-                                    'valueColOptions'=>['style'=>'width:30%']
-                                ],
-                            ],
-                        ],
-
-
+                    'date_final:datetime:' . Yii::t('backend', 'Finalized Date'),
+                    [
+                        'attribute' => 'approval_status',
+                        'label' => Yii::t('backend', 'Approval'),
+                        'value' => $statuses['approval'][$model->approval_status] ?? null,
                     ],
-                    'deleteOptions' => [
-                        'url' => ['delete', 'id' => $model->id],
-                    ],
-                    'enableEditMode' => true,
-                ]) ?>                
-            </div>
-            <div class="tab-pane" id="tab_2">
-                <?php if(!empty($almamaterModel)){ ?>
-                    <?=$this->render('view_applicant_almamater',[
-                        'model'                 => $almamaterModel,
-                        'educationalStageList'  => $educationalStageList,
-                        'residenceList'         => $residenceList,
-                        'transportationList'    => $transportationList,
-                        'schoolStatusList'      => $schoolStatusList,
-                        'tuitionPayerList'      => $tuitionPayerList
-                    ])
-                    ?>
-                <?php } ?>
-            </div>
-            <div class="tab-pane" id="tab_3">
-                <?php if(!empty($fatherModel)){ ?>
-                    <?php
-                    if(!empty($fatherModel)){
-                        echo $this->render('view_applicant_family',[
-                            'model'                 => $fatherModel,
-                            'applicantList'         => $applicantList,
-                            'familyTypeList'        => $familyTypeList,
-                            'religionList'          => $religionList,
-                            'educationalStageList'  => $educationalStageList,
-                            'occupationList'        => $occupationList,
-                            'incomeList'            => $incomeList,
-                            'citizenshipList'       => $citizenshipList,
-                        ]);
-                    }
-                    else{
-                        echo 'Tidak ada data';
-                    }
-                    ?>
-                <?php } ?>
-            </div>
-            <div class="tab-pane" id="tab_4">
-                <?php if(!empty($motherModel)){ ?>
-                    <?php
-                    if(!empty($motherModel)){
-                        echo $this->render('view_applicant_family',[
-                            'model'                 => $motherModel,
-                            'applicantList'         => $applicantList,
-                            'familyTypeList'        => $familyTypeList,
-                            'religionList'          => $religionList,
-                            'educationalStageList'  => $educationalStageList,
-                            'occupationList'        => $occupationList,
-                            'incomeList'            => $incomeList,
-                            'citizenshipList'       => $citizenshipList,
-                        ]);
-                    }
-                    else{
-                        echo 'Tidak ada data';
-                    }
-                    ?>
-                <?php } ?>
-            </div>
-            <div class="tab-pane" id="tab_5">
-                <?php if(!empty($guardianModel)){ ?>
-                    <?php
-                    if(!empty($guardianModel)){
-                        echo $this->render('view_applicant_family',[
-                            'model'                 => $guardianModel,
-                            'applicantList'         => $applicantList,
-                            'familyTypeList'        => $familyTypeList,
-                            'religionList'          => $religionList,
-                            'educationalStageList'  => $educationalStageList,
-                            'occupationList'        => $occupationList,
-                            'incomeList'            => $incomeList,
-                            'citizenshipList'       => $citizenshipList,
-                        ]);
-                    }
-                    else{
-                        echo 'Tidak ada data';
-                    }
-                    ?>
-                <?php } ?>
-            </div>
-            <div class="tab-pane" id="tab_6">
-                <?=$this->render('view_applicant_grade',[
-                    'searchModel'            => $gradeSearchModel,
-                    'dataProvider'          => $gradeDataProvider,
-                    'semesterList'=>$semesterList,
-                    'courseList'=>$courseList,
-                    'editMode'=>true
-
-                ])
-                ?>
-            </div>
-            <div class="tab-pane" id="tab_7">
-                <?=$this->render('view_applicant_document',[
-                    'searchModel' => $documentSearchModel,
-                    'dataProvider' => $documentDataProvider,
-                    'documentStatusList'=>$documentStatusList,
-                    'editMode'=>true
-
-                ])
-                ?>
-            </div>
+                    'date_approval:datetime:' . Yii::t('backend', 'Decision Date'),
+                    'approvedBy.username:text:' . Yii::t('backend', 'Decision by'),
+                ],
+            ]) ?>
         </div>
     </div>
-    
-    
 
+    <?php if ($hasPortrait): ?>
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title"><?= Html::encode(Yii::t('backend', 'Applicant photo')) ?></h2>
+            </div>
+            <div class="card-body">
+                <?= Html::img(['portrait', 'id' => $model->id], [
+                    'class' => 'img-fluid rounded border', 'width' => 215, 'height' => 215,
+                    'alt' => Yii::t('backend', 'Applicant photo'),
+                ]) ?>
+            </div>
+        </div>
+    <?php endif; ?>
+
+    <?= $this->render('_related', [
+        'heading' => Yii::t('backend', 'Previous schools'),
+        'models' => $model->applicantAlmamaters,
+        'columns' => [
+            ['attribute' => 'title', 'label' => Yii::t('backend', 'School')],
+            'educationalStage.title:text:' . Yii::t('backend', 'Educational stage'),
+            'national_school_principal_number',
+            'date_graduation:date',
+        ],
+    ]) ?>
+
+    <?= $this->render('_related', [
+        'heading' => Yii::t('backend', 'Family'),
+        'models' => $model->applicantFamilies,
+        'columns' => [
+            ['attribute' => 'title', 'label' => Yii::t('backend', 'Name')],
+            [
+                'attribute' => 'family_type',
+                'label' => Yii::t('backend', 'Relationship'),
+                'value' => static fn ($row) => $familyTypes[$row->family_type] ?? null,
+            ],
+            'occupation.title:text:' . Yii::t('backend', 'Occupation'),
+            'phone_number',
+        ],
+    ]) ?>
+
+    <?= $this->render('_related', [
+        'heading' => Yii::t('backend', 'Documents'),
+        'models' => $model->applicantDocuments,
+        'columns' => [
+            [
+                'label' => Yii::t('backend', 'Document'),
+                'value' => static fn ($row) => $row->document?->title ?? $row->title,
+            ],
+            'quantity',
+            [
+                'label' => Yii::t('backend', 'File recorded'),
+                'format' => 'boolean',
+                'value' => static fn ($row): bool => $row->file_name !== null && $row->file_name !== '',
+            ],
+            [
+                'label' => Yii::t('backend', 'Download'),
+                'format' => 'raw',
+                'value' => static fn ($row) => RegistrationDocuments::isManaged($row->file_name)
+                    && Yii::$app->user->can('applicantDocument.view', ['model' => $row])
+                    ? Html::a(Yii::t('backend', 'Download'), ['/registration-document/download', 'id' => $row->id])
+                    : null,
+            ],
+        ],
+    ]) ?>
+
+    <?= $this->render('_related', [
+        'heading' => Yii::t('backend', 'Grades'),
+        'models' => $model->applicantGrades,
+        'columns' => [
+            'semester.title:text:' . Yii::t('backend', 'Semester'),
+            [
+                'label' => Yii::t('backend', 'Course'),
+                'value' => static fn ($row) => $row->course?->title ?? $row->title,
+            ],
+            'grade',
+        ],
+    ]) ?>
 </div>

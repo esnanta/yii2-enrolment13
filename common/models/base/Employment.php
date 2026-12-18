@@ -2,132 +2,94 @@
 
 namespace common\models\base;
 
-use yii\behaviors\BlameableBehavior;
-use yii\behaviors\TimestampBehavior;
+use common\base\BaseActiveRecord;
+use common\models\query\EmploymentQuery;
+use yii\db\ActiveQuery;
 
 /**
- * This is the base model class for table "tx_employment".
+ * Generated schema for employment. Put custom logic in the extended model.
  *
- * @property integer $id
- * @property string $title
- * @property string $description
- * @property integer $sequence
- * @property integer $created_at
- * @property integer $updated_at
- * @property integer $created_by
- * @property integer $updated_by
- * @property integer $is_deleted
- * @property integer $deleted_at
- * @property integer $deleted_by
- * @property integer $verlock
- *
- * @property \common\models\Staff[] $staff
+ * @property int $id
+ * @property int|null $office_id
+ * @property string|null $title
+ * @property string|null $description
+ * @property int|null $sequence
+ * @property string|null $created_at
+ * @property string|null $updated_at
+ * @property int|null $created_by
+ * @property int|null $updated_by
+ * @property int $is_deleted
+ * @property string|null $deleted_at
+ * @property int|null $deleted_by
+ * @property int $verlock
+ * @property string $uuid
  */
-class Employment extends \yii\db\ActiveRecord
+class Employment extends BaseActiveRecord
 {
-    use \mootensai\relation\RelationTrait;
-
-    private $_rt_softdelete;
-    private $_rt_softrestore;
-
-    public function __construct(){
-        parent::__construct();
-        $this->_rt_softdelete = [
-            'deleted_by' => \Yii::$app->user->id,
-            'deleted_at' => date('Y-m-d H:i:s'),
-        ];
-        $this->_rt_softrestore = [
-            'deleted_by' => 0,
-            'deleted_at' => date('Y-m-d H:i:s'),
-        ];
+    public static function tableName(): string
+    {
+        return '{{%employment}}';
     }
 
-    /**
-    * This function helps \mootensai\relation\RelationTrait runs faster
-    * @return array relation names of this model
-    */
-    public function relationNames()
+    public static function find(): EmploymentQuery
     {
-        return [
-            'staff'
-        ];
+        return new EmploymentQuery(static::class);
     }
 
-    /**
-     * @inheritdoc
-     */
-    public function rules()
+    public function rules(): array
     {
         return [
+            [['office_id', 'title', 'description', 'sequence'], 'default', 'value' => null],
+            [['office_id', 'sequence'], 'integer'],
             [['description'], 'string'],
-            [['sequence', 'created_at', 'updated_at', 'created_by', 'updated_by', 'is_deleted', 'deleted_at', 'deleted_by', 'verlock'], 'integer'],
             [['title'], 'string', 'max' => 100],
-            [['title'], 'unique'],
-            [['verlock'], 'default', 'value' => '0'],
-            [['verlock'], 'mootensai\components\OptimisticLockValidator']
+            [['title'], 'unique', 'filter' => static fn (\yii\db\ActiveQuery $query) => $query->withDeleted()],
+            [['office_id'], 'exist', 'skipOnError' => true, 'targetClass' => \common\models\Office::class, 'targetAttribute' => ['office_id' => 'id']],
         ];
     }
 
-    /**
-     * @inheritdoc
-     */
-    public static function tableName()
-    {
-        return 'tx_employment';
-    }
-
-    /**
-     *
-     * @return string
-     * overwrite function optimisticLock
-     * return string name of field are used to stored optimistic lock
-     *
-     */
-    public function optimisticLock() {
-        return 'verlock';
-    }
-
-    /**
-     * @inheritdoc
-     */
-    public function attributeLabels()
+    public function attributeLabels(): array
     {
         return [
             'id' => 'ID',
+            'office_id' => 'Office ID',
             'title' => 'Title',
             'description' => 'Description',
             'sequence' => 'Sequence',
+            'created_at' => 'Created At',
+            'updated_at' => 'Updated At',
+            'created_by' => 'Created By',
+            'updated_by' => 'Updated By',
             'is_deleted' => 'Is Deleted',
+            'deleted_at' => 'Deleted At',
+            'deleted_by' => 'Deleted By',
             'verlock' => 'Verlock',
+            'uuid' => 'Uuid',
         ];
     }
-    
-    /**
-     * @return \yii\db\ActiveQuery
-     */
-    public function getStaff()
+
+    public function getCreatedBy(): ActiveQuery
     {
-        return $this->hasMany(\common\models\Staff::className(), ['employment_id' => 'id']);
+        return $this->hasOne(\common\models\User::class, ['id' => 'created_by']);
     }
-    
-    /**
-     * @inheritdoc
-     * @return array mixed
-     */
-    public function behaviors()
+
+    public function getDeletedBy(): ActiveQuery
     {
-        return [
-            'timestamp' => [
-                'class' => TimestampBehavior::className(),
-                'createdAtAttribute' => 'created_at',
-                'updatedAtAttribute' => 'updated_at',
-                'value' => new \yii\db\Expression('NOW()'),
-            ],
-            'blameable' => [
-                'class' => BlameableBehavior::className(),
-                'createdByAttribute' => 'created_by',
-                'updatedByAttribute' => 'updated_by',
-            ],
-        ];
+        return $this->hasOne(\common\models\User::class, ['id' => 'deleted_by']);
+    }
+
+    public function getOffice(): ActiveQuery
+    {
+        return $this->hasOne(\common\models\Office::class, ['id' => 'office_id']);
+    }
+
+    public function getStaff(): ActiveQuery
+    {
+        return $this->hasMany(\common\models\Staff::class, ['employment_id' => 'id']);
+    }
+
+    public function getUpdatedBy(): ActiveQuery
+    {
+        return $this->hasOne(\common\models\User::class, ['id' => 'updated_by']);
     }
 }

@@ -1,54 +1,63 @@
 <?php
 
-use kartik\builder\Form;
-use kartik\widgets\ActiveForm;
+use kartik\select2\Select2;
+use yii\bootstrap4\ActiveForm;
 use yii\helpers\Html;
+use yii\helpers\Url;
 
 /**
  * @var yii\web\View $this
- * @var \common\models\ApplicantGrade $model
- * @var yii\widgets\ActiveForm $form
+ * @var common\models\ApplicantGrade $model
+ * @var array $options
  */
 ?>
 
 <div class="applicant-grade-form">
+    <?php $form = ActiveForm::begin(['options' => ['class' => 'enrolment-crud-form']]); ?>
+    <div class="card">
+        <div class="card-body">
+            <?= $form->errorSummary($model) ?>
 
-    <?php $form = ActiveForm::begin(['type' => ActiveForm::TYPE_HORIZONTAL]); echo Form::widget([
+            <?php if (!$model->isNewRecord): ?>
+                <?= Html::hiddenInput('expectedVersion', (string) $model->verlock) ?>
+            <?php endif; ?>
 
-        'model' => $model,
-        'form' => $form,
-        'columns' => 1,
-        'attributes' => [
-
-            'applicant_id' => ['type' => Form::INPUT_TEXT, 'options' => ['placeholder' => 'Enter Applicant...']],
-
-            'course_id' => ['type' => Form::INPUT_TEXT, 'options' => ['placeholder' => 'Enter Pelajaran...']],
-
-            'semester_id' => ['type' => Form::INPUT_TEXT, 'options' => ['placeholder' => 'Enter Semester...']],
-
-            'created_at' => ['type' => Form::INPUT_TEXT, 'options' => ['placeholder' => 'Enter Tgl Simpan...']],
-
-            'updated_at' => ['type' => Form::INPUT_TEXT, 'options' => ['placeholder' => 'Enter Tgl Perbaharui...']],
-
-            'created_by' => ['type' => Form::INPUT_TEXT, 'options' => ['placeholder' => 'Enter Disimpan...']],
-
-            'updated_by' => ['type' => Form::INPUT_TEXT, 'options' => ['placeholder' => 'Enter Diperbaharui...']],
-
-            'verlock' => ['type' => Form::INPUT_TEXT, 'options' => ['placeholder' => 'Enter Verlock...', 'maxlength' => 20]],
-
-            'grade' => ['type' => Form::INPUT_TEXT, 'options' => ['placeholder' => 'Enter Nilai...', 'maxlength' => 18]],
-
-            'description' => ['type' => Form::INPUT_TEXTAREA, 'options' => ['placeholder' => 'Enter Deskripsi...','rows' => 6]],
-
-            'title' => ['type' => Form::INPUT_TEXT, 'options' => ['placeholder' => 'Enter Nama...', 'maxlength' => 100]],
-
-        ]
-
-    ]);
-
-    echo Html::submitButton($model->isNewRecord ? Yii::t('app', 'Create') : Yii::t('app', 'Update'),
-        ['class' => $model->isNewRecord ? 'btn btn-success' : 'btn btn-primary']
-    );
-    ActiveForm::end(); ?>
-
+            <?= $form->field($model, 'office_id')->dropDownList($options['office_id'], ['prompt' => '']) ?>
+            <?= $form->field($model, 'applicant_id')->widget(Select2::class, [
+                'data' => $options['applicant_id'],
+                'options' => ['placeholder' => Yii::t('backend', 'Select an option')],
+                'pluginOptions' => [
+                    'allowClear' => true,
+                    'minimumInputLength' => 2,
+                    'ajax' => [
+                        'url' => Url::to(['lookup', 'attribute' => 'applicant_id']),
+                        'dataType' => 'json',
+                        'delay' => 250,
+                    ],
+                ],
+            ]) ?>
+            <?= $form->field($model, 'event_id')->widget(Select2::class, [
+                'data' => $options['event_id'],
+                'options' => ['placeholder' => Yii::t('backend', 'Select an option')],
+                'pluginOptions' => [
+                    'allowClear' => true,
+                ],
+            ]) ?>
+            <?= $form->field($model, 'course_id')->dropDownList($options['course_id'], ['prompt' => '']) ?>
+            <?= $form->field($model, 'title')->textInput(['maxlength' => true]) ?>
+            <?= $form->field($model, 'semester_id')->dropDownList($options['semester_id'], ['prompt' => '']) ?>
+            <?= $form->field($model, 'grade')->input('number', ['step' => '0.01']) ?>
+            <?= $form->field($model, 'description')->textarea(['rows' => 6]) ?>
+        </div>
+        <div class="card-footer">
+            <?= Html::submitButton(
+                $model->isNewRecord ? Yii::t('backend', 'Create') : Yii::t('backend', 'Update'),
+                ['class' => $model->isNewRecord ? 'btn btn-success' : 'btn btn-primary']
+            ) ?>
+            <?php if (Yii::$app->user->can('applicantGrade.index')): ?>
+                <?= Html::a(Yii::t('yii', 'Cancel'), ['index'], ['class' => 'btn btn-secondary ml-2']) ?>
+            <?php endif; ?>
+        </div>
+    </div>
+    <?php ActiveForm::end(); ?>
 </div>

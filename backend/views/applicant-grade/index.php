@@ -1,129 +1,98 @@
 <?php
 
-use kartik\grid\GridView;
+use common\widgets\ActionColumn;
+use kartik\select2\Select2;
+use rmrevin\yii\fontawesome\FAS;
+use yii\grid\GridView;
+use yii\grid\SerialColumn;
 use yii\helpers\Html;
-use yii\widgets\Pjax;
+use yii\helpers\Url;
 
 /**
  * @var yii\web\View $this
+ * @var backend\models\search\ApplicantGradeSearch $searchModel
  * @var yii\data\ActiveDataProvider $dataProvider
- * @var \common\models\ApplicantGradeSearch $searchModel
+ * @var array $options
  */
 
-$this->title = 'Applicant Grades';
+$this->title = Yii::t('backend', 'Applicant Grades');
 $this->params['breadcrumbs'][] = $this->title;
 ?>
+
 <div class="applicant-grade-index">
+    <div class="card">
+        <div class="card-header">
+            <?php if (Yii::$app->user->can('applicantGrade.create')): ?>
+                <?= Html::a(FAS::icon('plus') . ' ' . Yii::t('backend', 'Add New {modelClass}', ['modelClass' => Yii::t('backend', 'Applicant Grade')]), ['create'], [
+                    'class' => 'btn btn-success',
+                ]) ?>
+            <?php endif; ?>
+            <?= Html::a(Yii::t('backend', 'Reset'), ['index'], ['class' => 'btn btn-secondary']) ?>
+        </div>
 
-    <?php // echo $this->render('_search', ['model' => $searchModel]); ?>
-
-    <p>
-        <?php /* echo Html::a('Create Applicant Grade', ['create'], ['class' => 'btn btn-success'])*/  ?>
-    </p>
-
-    <?php Pjax::begin(); echo GridView::widget([
-        'dataProvider' => $dataProvider,
-        'filterModel' => $searchModel,
-        'columns' => [
-            ['class' => 'yii\grid\SerialColumn'],
-
-            [
-                'attribute' => 'applicant_record_number',
-                'label' => Yii::$app->params['Attribute_RecordNumber'],
-                'format'=>'html',
-                'value' => function($model){
-                    if ($model->applicant_id)
-                    {return Html::a($model->applicant->record_number, $model->applicant->getUrl());}
-                    else
-                    {return NULL;}
-                },                
-            ],              
-            [
-                'attribute' => 'applicant_title',
-                'label' => Yii::$app->params['Attribute_Applicant'],
-                'format'=>'html',
-                'value' => function($model){
-                    if ($model->applicant_id)
-                    {return $model->applicant->title;}
-                    else
-                    {return NULL;}
-                },                
-            ],  
-            [
-                    'attribute' => 'course_id',
-                    'format'=>'html',
-                    'label' => Yii::$app->params['Attribute_Course'],
-                    'value' => function($model){
-                        if ($model->course_id)
-                        {return ($model->course!=null) ? $model->course->title:'';}
-                        else
-                        {return NULL;}
-                    },
-                    'filterType' => GridView::FILTER_SELECT2,
-                    'filter' => $courseList,
-                    'filterWidgetOptions' => [
-                        'pluginOptions' => ['allowClear' => true],
+        <div class="card-body p-0">
+            <?= $this->render('_search', ['model' => $searchModel, 'options' => $options]) ?>
+            <?= Html::errorSummary($searchModel, ['class' => 'error-summary m-3']) ?>
+            <?= GridView::widget([
+                'dataProvider' => $dataProvider,
+                'filterModel' => $searchModel,
+                'layout' => "<div class=\"table-responsive\">{items}</div>\n<div class=\"p-2\">{pager}</div>",
+                'options' => ['class' => 'grid-view enrolment-crud-grid'],
+                'tableOptions' => ['class' => 'table table-striped table-bordered table-sm'],
+                'columns' => [
+                    ['class' => SerialColumn::class],
+                    [
+                        'attribute' => 'applicant_id',
+                        'value' => static fn (\common\models\ApplicantGrade $model) => $model->applicant?->title,
+                        'filter' => Select2::widget([
+                            'model' => $searchModel,
+                            'attribute' => 'applicant_id',
+                            'data' => $options['applicant_id'],
+                            'options' => ['placeholder' => Yii::t('backend', 'Select an option')],
+                            'pluginOptions' => [
+                                'allowClear' => true,
+                                'minimumInputLength' => 2,
+                                'ajax' => [
+                                    'url' => Url::to(['lookup', 'attribute' => 'applicant_id']),
+                                    'dataType' => 'json',
+                                    'delay' => 250,
+                                ],
+                            ],
+                        ]),
                     ],
-                    'filterInputOptions' => ['placeholder' => 'Course', 'id' => 'grid-outlet-search-course_id']
-            ],
-            [
-                    'attribute' => 'semester_id',
-                    'format'=>'html',
-                    'label' => Yii::$app->params['Attribute_Semester'],
-                    'value' => function($model){
-                        if ($model->semester_id)
-                        {return ($model->semester_id!=null) ? $model->semester->title:'';}
-                        else
-                        {return NULL;}
-                    },
-                    'filterType' => GridView::FILTER_SELECT2,
-                    'filter' => $semesterList,
-                    'filterWidgetOptions' => [
-                        'pluginOptions' => ['allowClear' => true],
+                    [
+                        'attribute' => 'course_id',
+                        'value' => static fn (\common\models\ApplicantGrade $model) => $model->course?->title,
+                        'filter' => $options['course_id'],
                     ],
-                    'filterInputOptions' => ['placeholder' => 'Dokumen', 'id' => 'grid-outlet-search-document_id']
-            ],                            
-
-            'grade', 
-//            'description:ntext', 
-//            'created_at:datetime', 
-//            'updated_at:datetime', 
-//            'created_by', 
-//            'updated_by', 
-//            'verlock', 
-            [
-                'class' => 'common\widgets\ActionColumn',
-                'contentOptions' => ['style' => 'white-space:nowrap;'],
-                'template'=>'{update} {view}',                
-                'buttons' => [
-                    'update' => function ($url, $model) {
-                        return Html::a('<span class="glyphicon glyphicon-pencil"></span>',
-                            Yii::$app->urlManager->createUrl(['applicant-grade/view', 'id' => $model->id, 'edit' => 't']),
-                            [
-                                'title' => Yii::t('yii', 'Edit'),
-                                'class'=>'btn btn-sm btn-info',
-                            ]
-                        );
-                    }
+                    [
+                        'attribute' => 'semester_id',
+                        'value' => static fn (\common\models\ApplicantGrade $model) => $model->semester?->title,
+                        'filter' => $options['semester_id'],
+                    ],
+                    [
+                        'attribute' => 'grade',
+                        'format' => ['decimal', 2],
+                        'filter' => Html::activeInput('number', $searchModel, 'grade', ['class' => 'form-control', 'step' => '0.01']),
+                    ],
+                    [
+                        'class' => ActionColumn::class,
+                        'permissionPrefix' => 'applicantGrade',
+                        'versionAttribute' => 'verlock',
+                        'versionField' => 'expectedVersion',
+                        'contentOptions' => ['class' => 'text-nowrap'],
+                        'visibleButtons' => [
+                            'update' => static fn ($model): bool => !$model->applicant?->isFinalized()
+                                && Yii::$app->user->can('applicantGrade.update', ['model' => $model]),
+                            'delete' => static fn ($model): bool => !$model->applicant?->isFinalized()
+                                && Yii::$app->user->can('applicantGrade.delete', ['model' => $model]),
+                        ],
+                    ],
                 ],
-            ],
-        ],
-        'responsive' => true,
-        'hover' => true,
-        'condensed' => true,
-        'floatHeader' => false,
-                        
-        'bordered' => true,
-        'striped' => false,
-        'responsiveWrap' => false,
-
-        'panel' => [
-            'heading' => '<h3 class="panel-title"><i class="glyphicon glyphicon-th-list"></i> '.Html::encode($this->title).' </h3>',
-            'type' => 'info',
-            //'before' => Html::a('<i class="glyphicon glyphicon-plus"></i> Add', ['create'], ['class' => 'btn btn-success']),
-            'after' => Html::a('<i class="glyphicon glyphicon-repeat"></i> Reset List', ['index'], ['class' => 'btn btn-info']),
-            'showFooter' => false
-        ],
-    ]); Pjax::end(); ?>
-
+            ]) ?>
+        </div>
+        <div class="card-footer">
+            <?= getDataProviderSummary($dataProvider) ?>
+        </div>
+    </div>
 </div>

@@ -3,129 +3,68 @@
 namespace common\models;
 
 use common\models\base\Counter as BaseCounter;
-use yii\behaviors\BlameableBehavior;
-use yii\behaviors\TimestampBehavior;
-use yii\db\ActiveRecord;
+use DateTimeImmutable;
+use DateTimeInterface;
+use DateTimeZone;
+use DomainException;
+use yii\mutex\MysqlMutex;
 
-/**
- * This is the model class for table "tx_counter".
- */
 class Counter extends BaseCounter
 {
-    /**
-     * @inheritdoc
-     */
-    public function rules()
+    private const MAX_SEQUENCE = 2147483647;
+
+    public static function getSerialNumber(string $prefix, ?DateTimeInterface $at = null): string
     {
-        return array_replace_recursive(parent::rules(),
-	    [
-            [['id'], 'required'],
-            [['counter', 'created_at', 'updated_at', 'created_by', 'updated_by', 'is_deleted', 'deleted_at', 'deleted_by', 'verlock'], 'integer'],
-            [['id'], 'string', 'max' => 8],
-            [['verlock', 'is_deleted'], 'default', 'value' => '0'],
-            [['verlock'], 'mootensai\components\OptimisticLockValidator']
-        ]);
+        $time = $at === null ? new DateTimeImmutable() : DateTimeImmutable::createFromInterface($at);
+        $id = $prefix . $time->setTimezone(new DateTimeZone('Asia/Jakarta'))->format('y');
+        if (!preg_match('/^[A-Z0-9]{1,6}$/D', $prefix)) {
+            throw new DomainException('Invalid registration number prefix.');
+        }
+
+        $db = static::getDb();
+        $mutex = new MysqlMutex(['db' => $db]);
+        $lock = $db->schema->getRawTableName(static::tableName()) . ':' . $id;
+        // Serialize creation even when there is no row to lock yet.
+        if (!$mutex->acquire($lock, 5)) {
+            throw new DomainException('The registration number sequence is busy.');
+        }
+        try {
+            return $db->transaction(static fn (): string => static::allocate($id));
+        } finally {
+            $mutex->release($lock);
+        }
     }
-    
-    public static function getSerialNumber($_code) {
-        $counter = 0;
-        $period = date("y");
 
-        $formattedCode = $_code . $period;
-
-        $model = Counter::find()->where(['id' => $formattedCode])->one();
-        if ($model == null) {
-            $newCounter = new Counter();
-            $newCounter->id = $formattedCode;
-            $newCounter->counter = 1;
-            $newCounter->save();
-
-            $counter = 1;
+    private static function allocate(string $id): string
+    {
+        // A current read waits for a previous Applicant transaction to commit or roll back.
+        $row = static::findBySql('SELECT * FROM {{%counter}} WHERE [[id]] = :id FOR UPDATE', [
+            ':id' => $id,
+        ])->withDeleted()->one();
+        if ($row === null) {
+            $row = new static(['id' => $id]);
+            $sequence = 0;
         } else {
-            $counter = $model->counter + 1;
-            $model->counter = $counter;
-            $model->save();
+            if ($row->is_deleted || $row->counter === null || $row->counter < 1) {
+                throw new DomainException('The registration number sequence is unavailable.');
+            }
+            $sequence = (int) $row->counter;
         }
 
-        //FORMAT DATA COUNTER
+        do {
+            if ($sequence >= self::MAX_SEQUENCE) {
+                throw new DomainException('The registration number sequence is exhausted.');
+            }
+            $number = $id . sprintf('%05d', ++$sequence);
+            if (strlen($number) > 15) {
+                throw new DomainException('The registration number exceeds the column capacity.');
+            }
+        } while (Applicant::find()->withDeleted()->andWhere(['record_number' => $number])->exists());
 
-        return $formattedCode . self::formatCounter($counter);
+        $row->counter = $sequence;
+        if (!$row->save()) {
+            throw new DomainException('A registration number could not be assigned.');
+        }
+        return $number;
     }
-    
-    public static function getCustomerNumber($_code){
-        $counter=0;
-        $code   = $_code;
-        $model  = Counter::find()->where(['id' => $code])->one();
-
-        if($model==null){
-            $newCounter = new Counter();
-            $newCounter->id = $code;
-            $newCounter->counter = 1;
-            $newCounter->save();
-
-            $counter=1;
-        }
-        else{
-            $counter = $model->counter+1;
-            $model->counter=$counter;
-            $model->save();
-        }
-
-        //FORMAT DATA COUNTER
-        return self::formatCounter($counter);
-    }      
-    
-    public static function getNextNumber($_code){
-        $counter=0;
-        $model = Counter::find()->where(['id' => $_code])->one();
-        if($model==null){
-            $counter=1;
-        }
-        else{
-            $counter = $model->counter+1;
-        }
-
-        //FORMAT DATA COUNTER
-        return self::formatCounter($counter);      
-    }        
-    
-    public static function convert($_counter){
-        return self::formatCounter($_counter);  
-    }
-    
-    private static function formatCounter($_counter) {
-        $result = '';
-        $counter = (int) $_counter;
-        if ((int) $counter < 10) {
-            $result = '0000';
-        } else if ((int) $counter >= 10 && (int) $counter < 100) {
-            $result = '000';
-        } else if ((int) $counter >= 100 && (int) $counter < 1000) {
-            $result = '00';
-        } else if ((int) $counter >= 1000 && (int) $counter < 10000) {
-            $result = '0';
-        } else {
-            $result = null;
-        }
-
-        $result = $result . $counter;
-        return $result;
-    }
-    
-    public function behaviors() {
-        return [
-            [
-                'class' => BlameableBehavior::className(),
-                'createdByAttribute' => 'created_by',
-                'updatedByAttribute' => 'updated_by',
-            ],
-            'timestamp' => [
-                'class' => TimestampBehavior::className(),
-                'attributes' => [
-                    ActiveRecord::EVENT_BEFORE_INSERT => ['created_at', 'updated_at'],
-                    ActiveRecord::EVENT_BEFORE_UPDATE => ['updated_at'],
-                ],
-            ],
-        ];
-    }  
 }

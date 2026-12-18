@@ -1,66 +1,56 @@
 <?php
 
-use kartik\grid\GridView;
+use common\widgets\ActionColumn;
+use rmrevin\yii\fontawesome\FAS;
+use yii\grid\GridView;
+use yii\grid\SerialColumn;
 use yii\helpers\Html;
-use yii\widgets\Pjax;
 
 /**
  * @var yii\web\View $this
+ * @var backend\models\search\ResidenceSearch $searchModel
  * @var yii\data\ActiveDataProvider $dataProvider
- * @var \common\models\ResidenceSearch $searchModel
  */
 
-$this->title = 'Residences';
+$this->title = Yii::t('backend', 'Residences');
 $this->params['breadcrumbs'][] = $this->title;
 ?>
+
 <div class="residence-index">
+    <div class="card">
+        <div class="card-header">
+            <?php if (Yii::$app->user->can('residence.create')): ?>
+                <?= Html::a(FAS::icon('plus') . ' ' . Yii::t('backend', 'Add New {modelClass}', ['modelClass' => Yii::t('backend', 'Residence')]), ['create'], [
+                    'class' => 'btn btn-success',
+                ]) ?>
+            <?php endif; ?>
+            <?= Html::a(Yii::t('backend', 'Reset'), ['index'], ['class' => 'btn btn-secondary']) ?>
+        </div>
 
-    <?php // echo $this->render('_search', ['model' => $searchModel]); ?>
-
-    <p>
-        <?php /* echo Html::a('Create Residence', ['create'], ['class' => 'btn btn-success'])*/  ?>
-    </p>
-
-    <?php Pjax::begin(); echo GridView::widget([
-        'dataProvider' => $dataProvider,
-        'filterModel' => $searchModel,
-        'columns' => [
-            ['class' => 'yii\grid\SerialColumn'],
-            'title',
-            'description:ntext',
-            [
-                'class' => 'common\widgets\ActionColumn',
-                'contentOptions' => ['style' => 'white-space:nowrap;'],
-                'template'=>'{update} {view}',                
-                'buttons' => [
-                    'update' => function ($url, $model) {
-                        return Html::a('<span class="glyphicon glyphicon-pencil"></span>',
-                            Yii::$app->urlManager->createUrl(['residence/view', 'id' => $model->id, 'edit' => 't']),
-                            [
-                                'title' => Yii::t('yii', 'Edit'),
-                                'class'=>'btn btn-sm btn-info',
-                            ]
-                        );
-                    }
+        <div class="card-body p-0">
+            <?= $this->render('_search', ['model' => $searchModel]) ?>
+            <?= Html::errorSummary($searchModel, ['class' => 'error-summary m-3']) ?>
+            <?= GridView::widget([
+                'dataProvider' => $dataProvider,
+                'filterModel' => $searchModel,
+                'layout' => "<div class=\"table-responsive\">{items}</div>\n<div class=\"p-2\">{pager}</div>",
+                'options' => ['class' => 'grid-view enrolment-crud-grid'],
+                'tableOptions' => ['class' => 'table table-striped table-bordered table-sm'],
+                'columns' => [
+                    ['class' => SerialColumn::class],
+                    'title',
+                    [
+                        'class' => ActionColumn::class,
+                        'permissionPrefix' => 'residence',
+                        'versionAttribute' => 'verlock',
+                        'versionField' => 'expectedVersion',
+                        'contentOptions' => ['class' => 'text-nowrap'],
+                    ],
                 ],
-            ],
-        ],
-        'responsive' => true,
-        'hover' => true,
-        'condensed' => true,
-        'floatHeader' => false,
-                        
-        'bordered' => true,
-        'striped' => false,
-        'responsiveWrap' => false,
-
-        'panel' => [
-            'heading' => '<h3 class="panel-title"><i class="glyphicon glyphicon-th-list"></i> '.Html::encode($this->title).' </h3>',
-            'type' => 'info',
-            'before' => Html::a('<i class="glyphicon glyphicon-plus"></i> Add', ['create'], ['class' => 'btn btn-success']),
-            'after' => Html::a('<i class="glyphicon glyphicon-repeat"></i> Reset List', ['index'], ['class' => 'btn btn-info']),
-            'showFooter' => false
-        ],
-    ]); Pjax::end(); ?>
-
+            ]) ?>
+        </div>
+        <div class="card-footer">
+            <?= getDataProviderSummary($dataProvider) ?>
+        </div>
+    </div>
 </div>

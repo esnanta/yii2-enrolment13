@@ -1,54 +1,64 @@
 <?php
 
-use kartik\builder\Form;
-use kartik\widgets\ActiveForm;
+use kartik\select2\Select2;
+use yii\bootstrap4\ActiveForm;
 use yii\helpers\Html;
+use yii\helpers\Url;
 
 /**
  * @var yii\web\View $this
- * @var \common\models\ApplicantDocument $model
- * @var yii\widgets\ActiveForm $form
+ * @var common\models\ApplicantDocument $model
+ * @var array $options
  */
 ?>
 
 <div class="applicant-document-form">
+    <?php $form = ActiveForm::begin(['options' => ['class' => 'enrolment-crud-form']]); ?>
+    <div class="card">
+        <div class="card-body">
+            <?= $form->errorSummary($model) ?>
 
-    <?php $form = ActiveForm::begin(['type' => ActiveForm::TYPE_HORIZONTAL]); echo Form::widget([
+            <?php if (!$model->isNewRecord): ?>
+                <?= Html::hiddenInput('expectedVersion', (string) $model->verlock) ?>
+            <?php endif; ?>
 
-        'model' => $model,
-        'form' => $form,
-        'columns' => 1,
-        'attributes' => [
-
-            'applicant_id' => ['type' => Form::INPUT_TEXT, 'options' => ['placeholder' => 'Enter Applicant ID...']],
-
-            'document_id' => ['type' => Form::INPUT_TEXT, 'options' => ['placeholder' => 'Enter Document ID...']],
-
-            'document_status' => ['type' => Form::INPUT_TEXT, 'options' => ['placeholder' => 'Enter Document Status...']],
-
-            'created_at' => ['type' => Form::INPUT_TEXT, 'options' => ['placeholder' => 'Enter Create Time...']],
-
-            'updated_at' => ['type' => Form::INPUT_TEXT, 'options' => ['placeholder' => 'Enter Update Time...']],
-
-            'created_by' => ['type' => Form::INPUT_TEXT, 'options' => ['placeholder' => 'Enter Create By...']],
-
-            'updated_by' => ['type' => Form::INPUT_TEXT, 'options' => ['placeholder' => 'Enter Update By...']],
-
-            'verlock' => ['type' => Form::INPUT_TEXT, 'options' => ['placeholder' => 'Enter Verlock...', 'maxlength' => 20]],
-
-            'description' => ['type' => Form::INPUT_TEXTAREA, 'options' => ['placeholder' => 'Enter Description...','rows' => 6]],
-
-            'title' => ['type' => Form::INPUT_TEXT, 'options' => ['placeholder' => 'Enter Title...', 'maxlength' => 100]],
-
-            'file_name' => ['type' => Form::INPUT_TEXT, 'options' => ['placeholder' => 'Enter File Name...', 'maxlength' => 100]],
-
-        ]
-
-    ]);
-
-    echo Html::submitButton($model->isNewRecord ? Yii::t('app', 'Create') : Yii::t('app', 'Update'),
-        ['class' => $model->isNewRecord ? 'btn btn-success' : 'btn btn-primary']
-    );
-    ActiveForm::end(); ?>
-
+            <?= $form->field($model, 'office_id')->dropDownList($options['office_id'], ['prompt' => '']) ?>
+            <?= $form->field($model, 'applicant_id')->widget(Select2::class, [
+                'data' => $options['applicant_id'],
+                'options' => ['placeholder' => Yii::t('backend', 'Select an option')],
+                'pluginOptions' => [
+                    'allowClear' => true,
+                    'minimumInputLength' => 2,
+                    'ajax' => [
+                        'url' => Url::to(['lookup', 'attribute' => 'applicant_id']),
+                        'dataType' => 'json',
+                        'delay' => 250,
+                    ],
+                ],
+            ]) ?>
+            <?= $form->field($model, 'event_id')->widget(Select2::class, [
+                'data' => $options['event_id'],
+                'options' => ['placeholder' => Yii::t('backend', 'Select an option')],
+                'pluginOptions' => [
+                    'allowClear' => true,
+                ],
+            ]) ?>
+            <?= $form->field($model, 'document_id')->dropDownList($options['document_id'], ['prompt' => '']) ?>
+            <?= $form->field($model, 'title')->textInput(['maxlength' => true]) ?>
+            <?= $form->field($model, 'quantity')->input('number', ['step' => '1']) ?>
+            <?= $form->field($model, 'file_name')->textInput(['maxlength' => true]) ?>
+            <?= $form->field($model, 'document_status')->input('number', ['step' => '1']) ?>
+            <?= $form->field($model, 'description')->textarea(['rows' => 6]) ?>
+        </div>
+        <div class="card-footer">
+            <?= Html::submitButton(
+                $model->isNewRecord ? Yii::t('backend', 'Create') : Yii::t('backend', 'Update'),
+                ['class' => $model->isNewRecord ? 'btn btn-success' : 'btn btn-primary']
+            ) ?>
+            <?php if (Yii::$app->user->can('applicantDocument.index')): ?>
+                <?= Html::a(Yii::t('yii', 'Cancel'), ['index'], ['class' => 'btn btn-secondary ml-2']) ?>
+            <?php endif; ?>
+        </div>
+    </div>
+    <?php ActiveForm::end(); ?>
 </div>

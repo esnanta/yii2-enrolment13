@@ -1,120 +1,76 @@
 <?php
 
-use kartik\builder\Form;
-use kartik\datecontrol\DateControl;
+// @generator-preserve: retains project-specific Applicant behavior.
+
+use backend\models\ApplicantCreateForm;
+use common\models\Applicant;
 use kartik\select2\Select2;
-use kartik\widgets\ActiveForm;
+use yii\bootstrap4\ActiveForm;
 use yii\helpers\Html;
 
 /**
- * @var yii\web\View $this
- * @var \common\models\Applicant $model
- * @var yii\widgets\ActiveForm $form
+ * @var ApplicantCreateForm|Applicant $model
+ * @var array $religions
+ * @var array $events
  */
+
+$creating = $model instanceof ApplicantCreateForm;
+$date = is_string($model->date_birth) ? substr($model->date_birth, 0, 10) : null;
+
+$form = ActiveForm::begin([
+    'id' => $creating ? 'applicant-create' : 'applicant-update',
+    'options' => ['class' => 'enrolment-crud-form'],
+]);
 ?>
-
-<div class="applicant-form">
-
-    <?php $form = ActiveForm::begin(['type' => ActiveForm::TYPE_HORIZONTAL]); echo Form::widget([
-
-        'model' => $model,
-        'form' => $form,
-        'columns' => 1,
-        'attributes' => [
-            'user_id' => [
-                'type' => Form::INPUT_WIDGET, 
-                'widgetClass'=> Select2::className(),
-                'options' => [
-                    'data' => $userList,
-                    'options' => ['placeholder' => 'Choose User', 'disabled'=>false],
-                ],                            
-                'pluginOptions' => [
-                    'allowClear' => true
-                ],                            
-            ], 
-
-            'gender_status' => [
-                'type' => Form::INPUT_WIDGET, 
-                'widgetClass'=> Select2::className(),
-                'options' => [
-                    'data' => $ganderList,
-                    'options' => ['placeholder' => 'Choose Gender', 'disabled'=>false],
-                ],                            
-                'pluginOptions' => [
-                    'allowClear' => true
-                ],                            
-            ],             
-            'date_birth' => [
-                'type' => Form::INPUT_WIDGET, 
-                'widgetClass'=> DateControl::className(),
-                'format'=>'date',
-            ],   
-
-            'religion_id' => [
-                'type' => Form::INPUT_WIDGET, 
-                'widgetClass'=> Select2::className(),
-                'options' => [
-                    'data' => $religionList,
-                    'options' => ['placeholder' => 'Choose Religion', 'disabled'=>false],
-                ],                            
-                'pluginOptions' => [
-                    'allowClear' => true
-                ],                            
-            ],  
-
-            'citizenship_status' => [
-                'type' => Form::INPUT_WIDGET, 
-                'widgetClass'=> Select2::className(),
-                'options' => [
-                    'data' => $citizenshipList,
-                    'options' => ['placeholder' => 'Choose Citizenship', 'disabled'=>false],
-                ],                            
-                'pluginOptions' => [
-                    'allowClear' => true
-                ],                            
-            ],              
-            
-            'height' => ['type' => Form::INPUT_TEXT, 'options' => ['placeholder' => 'Enter Height...']],
-
-            'weight' => ['type' => Form::INPUT_TEXT, 'options' => ['placeholder' => 'Enter Weight...']],
-
-            'hobby' => ['type' => Form::INPUT_TEXTAREA, 'options' => ['placeholder' => 'Enter Hobby...','rows' => 6]],
-
-            'illness' => ['type' => Form::INPUT_TEXTAREA, 'options' => ['placeholder' => 'Enter Illness...','rows' => 6]],
-
-            'disability' => ['type' => Form::INPUT_TEXTAREA, 'options' => ['placeholder' => 'Enter Disability...','rows' => 6]],
-
-            'description' => ['type' => Form::INPUT_TEXTAREA, 'options' => ['placeholder' => 'Enter Deskripsi...','rows' => 6]],
-
-            'record_number' => ['type' => Form::INPUT_TEXT, 'options' => ['placeholder' => 'Enter Record Number...', 'maxlength' => 15]],
-
-            'identity_number' => ['type' => Form::INPUT_TEXT, 'options' => ['placeholder' => 'Enter Identity Number...', 'maxlength' => 15]],
-
-            'title' => ['type' => Form::INPUT_TEXT, 'options' => ['placeholder' => 'Enter Title...', 'maxlength' => 100]],
-
-            'birth_place' => ['type' => Form::INPUT_TEXT, 'options' => ['placeholder' => 'Enter Birth Place...', 'maxlength' => 50]],
-
-            'address_street' => ['type' => Form::INPUT_TEXT, 'options' => ['placeholder' => 'Enter Address Street...', 'maxlength' => 50]],
-
-            'address_village' => ['type' => Form::INPUT_TEXT, 'options' => ['placeholder' => 'Enter Address Village...', 'maxlength' => 50]],
-
-            'address_sub_district' => ['type' => Form::INPUT_TEXT, 'options' => ['placeholder' => 'Enter Address Sub District...', 'maxlength' => 50]],
-
-            'address_city' => ['type' => Form::INPUT_TEXT, 'options' => ['placeholder' => 'Enter Address City...', 'maxlength' => 50]],
-
-            'address_province' => ['type' => Form::INPUT_TEXT, 'options' => ['placeholder' => 'Enter Address Province...', 'maxlength' => 50]],
-
-            'phone_number' => ['type' => Form::INPUT_TEXT, 'options' => ['placeholder' => 'Enter Phone Number...', 'maxlength' => 50]],
-
-            'blood_type' => ['type' => Form::INPUT_TEXT, 'options' => ['placeholder' => 'Enter Gol Darah...', 'maxlength' => 2]],
-
-        ]
-
-    ]);
-
-    echo Html::submitButton($model->isNewRecord ? Yii::t('app', 'Create') : Yii::t('app', 'Update'),
-        ['class' => $model->isNewRecord ? 'btn btn-success' : 'btn btn-primary']
-    );
-    ActiveForm::end(); ?>
-
+<div class="card <?= $creating ? 'applicant-create' : 'applicant-update' ?>">
+    <div class="card-body">
+        <?php if (!$creating): ?>
+            <?= Html::hiddenInput('expectedVersion', (string) $model->verlock) ?>
+        <?php endif; ?>
+        <?= $form->errorSummary($model) ?>
+        <div class="row">
+            <div class="col-md-6">
+                <?= $form->field($model, 'title')->textInput(['maxlength' => true])->label(Yii::t('backend', 'Name')) ?>
+                <?php if ($creating): ?>
+                    <?= $form->field($model, 'event_id')->widget(Select2::class, [
+                        'data' => $events,
+                        'options' => ['placeholder' => Yii::t('backend', 'No event')],
+                        'pluginOptions' => ['allowClear' => true],
+                    ]) ?>
+                <?php endif; ?>
+                <?= $form->field($model, 'nick_name')->textInput(['maxlength' => true]) ?>
+                <?= $form->field($model, 'identity_number')->textInput(['maxlength' => true]) ?>
+                <?= $form->field($model, 'date_birth')->input('date', ['value' => $date]) ?>
+                <?= $form->field($model, 'birth_place')->textInput(['maxlength' => true]) ?>
+                <?= $form->field($model, 'gender_status')->dropDownList([
+                    Applicant::GENDER_STATUS_MALE => Yii::t('backend', 'Male'),
+                    Applicant::GENDER_STATUS_FEMALE => Yii::t('backend', 'Female'),
+                ], ['prompt' => '']) ?>
+                <?= $form->field($model, 'religion_id')->dropDownList($religions, ['prompt' => '']) ?>
+                <?= $form->field($model, 'citizenship_status')->dropDownList([
+                    Applicant::CITIZENSHIP_STATUS_WNI => Yii::t('backend', 'Indonesian'),
+                    Applicant::CITIZENSHIP_STATUS_WNA => Yii::t('backend', 'Foreign'),
+                ], ['prompt' => '']) ?>
+            </div>
+            <div class="col-md-6">
+                <?= $form->field($model, 'email')->input('email') ?>
+                <?= $form->field($model, 'phone_number')->input('tel') ?>
+                <?= $form->field($model, 'address_street')->textInput(['maxlength' => true]) ?>
+                <?= $form->field($model, 'address_village')->textInput(['maxlength' => true]) ?>
+                <?= $form->field($model, 'address_sub_district')->textInput(['maxlength' => true]) ?>
+                <?= $form->field($model, 'address_city')->textInput(['maxlength' => true]) ?>
+                <?= $form->field($model, 'address_province')->textInput(['maxlength' => true]) ?>
+            </div>
+        </div>
+    </div>
+    <div class="card-footer">
+        <?= Html::submitButton(
+            $creating ? Yii::t('backend', 'Create') : Yii::t('backend', 'Save'),
+            ['class' => $creating ? 'btn btn-success' : 'btn btn-primary']
+        ) ?>
+        <?= Html::a(Yii::t('backend', 'Cancel'), $creating ? ['index'] : ['view', 'id' => $model->id], [
+            'class' => 'btn btn-secondary ml-2',
+        ]) ?>
+    </div>
 </div>
+<?php ActiveForm::end() ?>

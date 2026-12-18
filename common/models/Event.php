@@ -2,295 +2,210 @@
 
 namespace common\models;
 
-use common\helper\Helper as Helper;
 use common\models\base\Event as BaseEvent;
-use DOMDocument;
-use DOMXPath;
-use Yii;
-use yii\behaviors\BlameableBehavior;
-use yii\behaviors\TimestampBehavior;
-use yii\db\ActiveRecord;
+use DateTimeImmutable;
+use DateTimeInterface;
+use DateTimeZone;
+use DomainException;
+use yii\db\Expression;
+use yii\db\StaleObjectException;
+use yii\mutex\MysqlMutex;
 
-/**
- * This is the model class for table "tx_event".
- */
 class Event extends BaseEvent
 {
-    
-    public static $path='/images';    
-    
-    const IS_OPEN_REGISTRATION_DISABLED     = 1;
-    const IS_OPEN_REGISTRATION_ENABLED      = 2;
-    
-    const IS_USING_COMINGSOON_DISABLED      = 1;
-    const IS_USING_COMINGSOON_ENABLED       = 2;
-    
-    const IS_ACTIVE_DISABLED                = 1;
-    const IS_ACTIVE_ENABLED                 = 2;
-    /**
-     * @inheritdoc
-     */
-    public function rules()
-    {
-        
-        return [
-            [['date_start', 'date_end', 'view_counter', 'created_at', 'updated_at', 'created_by', 'updated_by', 'is_deleted', 'deleted_at', 'deleted_by', 'verlock'], 'integer'],
-            [['location', 'content', 'description'], 'string'],
-            [['title'], 'string', 'max' => 200],
-            [['is_open_registration', 'is_using_comingsoon', 'is_active'], 'string', 'max' => 4],
-            [['days_for_comingsoon'], 'integer', 'max' => 30],
-            [['verlock'], 'default', 'value' => '0'],
-            [['verlock'], 'mootensai\components\OptimisticLockValidator']       
-        ];  
-        
-    }
-    
-    public function beforeSave($insert) {
+    public const IS_OPEN_REGISTRATION_DISABLED = 1;
+    public const IS_OPEN_REGISTRATION_ENABLED = 2;
+    public const IS_USING_COMINGSOON_DISABLED = 1;
+    public const IS_USING_COMINGSOON_ENABLED = 2;
+    public const IS_ACTIVE_DISABLED = 1;
+    public const IS_ACTIVE_ENABLED = 2;
 
-        if ($this->isNewRecord) {
-            $this->view_counter = 0;       
-        } 
-        
-        if($this->is_active==self::IS_ACTIVE_ENABLED){
-            //UPDATE OTHER TO DISABLED IF ACTIVE
-            Event::updateAll(['is_active' => self::IS_ACTIVE_DISABLED], 'is_active ='.self::IS_ACTIVE_ENABLED);
+    private bool $changingActivation = false;
+
+    public function init(): void
+    {
+        parent::init();
+        $this->is_active = self::IS_ACTIVE_DISABLED;
+        $this->view_counter = 0;
+    }
+
+    public function rules(): array
+    {
+        return array_merge(parent::rules(), [
+            ['is_open_registration', 'in', 'range' => [self::IS_OPEN_REGISTRATION_DISABLED, self::IS_OPEN_REGISTRATION_ENABLED]],
+            ['is_using_comingsoon', 'in', 'range' => [self::IS_USING_COMINGSOON_DISABLED, self::IS_USING_COMINGSOON_ENABLED]],
+            ['is_active', 'in', 'range' => [self::IS_ACTIVE_DISABLED, self::IS_ACTIVE_ENABLED]],
+            ['days_for_comingsoon', 'integer', 'min' => 0, 'max' => 30],
+            [['date_start', 'date_end'], function ($attribute): void {
+                $value = $this->$attribute;
+                if (!is_string($value) || !preg_match('/^\d{4}-\d{2}-\d{2}$/D', $value)) {
+                    return;
+                }
+
+                $date = DateTimeImmutable::createFromFormat('!Y-m-d', $value, new DateTimeZone('Asia/Jakarta'));
+                if ($date !== false && $date->format('Y-m-d') === $value) {
+                    $date = $attribute === 'date_end' ? $date->setTime(23, 59, 59) : $date;
+                    $this->$attribute = $date->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s');
+                }
+            }],
+            [['date_start', 'date_end'], 'datetime', 'format' => 'php:Y-m-d H:i:s', 'timeZone' => 'UTC',
+                'strictDateFormat' => true],
+            ['date_end', 'compare', 'compareAttribute' => 'date_start', 'operator' => '>=', 'type' => 'string',
+                'when' => static fn (self $event): bool => $event->date_start !== null && $event->date_end !== null
+                    && !$event->hasErrors('date_start')],
+            ['date_start', 'compare', 'compareAttribute' => 'date_end', 'operator' => '<=', 'type' => 'string',
+                'when' => static fn (self $event): bool => $event->date_start !== null && $event->date_end !== null
+                    && !$event->hasErrors('date_end')],
+        ]);
+    }
+
+    public function safeAttributes(): array
+    {
+        return array_values(array_diff(parent::safeAttributes(), ['is_active', 'view_counter']));
+    }
+
+    public static function findCurrent(): ?self
+    {
+        $events = static::find()->andWhere(['is_active' => self::IS_ACTIVE_ENABLED])->limit(2)->all();
+        if (count($events) > 1) {
+            throw new DomainException('Multiple active enrolment events were found.');
         }
-        
-        $this->date_start = Helper::setDateToEarlyAM($this->date_start);
-        $this->date_end = Helper::setDateToLatePM($this->date_end);
-        
+
+        return $events[0] ?? null;
+    }
+
+    public static function findUpcomingRegistration(DateTimeInterface $at): ?self
+    {
+        return static::find()
+            ->andWhere(['>', 'date_start', gmdate('Y-m-d H:i:s', $at->getTimestamp())])
+            ->andWhere(['>=', 'date_end', new Expression('[[date_start]]')])
+            ->andWhere(['or',
+                ['is_using_comingsoon' => self::IS_USING_COMINGSOON_ENABLED],
+                ['is_open_registration' => self::IS_OPEN_REGISTRATION_ENABLED],
+            ])
+            ->orderBy(['date_start' => SORT_ASC, 'id' => SORT_ASC])
+            ->one();
+    }
+
+    public function isRegistrationOpen(?DateTimeInterface $at = null): bool
+    {
+        $now = gmdate('Y-m-d H:i:s', $at?->getTimestamp() ?? time());
+        return (int) $this->is_active === self::IS_ACTIVE_ENABLED
+            && (int) $this->is_open_registration === self::IS_OPEN_REGISTRATION_ENABLED
+            && !(bool) $this->is_deleted
+            && $this->date_start !== null && $this->date_end !== null
+            && $this->date_start <= $now && $now <= $this->date_end;
+    }
+
+    public function activate(int|string $expectedVersion): bool
+    {
+        return $this->changeActivation(self::IS_ACTIVE_ENABLED, $expectedVersion);
+    }
+
+    public function deactivate(int|string $expectedVersion): bool
+    {
+        return $this->changeActivation(self::IS_ACTIVE_DISABLED, $expectedVersion);
+    }
+
+    public function beforeSave($insert)
+    {
+        if (!$this->changingActivation && $this->isAttributeChanged('is_active', false)
+            && (!$insert || (int) $this->is_active !== self::IS_ACTIVE_DISABLED)) {
+            $this->addError('is_active', 'Use the event activation operation to change this status.');
+            return false;
+        }
+
         return parent::beforeSave($insert);
     }
-    
-    /**
-     * @inheritdoc
-     */
-    public function attributeLabels()
-    {
-        return [
-            'id'                    => 'ID',
-            'title'                 => Yii::$app->params['Attribute_Title'],
-            'date_start'            => Yii::$app->params['Attribute_DateStart'],
-            'date_end'              => Yii::$app->params['Attribute_DateEnd'],
-            'location'              => Yii::$app->params['Attribute_Location'],
-            'content'               => Yii::$app->params['Attribute_Content'],
-            'view_counter'          => Yii::$app->params['Attribute_ViewCounter'],
-            'description'           => Yii::$app->params['Attribute_Description'],
-            
-            'is_open_registration'  => 'Registration',
-            'is_using_comingsoon'   => 'Comingsoon',
-            'is_active'             => 'Aktif',
-            'days_for_comingsoon'   => 'Jml Hari Comingsoon',
-            'is_deleted'            => 'Deleted',
-            
-            'created_at'            => Yii::$app->params['Attribute_CreatedAt'],
-            'updated_at'            => Yii::$app->params['Attribute_UpdatedAt'],
-            'created_by'            => Yii::$app->params['Attribute_CreatedBy'],
-            'updated_by'            => Yii::$app->params['Attribute_UpdatedBy'],
-            'verlock'               => 'Verlock',
-        ];
-    }
-    
-    
-    public static function getArrayIsOpenRegistration()
-    {
-        return [
-            //MASTER
-            self::IS_OPEN_REGISTRATION_DISABLED => 'No',
-            self::IS_OPEN_REGISTRATION_ENABLED  => 'Yes',
-        ];
-    }
-    
-    public static function getArrayIsUsingComingsoon()
-    {
-        return [
-            //MASTER
-            self::IS_USING_COMINGSOON_DISABLED => 'No',
-            self::IS_USING_COMINGSOON_ENABLED  => 'Yes',
-        ];
-    }    
-    
-    public static function getArrayIsActive()
-    {
-        return [
-            //MASTER
-            self::IS_ACTIVE_DISABLED => 'No',
-            self::IS_ACTIVE_ENABLED  => 'Yes',
-        ];
-    }  
-    
-    public static function getOneIsOpenRegistration($_module = null)
-    {
-        if($_module)
-        {
-            $arrayModule = self::getArrayIsOpenRegistration();
-            $returnValue = 'NULL';
 
-            switch ($_module) {
-                case ($_module == self::IS_OPEN_REGISTRATION_DISABLED):
-                    $returnValue = '<span class="label label-danger">'.$arrayModule[$_module].'</span>';
-                    break;
-                case ($_module == self::IS_OPEN_REGISTRATION_ENABLED):
-                    $returnValue = '<span class="label label-primary">'.$arrayModule[$_module].'</span>';
-                    break;
-                default:
-                    $returnValue = '<span class="label label-default">'.$arrayModule[$_module].'</span>';
-            }
-
-            return $returnValue;
-
+    public function softDelete(): bool
+    {
+        if ($this->getIsNewRecord() || (int) $this->getOldAttribute('is_active') === self::IS_ACTIVE_ENABLED) {
+            return false;
         }
-        else
+
+        return static::withRegistrationLock(fn (): bool => !$this->hasApplicants() && parent::softDelete());
+    }
+
+    public function hasApplicants(): bool
+    {
+        return $this->getApplicants()->withDeleted()->exists();
+    }
+
+    public function restore(): bool
+    {
+        return (int) $this->getOldAttribute('is_active') !== self::IS_ACTIVE_ENABLED && parent::restore();
+    }
+
+    private function changeActivation(int $status, int|string $expectedVersion): bool
+    {
+        if (!$this->matchesLockVersion($expectedVersion)) {
+            throw new StaleObjectException('The enrolment event version has changed.');
+        }
+
+        $db = static::getDb();
+        if ($db->getTransaction() !== null) {
+            throw new DomainException('Event activation requires its own transaction.');
+        }
+
+        $saved = static::withRegistrationLock(function () use ($db, $status, $expectedVersion): self {
+            return $db->transaction(function () use ($status, $expectedVersion): self {
+                $event = static::findOne($this->getOldPrimaryKey());
+                if ($event === null || !$event->matchesLockVersion($expectedVersion)) {
+                    throw new StaleObjectException('The enrolment event version has changed.');
+                }
+
+                if ($status === self::IS_ACTIVE_ENABLED) {
+                    $previousEvents = static::find()->andWhere(['is_active' => self::IS_ACTIVE_ENABLED])
+                        ->andWhere(['<>', 'id', $event->id])->all();
+                    foreach ($previousEvents as $previous) {
+                        $previous->saveActivation(self::IS_ACTIVE_DISABLED);
+                    }
+                }
+                $event->saveActivation($status);
+                return $event;
+            });
+        });
+
+        foreach (['is_active', 'verlock', 'updated_at', 'updated_by'] as $attribute) {
+            $this->setAttribute($attribute, $saved->$attribute);
+            $this->setOldAttribute($attribute, $saved->$attribute);
+        }
+
+        return true;
+    }
+
+    /** Serialize event changes with writes that depend on an event being available. */
+    public static function withRegistrationLock(callable $operation): mixed
+    {
+        $db = static::getDb();
+        $mutex = new MysqlMutex(['db' => $db]);
+        $lock = $db->schema->getRawTableName(static::tableName()) . ':activation';
+        if (!$mutex->acquire($lock, 5)) {
+            throw new DomainException('The current event is being changed. Try again.');
+        }
+
+        try {
+            return $operation();
+        } finally {
+            $mutex->release($lock);
+        }
+    }
+
+    private function saveActivation(int $status): void
+    {
+        if ((int) $this->is_active === $status) {
             return;
-    }
-    
-    public static function getOneIsUsingComingsoon($_module = null)
-    {
-        if($_module)
-        {
-            $arrayModule = self::getArrayIsUsingComingsoon();
-            $returnValue = 'NULL';
+        }
 
-            switch ($_module) {
-                case ($_module == self::IS_USING_COMINGSOON_DISABLED):
-                    $returnValue = '<span class="label label-danger">'.$arrayModule[$_module].'</span>';
-                    break;
-                case ($_module == self::IS_USING_COMINGSOON_ENABLED):
-                    $returnValue = '<span class="label label-primary">'.$arrayModule[$_module].'</span>';
-                    break;
-                default:
-                    $returnValue = '<span class="label label-default">'.$arrayModule[$_module].'</span>';
+        $this->is_active = $status;
+        $this->changingActivation = true;
+        try {
+            if ($this->update(false, ['is_active']) !== 1) {
+                throw new DomainException('Could not save the event activation status.');
             }
-
-            return $returnValue;
-
+        } finally {
+            $this->changingActivation = false;
         }
-        else
-            return;
     }
-    
-    public static function getOneIsActive($_module = null)
-    {
-        if($_module)
-        {
-            $arrayModule = self::getArrayIsActive();
-            $returnValue = 'NULL';
-
-            switch ($_module) {
-                case ($_module == self::IS_ACTIVE_DISABLED):
-                    $returnValue = '<span class="label label-danger">'.$arrayModule[$_module].'</span>';
-                    break;
-                case ($_module == self::IS_ACTIVE_ENABLED):
-                    $returnValue = '<span class="label label-primary">'.$arrayModule[$_module].'</span>';
-                    break;
-                default:
-                    $returnValue = '<span class="label label-default">'.$arrayModule[$_module].'</span>';
-            }
-
-            return $returnValue;
-
-        }
-        else
-            return;
-    }
-    
-    /**
-     *
-     */
-    public function getUrl()
-    {
-        return Yii::$app->getUrlManager()->createUrl(['event/view', 'id' => $this->id, 'title' => $this->title]);
-    }    
-    
-    public function behaviors() {
-        return [
-            [
-                'class' => BlameableBehavior::className(),
-                'createdByAttribute' => 'created_by',
-                'updatedByAttribute' => 'updated_by',
-            ],
-            'timestamp' => [
-                'class' => TimestampBehavior::className(),
-                'attributes' => [
-                    ActiveRecord::EVENT_BEFORE_INSERT => ['created_at', 'updated_at'],
-                    ActiveRecord::EVENT_BEFORE_UPDATE => ['updated_at'],
-                ],
-            ],
-        ];
-    }     
-    
-    /**
-     * fetch stored image url
-     * @return string
-     */
-    public function getImageUrl() 
-    {
-        // return a default image placeholder if your source avatar is not found
-        $file_name = self::$path.'/default-images-01.jpg';// LOCATION : BACKEND
-        return Yii::$app->urlManager->baseUrl . $file_name;        
-    }     
-    
-    public function configureContentImage(){
-        $dom = new DOMDocument();
-        libxml_use_internal_errors(true);
-        $dom->loadHTML($this->content);
-        $xpath = new DOMXPath($dom);
-
-        foreach ($xpath->query("//img") as $node) {
-            $node->setAttribute("class", "img-responsive img-fluid");
-        }
-        
-        return str_replace('%09', '', $dom->saveHtml());        
-    }    
-    
-    public function getCover($html){
-        $doc = new DOMDocument();
-        libxml_use_internal_errors(true);
-        $doc->loadHTML($html);
-        $xpath = new DOMXPath($doc);
-        
-        //$srcVideo   = $xpath->evaluate("string(//iframe/@src)"); 
-        $srcImage   = $xpath->evaluate("string(//img/@src)"); 
-        
-//        if(!empty($srcVideo)){
-//            $value = $srcVideo;
-//        }
-//        else
-            
-        if(!empty($srcImage)){
-            $value = $srcImage;
-        }
-        else{
-            $value = $this->getImageUrl();
-        }
-        
-        return $value;        
-    }       
-    
-    
-    /*     * *******************************************************************
-      Purpose       : function to truncate text and show read more links.
-      Parameters    : @$story_desc : story description
-      @$link        : story link
-      @$targetFile  : target redirect file name
-      @$id          : story id
-      Returns       : string
-     * ********************************************************************* */
-
-    public function readMore($size=null) {
-        /*
-         * KEEP TAGS HTML & BODY
-         * DELETE OTHER TAGS
-         */
-        $html = strip_tags($this->content);
-        
-        /*
-         * CUT TEXT
-         */        
-        $chars = (!empty($size)) ? $size : 150;
-        $tmpContent = substr($html, 0, $chars);
-        $updateContent = substr($tmpContent, 0, strrpos($tmpContent, ' '));
-        $newContent = $updateContent;
-        return $newContent;
-    }    
 }

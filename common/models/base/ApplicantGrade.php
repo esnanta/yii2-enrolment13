@@ -2,105 +2,65 @@
 
 namespace common\models\base;
 
-use yii\behaviors\BlameableBehavior;
-use yii\behaviors\TimestampBehavior;
+use common\base\BaseActiveRecord;
+use common\models\query\ApplicantGradeQuery;
+use yii\db\ActiveQuery;
 
 /**
- * This is the base model class for table "tx_applicant_grade".
+ * Generated schema for applicant_grade. Put custom logic in the extended model.
  *
- * @property integer $id
- * @property integer $applicant_id
- * @property integer $event_id
- * @property integer $course_id
- * @property string $title
- * @property integer $semester_id
- * @property string $grade
- * @property string $description
- * @property integer $created_at
- * @property integer $updated_at
- * @property integer $created_by
- * @property integer $updated_by
- * @property integer $verlock
- *
- * @property \common\models\Applicant $applicant
- * @property \common\models\Course $course
- * @property \common\models\Event $event
- * @property \common\models\Semester $semester
+ * @property int $id
+ * @property int|null $office_id
+ * @property int|null $applicant_id
+ * @property int|null $event_id
+ * @property int|null $course_id
+ * @property string|null $title
+ * @property int|null $semester_id
+ * @property float|null $grade
+ * @property string|null $description
+ * @property string|null $created_at
+ * @property string|null $updated_at
+ * @property int|null $created_by
+ * @property int|null $updated_by
+ * @property string|null $deleted_at
+ * @property int|null $deleted_by
+ * @property int $verlock
+ * @property string $uuid
+ * @property int $is_deleted
  */
-class ApplicantGrade extends \yii\db\ActiveRecord
+class ApplicantGrade extends BaseActiveRecord
 {
-    use \mootensai\relation\RelationTrait;
-
-    private $_rt_softdelete;
-    private $_rt_softrestore;
-
-    public function __construct(){
-        parent::__construct();
-        $this->_rt_softdelete = [
-            'deleted_by' => \Yii::$app->user->id,
-            'deleted_at' => date('Y-m-d H:i:s'),
-        ];
-        $this->_rt_softrestore = [
-            'deleted_by' => 0,
-            'deleted_at' => date('Y-m-d H:i:s'),
-        ];
+    public static function tableName(): string
+    {
+        return '{{%applicant_grade}}';
     }
 
-    /**
-    * This function helps \mootensai\relation\RelationTrait runs faster
-    * @return array relation names of this model
-    */
-    public function relationNames()
+    public static function find(): ApplicantGradeQuery
     {
-        return [
-            'applicant',
-            'course',
-            'event',
-            'semester'
-        ];
+        return new ApplicantGradeQuery(static::class);
     }
 
-    /**
-     * @inheritdoc
-     */
-    public function rules()
+    public function rules(): array
     {
         return [
-            [['applicant_id', 'event_id', 'course_id', 'semester_id', 'created_at', 'updated_at', 'created_by', 'updated_by', 'verlock'], 'integer'],
+            [['office_id', 'applicant_id', 'event_id', 'course_id', 'title', 'semester_id', 'grade', 'description'], 'default', 'value' => null],
+            [['office_id', 'applicant_id', 'event_id', 'course_id', 'semester_id'], 'integer'],
             [['grade'], 'number'],
             [['description'], 'string'],
             [['title'], 'string', 'max' => 100],
-            [['verlock'], 'default', 'value' => '0'],
-            [['verlock'], 'mootensai\components\OptimisticLockValidator']
+            [['office_id'], 'exist', 'skipOnError' => true, 'targetClass' => \common\models\Office::class, 'targetAttribute' => ['office_id' => 'id']],
+            [['applicant_id'], 'exist', 'skipOnError' => true, 'targetClass' => \common\models\Applicant::class, 'targetAttribute' => ['applicant_id' => 'id']],
+            [['course_id'], 'exist', 'skipOnError' => true, 'targetClass' => \common\models\Course::class, 'targetAttribute' => ['course_id' => 'id']],
+            [['event_id'], 'exist', 'skipOnError' => true, 'targetClass' => \common\models\Event::class, 'targetAttribute' => ['event_id' => 'id']],
+            [['semester_id'], 'exist', 'skipOnError' => true, 'targetClass' => \common\models\Semester::class, 'targetAttribute' => ['semester_id' => 'id']],
         ];
     }
 
-    /**
-     * @inheritdoc
-     */
-    public static function tableName()
-    {
-        return 'tx_applicant_grade';
-    }
-
-    /**
-     *
-     * @return string
-     * overwrite function optimisticLock
-     * return string name of field are used to stored optimistic lock
-     *
-     */
-    public function optimisticLock() {
-        return 'verlock';
-    }
-
-    /**
-     * @inheritdoc
-     */
-    public function attributeLabels()
+    public function attributeLabels(): array
     {
         return [
             'id' => 'ID',
+            'office_id' => 'Office ID',
             'applicant_id' => 'Applicant ID',
             'event_id' => 'Event ID',
             'course_id' => 'Course ID',
@@ -108,60 +68,55 @@ class ApplicantGrade extends \yii\db\ActiveRecord
             'semester_id' => 'Semester ID',
             'grade' => 'Grade',
             'description' => 'Description',
+            'created_at' => 'Created At',
+            'updated_at' => 'Updated At',
+            'created_by' => 'Created By',
+            'updated_by' => 'Updated By',
+            'deleted_at' => 'Deleted At',
+            'deleted_by' => 'Deleted By',
             'verlock' => 'Verlock',
+            'uuid' => 'Uuid',
+            'is_deleted' => 'Is Deleted',
         ];
     }
-    
-    /**
-     * @return \yii\db\ActiveQuery
-     */
-    public function getApplicant()
+
+    public function getApplicant(): ActiveQuery
     {
-        return $this->hasOne(\common\models\Applicant::className(), ['id' => 'applicant_id']);
+        return $this->hasOne(\common\models\Applicant::class, ['id' => 'applicant_id']);
     }
-        
-    /**
-     * @return \yii\db\ActiveQuery
-     */
-    public function getCourse()
+
+    public function getCourse(): ActiveQuery
     {
-        return $this->hasOne(\common\models\Course::className(), ['id' => 'course_id']);
+        return $this->hasOne(\common\models\Course::class, ['id' => 'course_id']);
     }
-        
-    /**
-     * @return \yii\db\ActiveQuery
-     */
-    public function getEvent()
+
+    public function getCreatedBy(): ActiveQuery
     {
-        return $this->hasOne(\common\models\Event::className(), ['id' => 'event_id']);
+        return $this->hasOne(\common\models\User::class, ['id' => 'created_by']);
     }
-        
-    /**
-     * @return \yii\db\ActiveQuery
-     */
-    public function getSemester()
+
+    public function getDeletedBy(): ActiveQuery
     {
-        return $this->hasOne(\common\models\Semester::className(), ['id' => 'semester_id']);
+        return $this->hasOne(\common\models\User::class, ['id' => 'deleted_by']);
     }
-    
-    /**
-     * @inheritdoc
-     * @return array mixed
-     */
-    public function behaviors()
+
+    public function getEvent(): ActiveQuery
     {
-        return [
-            'timestamp' => [
-                'class' => TimestampBehavior::className(),
-                'createdAtAttribute' => 'created_at',
-                'updatedAtAttribute' => 'updated_at',
-                'value' => new \yii\db\Expression('NOW()'),
-            ],
-            'blameable' => [
-                'class' => BlameableBehavior::className(),
-                'createdByAttribute' => 'created_by',
-                'updatedByAttribute' => 'updated_by',
-            ],
-        ];
+        return $this->hasOne(\common\models\Event::class, ['id' => 'event_id']);
+    }
+
+    public function getOffice(): ActiveQuery
+    {
+        return $this->hasOne(\common\models\Office::class, ['id' => 'office_id']);
+    }
+
+    public function getSemester(): ActiveQuery
+    {
+        return $this->hasOne(\common\models\Semester::class, ['id' => 'semester_id']);
+    }
+
+    public function getUpdatedBy(): ActiveQuery
+    {
+        return $this->hasOne(\common\models\User::class, ['id' => 'updated_by']);
     }
 }

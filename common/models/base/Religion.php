@@ -2,124 +2,87 @@
 
 namespace common\models\base;
 
-use yii\behaviors\BlameableBehavior;
-use yii\behaviors\TimestampBehavior;
+use common\base\BaseActiveRecord;
+use common\models\query\ReligionQuery;
+use yii\db\ActiveQuery;
 
 /**
- * This is the base model class for table "tx_religion".
+ * Generated schema for religion. Put custom logic in the extended model.
  *
- * @property integer $id
- * @property string $title
- * @property string $description
- * @property integer $created_at
- * @property integer $updated_at
- * @property integer $created_by
- * @property integer $updated_by
- * @property string $verlock
- *
- * @property \common\models\Applicant[] $applicants
- * @property \common\models\ApplicantFamily[] $applicantFamilies
+ * @property int $id
+ * @property string|null $title
+ * @property string|null $description
+ * @property string|null $created_at
+ * @property string|null $updated_at
+ * @property int|null $created_by
+ * @property int|null $updated_by
+ * @property string|null $deleted_at
+ * @property int|null $deleted_by
+ * @property int $verlock
+ * @property string $uuid
+ * @property int $is_deleted
  */
-class Religion extends \yii\db\ActiveRecord
+class Religion extends BaseActiveRecord
 {
-    use \mootensai\relation\RelationTrait;
-
-
-    /**
-    * This function helps \mootensai\relation\RelationTrait runs faster
-    * @return array relation names of this model
-    */
-    public function relationNames()
+    public static function tableName(): string
     {
-        return [
-            'applicants',
-            'applicantFamilies'
-        ];
+        return '{{%religion}}';
     }
 
-    /**
-     * @inheritdoc
-     */
-    public function rules()
+    public static function find(): ReligionQuery
+    {
+        return new ReligionQuery(static::class);
+    }
+
+    public function rules(): array
     {
         return [
+            [['title', 'description'], 'default', 'value' => null],
             [['description'], 'string'],
-            [['created_at', 'updated_at', 'created_by', 'updated_by', 'verlock'], 'integer'],
             [['title'], 'string', 'max' => 100],
-            [['verlock'], 'default', 'value' => '0'],
-            [['verlock'], 'mootensai\components\OptimisticLockValidator']
         ];
     }
 
-    /**
-     * @inheritdoc
-     */
-    public static function tableName()
-    {
-        return 'tx_religion';
-    }
-
-    /**
-     *
-     * @return string
-     * overwrite function optimisticLock
-     * return string name of field are used to stored optimistic lock
-     *
-     */
-    public function optimisticLock() {
-        return 'verlock';
-    }
-
-    /**
-     * @inheritdoc
-     */
-    public function attributeLabels()
+    public function attributeLabels(): array
     {
         return [
             'id' => 'ID',
             'title' => 'Title',
             'description' => 'Description',
-            'created_at' => 'Create Time',
-            'updated_at' => 'Update Time',
-            'created_by' => 'Create By',
-            'updated_by' => 'Update By',
+            'created_at' => 'Created At',
+            'updated_at' => 'Updated At',
+            'created_by' => 'Created By',
+            'updated_by' => 'Updated By',
+            'deleted_at' => 'Deleted At',
+            'deleted_by' => 'Deleted By',
             'verlock' => 'Verlock',
+            'uuid' => 'Uuid',
+            'is_deleted' => 'Is Deleted',
         ];
     }
-    
-    /**
-     * @return \yii\db\ActiveQuery
-     */
-    public function getApplicants()
+
+    public function getApplicantFamilies(): ActiveQuery
     {
-        return $this->hasMany(\common\models\Applicant::className(), ['religion_id' => 'id']);
+        return $this->hasMany(\common\models\ApplicantFamily::class, ['religion_id' => 'id']);
     }
-        
-    /**
-     * @return \yii\db\ActiveQuery
-     */
-    public function getApplicantFamilies()
+
+    public function getApplicants(): ActiveQuery
     {
-        return $this->hasMany(\common\models\ApplicantFamily::className(), ['religion_id' => 'id']);
+        return $this->hasMany(\common\models\Applicant::class, ['religion_id' => 'id']);
     }
-    
-    /**
-     * @inheritdoc
-     * @return array mixed
-     */
-    public function behaviors()
+
+    public function getCreatedBy(): ActiveQuery
     {
-        return [
-            'timestamp' => [
-                'class' => TimestampBehavior::className(),
-                'createdAtAttribute' => 'created_at',
-                'updatedAtAttribute' => 'updated_at',
-            ],
-            'blameable' => [
-                'class' => BlameableBehavior::className(),
-                'createdByAttribute' => 'created_by',
-                'updatedByAttribute' => 'updated_by',
-            ],
-        ];
+        return $this->hasOne(\common\models\User::class, ['id' => 'created_by']);
+    }
+
+    public function getDeletedBy(): ActiveQuery
+    {
+        return $this->hasOne(\common\models\User::class, ['id' => 'deleted_by']);
+    }
+
+    public function getUpdatedBy(): ActiveQuery
+    {
+        return $this->hasOne(\common\models\User::class, ['id' => 'updated_by']);
     }
 }

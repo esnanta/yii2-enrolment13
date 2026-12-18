@@ -1,117 +1,125 @@
 {
-    "name": "esnanta/yii2-enrolment13",
-    "description": "An intuitive platform for students and instructors",
-    "keywords": ["yii2", "enrollment", "esnanta", "daraspace"],
-    "homepage": "https://www.daraspace.com/",
-    "type": "project",
-    "license": "Creative Commons Attribution-NonCommercial 4.0 International",
-    "support": {
-        "issues": "https://github.com/esnanta/yii2-enrolment13/issues?state=open",
-        "source": "https://github.com/esnanta/yii2-enrolment13"
+  "name": "yii2-starter-kit/yii2-starter-kit",
+  "description": "Yii2 Starter Kit Application Template",
+  "keywords": [
+    "yii2",
+    "framework",
+    "start",
+    "cms",
+    "application template",
+    "yii2 advanced"
+  ],
+  "authors": [
+    {
+      "name": "Yevhen Terentiev",
+      "email": "yevhen.terentiev@gmail.com"
     },
-    "minimum-stability": "stable",
-    "require": {
-        "php": ">=8.0.1",
-        "yiisoft/yii2": "~2.0.49.4",
-        "yiisoft/yii2-bootstrap4": "~2.0.6",
-        "yiisoft/yii2-bootstrap5": "*",
-        "yiisoft/yii2-symfonymailer": "~2.0.3",
-        "ext-zip": "*",
-
-        "yii2tech/ar-softdelete": "*",
-        "yii2tech/spreadsheet": "*",
-
-        "esnanta/dektrium-user": "*",
-        "esnanta/dektrium-rbac": "*",
-
-        "kartik-v/yii2-bootstrap4-dropdown" : "*",
-        "kartik-v/yii2-bootstrap5-dropdown": "@dev",
-        "kartik-v/yii2-grid": "dev-master",
-        "kartik-v/yii2-datecontrol": "dev-master",
-        "kartik-v/yii2-widget-select2": "dev-master",
-        "kartik-v/yii2-widget-sidenav": "dev-master",
-        "kartik-v/yii2-widget-depdrop": "dev-master",
-        "kartik-v/yii2-date-range": "dev-master",
-        "kartik-v/yii2-number": "@dev",
-        "kartik-v/yii2-password": "dev-master",
-
-        "lesha724/yii2-document-viewer": "*",
-        "onmotion/yii2-widget-apexcharts": "*",
-        "bajadev/yii2-ckeditor": "*",
-
-        "budyaga/yii2-cropper": "*",
-        "aneeshikmat/yii2-time-down-counter": "v1.1.0-stable",
-        "supplyhog/yii2-clipboardjs" : "dev-master",
-
-        "mootensai/yii2-enhanced-gii": "dev-master",
-        "warrence/yii2-kartikgii": "dev-master"
-    },
-    "require-dev": {
-        "yiisoft/yii2-debug": "~2.1.0",
-        "yiisoft/yii2-gii": "~2.2.0",
-        "yiisoft/yii2-faker": "~2.0.0",
-
-        "phpunit/phpunit": "~9.5.0",
-        "squizlabs/php_codesniffer": "3.*",
-        "friendsofphp/php-cs-fixer": "*",
-        "phpstan/phpstan": "*",
-        "phpmd/phpmd" : "@stable",
-
-        "codeception/codeception": "^5.0.0 || ^4.0",
-        "codeception/lib-innerbrowser": "^3.0 || ^1.1",
-        "codeception/module-asserts": "^3.0 || ^1.1",
-        "codeception/module-yii2": "^1.1",
-        "codeception/module-filesystem": "^2.0 || ^1.1",
-        "codeception/verify": "^2.2",
-        "symfony/browser-kit": "^6.0 || >=2.7 <=4.2.4",
-
-        "thtmorais/yii2-test": "dev-main"
-    },
-    "autoload-dev": {
-        "psr-4": {
-            "common\\tests\\": ["common/tests/", "common/tests/_support"],
-            "backend\\tests\\": ["backend/tests/", "backend/tests/_support"],
-            "frontend\\tests\\": ["frontend/tests/", "frontend/tests/_support"]
-        }
-    },
-    "config": {
-        "allow-plugins": {
-            "yiisoft/yii2-composer" : true
-        },
-        "process-timeout": 1800,
-        "fxp-asset": {
-            "enabled": false
-        }
-    },
-    "repositories": [
-        {
-            "type": "composer",
-            "url": "https://asset-packagist.org"
-        }
-    ],
-    "extra": {
-        "bootstrap": "yii\\jui\\Extension",
-        "yii\\composer\\Installer::postCreateProject": {
-            "setPermission": [
-                {
-                    "runtime": "0777",
-                    "web/assets": "0777",
-                    "yii": "0755"
-                }
-            ]
-        },
-        "yii\\composer\\Installer::postInstall": {
-            "copyFiles": [
-                {
-                    "config/templates/console-local.php": "config/console-local.php",
-                    "config/templates/web-local.php": "config/web-local.php",
-                    "config/templates/db-local.php": "config/db-local.php",
-                    "config/templates/cache.json": ["runtime/cache.json", true]
-                }
-            ],
-            "generateCookieValidationKey": [
-                "config/web-local.php"
-            ]
-        }
+    {
+      "name": "Victor Gonzalez",
+      "email": "victor@vgr.cl",
+      "homepage": "https://vgr.cl"
     }
+  ],
+  "type": "project",
+  "license": "BSD-3-Clause",
+  "support": {
+    "issues": "https://github.com/yii2-starter-kit/yii2-starter-kit/issues?state=open",
+    "source": "https://github.com/yii2-starter-kit/yii2-starter-kit"
+  },
+  "require": {
+    "php": "^8.4",
+    "ext-intl": "*",
+    "ext-gd": "*",
+    "yiisoft/yii2": "^2.0.55",
+    "yiisoft/yii2-swiftmailer": "^2.0.0",
+    "yiisoft/yii2-authclient": "^2.2.15",
+    "yiisoft/yii2-bootstrap4": "^2.0",
+    "yiisoft/yii2-jui": "^2.0.0",
+    "yii2-starter-kit/yii2-file-kit": "^2.2",
+    "asofter/yii2-imperavi-redactor": "dev-master",
+    "trntv/yii2-aceeditor": "^2.0",
+    "trntv/probe": "^1.0",
+    "trntv/yii2-datetime-widget": "dev-master@dev",
+    "trntv/cheatsheet": "^0.1@dev",
+    "trntv/yii2-command-bus": "^3.0",
+    "intervention/image": "^3.0",
+    "vlucas/phpdotenv": "^5.3.0",
+    "almasaeed2010/adminlte": "^3.0",
+    "npm-asset/font-awesome": "^5.0",
+    "npm-asset/html5shiv": "^3.0",
+    "npm-asset/jquery-slimscroll": "^1.3",
+    "npm-asset/flot": "^3.2",
+    "symfony/process": "^7.4",
+    "guzzlehttp/guzzle": "^7.4",
+    "alexantr/yii2-elfinder": "^1.3",
+    "yii-starter-kit/sitemaped": "^2.0",
+    "yii2mod/yii2-swagger": "^1.1",
+    "rmrevin/yii2-fontawesome": "^3.4",
+    "kartik-v/yii2-widgets": "^3.4",
+    "yiisoft/yii2-queue": "^2.3.8",
+    "yii-starter-kit/yii2-glide": "^2.0",
+    "studio-42/elfinder": "^2.1.70",
+    "phpoffice/phpspreadsheet": "^5.12"
+  },
+  "require-dev": {
+    "yiisoft/yii2-debug": "^2.0.0",
+    "yiisoft/yii2-gii": "^2.0.0",
+    "yiisoft/yii2-faker": "^2.0.0",
+    "codeception/codeception": "^5.0",
+    "codeception/verify": "^2.2",
+    "codeception/module-asserts": "^3.0",
+    "codeception/module-yii2": "^1.1",
+    "codeception/module-phpbrowser": "^3.0",
+    "codeception/module-filesystem": "^3.0"
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "tests\\": "tests/"
+    }
+  },
+  "suggest": {
+    "trntv/yii2-debug-xhprof": "Profiling panel for the Yii debug toolbar"
+  },
+  "config": {
+    "process-timeout": 1800,
+    "optimize-autoloader": true,
+    "allow-plugins": {
+      "yiisoft/yii2-composer": true
+    }
+  },
+  "repositories": [
+    {
+      "type": "composer",
+      "url": "https://asset-packagist.org"
+    }
+  ],
+  "scripts": {
+    "build:env": [
+      "cp .env.dist .env"
+    ],
+    "build:app": [
+      "@composer install --prefer-dist -o",
+      "php console/yii app/setup --interactive=0"
+    ],
+    "docker:build": [
+      "@build:env",
+      "@docker:start",
+      "docker compose exec -T console composer run-script build:app",
+      "docker compose run -T --rm node npm ci",
+      "docker compose run -T --rm node npm run build"
+    ],
+    "docker:start": [
+      "docker compose up --build -d"
+    ],
+    "docker:cleanup": [
+      "docker compose rm -fsv"
+    ],
+    "docker:tests": [
+      "@docker:start",
+      "docker compose exec -T db mysql -uroot -proot -e \"CREATE DATABASE IF NOT EXISTS \\`yii2-starter-kit-test\\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci\"",
+      "docker compose exec -T console ./vendor/bin/codecept build",
+      "docker compose exec -T console php tests/bin/yii app/setup --interactive=0",
+      "echo 'open a new terminal and run \"docker compose exec -T console vendor/bin/codecept run\"' && docker compose exec -T console php -S localhost:8080"
+    ]
+  }
 }

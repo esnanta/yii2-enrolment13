@@ -2,33 +2,17 @@
 
 /**
  * @var yii\web\View $this
- * @var \common\models\Religion $model
+ * @var common\models\Religion $model
  */
 
-$this->title = 'Create Religion';
-$this->params['breadcrumbs'][] = ['label' => 'Religions', 'url' => ['index']];
+$this->title = Yii::t('backend', 'Create {modelClass}', ['modelClass' => Yii::t('backend', 'Religion')]);
+$this->params['breadcrumbs'][] = ['label' => Yii::t('backend', 'Religions'), 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
 ?>
+<div class="religion-create">
 
+    <?= $this->render('_form', [
+        'model' => $model,
+    ]) ?>
 
-<div class="panel panel-info">
-    <div class="panel-heading">
-        <div class="panel-title">
-            Please fill out the form below
-            <div class="pull-right">
-                Religion            </div>            
-        </div>
-    </div>
-    <div class="panel-body">
-
-        <div class="religion-create">
-
-            <?= $this->render('_form', [
-                'model' => $model,
-            ]) 
-            ?>
-
-        </div>
-        
-    </div>
 </div>

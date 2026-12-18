@@ -1,33 +1,36 @@
 <?php
 
-use kartik\builder\Form;
-use kartik\widgets\ActiveForm;
+use yii\bootstrap4\ActiveForm;
 use yii\helpers\Html;
 
 /**
  * @var yii\web\View $this
- * @var \common\models\Residence $model
- * @var yii\widgets\ActiveForm $form
+ * @var common\models\Residence $model
  */
 ?>
 
 <div class="residence-form">
+    <?php $form = ActiveForm::begin(['options' => ['class' => 'enrolment-crud-form']]); ?>
+    <div class="card">
+        <div class="card-body">
+            <?= $form->errorSummary($model) ?>
 
-    <?php $form = ActiveForm::begin(['type' => ActiveForm::TYPE_HORIZONTAL]); echo Form::widget([
+            <?php if (!$model->isNewRecord): ?>
+                <?= Html::hiddenInput('expectedVersion', (string) $model->verlock) ?>
+            <?php endif; ?>
 
-        'model' => $model,
-        'form' => $form,
-        'columns' => 1,
-        'attributes' => [
-            'title' => ['type' => Form::INPUT_TEXT, 'options' => ['placeholder' => 'Enter Title...', 'maxlength' => 100]],            
-            'description' => ['type' => Form::INPUT_TEXTAREA, 'options' => ['placeholder' => 'Enter Description...','rows' => 6]],
-        ]
-
-    ]);
-
-    echo Html::submitButton($model->isNewRecord ? Yii::t('app', 'Create') : Yii::t('app', 'Update'),
-        ['class' => $model->isNewRecord ? 'btn btn-success' : 'btn btn-primary']
-    );
-    ActiveForm::end(); ?>
-
+            <?= $form->field($model, 'title')->textInput(['maxlength' => true]) ?>
+            <?= $form->field($model, 'description')->textarea(['rows' => 6]) ?>
+        </div>
+        <div class="card-footer">
+            <?= Html::submitButton(
+                $model->isNewRecord ? Yii::t('backend', 'Create') : Yii::t('backend', 'Update'),
+                ['class' => $model->isNewRecord ? 'btn btn-success' : 'btn btn-primary']
+            ) ?>
+            <?php if (Yii::$app->user->can('residence.index')): ?>
+                <?= Html::a(Yii::t('yii', 'Cancel'), ['index'], ['class' => 'btn btn-secondary ml-2']) ?>
+            <?php endif; ?>
+        </div>
+    </div>
+    <?php ActiveForm::end(); ?>
 </div>

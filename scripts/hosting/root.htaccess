@@ -1,0 +1,14 @@
+Options -Indexes
+RewriteEngine On
+
+RewriteRule ^\.well-known(?:/|$) - [L]
+RewriteRule ^(?:frontend|backend|storage)/web(?:/|$) - [L]
+RewriteRule ^backend/?$ backend/web/index.php [L]
+RewriteRule ^backend/(.+)$ backend/web/$1 [L]
+RewriteRule ^storage/?$ storage/web/index.php [L]
+RewriteRule ^storage/(.+)$ storage/web/$1 [L]
+RewriteRule ^$ frontend/web/index.php [L]
+
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.+)$ frontend/web/$1 [L]

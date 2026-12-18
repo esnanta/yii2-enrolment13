@@ -2,193 +2,131 @@
 
 namespace backend\controllers;
 
-use common\helper\Helper;
+use backend\models\EventScheduleForm;
+use common\base\BaseController;
 use common\models\Event;
-use common\models\EventSearch;
+use common\models\User;
+use DomainException;
 use Yii;
+use yii\data\ActiveDataProvider;
+use yii\db\StaleObjectException;
 use yii\filters\VerbFilter;
-use yii\web\Controller;
-use yii\web\ForbiddenHttpException;
+use yii\web\ConflictHttpException;
 use yii\web\NotFoundHttpException;
+use yii\web\Response;
 
-/**
- * EventController implements the CRUD actions for Event model.
- */
-class EventController extends Controller
+class EventController extends BaseController
 {
-    public function behaviors()
+    public function behaviors(): array
     {
-        return [
-            'verbs' => [
-                'class' => VerbFilter::className(),
-                'actions' => [
-                    'delete' => ['post'],
-                ],
-            ],
-        ];
+        return ['verbs' => [
+            'class' => VerbFilter::class,
+            'actions' => ['activate' => ['POST'], 'deactivate' => ['POST']],
+        ]];
     }
-    
-    public function actions() {
 
-        return [
-            'browse-images' => [
-                'class' => 'backend\editor\BrowseAction',
-                'quality' => 100,
-                'maxWidth' => 900,
-                'maxHeight' => 900,
-                'useHash' => true,
-                'url' => '@web/uploads/event/',
-                'path' => '@backend/web/uploads/event/',
-            ],
-            'upload-images' => [
-                'class' => 'backend\editor\UploadAction',
-                'quality' => 100,
-                'maxWidth' => 900,
-                'maxHeight' => 900,
-                'useHash' => true,
-                'url' => '@web/uploads/event/',
-                'path' => '@backend/web/uploads/event/',
-            ],
-        ];
-    }
-    
-    /**
-     * Lists all Event models.
-     * @return mixed
-     */
-    public function actionIndex()
+    public function actionIndex(): string
     {
-        if(Yii::$app->user->can('index-event')){
-            $searchModel = new EventSearch;
-            $dataProvider = $searchModel->search(Yii::$app->request->getQueryParams());
+        $this->checkAccess(User::ROLE_ADMINISTRATOR);
+        return $this->render('index', ['provider' => new ActiveDataProvider([
+            'query' => Event::find(),
+            'sort' => ['defaultOrder' => ['is_active' => SORT_DESC, 'date_start' => SORT_DESC]],
+        ])]);
+    }
 
-            return $this->render('index', [
-                'dataProvider' => $dataProvider,
-                'searchModel' => $searchModel,
-            ]);           
+    public function actionCreate(): string|Response
+    {
+        $this->checkAccess(User::ROLE_ADMINISTRATOR);
+        return $this->edit(new Event());
+    }
+
+    public function actionView(int $id): string
+    {
+        $this->checkAccess(User::ROLE_ADMINISTRATOR);
+        $event = $this->findEvent($id);
+
+        return $this->render('view', [
+            'event' => $event,
+            'schedule' => EventScheduleForm::fromEvent($event),
+            'hasApplicants' => $event->hasApplicants(),
+        ]);
+    }
+
+    public function actionUpdate(int $id): string|Response
+    {
+        $this->checkAccess(User::ROLE_ADMINISTRATOR);
+        return $this->edit($this->findEvent($id));
+    }
+
+    public function actionActivate(int $id): Response
+    {
+        return $this->setActive($id, true);
+    }
+
+    public function actionDeactivate(int $id): Response
+    {
+        return $this->setActive($id, false);
+    }
+
+    public function actionDelete(int $id): Response
+    {
+        $this->checkAccess(User::ROLE_ADMINISTRATOR);
+        $event = $this->findEvent($id);
+        $this->requireExpectedVersion($event, Yii::$app->request->post('expectedVersion'));
+        try {
+            if ($event->delete() !== 1) {
+                throw new ConflictHttpException(
+                    Yii::t('backend', 'Only inactive events without applicant history can be deleted. Reload the page.')
+                );
+            }
+        } catch (DomainException | StaleObjectException $exception) {
+            throw new ConflictHttpException($exception->getMessage());
         }
-        else{
-            Yii::$app->getSession()->setFlash('danger', ['message' => Yii::t('app', Helper::getAccessDenied())]);
-            throw new ForbiddenHttpException;
-        }        
+
+        $this->flashSuccess(Yii::t('backend', 'Event deleted.'));
+        return $this->redirect(['index']);
     }
 
-    /**
-     * Displays a single Event model.
-     * @param integer $id
-     * @return mixed
-     */
-    public function actionView($id)
+    private function setActive(int $id, bool $active): Response
     {
-        if(Yii::$app->user->can('view-event')){
-            $model = $this->findModel($id);
-
-            $isOpenRegistrationList     = Event::getArrayIsOpenRegistration();
-            $isUsingComingsoonList      = Event::getArrayIsUsingComingsoon();
-            $isActiveList               = Event::getArrayIsActive();
-            
-            if ($model->load(Yii::$app->request->post()) && $model->save()) {
-                return $this->redirect(['view', 'id' => $model->id]);
+        $this->checkAccess(User::ROLE_ADMINISTRATOR);
+        $event = $this->findEvent($id);
+        $version = $this->requireExpectedVersion($event, Yii::$app->request->post('expectedVersion'));
+        try {
+            if ($active) {
+                $event->activate($version);
             } else {
-                return $this->render('view', [
-                    'model' => $model,
-                    'isOpenRegistrationList' => $isOpenRegistrationList,
-                    'isUsingComingsoonList' => $isUsingComingsoonList,
-                    'isActiveList' => $isActiveList
-                ]);
-            }           
+                $event->deactivate($version);
+            }
+        } catch (DomainException | StaleObjectException $exception) {
+            throw new ConflictHttpException($exception->getMessage());
         }
-        else{
-            Yii::$app->getSession()->setFlash('danger', ['message' => Yii::t('app', Helper::getAccessDenied())]);
-            throw new ForbiddenHttpException;
-        }          
-            
+        $this->flashSuccess(Yii::t('backend', 'Event status saved.'));
+        return $this->redirect(['index']);
     }
 
-    /**
-     * Creates a new Event model.
-     * If creation is successful, the browser will be redirected to the 'view' page.
-     * @return mixed
-     */
-    public function actionCreate()
+    private function edit(Event $event): string|Response
     {
-        if(Yii::$app->user->can('create-event')){
-            $model = new Event;
-
-            if ($model->load(Yii::$app->request->post()) && $model->save()) {
-                return $this->redirect(['view', 'id' => $model->id]);
-            } else {
-                return $this->render('create', [
-                    'model' => $model,
-                ]);
-            }          
+        $form = EventScheduleForm::fromEvent($event);
+        $request = Yii::$app->request;
+        if ($request->isPost && $form->load($request->post())) {
+            if (!$event->isNewRecord) {
+                $this->requireExpectedVersion($event, $request->post('expectedVersion'));
+            }
+            try {
+                if (Event::withRegistrationLock(fn (): bool => $form->save($event))) {
+                    $this->flashSuccess(Yii::t('backend', 'Event schedule saved.'));
+                    return $this->redirect(['index']);
+                }
+            } catch (DomainException | StaleObjectException $exception) {
+                throw new ConflictHttpException($exception->getMessage());
+            }
         }
-        else{
-            Yii::$app->getSession()->setFlash('danger', ['message' => Yii::t('app', Helper::getAccessDenied())]);
-            throw new ForbiddenHttpException;
-        }         
-
+        return $this->render('form', ['event' => $event, 'model' => $form]);
     }
 
-    /**
-     * Updates an existing Event model.
-     * If update is successful, the browser will be redirected to the 'view' page.
-     * @param integer $id
-     * @return mixed
-     */
-    public function actionUpdate($id)
+    private function findEvent(int $id): Event
     {
-        if(Yii::$app->user->can('update-event')){
-            $model = $this->findModel($id);
-
-            if ($model->load(Yii::$app->request->post()) && $model->save()) {
-                return $this->redirect(['view', 'id' => $model->id]);
-            } else {
-                return $this->render('update', [
-                    'model' => $model,
-                ]);
-            }            
-        }
-        else{
-            Yii::$app->getSession()->setFlash('danger', ['message' => Yii::t('app', Helper::getAccessDenied())]);
-            throw new ForbiddenHttpException;
-        }         
-            
-    }
-
-    /**
-     * Deletes an existing Event model.
-     * If deletion is successful, the browser will be redirected to the 'index' page.
-     * @param integer $id
-     * @return mixed
-     */
-    public function actionDelete($id)
-    {
-        if(Yii::$app->user->can('delete-event')){
-            $this->findModel($id)->delete();
-
-            return $this->redirect(['index']);            
-        }
-        else{
-            Yii::$app->getSession()->setFlash('danger', ['message' => Yii::t('app', Helper::getAccessDenied())]);
-            throw new ForbiddenHttpException;
-        }         
-
-    }
-
-    /**
-     * Finds the Event model based on its primary key value.
-     * If the model is not found, a 404 HTTP exception will be thrown.
-     * @param integer $id
-     * @return Event the loaded model
-     * @throws NotFoundHttpException if the model cannot be found
-     */
-    protected function findModel($id)
-    {
-        if (($model = Event::findOne($id)) !== null) {
-            return $model;
-        } else {
-            throw new NotFoundHttpException('The requested page does not exist.');
-        }
+        return Event::findOne($id) ?? throw new NotFoundHttpException();
     }
 }

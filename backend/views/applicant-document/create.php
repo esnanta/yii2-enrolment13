@@ -2,33 +2,19 @@
 
 /**
  * @var yii\web\View $this
- * @var \common\models\ApplicantDocument $model
+ * @var common\models\ApplicantDocument $model
+ * @var array $options
  */
 
-$this->title = 'Create Applicant Document';
-$this->params['breadcrumbs'][] = ['label' => 'Applicant Documents', 'url' => ['index']];
+$this->title = Yii::t('backend', 'Create {modelClass}', ['modelClass' => Yii::t('backend', 'Applicant Document')]);
+$this->params['breadcrumbs'][] = ['label' => Yii::t('backend', 'Applicant Documents'), 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
 ?>
+<div class="applicant-document-create">
 
+    <?= $this->render('_form', [
+        'model' => $model,
+        'options' => $options,
+    ]) ?>
 
-<div class="panel panel-info">
-    <div class="panel-heading">
-        <div class="panel-title">
-            Please fill out the form below
-            <div class="pull-right">
-                ApplicantDocument            </div>            
-        </div>
-    </div>
-    <div class="panel-body">
-
-        <div class="applicant-document-create">
-
-            <?= $this->render('_form', [
-                'model' => $model,
-            ]) 
-            ?>
-
-        </div>
-        
-    </div>
 </div>

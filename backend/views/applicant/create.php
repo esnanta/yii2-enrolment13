@@ -1,39 +1,14 @@
 <?php
 
-/**
- * @var yii\web\View $this
- * @var \common\models\Applicant $model
- */
+// @generator-preserve: retains project-specific Applicant behavior.
 
-$this->title = 'Create Applicant';
-$this->params['breadcrumbs'][] = ['label' => 'Applicants', 'url' => ['index']];
+$this->title = Yii::t('backend', 'Add New Applicant');
+$this->params['breadcrumbs'][] = ['label' => Yii::t('backend', 'Applicants'), 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
 ?>
 
-
-<div class="panel panel-info">
-    <div class="panel-heading">
-        <div class="panel-title">
-            Please fill out the form below
-            <div class="pull-right">
-                Applicant            
-            </div>            
-        </div>
-    </div>
-    <div class="panel-body">
-
-        <div class="applicant-create">
-
-            <?= $this->render('_form', [
-                'model' => $model,
-                'userList'=>$userList,
-                'religionList'=>$religionList,
-                'citizenshipList'=>$citizenshipList,
-                'ganderList'=>$ganderList
-            ]) 
-            ?>
-
-        </div>
-        
-    </div>
-</div>
+<?= $this->render('_form', [
+    'model' => $model,
+    'religions' => $religions,
+    'events' => $events,
+]) ?>

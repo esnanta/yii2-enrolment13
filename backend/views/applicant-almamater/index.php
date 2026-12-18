@@ -1,134 +1,94 @@
 <?php
 
-use kartik\grid\GridView;
+use common\widgets\ActionColumn;
+use kartik\select2\Select2;
+use rmrevin\yii\fontawesome\FAS;
+use yii\grid\GridView;
+use yii\grid\SerialColumn;
 use yii\helpers\Html;
-use yii\widgets\Pjax;
+use yii\helpers\Url;
 
 /**
  * @var yii\web\View $this
+ * @var backend\models\search\ApplicantAlmamaterSearch $searchModel
  * @var yii\data\ActiveDataProvider $dataProvider
- * @var \common\models\ApplicantAlmamaterSearch $searchModel
+ * @var array $options
  */
 
-$this->title = 'Applicant Almamaters';
+$this->title = Yii::t('backend', 'Applicant Almamaters');
 $this->params['breadcrumbs'][] = $this->title;
 ?>
+
 <div class="applicant-almamater-index">
+    <div class="card">
+        <div class="card-header">
+            <?php if (Yii::$app->user->can('applicantAlmamater.create')): ?>
+                <?= Html::a(FAS::icon('plus') . ' ' . Yii::t('backend', 'Add New {modelClass}', ['modelClass' => Yii::t('backend', 'Applicant Almamater')]), ['create'], [
+                    'class' => 'btn btn-success',
+                ]) ?>
+            <?php endif; ?>
+            <?= Html::a(Yii::t('backend', 'Reset'), ['index'], ['class' => 'btn btn-secondary']) ?>
+        </div>
 
-    <?php // echo $this->render('_search', ['model' => $searchModel]); ?>
-
-    <p>
-        <?php /* echo Html::a('Create Applicant Almamater', ['create'], ['class' => 'btn btn-success'])*/  ?>
-    </p>
-
-    <?php Pjax::begin(); echo GridView::widget([
-        'dataProvider' => $dataProvider,
-        'filterModel' => $searchModel,
-        'columns' => [
-            ['class' => 'yii\grid\SerialColumn'],
-            [
-                'attribute' => 'applicant_record_number',
-                'label' => Yii::$app->params['Attribute_RecordNumber'],
-                'format'=>'html',
-                'value' => function($model){
-                    if ($model->applicant_id)
-                    {return Html::a($model->applicant->record_number, $model->applicant->getUrl());}
-                    else
-                    {return NULL;}
-                },                
-            ],              
-            [
-                'attribute' => 'applicant_title',
-                'label' => Yii::$app->params['Attribute_Applicant'],
-                'format'=>'html',
-                'value' => function($model){
-                    if ($model->applicant_id)
-                    {return $model->applicant->title;}
-                    else
-                    {return NULL;}
-                },                
-            ],  
-            'title',
-            'national_registration_number',
-            [
-                'attribute'=>'educational_stage_id', 
-                'vAlign'=>'middle',
-                'width'=>'180px',
-                'value'=>function ($model, $key, $index, $widget) { 
-                    return (!empty($model->educational_stage_id)) ? $model->educationalStage->title:'';
-                },
-                'filterType'=>GridView::FILTER_SELECT2,
-                'filter'=>$educationalStageList, 
-                'filterWidgetOptions'=>[
-                    'pluginOptions'=>['allowClear'=>true],
-                ],
-                'filterInputOptions'=>['placeholder'=>''],
-                'format'=>'raw'
-            ],  
-            [
-                    'attribute' => 'school_status',
-                    'format'=>'html',
-                    'label' => Yii::$app->params['Attribute_Status'],
-                    'value' => function($model){
-                        if ($model->school_status)
-                        {return ($model->school_status!=null) ? $model->getOneSchoolStatus($model->school_status):'-';}
-                        else
-                        {return NULL;}
-                    },
-                    'filterType' => GridView::FILTER_SELECT2,
-                    'filter' => $schoolStatusList,
-                    'filterWidgetOptions' => [
-                        'pluginOptions' => ['allowClear' => true],
+        <div class="card-body p-0">
+            <?= $this->render('_search', ['model' => $searchModel, 'options' => $options]) ?>
+            <?= Html::errorSummary($searchModel, ['class' => 'error-summary m-3']) ?>
+            <?= GridView::widget([
+                'dataProvider' => $dataProvider,
+                'filterModel' => $searchModel,
+                'layout' => "<div class=\"table-responsive\">{items}</div>\n<div class=\"p-2\">{pager}</div>",
+                'options' => ['class' => 'grid-view enrolment-crud-grid'],
+                'tableOptions' => ['class' => 'table table-striped table-bordered table-sm'],
+                'columns' => [
+                    ['class' => SerialColumn::class],
+                    [
+                        'attribute' => 'applicant_id',
+                        'value' => static fn (\common\models\ApplicantAlmamater $model) => $model->applicant?->title,
+                        'filter' => Select2::widget([
+                            'model' => $searchModel,
+                            'attribute' => 'applicant_id',
+                            'data' => $options['applicant_id'],
+                            'options' => ['placeholder' => Yii::t('backend', 'Select an option')],
+                            'pluginOptions' => [
+                                'allowClear' => true,
+                                'minimumInputLength' => 2,
+                                'ajax' => [
+                                    'url' => Url::to(['lookup', 'attribute' => 'applicant_id']),
+                                    'dataType' => 'json',
+                                    'delay' => 250,
+                                ],
+                            ],
+                        ]),
                     ],
-                    'filterInputOptions' => ['placeholder' => 'Status', 'id' => 'grid-outlet-search-document_status']
-            ],                        
-//            'educational_stage_id', 
-//            'school_status', 
-//            'date_graduation', 
-//            'study_time_length:datetime', 
-//            'certificate_serial_number', 
-//            'examination_serial_number', 
-//            'examination_card_number', 
-//            'description:ntext', 
-//            'created_at:datetime', 
-//            'updated_at:datetime', 
-//            'created_by', 
-//            'updated_by', 
-//            'verlock', 
-
-            [
-                'class' => 'common\widgets\ActionColumn',
-                'contentOptions' => ['style' => 'white-space:nowrap;'],
-                'template'=>'{update} {view}',                
-                'buttons' => [
-                    'update' => function ($url, $model) {
-                        return Html::a('<span class="glyphicon glyphicon-pencil"></span>',
-                            Yii::$app->urlManager->createUrl(['applicant-almamater/view', 'id' => $model->id, 'edit' => 't']),
-                            [
-                                'title' => Yii::t('yii', 'Edit'),
-                                'class'=>'btn btn-sm btn-info',
-                            ]
-                        );
-                    }
+                    'title',
+                    [
+                        'attribute' => 'educational_stage_id',
+                        'value' => static fn (\common\models\ApplicantAlmamater $model) => $model->educationalStage?->title,
+                        'filter' => $options['educational_stage_id'],
+                    ],
+                    [
+                        'attribute' => 'date_graduation',
+                        'format' => 'datetime',
+                        'filter' => false,
+                    ],
+                    [
+                        'class' => ActionColumn::class,
+                        'permissionPrefix' => 'applicantAlmamater',
+                        'versionAttribute' => 'verlock',
+                        'versionField' => 'expectedVersion',
+                        'contentOptions' => ['class' => 'text-nowrap'],
+                        'visibleButtons' => [
+                            'update' => static fn ($model): bool => !$model->applicant?->isFinalized()
+                                && Yii::$app->user->can('applicantAlmamater.update', ['model' => $model]),
+                            'delete' => static fn ($model): bool => !$model->applicant?->isFinalized()
+                                && Yii::$app->user->can('applicantAlmamater.delete', ['model' => $model]),
+                        ],
+                    ],
                 ],
-            ],
-        ],
-        'responsive' => true,
-        'hover' => true,
-        'condensed' => true,
-        'floatHeader' => false,
-                        
-        'bordered' => true,
-        'striped' => false,
-        'responsiveWrap' => false,
-
-        'panel' => [
-            'heading' => '<h3 class="panel-title"><i class="glyphicon glyphicon-th-list"></i> '.Html::encode($this->title).' </h3>',
-            'type' => 'info',
-            //'before' => Html::a('<i class="glyphicon glyphicon-plus"></i> Add', ['create'], ['class' => 'btn btn-success']),
-            'after' => Html::a('<i class="glyphicon glyphicon-repeat"></i> Reset List', ['index'], ['class' => 'btn btn-info']),
-            'showFooter' => false
-        ],
-    ]); Pjax::end(); ?>
-
+            ]) ?>
+        </div>
+        <div class="card-footer">
+            <?= getDataProviderSummary($dataProvider) ?>
+        </div>
+    </div>
 </div>

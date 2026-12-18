@@ -1,155 +1,67 @@
 <?php
 
-use kartik\detail\DetailView;
-use kartik\widgets\FileInput;
 use yii\helpers\Html;
+use yii\widgets\DetailView;
 
 /**
  * @var yii\web\View $this
- * @var \common\models\ApplicantDocument $model
+ * @var common\models\ApplicantDocument $model
  */
 
-$this->title = $model->document->title.' - '.$model->title;
-$this->params['breadcrumbs'][] = ['label' => 'Applicant Documents', 'url' => ['index']];
+$this->title = $model->title ?? (string) $model->getPrimaryKey();
+$this->params['breadcrumbs'][] = ['label' => Yii::t('backend', 'Applicant Documents'), 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
-
-$backToBio = Html::a('Kembali ke biodata <i class="glyphicon glyphicon-user"></i>', ['/applicant/view','id'=>$model->applicant_id,'title'=>$model->applicant->title], ['class' => 'pull-right detail-button','style'=>'padding:0 5px']);
 ?>
 
-<div class="row">
-    <div class ="col-md-4 col-xs-6">
-        <?php 
-            echo Html::a('DOWNLOAD FILE', 
-                    ['archive/download','id'=>$model->id,'title'=>$model->title],
-                    ['title'=>'Download']);
-        ?>
-
-        <?php
-            if(!empty($model->file_name)){
-
-                $assetUrl   = $model->getAssetUrl();
-                $tmp        = explode('.', $model->asset);
-                $ext        = end($tmp);
-
-                if($ext=='jpg'||$ext=='jpeg'||$ext=='png'||$ext=='gif'){
-                    echo Html::img(str_replace('frontend', 'backend', $assetUrl), ['class' => 'img-fluid']);
-        ?>
-
-        <?php
-                } else {
-                    echo \lesha724\documentviewer\ViewerJsDocumentViewer::widget([
-                        'url'=> $assetUrl,//url на ваш документ
-                        //'url'=> 'www.hubunganinternasional.id/main/admin/uploads/archive/sA9CMQGWN_JbpSHqt2lsIrMLkc9Cxfl6.docx',//url на ваш документ
-                        'width'=>'100%',
-                        'height'=>'300px',
-                        //https://geektimes.ru/post/111647/
-                    ]);
-                }
-            }
-        ?>
-    </div>
-    <div class ="col-md-8 col-xs-6">
-        <?= DetailView::widget([
-            'model' => $model,
-            'condensed' => false,
-            'hover' => true,
-            'mode' => Yii::$app->request->get('edit') == 't' ? DetailView::MODE_EDIT : DetailView::MODE_VIEW,
-            'panel' => [
-                'heading' => $this->title,
-                'type' => DetailView::TYPE_INFO,
-            ],
-            'attributes' => [
-
-                [
-                    'attribute'=>'file',
-                    'value'=>Html::a('DOWNLOAD', ['applicant-document/download','id'=>$model->id,'title'=>$model->title],['class'=>'btn-u btn-u-md btn-u-dark']), 
-                    'format'=>'html',
-                    'type'=>DetailView::INPUT_HIDDEN,                    
-                ],             
-                [
-                    'attribute'=>'applicant_id', 
-                    'format'=>'html',
-                    'value'=>Html::a('['.$model->applicant->record_number.'] '.$model->applicant->title, $model->applicant->getUrl()),
-                    'type'=>DetailView::INPUT_DROPDOWN_LIST, 
-                    'options' => ['id' => 'applicant_id', 'prompt' => '', 'disabled'=>true],
-                    'items' => $applicantList,
-                    'widgetOptions'=>[
-                        'data'=>$applicantList,
-                    ]                
-                ], 
-                [
-                    'attribute'=>'title', 
-                    'value'=>$model->title,
-                    'options' => ['id' => 'applicant_id', 'prompt' => '', 'disabled'=>true],             
-                ],             
-                [
-                    'attribute'=>'quantity', 
-                    'value'=> $model->quantity.' of '. $model->document->quantity,               
-                ],              
-                [
-                    'attribute'=>'document_status', 
-                    'format'=>'html',
-                    'value'=> (empty($model->document_status)) ? '-' : $model->getOneDocumentType($model->document_status),
-                    'type'=>DetailView::INPUT_HIDDEN, //DetailView::INPUT_DROPDOWN_LIST, 
-                    'options' => ['id' => 'document_status', 'prompt' => '', 'disabled'=>true],
-                    'items' => $documentStatusList,
-                    'widgetOptions'=>[
-                        'data'=>$documentStatusList,
-                    ]                
-                ], 
-
-                'description:ntext',               
-                [
-                    'attribute' => 'asset',
-                    'value' => (empty($model->file_name)) ? '-':'https://'.Yii::$app->getRequest()->serverName.$model->getAssetUrl(),
-                    'format'=>'raw',
-                    'type'=>DetailView::INPUT_WIDGET, 
-                    'widgetOptions'=>[
-                        'class'=> FileInput::classname(),
-                    ]           
-                ],               
-                [
-                    'group'=>true,
-                    'rowOptions'=>['class'=>'default']
-                ],                        
-                [
-                    'columns' => [
-                        [
-                            'attribute'=>'created_at', 
-                            'format'=>'date',
-                            'type'=>DetailView::INPUT_HIDDEN,      
-                            'valueColOptions'=>['style'=>'width:30%']
-                        ],  
-                        [
-                            'attribute'=>'updated_at', 
-                            'format'=>'date',
-                            'type'=>DetailView::INPUT_HIDDEN, 
-                            'valueColOptions'=>['style'=>'width:30%']
-                        ],                                
+<div class="applicant-document-view">
+    <div class="card">
+        <div class="card-header d-flex flex-wrap align-items-center">
+            <?php if (Yii::$app->user->can('applicantDocument.index')): ?>
+                <?= Html::a(Yii::t('yii', 'Back'), ['index'], ['class' => 'btn btn-secondary mr-2 my-1']) ?>
+            <?php endif; ?>
+            <?php if (!$model->applicant?->isFinalized() && Yii::$app->user->can('applicantDocument.update', ['model' => $model])): ?>
+                <?= Html::a(Yii::t('backend', 'Update'), ['update', 'id' => $model->id], [
+                    'class' => 'btn btn-primary mr-2 my-1',
+                ]) ?>
+            <?php endif; ?>
+            <?php if (!$model->applicant?->isFinalized() && Yii::$app->user->can('applicantDocument.delete', ['model' => $model])): ?>
+                <?= Html::beginForm(['delete', 'id' => $model->id], 'post', ['class' => 'd-inline-flex my-1']) ?>
+                <?= Html::hiddenInput('expectedVersion', (string) $model->verlock) ?>
+                <?= Html::submitButton(Yii::t('backend', 'Delete'), [
+                    'class' => 'btn btn-danger',
+                    'data-confirm' => Yii::t('backend', 'Are you sure you want to delete this item?'),
+                ]) ?>
+                <?= Html::endForm() ?>
+            <?php endif; ?>
+        </div>
+        <div class="card-body table-responsive">
+            <?= DetailView::widget([
+                'model' => $model,
+                'options' => ['class' => 'table table-striped table-bordered detail-view enrolment-crud-detail'],
+                'attributes' => [
+                    [
+                        'attribute' => 'office_id',
+                        'value' => $model->office?->title,
                     ],
-                ],
-                [
-                    'columns' => [
-                        [
-                            'attribute'=>'created_by',
-                            'value'=>($model->created_by!=null) ? \common\models\User::getName($model->created_by):'',
-                            'type'=>DetailView::INPUT_HIDDEN,
-                            'valueColOptions'=>['style'=>'width:30%']
-                        ],
-                        [
-                            'attribute'=>'updated_by',
-                            'value'=>($model->updated_by!=null) ? \common\models\User::getName($model->updated_by):'',
-                            'type'=>DetailView::INPUT_HIDDEN,
-                            'valueColOptions'=>['style'=>'width:30%']
-                        ],                                
+                    [
+                        'attribute' => 'applicant_id',
+                        'value' => $model->applicant?->title,
                     ],
+                    [
+                        'attribute' => 'event_id',
+                        'value' => $model->event?->title,
+                    ],
+                    [
+                        'attribute' => 'document_id',
+                        'value' => $model->document?->title,
+                    ],
+                    'title',
+                    'quantity:integer',
+                    'file_name',
+                    'document_status:integer',
+                    'description:ntext',
                 ],
-
-            ],
-            'deleteOptions' => [
-                'url' => ['delete', 'id' => $model->id],
-            ],
-            'enableEditMode' => true,
-        ]) ?>
+            ]) ?>
+        </div>
     </div>
 </div>

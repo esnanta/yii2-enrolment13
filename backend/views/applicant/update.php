@@ -1,42 +1,15 @@
 <?php
 
-/**
- * @var yii\web\View $this
- * @var \common\models\Applicant $model
- */
+// @generator-preserve: retains project-specific Applicant behavior.
 
-$this->title = 'Update Applicant: ' . ' ' . $model->title;
-$this->params['breadcrumbs'][] = ['label' => 'Applicants', 'url' => ['index']];
+$this->title = Yii::t('backend', 'Update Applicant');
+$this->params['breadcrumbs'][] = ['label' => Yii::t('backend', 'Applicants'), 'url' => ['index']];
 $this->params['breadcrumbs'][] = ['label' => $model->title, 'url' => ['view', 'id' => $model->id]];
-$this->params['breadcrumbs'][] = 'Update';
+$this->params['breadcrumbs'][] = $this->title;
 ?>
 
-
-<div class="panel panel-info">
-    <div class="panel-heading">
-        <div class="panel-title">
-            Please fill out the form below
-            <div class="pull-right">
-                Applicant            
-            </div>            
-        </div>
-    </div>
-    <div class="panel-body">
-
-        <div class="applicant-update">
-
-            <?= $this->render('_form', [
-                'model' => $model,
-                'userList'=>$userList,
-                'religionList'=>$religionList,
-                'citizenshipList'=>$citizenshipList,
-                'ganderList'=>$ganderList
-            ]) ?>
-
-        </div>
-        
-    </div>
-</div>
-
-
-
+<?= $this->render('_form', [
+    'model' => $model,
+    'religions' => $religions,
+    'events' => [],
+]) ?>
