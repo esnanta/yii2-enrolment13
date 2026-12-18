@@ -2,6 +2,21 @@
 
 See the [console procedures](../docs/project/console-project.md#manual-fixture-replay). The four SQL files here are runtime inputs for the Starter Kit, reference and applicant audits in `ProjectController`.
 
+## Manual local and hosting acceptance
+
+Use the [documented rehearsal procedure](../docs/project/installation-project.md#manual-local-rehearsal-from-the-legacy-sql-fixture). Record the owner's actual results; do not include credentials, administrator identities or applicant information.
+
+- [x] Read `AGENTS.md` on `dev-template` and inspect the implemented clear, import and update commands; document their targets and execution order.
+- [ ] Local: synchronize branch, verify command bootstrap and confirm isolated disposable target.
+- [ ] Local: clear the target and verify it is empty.
+- [ ] Local: import the pinned raw legacy SQL fixture and verify import and orphan audit results.
+- [ ] Local: verify the raw backup, redirect the application connection to the imported schema, verify raw-legacy dry-run and complete interactive update.
+- [ ] Local: verify converted-legacy dry-run and zero pending migrations.
+- [ ] Local: owner accepts frontend, backend, authentication and permissions, applicant workflows, reports and relevant storage screens.
+- [ ] Hosting: rehearse against a private copy of the actual source, verify backups, convert only after local acceptance, and check console and web results.
+
+## Additional migration safety and recovery
+
 - [ ] Verify the complete interactive `project/replay-legacy` on an empty disposable TEST_DB, including repeat rebuild refusal and recovery from partial failure. The recorded `project/update` rehearsal covers a separate command.
 - [ ] Before deployment, compare the intended source schema, history, indirect dependencies, identity mapping, user references, profile uniqueness and storage with the approved fixture. Resolve any differences with the owner. Verify controlled login and least privilege.
 - [ ] Verify target isolation, refusal of unsafe targets, stopped writers and backup restoration. Rehearse conversion and recovery on a private copy before destructive operations. Preserve IDs, retained data and migration evidence.
