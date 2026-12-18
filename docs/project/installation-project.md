@@ -54,13 +54,14 @@ Both apps use a Yes/No dialog before submitting logout. When they share a hostna
 **Use Taskctl**
 
 ```bash
-taskctl -c taskctl.enrolment.yaml run prepare-local
-taskctl -c taskctl.enrolment.yaml run setup-base
-taskctl -c taskctl.enrolment.yaml run setup-plan
+taskctl -c scripts/taskctl.project.yaml run install:local
+taskctl -c scripts/taskctl.project.yaml run build:assets
+taskctl -c scripts/taskctl.project.yaml run app:setup
+taskctl -c scripts/taskctl.project.yaml run project:setup:plan
 # Review the target and dry-run result before applying.
-taskctl -c taskctl.enrolment.yaml run setup
+taskctl -c scripts/taskctl.project.yaml run project:setup
 # If you need seed data
-taskctl -c taskctl.enrolment.yaml run seed
+taskctl -c scripts/taskctl.project.yaml run project:seed
 ```
 
 **Or use console**
@@ -75,7 +76,7 @@ php console/yii project/setup
 php console/yii project-seed-migrate/up
 ```
 
-The `-c` option selects [taskctl.enrolment.yaml](../../taskctl.enrolment.yaml). `run seed` executes the `seed` task defined there, which runs the Yii command shown above and keeps its confirmation prompt.
+The `-c` option selects [scripts/taskctl.project.yaml](../../scripts/taskctl.project.yaml). `run project:seed` executes the `project:seed` task defined there, which runs the Yii command shown above and keeps its confirmation prompt.
 
 ## Database updates
 
@@ -207,16 +208,17 @@ The update commands are the same locally and on hosting. In the migration checko
 
 For a raw `tx_` database, use a TCP MySQL DSN and run the commands in an interactive terminal with writers stopped. On hosting, use `YII_ENV=prod` and point `DB_DSN` at the old database to convert it in place. Verify the active legacy administrator when prompted. See [legacy conversion preconditions](console-project.md#one-time-conversion-of-the-known-legacy-source).
 
-For a production checkout, use `prepare-hosting` instead of `prepare-local`, or add `--no-dev` to `composer install` in the direct sequence.
+For a production checkout, use `install:hosting` instead of `install:local`, or add `--no-dev` to `composer install` in the direct sequence.
 
 **Taskctl**
 
 ```bash
-taskctl -c taskctl.enrolment.yaml run prepare-local
-taskctl -c taskctl.enrolment.yaml run update-plan
+taskctl -c scripts/taskctl.project.yaml run install:local
+taskctl -c scripts/taskctl.project.yaml run build:assets
+taskctl -c scripts/taskctl.project.yaml run project:update:plan
 # Review the target and dry-run result before applying.
-taskctl -c taskctl.enrolment.yaml run update
-taskctl -c taskctl.enrolment.yaml run update-plan
+taskctl -c scripts/taskctl.project.yaml run project:update
+taskctl -c scripts/taskctl.project.yaml run project:update:plan
 ```
 
 **Console**
@@ -229,7 +231,7 @@ php console/yii project/update
 php console/yii project/update --dry-run
 ```
 
-If the checkout still has `<generated_key>` placeholders after conversion, use `taskctl -c taskctl.enrolment.yaml run keys` or `php console/yii app/set-keys` before opening the application.
+If the checkout still has `<generated_key>` placeholders after conversion, use `taskctl -c scripts/taskctl.project.yaml run app:keys` or `php console/yii app/set-keys` before opening the application.
 
 
 ## Debug toolbar runtime
@@ -268,43 +270,36 @@ profiles are local runtime files.
 
    The frontend base URL must be empty, not `/`. For a subdirectory deployment, adjust each base URL to that public path.
 
-### Install Taskctl (optional)
+### Install hosting tools
 
-1. Download `checksums.txt` and the Linux archive matching the server architecture from the [Taskctl 1.4.2 release](https://github.com/taskctl/taskctl/releases/tag/1.4.2). This example is for `x86_64`:
-
-   ```bash
-   mkdir -p "$HOME/.cache/taskctl-1.4.2"
-   cd "$HOME/.cache/taskctl-1.4.2"
-   curl -fLO https://github.com/taskctl/taskctl/releases/download/1.4.2/checksums.txt
-   curl -fLO https://github.com/taskctl/taskctl/releases/download/1.4.2/taskctl_1.4.2_linux_amd64.tar.gz
-   grep ' taskctl_1.4.2_linux_amd64.tar.gz$' checksums.txt | sha256sum --check -
-   tar -xzf taskctl_1.4.2_linux_amd64.tar.gz
-   install -Dm0755 "$HOME/.cache/taskctl-1.4.2/taskctl" "$HOME/.local/bin/taskctl"
-   ```
-
-2. For another architecture, substitute its archive name in the download, checksum, and extraction commands. Add `$HOME/.local/bin` to `PATH`; verify with `taskctl --version`.
+After checking out the project, follow [Hosting tools](../../scripts/README.md#hosting-tools) to install Composer, Taskctl, NVM and Node.js 24 without root. Select PHP CLI/web 8.4+ in the hosting panel first. The bootstrap does not edit shell profiles or configure the database.
 
 ### Fresh hosting installation
 
-Prepare the private checkout and configure `.env` as shown under [Prepare the host](#prepare-the-host). The install check accepts `<generated_key>` placeholders. Starter Kit setup generates the keys and initializes the empty database.
+Prepare the private checkout, install hosting tools, and configure `.env` as shown under [Prepare the host](#prepare-the-host). The install check accepts `<generated_key>` placeholders. Starter Kit setup generates the keys and initializes the empty database.
 
 ```bash
 mkdir -p "$HOME/repositories"
 cd "$HOME/repositories"
 git clone --branch dev-template https://github.com/esnanta/yii2-enrolment13.git
 cd yii2-enrolment13
+bash scripts/hosting/install-tools.sh
+export PATH="$HOME/.local/bin:$PATH"
 test -f .env || cp .env.dist .env
 ```
+
+Edit `.env` before continuing. For the direct console workflow, load NVM with `. "$HOME/.nvm/nvm.sh"` and `nvm use 24` first.
 
 **Taskctl**
 
 ```bash
-taskctl -c taskctl.enrolment.yaml run prepare-hosting
-taskctl -c taskctl.hosting.yaml run check-install
-taskctl -c taskctl.enrolment.yaml run setup-base
-taskctl -c taskctl.enrolment.yaml run setup-plan
+taskctl -c scripts/taskctl.project.yaml run install:hosting
+taskctl -c scripts/taskctl.project.yaml run build:assets
+taskctl -c scripts/taskctl.project.yaml run env:check-install
+taskctl -c scripts/taskctl.project.yaml run app:setup
+taskctl -c scripts/taskctl.project.yaml run project:setup:plan
 # Review the target and dry-run result before applying.
-taskctl -c taskctl.enrolment.yaml run setup
+taskctl -c scripts/taskctl.project.yaml run project:setup
 ```
 
 **Console**
@@ -329,8 +324,8 @@ After successful local acceptance and a rehearsal on a private copy of the actua
 **Taskctl**
 
 ```bash
-taskctl -c taskctl.hosting.yaml run check
-taskctl -c taskctl.hosting.yaml run deploy
+taskctl -c scripts/taskctl.project.yaml run env:check
+taskctl -c scripts/taskctl.project.yaml run hosting:deploy
 ```
 
 **Console**
