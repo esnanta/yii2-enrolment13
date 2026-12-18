@@ -4,7 +4,7 @@ use yii\helpers\ArrayHelper;
 use yii\web\Application;
 
 $name = '__HOSTING_APP__';
-$root = dirname(__DIR__, __HOSTING_DEPTH__) . '/repositories/yii2-enrolment13';
+$root = dirname(__DIR__, __HOSTING_DEPTH__) . '/repositories/__HOSTING_REPOSITORY__';
 require $root . '/vendor/autoload.php';
 require $root . '/common/env.php';
 require $root . '/vendor/yiisoft/yii2/Yii.php';

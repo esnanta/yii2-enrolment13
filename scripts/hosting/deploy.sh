@@ -102,9 +102,13 @@ check_public_target() {
 }
 
 shopt -s nullglob dotglob
+home=$(cd "${HOME:?HOME must be set}" && pwd -P)
 repo=$(cd "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd -P)
-[[ "$repo" == */repositories/yii2-enrolment13 ]] || fail 'Expected the private checkout under repositories/yii2-enrolment13'
-hosting_root=${repo%/repositories/yii2-enrolment13}
+repository=${repo##*/}
+[[ "$repository" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] || fail 'Invalid repository directory name'
+hosting_root="$home"
+[[ "$repo" == "$hosting_root/repositories/$repository" ]] ||
+    fail 'Keep the private checkout under $HOME/repositories/<repository-name>'
 source="$repo/storage/web/source"
 routing="$repo/scripts/hosting/root.htaccess"
 index_template="$repo/scripts/hosting/index-template.php"
@@ -232,9 +236,11 @@ render_indexes() {
     local output=$1 app
     for app in frontend backend storage; do
         sed -e "s/__HOSTING_APP__/$app/g" -e "s/__HOSTING_DEPTH__/$depth/g" \
+            -e "s/__HOSTING_REPOSITORY__/$repository/g" \
             "$index_template" > "$output/$app.php"
         grep -Fqx "\$name = '$app';" "$output/$app.php" || fail "Cannot render app: $app"
         grep -Fq "dirname(__DIR__, $depth)" "$output/$app.php" || fail "Cannot render index depth: $app"
+        grep -Fq "'/repositories/$repository'" "$output/$app.php" || fail "Cannot render repository path: $app"
         php -l "$output/$app.php"
     done
 }

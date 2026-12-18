@@ -1,6 +1,13 @@
 # Project installation
 
-This guide extends the [Starter Kit installation workflow](../installation.md). Use its existing Makefile targets for shared operations, including `make env` to create `.env` only when missing. Run the commands from the project checkout unless a step specifies another directory. Choose Taskctl or the direct console workflow, run one command at a time, and stop if a step fails. Taskctl updates need the Linux `script` utility for interactive prompts. Use the console update if it is unavailable. See the [README requirements](../../README.md#requirements) and the [project console guide](console-project.md).
+This guide covers project-specific setup and database updates. Follow the
+[Starter Kit installation](../installation.md) for inherited operations and the
+[Installation and Deployment guide](../../scripts/README.md) for the complete Taskctl and hosting
+workflows. Use the Starter Kit `make env` target to create `.env` only when missing. Run commands
+from the project checkout unless specified otherwise, and stop if a step fails. Taskctl project
+updates need the Linux `script` utility for interactive prompts; use the Console command in an
+interactive terminal if it is unavailable. See the [README requirements](../../README.md#requirements)
+and the [project console guide](console-project.md).
 
 ## Local development
 
@@ -51,12 +58,26 @@ Both apps use a Yes/No dialog before submitting logout. When they share a hostna
 
 ### Fresh local installation
 
-**Use Taskctl**
+First prepare the Starter Kit against a new, empty database:
 
 ```bash
-taskctl -c scripts/taskctl.project.yaml run install:local
-taskctl -c scripts/taskctl.project.yaml run build:assets
-taskctl -c scripts/taskctl.project.yaml run app:setup
+make env
+taskctl install
+taskctl run local:build
+```
+
+Equivalent direct commands:
+
+```bash
+composer install
+npm ci
+php console/yii app/setup
+npm run build
+```
+
+Then apply project-specific schema and RBAC:
+
+```bash
 taskctl -c scripts/taskctl.project.yaml run project:setup:plan
 # Review the target and dry-run result before applying.
 taskctl -c scripts/taskctl.project.yaml run project:setup
@@ -64,11 +85,9 @@ taskctl -c scripts/taskctl.project.yaml run project:setup
 taskctl -c scripts/taskctl.project.yaml run project:seed
 ```
 
-**Or use console**
+Equivalent Console commands:
 
 ```bash
-composer install --prefer-dist --optimize-autoloader && npm ci && npm run build
-php console/yii app/setup
 php console/yii project/setup --dry-run
 # Review the target and dry-run result before applying.
 php console/yii project/setup
@@ -76,7 +95,9 @@ php console/yii project/setup
 php console/yii project-seed-migrate/up
 ```
 
-The `-c` option selects [scripts/taskctl.project.yaml](../../scripts/taskctl.project.yaml). `run project:seed` executes the `project:seed` task defined there, which runs the Yii command shown above and keeps its confirmation prompt.
+The `-c` option selects [scripts/taskctl.project.yaml](../../scripts/taskctl.project.yaml). These
+project tasks do not install dependencies, run `app/setup`, or build assets. Run the optional seed
+only when explicitly needed; it is not part of setup or updates.
 
 ## Database updates
 
@@ -200,7 +221,7 @@ Record the console and screen-test outcomes in the [migration checklist](../../t
 
 #### 7. Proceed to hosting only after local acceptance
 
-Follow [Hosting database updates](#hosting-database-updates). Rehearse on a private copy of the actual hosting database and verify a restorable backup, including files, before converting the live database. On hosting use the existing database directly; never run `project/clear-db` or `project/import-legacy` there. Verify the final dry-run and application screens before reopening access.
+Follow [Hosting Existing Installation and Update](../../scripts/README.md#44-hosting-existing-installation-and-update). Rehearse on a private copy of the actual hosting database and verify a restorable backup, including files, before converting the live database. On hosting use the existing database directly; never run `project/clear-db` or `project/import-legacy` there. Verify the final dry-run and application screens before reopening access.
 
 ### Migrate the legacy database
 
@@ -208,13 +229,12 @@ The update commands are the same locally and on hosting. In the migration checko
 
 For a raw `tx_` database, use a TCP MySQL DSN and run the commands in an interactive terminal with writers stopped. On hosting, use `YII_ENV=prod` and point `DB_DSN` at the old database to convert it in place. Verify the active legacy administrator when prompted. See [legacy conversion preconditions](console-project.md#one-time-conversion-of-the-known-legacy-source).
 
-For a production checkout, use `install:hosting` instead of `install:local`, or add `--no-dev` to `composer install` in the direct sequence.
+For a production checkout, use `composer install --no-dev --prefer-dist --optimize-autoloader`.
+The reusable hosting guide documents the NVM-aware Node commands and host-specific tool setup.
 
 **Taskctl**
 
 ```bash
-taskctl -c scripts/taskctl.project.yaml run install:local
-taskctl -c scripts/taskctl.project.yaml run build:assets
 taskctl -c scripts/taskctl.project.yaml run project:update:plan
 # Review the target and dry-run result before applying.
 taskctl -c scripts/taskctl.project.yaml run project:update
@@ -231,7 +251,10 @@ php console/yii project/update
 php console/yii project/update --dry-run
 ```
 
-If the checkout still has `<generated_key>` placeholders after conversion, use `taskctl -c scripts/taskctl.project.yaml run app:keys` or `php console/yii app/set-keys` before opening the application.
+Do not run `app/setup` as part of this sequence. Rebuild assets with
+`bash scripts/node.sh npm run build` when using NVM in a non-interactive shell. If the checkout
+still has `<generated_key>` placeholders, use the inherited `php console/yii app/set-keys` command
+before opening the application.
 
 
 ## Debug toolbar runtime
@@ -252,86 +275,13 @@ profiles are local runtime files.
 
 ## Shared hosting
 
-### Prepare the host
+Follow [Installation and Deployment — Hosting Installation](../../scripts/README.md#3-hosting-installation)
+for host requirements, Taskctl installation, tool setup, `.env`, application installation,
+configuration checks, and publication. The hosting guide is the single source for those reusable
+procedures.
 
-1. Use Linux hosting with PHP CLI/web 8.4+, Composer 2, Node.js 24+, Apache 2.4, Bash, make, and standard Linux utilities. Apache needs rewrite and symlink support. Configure a dedicated DocumentRoot and trusted TLS certificate through the hosting panel; allow `.htaccess` rules. See [Apache documentation](https://httpd.apache.org/docs/2.4/howto/htaccess.html).
-2. Keep the private checkout at `$HOME/repositories/yii2-enrolment13`. The publisher prompts for a public directory relative to `$HOME`; it supports a subdomain root or a subdirectory under `public_html`. The API is not published.
-3. Create the production database and account. Configure `.env` with `DB_DSN`, `DB_TABLE_PREFIX=t_`, `YII_ENV=prod`, `YII_DEBUG=0`, and `LINK_ASSETS=0`.
-4. Set the public URLs for a root-domain deployment:
-
-   ```dotenv
-   FRONTEND_HOST_INFO=https://enrolment.example.net
-   FRONTEND_BASE_URL=
-   BACKEND_HOST_INFO=https://enrolment.example.net
-   BACKEND_BASE_URL=/backend
-   STORAGE_HOST_INFO=https://enrolment.example.net
-   STORAGE_BASE_URL=/storage
-   ```
-
-   The frontend base URL must be empty, not `/`. For a subdirectory deployment, adjust each base URL to that public path.
-
-### Install hosting tools
-
-After checking out the project, follow [Hosting tools](../../scripts/README.md#hosting-tools) to install Composer, Taskctl, NVM and Node.js 24 without root. Select PHP CLI/web 8.4+ in the hosting panel first. The bootstrap does not edit shell profiles or configure the database.
-
-### Fresh hosting installation
-
-Prepare the private checkout, install hosting tools, and configure `.env` as shown under [Prepare the host](#prepare-the-host). The install check accepts `<generated_key>` placeholders. Starter Kit setup generates the keys and initializes the empty database.
-
-```bash
-mkdir -p "$HOME/repositories"
-cd "$HOME/repositories"
-git clone --branch dev-template https://github.com/esnanta/yii2-enrolment13.git
-cd yii2-enrolment13
-bash scripts/hosting/install-tools.sh
-export PATH="$HOME/.local/bin:$PATH"
-make env
-```
-
-Edit `.env` before continuing. For the direct console workflow, load NVM with `. "$HOME/.nvm/nvm.sh"` and `nvm use 24` first.
-
-**Taskctl**
-
-```bash
-taskctl -c scripts/taskctl.project.yaml run install:hosting
-taskctl -c scripts/taskctl.project.yaml run build:assets
-taskctl -c scripts/taskctl.project.yaml run env:check-install
-taskctl -c scripts/taskctl.project.yaml run app:setup
-taskctl -c scripts/taskctl.project.yaml run project:setup:plan
-# Review the target and dry-run result before applying.
-taskctl -c scripts/taskctl.project.yaml run project:setup
-```
-
-**Console**
-
-```bash
-composer install --no-dev --prefer-dist --optimize-autoloader && npm ci && npm run build
-php scripts/hosting/check-env.php install
-php console/yii app/setup
-php console/yii project/setup --dry-run
-# Review the target and dry-run result before applying.
-php console/yii project/setup
-```
-
-Confirm the migrations succeeded, change the [default account passwords](../installation.md#default-accounts), then [publish the application](#publish-the-application).
-
-### Hosting database updates
-
-After successful local acceptance and a rehearsal on a private copy of the actual hosting database, stop writers and verify a restorable database and files backup. Do not clear or import the fixture on hosting. Point the production `.env` at the hosting database and follow [Migrate the legacy database](#migrate-the-legacy-database). Use the same update sequence for a raw `tx_` database and for an existing Enrolment installation. If the old project has an applicant document archive, follow the [archive import procedure](console-project.md#legacy-registration-document-import) before publication.
-
-### Publish the application
-
-**Taskctl**
-
-```bash
-taskctl -c scripts/taskctl.project.yaml run env:check
-taskctl -c scripts/taskctl.project.yaml run hosting:deploy
-```
-
-**Console**
-
-```bash
-php scripts/hosting/check-env.php && bash scripts/hosting/deploy.sh
-```
-
-Enter a dedicated DocumentRoot relative to `$HOME`, such as `/enrolment.example.com` or `/public_html/enrolment`. Confirm the target and calculated index depth when prompted. The publisher checks for conflicting rewrite rules, unexpected files, and symlinks. Inspect any failure before retrying. After publication, verify HTTPS, frontend and backend login, storage, and upload protection.
+For an existing or legacy database, complete the backup, rehearsal, update, and application
+verification in [Database Updates](#database-updates) before deployment. Never run fixture import
+or clear-database operations on hosting. Change the
+[Starter Kit default account passwords](../installation.md#default-accounts) before production
+access.
