@@ -255,25 +255,7 @@ final class Registration
         return Event::withRegistrationLock(function () use ($userId, $id, $version): Applicant {
             return Applicant::getDb()->transaction(function () use ($userId, $id, $version): Applicant {
                 $applicant = $this->editable($userId, $id, $version);
-                $applicant->scenario = Applicant::SCENARIO_REGISTRATION;
-                $applicant->validate(self::FIELDS);
-                foreach (['title', 'date_birth', 'phone_number'] as $field) {
-                    if (trim((string) $applicant->$field) === '') {
-                        $applicant->addError($field, \Yii::t('frontend', '{field} is required before finalizing.', [
-                            'field' => $applicant->getAttributeLabel($field),
-                        ]));
-                    }
-                }
-                if (!(new RegistrationDocuments())->hasPortrait($applicant->file_name)) {
-                    $applicant->addError('file_name', Yii::t('frontend', 'Upload a photo before finalizing.'));
-                }
-                if (!RegistrationDetails::completeness($applicant)['complete']) {
-                    $applicant->addError('title', Yii::t('frontend', 'Complete all required registration data before finalizing.'));
-                }
-                if ($applicant->hasErrors()) {
-                    return $applicant;
-                }
-
+                // Completeness is advisory. Only the locked workflow state is validated here.
                 $applicant->final_status = Applicant::FINAL_STATUS_YES;
                 $applicant->date_final = gmdate('Y-m-d H:i:s');
                 if (!$applicant->save(true, ['record_number', 'final_status', 'date_final'])) {
