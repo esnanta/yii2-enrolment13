@@ -699,6 +699,55 @@ final class EnrolmentRegistrationCest
         }
     }
 
+    public function incompleteDraftCanFinalizeWithoutPhoto(FunctionalTester $I): void
+    {
+        $event = new Event(['title' => 'Incomplete finalization event',
+            'date_start' => gmdate('Y-m-d H:i:s', time() - 60),
+            'date_end' => gmdate('Y-m-d H:i:s', time() + 3600),
+            'is_open_registration' => Event::IS_OPEN_REGISTRATION_ENABLED]);
+        Assert::assertTrue($event->save());
+        Event::updateAll(['is_active' => Event::IS_ACTIVE_ENABLED], ['id' => $event->id]);
+        $owner = User::findByUsername('user');
+        $draft = new Applicant(['user_id' => $owner->id, 'event_id' => $event->id]);
+        Assert::assertTrue($draft->save());
+        $other = new Applicant(['user_id' => User::findByUsername('manager')->id, 'event_id' => $event->id]);
+        Assert::assertTrue($other->save());
+        LoginPage::openBy($I)->login('user', 'user');
+        $progress = RegistrationDetails::completeness($draft);
+        Assert::assertSame(0, $progress['percent']);
+        $I->amOnRoute('/registration/view', ['id' => $draft->id]);
+        $I->see('Kelengkapan data pendaftaran baru 0%', '.alert-warning');
+        $I->seeElement('#registration-finalize button[data-confirm]');
+        $I->dontSeeElement('#registration-finalize button[disabled]');
+        $url = Url::to(['/registration/finalize', 'id' => $draft->id]);
+        $I->sendAjaxPostRequest(Url::to(['/registration/finalize', 'id' => $other->id]), ['expectedVersion' => 0]);
+        $I->seeResponseCodeIs(404);
+        $I->sendAjaxPostRequest($url, ['expectedVersion' => 1]);
+        $I->seeResponseCodeIs(409);
+        Event::updateAll(['is_open_registration' => Event::IS_OPEN_REGISTRATION_DISABLED], ['id' => $event->id]);
+        $I->sendAjaxPostRequest($url, ['expectedVersion' => 0]);
+        $I->seeResponseCodeIs(409);
+        Event::updateAll(['is_open_registration' => Event::IS_OPEN_REGISTRATION_ENABLED], ['id' => $event->id]);
+        $I->sendAjaxPostRequest($url, ['expectedVersion' => 0]);
+        $I->seeResponseCodeIs(302);
+        $draft->refresh();
+        Assert::assertTrue($draft->isFinalized());
+        Assert::assertNotNull($draft->date_final);
+        Assert::assertNull($draft->file_name);
+        Assert::assertSame(1, (int) $draft->verlock);
+        Assert::assertSame($progress, RegistrationDetails::completeness($draft));
+        $I->amOnRoute('/registration/view', ['id' => $draft->id]);
+        $I->see('Data pendaftaran yang sudah difinalisasi belum lengkap.', '.alert-warning');
+        $I->seeElement('#registration-completeness [aria-valuenow="0"]');
+        $I->dontSeeElement('#registration-finalize');
+        $I->sendAjaxPostRequest($url, ['expectedVersion' => 1]);
+        $I->seeResponseCodeIs(409);
+        $I->sendAjaxPostRequest(Url::to(['/applicant/update', 'id' => $draft->id]), [
+            'expectedVersion' => 1, 'Applicant' => ['title' => 'Late change'],
+        ]);
+        $I->seeResponseCodeIs(409);
+    }
+
     public function applicantCanResumeAndFinalizeOneDraftInTheActiveEvent(FunctionalTester $I): void
     {
         $event = new Event([
@@ -750,8 +799,6 @@ final class EnrolmentRegistrationCest
         Applicant::updateAll(['record_number' => ''], ['id' => $draft->id]);
 
         $finalize = Url::to(['/registration/finalize', 'id' => $draft->id]);
-        $I->sendAjaxPostRequest($finalize, ['expectedVersion' => 0]);
-        Assert::assertFalse(Applicant::findOne($draft->id)->isFinalized());
         $I->amOnRoute('applicant/index', ['id' => $draft->id]);
         $religion = Religion::find()->one();
         if ($religion === null) {
@@ -795,9 +842,9 @@ final class EnrolmentRegistrationCest
 
         $I->sendAjaxPostRequest($finalize, ['expectedVersion' => 0]);
         $I->seeResponseCodeIs(409);
-        $I->sendAjaxPostRequest($finalize, ['expectedVersion' => 1]);
-        $I->see('Unggah foto diri sebelum finalisasi.');
-        Assert::assertFalse(Applicant::findOne($draft->id)->isFinalized());
+        $I->amOnRoute('/registration/view', ['id' => $draft->id]);
+        $I->see('Kelengkapan data pendaftaran baru', '.alert-warning');
+        $I->dontSeeElement('#registration-finalize button[disabled]');
 
         $directory = sys_get_temp_dir() . '/registration-portrait-test-' . bin2hex(random_bytes(8));
         Yii::$app->params['registrationDocumentPath'] = $directory;
@@ -821,7 +868,6 @@ final class EnrolmentRegistrationCest
             $I->amOnRoute('/registration/portrait', ['id' => $draft->id]);
             $I->seeResponseCodeIs(200);
 
-            $I->sendAjaxPostRequest($finalize, ['expectedVersion' => 2]);
             $draft->refresh();
             Assert::assertFalse($draft->isFinalized());
             Assert::assertSame(2, (int) $draft->verlock);
@@ -832,7 +878,8 @@ final class EnrolmentRegistrationCest
             $I->amOnRoute('/registration/view', ['id' => $draft->id]);
             $I->seeResponseCodeIs(200);
             $I->seeElement('#registration-finalize button[type="submit"]');
-            $I->seeElement('#registration-finalize button[type="submit"][disabled]');
+            $I->dontSeeElement('#registration-finalize button[type="submit"][disabled]');
+            $I->see('Kelengkapan data pendaftaran baru', '.alert-warning');
 
             // Prepare synthetic reference and detail records for the successful finalization.
             $stage = new EducationalStage(['title' => 'Test stage']);
