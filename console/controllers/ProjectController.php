@@ -569,6 +569,7 @@ class ProjectController extends Controller
         $targets = [];
         $auth = null;
         $oldAuthDb = null;
+        $stage = 'connection and inventory';
         try {
             [$target,$arguments,$password] = $this->legacyConnection();
             if (env('DB_TABLE_PREFIX') !== 't_') {
@@ -594,7 +595,9 @@ class ProjectController extends Controller
                 'db'=>$db,'migrationPath'=>Yii::getAlias('@common/migrations/db'),
                 'migrationTable'=>'{{%system_db_migration}}','interactive'=>false,
             ]);
+            $stage = 'starter-kit schema preflight';
             $runner->preflight();
+            $stage = 'RBAC and logging configuration';
             $auth = Yii::$app->getAuthManager();
             if (!$auth instanceof \yii\rbac\DbManager || $auth->ruleTable !== '{{%rbac_auth_rule}}'
                 || $auth->itemTable !== '{{%rbac_auth_item}}' || $auth->itemChildTable !== '{{%rbac_auth_item_child}}'
@@ -624,11 +627,13 @@ class ProjectController extends Controller
                 $logTarget->db = $db;
                 $logTarget->enabled = false;
             }
+            $stage = 'starter-kit migration and seed reconciliation';
             $runner->reconcile();
             $this->stdout("Starter-kit DB reconciliation complete: 16 versions; RBAC assignments deferred.\n");
             return ExitCode::OK;
         } catch (Throwable $exception) {
-            $this->stderr("Reconciliation refused or failed. Inspect fixture and history; restore backup after partial DDL. Do not retry blindly.\n");
+            $this->stderr("Reconciliation failed at $stage. " . self::safeMigrationDiagnostic($exception)
+                . "Inspect fixture and history; restore backup after partial DDL. Do not retry blindly.\n");
             return ExitCode::UNSPECIFIED_ERROR;
         } finally {
             if ($auth !== null && $oldAuthDb !== null) {
@@ -1880,6 +1885,26 @@ class ProjectController extends Controller
     /**
      * Extract only numeric MySQL diagnostics, never raw SQL or error text.
      */
+    protected static function safeMigrationDiagnostic(Throwable $exception): string
+    {
+        // Only project-owned contract labels or numeric driver diagnostics; never raw SQL or data.
+        if ($exception instanceof \yii\db\Exception) {
+            $state = $exception->errorInfo[0] ?? '';
+            $code = $exception->errorInfo[1] ?? '';
+            if (preg_match('/^[A-Z0-9]{5}$/D', (string) $state)
+                && preg_match('/^[0-9]{1,5}$/D', (string) $code)) {
+                return "SQLSTATE $state, driver code $code. ";
+            }
+        }
+        if ($exception instanceof RuntimeException && preg_match(
+            '/^(?:Unexpected (?:column contract|table contract|existing starter-kit table): [a-z_]+(?:\.[a-z_]+)?|Unexpected identity\/page defaults\.|Identity or page verification failed\.|Unexpected starter-kit migration inventory\.|Starter-kit migration failed: m[0-9_]+[a-z_]+|Replacement seed failed\.|Incomplete starter-kit history\.)$/D',
+            $exception->getMessage()
+        )) {
+            return $exception->getMessage() . ' ';
+        }
+        return '';
+    }
+
     protected static function mysqlDiagnostic(string $stderr): string
     {
         if (!preg_match('/^ERROR ([0-9]{1,5})(?: \([A-Z0-9]{5}\))?(?: at line ([0-9]+))?:/m', $stderr, $matches)) {

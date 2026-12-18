@@ -295,12 +295,12 @@ class ApplicantSchema extends Migration
             $type=explode(' ',$def)[0];
             $comment=preg_match("/ COMMENT '([^']*)'/",$def,$match)?$match[1]:'';
             $text=preg_match('/^(varchar|char|tinytext|text)/',$type);
-            if (!$def || ReferenceSchema::normalizedType($row['COLUMN_TYPE'])!==$type
+            if (!$def || !SchemaMetadata::sameType($row['COLUMN_TYPE'], $type)
                 || ($row['IS_NULLABLE']==='NO')!==str_contains($def,'NOT NULL')
                 || ($row['EXTRA']==='auto_increment')!==str_contains($def,'AUTO_INCREMENT')
                 || ($text && $row['COLLATION_NAME']!==$collation)
                 || $row['COLUMN_COMMENT']!==$comment
-                || (str_contains($def,'DEFAULT 0')?(string)$row['COLUMN_DEFAULT']!=='0':$row['COLUMN_DEFAULT']!==null)) {
+                || !SchemaMetadata::matchesDefault($row['COLUMN_DEFAULT'], str_contains($def,'DEFAULT 0'), $row['IS_NULLABLE']==='YES')) {
                 throw new RuntimeException('Applicant column contract mismatch: '.$name.'.'.$field);
             }
         }
@@ -324,7 +324,8 @@ class ApplicantSchema extends Migration
         $actual=[];
         $rows=$this->db->createCommand('SELECT k.CONSTRAINT_NAME,k.COLUMN_NAME,k.REFERENCED_TABLE_NAME,k.REFERENCED_COLUMN_NAME,r.DELETE_RULE,r.UPDATE_RULE FROM information_schema.KEY_COLUMN_USAGE k JOIN information_schema.REFERENTIAL_CONSTRAINTS r ON r.CONSTRAINT_SCHEMA=k.CONSTRAINT_SCHEMA AND r.CONSTRAINT_NAME=k.CONSTRAINT_NAME AND r.TABLE_NAME=k.TABLE_NAME WHERE k.TABLE_SCHEMA=DATABASE() AND k.TABLE_NAME=:t AND k.REFERENCED_TABLE_SCHEMA=DATABASE()',[':t'=>$raw])->queryAll();
         foreach ($rows as $row) {
-            $actual[$row['CONSTRAINT_NAME']]=[$row['COLUMN_NAME'],$row['REFERENCED_TABLE_NAME'],$row['DELETE_RULE'],$row['UPDATE_RULE']];
+            $actual[$row['CONSTRAINT_NAME']]=[$row['COLUMN_NAME'],$row['REFERENCED_TABLE_NAME'],
+                SchemaMetadata::foreignKeyAction($row['DELETE_RULE']),SchemaMetadata::foreignKeyAction($row['UPDATE_RULE'])];
             if ($row['REFERENCED_COLUMN_NAME']!=='id') {
                 throw new RuntimeException('Applicant referenced key mismatch: '.$name);
             }
@@ -332,6 +333,8 @@ class ApplicantSchema extends Migration
         $keys=self::foreignKeys($name,$legacy);
         foreach ($keys as &$key) {
             $key[1]=$this->db->schema->getRawTableName(self::table($key[1]));
+            $key[2]=SchemaMetadata::foreignKeyAction($key[2]);
+            $key[3]=SchemaMetadata::foreignKeyAction($key[3]);
         }
         unset($key);
         ksort($actual);
