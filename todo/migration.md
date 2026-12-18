@@ -7,9 +7,10 @@ See the [console procedures](../docs/project/console-project.md#manual-fixture-r
 Use the [documented rehearsal procedure](../docs/project/installation-project.md#manual-local-rehearsal-from-the-legacy-sql-fixture). Record the owner's actual results; do not include credentials, administrator identities or applicant information.
 
 - [x] Read `AGENTS.md` on `dev-template` and inspect the implemented clear, import and update commands; document their targets and execution order.
-- [ ] Local: synchronize branch, verify command bootstrap and confirm isolated disposable target.
-- [ ] Local: clear the target and verify it is empty.
-- [ ] Local: import the pinned raw legacy SQL fixture and verify import and orphan audit results.
+- [ ] Local: confirm branch synchronization and separation from the automated test database before switching the application connection.
+- [x] Local: verify console bootstrap and help for clear, import and update (owner log, 2026-12-18).
+- [x] Local: clear the target and verify it is empty (44 objects removed; owner log, 2026-12-18).
+- [x] Local: import the pinned raw legacy SQL fixture and verify import and orphan audit results (38 tables, 39 foreign keys, 21,689 rows; six orphan references on `tx_auth_item_child_ibfk_2`, consistent with the known legacy RBAC anomaly by count; owner log, 2026-12-18). No setup or replay commands were run. Exact orphan set remains subject to RBAC conversion preflight.
 - [ ] Local: verify the raw backup, redirect the application connection to the imported schema, verify raw-legacy dry-run and complete interactive update.
 - [ ] Local: verify converted-legacy dry-run and zero pending migrations.
 - [ ] Local: owner accepts frontend, backend, authentication and permissions, applicant workflows, reports and relevant storage screens.
