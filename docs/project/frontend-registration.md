@@ -1,8 +1,8 @@
 # Frontend registration
 
 Open [Registration](http://enrolment.localhost/registration) after signing in. The sidebar
-lists Profile, Applicant, Family, Almamater, Grade, Document and Summary. Profile opens the
-starter-kit account page. Use Applicant to save a draft and upload its photo. Until a draft
+lists Applicant, Family, Almamater, Grade, Document and Summary. Account settings are separate
+from registration. Use Applicant to save a draft and upload its photo. Until a draft
 exists, the four detail links are disabled and their index pages lead to Applicant.
 
 ## Registration numbers
@@ -25,8 +25,8 @@ window. Event changes across intakes are rejected. Create a separate applicant w
 next intake opens.
 
 Summary lists other registrations. Opening one carries the verified applicant ID through
-the sidebar, including the return from Profile. Historical applicants outside the active
-window and finalized registrations are read-only. Profile remains a separate account setting.
+the sidebar. Historical applicants outside the active window and finalized registrations
+are read-only. Account profile is not a registration menu or completeness row.
 
 Creation checks for an existing applicant under the event activation mutex. This serializes
 frontend starts. The database has no unique user/event key, so independent writers must
@@ -60,9 +60,8 @@ Summary shows completion and registration status in separate info boxes. The sec
 links to each screen. The percentage counts satisfied requirements in `RegistrationDetails::completeness()`.
 Applicant includes required biodata and the stored photo. Nickname, birth certificate number, hobby, blood type, medical history, disability and description are optional; a stored portrait contributes to completeness but is not required for finalization. Family checks both parents and a guardian
 when any guardian data has been entered; an empty guardian placeholder is optional. Almamater requires both SD and SMP records and checks the fields exposed by the school form. The legacy fields `date_graduation`, `certificate_serial_number`, `examination_serial_number` and `examination_card_number` are excluded from both the numerator and denominator of completeness and ignored by frontend saves. They remain in the database pending a separate removal decision; historical values are preserved. Grade checks semester/course combinations
-and Document checks readable files for the configured document types. Profile indicates
-whether the account has a linked profile. It contributes no weight and does not block
-finalization.
+and Document checks readable files for the configured document types. Account profile is not
+part of the completeness calculation.
 
 A draft remains a draft until the owner confirms the POST on Summary. Finalization is allowed
 at any completeness percentage, including without a portrait. Incomplete drafts show a warning
@@ -77,7 +76,7 @@ triggers a warning and the actual percentage remains visible.
 | Purpose | Current route | Compatibility |
 | --- | --- | --- |
 | Home and Summary | `/`, `/registration` | `/registration/index` and `/registration/view?id=…` still open Summary |
-| Profile | `/user/default/index` | Optional `registrationId` preserves navigation |
+| Account settings (outside registration navigation) | `/user/default/index` | Existing account route remains available |
 | Applicant | `/applicant/index` | The former combined view now links to Applicant |
 | Draft and photo | `/applicant/start`, `update`, `upload-portrait`, `portrait` | Same actions under `/registration` remain accepted |
 | Detail | `/applicant-{family,almamater,grade,document}/index`, `create`, `update`, `view` and POST `save` | `/registration/detail` dispatches old GET and POST requests, including `section=school` for Almamater |
