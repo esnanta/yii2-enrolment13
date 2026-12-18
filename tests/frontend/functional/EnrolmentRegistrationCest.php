@@ -315,6 +315,8 @@ final class EnrolmentRegistrationCest
         LoginPage::openBy($I)->login('user', 'user');
         $start = Url::to(['/registration/start']);
         $I->sendAjaxPostRequest($start, ['eventId' => $event->id]);
+        Assert::assertNull(Applicant::findOne(['user_id' => User::findByUsername('user')->id, 'event_id' => $event->id]));
+        $I->sendAjaxPostRequest($start, ['Applicant' => ['event_id' => $event->id, 'title' => 'Initial applicant']]);
         $draft = Applicant::findOne(['user_id' => User::findByUsername('user')->id, 'event_id' => $event->id]);
         Assert::assertNotNull($draft);
         $query = ApplicantAlmamater::find()->andWhere(['applicant_id' => $draft->id]);
@@ -366,6 +368,8 @@ final class EnrolmentRegistrationCest
         LoginPage::openBy($I)->login('user', 'user');
         $start = Url::to(['/registration/start']);
         $I->sendAjaxPostRequest($start, ['eventId' => $event->id]);
+        Assert::assertNull(Applicant::findOne(['user_id' => User::findByUsername('user')->id, 'event_id' => $event->id]));
+        $I->sendAjaxPostRequest($start, ['Applicant' => ['event_id' => $event->id, 'title' => 'Initial applicant']]);
         $I->seeResponseCodeIs(302);
         $draft = Applicant::findOne(['user_id' => User::findByUsername('user')->id, 'event_id' => $event->id]);
         $query = ApplicantGrade::find()->andWhere(['applicant_id' => $draft->id]);
@@ -725,6 +729,8 @@ final class EnrolmentRegistrationCest
 
         $start = Url::to(['/registration/start']);
         $I->sendAjaxPostRequest($start, ['eventId' => $event->id]);
+        Assert::assertNull(Applicant::findOne(['user_id' => User::findByUsername('user')->id, 'event_id' => $event->id]));
+        $I->sendAjaxPostRequest($start, ['Applicant' => ['event_id' => $event->id, 'title' => 'Initial applicant']]);
         $draft = Applicant::findOne(['user_id' => $owner->id, 'event_id' => $event->id]);
         Assert::assertInstanceOf(Applicant::class, $draft);
         Assert::assertSame($prefix . '00002', $draft->record_number);
@@ -747,6 +753,13 @@ final class EnrolmentRegistrationCest
         $I->sendAjaxPostRequest($finalize, ['expectedVersion' => 0]);
         Assert::assertFalse(Applicant::findOne($draft->id)->isFinalized());
         $I->amOnRoute('applicant/index', ['id' => $draft->id]);
+        $religion = Religion::find()->one();
+        if ($religion === null) {
+            $religion = new Religion(['title' => 'Synthetic biodata religion']);
+            Assert::assertTrue($religion->save());
+        }
+        $I->seeElement('#registration-draft[enctype="multipart/form-data"] input[name="portrait"]');
+        $I->dontSeeElement('#registration-draft input[name="portrait"][required]');
         $I->submitForm('#registration-draft', [
             'Applicant[title]' => 'Synthetic applicant',
             'Applicant[date_birth]' => '2014-06-15',
@@ -755,9 +768,29 @@ final class EnrolmentRegistrationCest
             'Applicant[gender_status]' => Applicant::GENDER_STATUS_MALE,
             'Applicant[address_street]' => 'Test street',
             'Applicant[address_city]' => 'Test city',
+            'Applicant[family_card_number]' => '1234567890123456',
+            'Applicant[identity_number]' => '1234567890123457',
+            'Applicant[religion_id]' => $religion->id,
+            'Applicant[citizenship_status]' => Applicant::CITIZENSHIP_STATUS_WNI,
+            'Applicant[email]' => 'synthetic@example.test',
+            'Applicant[address_village]' => 'Test village',
+            'Applicant[address_sub_district]' => 'Test district',
+            'Applicant[address_province]' => 'Test province',
+            'Applicant[height]' => 150,
+            'Applicant[weight]' => 45,
+            'Applicant[head_circle]' => 54,
+            'Applicant[number_of_sibling]' => 0,
+            'Applicant[number_of_dependent]' => 0,
+            'Applicant[number_of_step_sibling]' => 0,
+            'Applicant[birth_order]' => 1,
+            'Applicant[child_status]' => Applicant::CHILD_STATUS_BIOLOGICAL,
+            'Applicant[native_language]' => 'Indonesian',
         ]);
         $draft->refresh();
         Assert::assertSame('Synthetic applicant', $draft->title);
+        Assert::assertSame(54, (int) $draft->head_circle);
+        Assert::assertSame(0, (int) $draft->number_of_sibling);
+        Assert::assertNull($draft->file_name);
         Assert::assertSame(1, (int) $draft->verlock);
 
         $I->sendAjaxPostRequest($finalize, ['expectedVersion' => 0]);
@@ -769,17 +802,17 @@ final class EnrolmentRegistrationCest
         $directory = sys_get_temp_dir() . '/registration-portrait-test-' . bin2hex(random_bytes(8));
         Yii::$app->params['registrationDocumentPath'] = $directory;
         try {
-            $upload = Url::to(['/registration/upload-portrait', 'id' => $draft->id]);
+            $upload = Url::to(['/applicant/update', 'id' => $draft->id]);
             $invalid = $I->makeUploadFile('portrait.png', 'Not an image', 'image/png');
-            $I->sendMultipartPost($upload, ['expectedVersion' => 1], ['portrait' => $invalid]);
+            $I->sendMultipartPost($upload, ['expectedVersion' => 1, 'Applicant' => ['title' => 'Synthetic applicant']], ['portrait' => $invalid]);
             Assert::assertNull(Applicant::findOne($draft->id)->file_name);
             $image = imagecreatetruecolor(310, 250);
             ob_start();
             imagepng($image);
             $photo = $I->makeUploadFile('portrait.png', (string) ob_get_clean(), 'image/png');
-            $I->sendMultipartPost($upload, ['expectedVersion' => 0], ['portrait' => $photo]);
+            $I->sendMultipartPost($upload, ['expectedVersion' => 0, 'Applicant' => ['title' => 'Synthetic applicant']], ['portrait' => $photo]);
             $I->seeResponseCodeIs(409);
-            $I->sendMultipartPost($upload, ['expectedVersion' => 1], ['portrait' => $photo]);
+            $I->sendMultipartPost($upload, ['expectedVersion' => 1, 'Applicant' => ['title' => 'Synthetic applicant']], ['portrait' => $photo]);
             $I->seeResponseCodeIs(200);
             $draft->refresh();
             Assert::assertSame(2, (int) $draft->verlock);
@@ -897,7 +930,7 @@ final class EnrolmentRegistrationCest
             $I->seeResponseCodeIs(409);
 
             $portraitPath = $draft->file_name;
-            $I->sendMultipartPost($upload, ['expectedVersion' => 3], ['portrait' => $photo]);
+            $I->sendMultipartPost($upload, ['expectedVersion' => 3, 'Applicant' => ['title' => 'Synthetic applicant']], ['portrait' => $photo]);
             $I->seeResponseCodeIs(409);
             foreach (array_keys(RegistrationDetails::sections()) as $section) {
                 $details = new RegistrationDetails($section);
