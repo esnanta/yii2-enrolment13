@@ -116,7 +116,7 @@ class RegistrationController extends RegistrationBaseController
         if (!$applicant->isFinalized()) {
             throw new NotFoundHttpException();
         }
-        $this->layout = 'registration-print';
+        $this->context($applicant);
         return $applicant;
     }
 
