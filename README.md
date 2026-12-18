@@ -28,6 +28,8 @@ The installation guide covers fresh installations and migration from the old `tx
 - [Manual local legacy migration rehearsal](docs/project/installation-project.md#manual-local-rehearsal-from-the-legacy-sql-fixture), from the disposable SQL fixture through console validation and screen tests.
 - [Shared hosting](docs/project/installation-project.md#shared-hosting), including HTTPS publication.
 
+Use the inherited `make env` target for environment creation; project scripts extend rather than replace Starter Kit installation commands.
+
 The reusable project task configuration and hosting bootstrap are documented in [Scripts](scripts/README.md). The root `taskctl.yaml` remains the Starter Kit configuration.
 
 ## Documentation

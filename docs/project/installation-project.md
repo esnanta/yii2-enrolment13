@@ -1,6 +1,6 @@
 # Project installation
 
-Run the commands from the project checkout unless a step specifies another directory. Choose Taskctl or the direct console workflow, run one command at a time, and stop if a step fails. Taskctl updates need the Linux `script` utility for interactive prompts. Use the console update if it is unavailable. See the [README requirements](../../README.md#requirements) and the [project console guide](console-project.md).
+This guide extends the [Starter Kit installation workflow](../installation.md). Use its existing Makefile targets for shared operations, including `make env` to create `.env` only when missing. Run the commands from the project checkout unless a step specifies another directory. Choose Taskctl or the direct console workflow, run one command at a time, and stop if a step fails. Taskctl updates need the Linux `script` utility for interactive prompts. Use the console update if it is unavailable. See the [README requirements](../../README.md#requirements) and the [project console guide](console-project.md).
 
 ## Local development
 
@@ -9,7 +9,7 @@ Run the commands from the project checkout unless a step specifies another direc
 ```bash
 git clone --branch dev-template https://github.com/esnanta/yii2-enrolment13.git
 cd yii2-enrolment13
-test -f .env || cp .env.dist .env
+make env
 ```
 
 Create an empty MySQL database and account for a fresh installation. Set the database credentials and local URLs in `.env`, values below only as example.
@@ -254,7 +254,7 @@ profiles are local runtime files.
 
 ### Prepare the host
 
-1. Use Linux hosting with PHP CLI/web 8.4+, Composer 2, Node.js 24+, Apache 2.4, Bash, and standard Linux utilities. Apache needs rewrite and symlink support. Configure a dedicated DocumentRoot and trusted TLS certificate through the hosting panel; allow `.htaccess` rules. See [Apache documentation](https://httpd.apache.org/docs/2.4/howto/htaccess.html).
+1. Use Linux hosting with PHP CLI/web 8.4+, Composer 2, Node.js 24+, Apache 2.4, Bash, make, and standard Linux utilities. Apache needs rewrite and symlink support. Configure a dedicated DocumentRoot and trusted TLS certificate through the hosting panel; allow `.htaccess` rules. See [Apache documentation](https://httpd.apache.org/docs/2.4/howto/htaccess.html).
 2. Keep the private checkout at `$HOME/repositories/yii2-enrolment13`. The publisher prompts for a public directory relative to `$HOME`; it supports a subdomain root or a subdirectory under `public_html`. The API is not published.
 3. Create the production database and account. Configure `.env` with `DB_DSN`, `DB_TABLE_PREFIX=t_`, `YII_ENV=prod`, `YII_DEBUG=0`, and `LINK_ASSETS=0`.
 4. Set the public URLs for a root-domain deployment:
@@ -285,7 +285,7 @@ git clone --branch dev-template https://github.com/esnanta/yii2-enrolment13.git
 cd yii2-enrolment13
 bash scripts/hosting/install-tools.sh
 export PATH="$HOME/.local/bin:$PATH"
-test -f .env || cp .env.dist .env
+make env
 ```
 
 Edit `.env` before continuing. For the direct console workflow, load NVM with `. "$HOME/.nvm/nvm.sh"` and `nvm use 24` first.

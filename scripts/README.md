@@ -4,7 +4,7 @@ Run all commands from the repository root, not from this directory. The root `ta
 
 ## Hosting tools
 
-Select PHP CLI and web PHP 8.4+ through the hosting panel first. Run as the hosting account, not root. The bootstrap checks PHP and extensions, reuses Composer 2 and existing Taskctl, installs missing tools under `$HOME/.local/bin`, and installs NVM under `$HOME/.nvm` (pinned installer tag v0.40.3) with Node 24 and bundled npm. Existing NVM is reused. No shell profiles or database settings are changed.
+Select PHP CLI and web PHP 8.4+ through the hosting panel first. Ensure `make` is available for the inherited environment setup. Run as the hosting account, not root. The bootstrap checks PHP and extensions, reuses Composer 2 and existing Taskctl, installs missing tools under `$HOME/.local/bin`, and installs NVM under `$HOME/.nvm` (pinned installer tag v0.40.3) with Node 24 and bundled npm. Existing NVM is reused. No shell profiles or database settings are changed.
 
 ```bash
 bash scripts/hosting/install-tools.sh
@@ -33,10 +33,10 @@ Installs development PHP dependencies and npm dependencies, then builds assets. 
 
 ## Hosting installation
 
-Keep the checkout private; create the database and configure `.env` before setup. Never overwrite an existing `.env`.
+Keep the checkout private; create the database and configure `.env` before setup. Use the inherited `make env` target; it preserves an existing `.env`.
 
 ```bash
-test -f .env || cp .env.dist .env
+make env
 # Edit .env before continuing.
 taskctl -c scripts/taskctl.project.yaml run install:hosting
 taskctl -c scripts/taskctl.project.yaml run build:assets
