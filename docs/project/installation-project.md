@@ -79,6 +79,128 @@ The `-c` option selects [taskctl.enrolment.yaml](../../taskctl.enrolment.yaml). 
 
 ## Database updates
 
+### Manual local rehearsal from the legacy SQL fixture
+
+Use this workflow before updating hosting. It tests the same `project/update` command used on hosting, rather than the separate `project/replay-legacy` fixture workflow. Run each step separately and stop on any failure.
+
+#### 1. Prepare the local checkout
+
+Read the [repository instructions](../../AGENTS.md). Work on `dev-template` only. Preserve local changes and the original private `.env` configuration before starting.
+
+```bash
+git branch --show-current
+```
+
+Confirm the output is `dev-template`, then synchronize the checkout:
+
+```bash
+git pull --ff-only origin dev-template
+```
+
+If dependencies or assets are not ready, prepare them without initializing the database:
+
+```bash
+composer install --prefer-dist --optimize-autoloader && npm ci && npm run build
+```
+
+Check console bootstrap and command availability:
+
+```bash
+php console/yii help
+php console/yii help project/clear-db
+php console/yii help project/import-legacy
+php console/yii help project/update
+```
+
+In MySQL, prepare a separate disposable schema and a dedicated account with privileges limited to that schema. Do not reuse the normal application database or the automated Codeception test database. Use a local TCP connection. Configure the following values in `.env` (example names; use your actual local credentials):
+
+```dotenv
+YII_ENV=dev
+DB_TABLE_PREFIX=t_
+DB_CHARSET=utf8mb4
+TEST_DB_DSN=mysql:host=127.0.0.1;port=3306;dbname=enrolment_rehearsal_test
+TEST_DB_USERNAME=enrolment_rehearsal
+TEST_DB_PASSWORD=your-local-password
+```
+
+Keep `DB_DSN`, `DB_USERNAME`, and `DB_PASSWORD` pointing to the original, different local application database for steps 2 and 3. The fixture commands require a distinct database name ending in `_test` or `-test`. Keep external environment overrides consistent with `.env`. Stop all web requests, background workers and automated tests that might write to the rehearsal schema.
+
+#### 2. Clear the disposable database
+
+**Destructive, local only.** Check the displayed host, port, database and object count before confirming. Back up anything that must be retained.
+
+```bash
+php console/yii project/clear-db
+```
+
+Expected: `Target verified empty.` Do not continue if the target is wrong, confirmation was declined or the command fails.
+
+#### 3. Import the raw legacy database
+
+```bash
+php console/yii project/import-legacy
+```
+
+Confirm the same disposable target. The command imports the audited SQL file `common/migrations/project/seed/sql/zttrhcuc_psb.sql`, checks its identity, verifies the 38 tables and 39 foreign keys, then audits orphan references. Expected: `Fixture import and audit completed.` with exit status 0. Known orphan warnings are reported, not silently repaired by the importer. Keep this sensitive data private.
+
+At this point the database is still the raw `tx_` schema. Do not run `app/setup`, `project/setup`, `project/replay-legacy`, optional seeds or individual migration streams.
+
+#### 4. Update the imported legacy database in place
+
+First make and verify a restorable backup of the imported raw database. Keep the backup and any related files outside the repository and public web directories. Do not proceed without it.
+
+Now change the local application's `.env` configuration: copy the rehearsal target's DSN, username and password from `TEST_DB_*` to `DB_*`. For example:
+
+```dotenv
+DB_DSN=mysql:host=127.0.0.1;port=3306;dbname=enrolment_rehearsal_test
+DB_USERNAME=enrolment_rehearsal
+DB_PASSWORD=your-local-password
+DB_TABLE_PREFIX=t_
+DB_CHARSET=utf8mb4
+```
+
+Restore `TEST_DB_*` to the original separate automated-test configuration (or another isolated test schema). Do not point both configurations at the rehearsal database. The web application and `project/update` now use the imported database via `DB_*`; the fixture commands no longer target it. Do not run automated tests against the rehearsal database.
+
+Preview the conversion:
+
+```bash
+php console/yii project/update --dry-run
+```
+
+Verify the displayed database and server, `State: raw legacy`, and the planned conversion and cleanup. Only after the plan succeeds, the backup is verified and writers are stopped, run the interactive update:
+
+```bash
+php console/yii project/update
+```
+
+Confirm the target and the detected active legacy administrator privately. Expected: `Legacy conversion and migration histories verified.` The conversion includes irreversible cleanup and may partially commit MySQL DDL on failure. Restore the verified raw backup and investigate before retrying; do not mark history manually.
+
+#### 5. Validate the upgraded database
+
+```bash
+php console/yii project/update --dry-run
+```
+
+Expected: the same target, `State: converted legacy`, zero pending migrations for `migrate`, `rbac-migrate`, `project-migrate` and `project-rbac-migrate`, and `Database is up to date. No changes made.` This inspects the schema, history and pending migrations without creating migration history or applying changes. It is not a substitute for functional testing.
+
+If local application keys still contain `<generated_key>` placeholders, generate them before opening the browser:
+
+```bash
+php console/yii app/set-keys
+```
+
+If testing legacy applicant documents, configure their private source and follow the [document import audit](console-project.md#legacy-registration-document-import). Database conversion alone does not restore physical files.
+
+#### 6. Test the local application
+
+Keep the application pointed at the converted rehearsal database. Open the [local frontend](http://enrolment.localhost/) and [backend](http://enrolment.localhost/backend/) with controlled test accounts. Verify the home page, authentication and logout, administrator access and ordinary-user restrictions, events, applicants and their details, reference data, registration and document handling, and Excel reports. Exercise create/update/delete only on disposable data. Keep the fixture and any personal information private.
+
+Record the console and screen-test outcomes in the [migration checklist](../../todo/migration.md). Restore the original local database configuration after the rehearsal when appropriate.
+
+#### 7. Proceed to hosting only after local acceptance
+
+Follow [Hosting database updates](#hosting-database-updates). Rehearse on a private copy of the actual hosting database and verify a restorable backup, including files, before converting the live database. On hosting use the existing database directly; never run `project/clear-db` or `project/import-legacy` there. Verify the final dry-run and application screens before reopening access.
+
 ### Migrate the legacy database
 
 The update commands are the same locally and on hosting. In the migration checkout, point `DB_DSN`, `DB_USERNAME`, and `DB_PASSWORD` in `.env` at the intended database and set `DB_TABLE_PREFIX=t_`.
@@ -200,7 +322,7 @@ Confirm the migrations succeeded, change the [default account passwords](../inst
 
 ### Hosting database updates
 
-Point the production `.env` at the hosting database and follow [Migrate the legacy database](#migrate-the-legacy-database). Use the same update sequence for a raw `tx_` database and for an existing Enrolment installation. If the old project has an applicant document archive, follow the [archive import procedure](#applicant-documents) before publication.
+After successful local acceptance and a rehearsal on a private copy of the actual hosting database, stop writers and verify a restorable database and files backup. Do not clear or import the fixture on hosting. Point the production `.env` at the hosting database and follow [Migrate the legacy database](#migrate-the-legacy-database). Use the same update sequence for a raw `tx_` database and for an existing Enrolment installation. If the old project has an applicant document archive, follow the [archive import procedure](console-project.md#legacy-registration-document-import) before publication.
 
 ### Publish the application
 
