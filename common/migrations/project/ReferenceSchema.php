@@ -193,8 +193,7 @@ class ReferenceSchema extends Migration
 
     public static function normalizedType(string $type): string
     {
-        $type=strtolower($type);
-        return preg_replace('/^(int|bigint)\(\d+\)$/','$1',$type);
+        return SchemaMetadata::type($type);
     }
 
     public function assertTarget(string $name): void
@@ -211,7 +210,7 @@ class ReferenceSchema extends Migration
         foreach ($columns as $field=>$definition) {
             $col=$schema->columns[$field]??null;
             $type=explode(' ',$definition)[0];
-            if (!$col || self::normalizedType($types[$field]??'')!==$type || $col->allowNull===str_contains($definition,'NOT NULL')
+            if (!$col || !SchemaMetadata::sameType($types[$field]??'', $type) || $col->allowNull===str_contains($definition,'NOT NULL')
                 || $col->autoIncrement!==str_contains($definition,'AUTO_INCREMENT')) {
                 throw new RuntimeException('Target column mismatch: '.$name.'.'.$field);
             }
@@ -253,7 +252,8 @@ class ReferenceSchema extends Migration
         foreach ($fks as $fk) {
             $definition=$expected[$fk['CONSTRAINT_NAME']]??null;
             if (!$definition || $fk['COLUMN_NAME']!==$definition[0] || $fk['REFERENCED_TABLE_NAME']!==$this->db->schema->getRawTableName(self::table($definition[1]))
-                || $fk['REFERENCED_COLUMN_NAME']!=='id' || $fk['DELETE_RULE']!==$definition[2] || $fk['UPDATE_RULE']!==$definition[3]) {
+                || $fk['REFERENCED_COLUMN_NAME']!=='id' || !SchemaMetadata::sameForeignKeyAction($fk['DELETE_RULE'], $definition[2])
+                || !SchemaMetadata::sameForeignKeyAction($fk['UPDATE_RULE'], $definition[3])) {
                 throw new RuntimeException('Target FK mismatch: '.$name);
             }
         }
