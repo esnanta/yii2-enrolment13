@@ -41,6 +41,10 @@ final class RegistrationDetails
         'document_id' => Document::class,
     ];
 
+    private const IGNORED_SCHOOL_FIELDS = [
+        'date_graduation', 'certificate_serial_number', 'examination_serial_number', 'examination_card_number',
+    ];
+
     public const DATE_FIELDS = ['date_birth', 'date_graduation'];
 
     public static function sections(): array
@@ -106,10 +110,10 @@ final class RegistrationDetails
     /** Required fields for finalization, independently of draft validation. */
     public function requiredFields(): array
     {
-        $optional = ['description', 'certificate_serial_number'];
+        $optional = ['description'];
         if ($this->section === 'school') {
-            // Graduation fields are not exposed by the current frontend form.
-            $optional = array_merge($optional, ['date_graduation', 'examination_serial_number', 'examination_card_number']);
+            // Legacy graduation fields are candidates for removal and do not contribute to completeness.
+            $optional = array_merge($optional, self::IGNORED_SCHOOL_FIELDS);
         }
         return array_values(array_diff($this->fields(), $optional));
     }
@@ -230,7 +234,7 @@ final class RegistrationDetails
             }
             unset($input[$field]);
             // Preserve historical graduation data; these fields are not exposed in the form.
-            foreach (['date_graduation', 'certificate_serial_number', 'examination_serial_number', 'examination_card_number'] as $field) {
+            foreach (self::IGNORED_SCHOOL_FIELDS as $field) {
                 unset($input[$field]);
             }
         }
