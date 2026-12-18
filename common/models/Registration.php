@@ -12,7 +12,23 @@ use yii\web\UploadedFile;
 
 final class Registration
 {
-    public const FIELDS = ['title', 'date_birth', 'birth_place', 'gender_status', 'phone_number', 'address_street', 'address_city'];
+    public const FIELDS = [
+        'title', 'nick_name', 'family_card_number', 'identity_number', 'birth_certificate_number',
+        'date_birth', 'birth_place', 'gender_status', 'religion_id', 'citizenship_status',
+        'email', 'phone_number', 'address_street', 'address_village', 'address_sub_district',
+        'address_city', 'address_province', 'hobby', 'blood_type', 'height', 'weight', 'head_circle',
+        'number_of_sibling', 'number_of_dependent', 'number_of_step_sibling', 'birth_order',
+        'child_status', 'native_language', 'illness', 'disability', 'description',
+    ];
+
+    public const OPTIONAL_FIELDS = [
+        'nick_name', 'birth_certificate_number', 'hobby', 'blood_type', 'illness', 'disability', 'description',
+    ];
+
+    public static function requiredBiodataFields(): array
+    {
+        return array_values(array_diff(self::FIELDS, self::OPTIONAL_FIELDS));
+    }
 
     public static function owned(int $userId, int $id): ?Applicant
     {
@@ -94,7 +110,11 @@ final class Registration
                 }
                 return $existing;
             }
-            $draft->setAttributes(array_intersect_key($input ?? [], array_flip(self::FIELDS)));
+            if ($input === null) {
+                return $draft;
+            }
+            $draft->scenario = Applicant::SCENARIO_REGISTRATION;
+            $draft->setAttributes(array_intersect_key($input, array_flip(self::FIELDS)));
             $offices = Office::find()->select('id')->limit(2)->column();
             $draft->office_id = count($offices) === 1 ? $offices[0] : null;
             return Applicant::getDb()->transaction(static function () use ($draft, $input): Applicant {
@@ -121,6 +141,7 @@ final class Registration
                 || (string) $input['event_id'] !== (string) $applicant->event_id)) {
                 throw new DomainException(Yii::t('frontend', 'The selected event is unavailable.'));
             }
+            $applicant->scenario = Applicant::SCENARIO_REGISTRATION;
             $applicant->setAttributes(array_intersect_key($input, array_flip(self::FIELDS)));
             if (!$applicant->save(true, self::FIELDS) && !$applicant->hasErrors()) {
                 throw new DomainException(Yii::t('frontend', 'Registration details could not be saved.'));
@@ -200,6 +221,7 @@ final class Registration
         return Event::withRegistrationLock(function () use ($userId, $id, $version): Applicant {
             return Applicant::getDb()->transaction(function () use ($userId, $id, $version): Applicant {
                 $applicant = $this->editable($userId, $id, $version);
+                $applicant->scenario = Applicant::SCENARIO_REGISTRATION;
                 $applicant->validate(self::FIELDS);
                 foreach (['title', 'date_birth', 'phone_number'] as $field) {
                     if (trim((string) $applicant->$field) === '') {
