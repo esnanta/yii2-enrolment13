@@ -6,8 +6,8 @@ use yii\widgets\DetailView;
 
 $this->title = Yii::t('frontend', 'Registration packet');
 $details = [
-    'options' => ['tag' => 'dl', 'class' => 'row registration-print-details mx-0 mb-3 py-2 border rounded registration-print-keep'],
-    'template' => '<div class="col-6"><dt class="registration-print-label">{label}</dt><dd>{value}</dd></div>',
+    'options' => ['tag' => 'dl', 'class' => 'registration-print-details'],
+    'template' => '<div><dt>{label}</dt><dd>: {value}</dd></div>',
 ];
 $familyTypes = [
     1 => Yii::t('frontend', 'Father'),
@@ -19,11 +19,11 @@ $genders = [
     Applicant::GENDER_STATUS_FEMALE => Yii::t('frontend', 'Female'),
 ];
 ?>
-<article id="registration-print-document" class="registration-print-sheet bg-white border rounded p-3 p-md-5">
+<article id="registration-print-document" class="registration-print-sheet bg-white mx-auto">
     <?= $this->render('_print-identity', compact('applicant', 'eventTitle', 'officeTitle', 'hasPortrait')) ?>
 
-    <section class="mb-4" aria-labelledby="print-biodata">
-        <h2 id="print-biodata" class="h5 font-weight-bold mb-2"><?= Html::encode(Yii::t('frontend', 'Biodata')) ?></h2>
+    <section class="registration-print-section" aria-labelledby="print-biodata">
+        <h2 id="print-biodata"><?= Html::encode(Yii::t('frontend', 'Biodata')) ?></h2>
         <?= DetailView::widget([
             'model' => $applicant,
             'attributes' => [
@@ -36,12 +36,15 @@ $genders = [
                 ['attribute' => 'address_city', 'label' => Yii::t('frontend', 'City / regency')],
                 ['attribute' => 'phone_number', 'label' => Yii::t('frontend', 'Phone number')],
                 'email',
+                ['attribute' => 'height', 'label' => Yii::t('frontend', 'Height (cm)')],
+                ['attribute' => 'weight', 'label' => Yii::t('frontend', 'Weight (kg)')],
+                ['attribute' => 'head_circle', 'label' => Yii::t('frontend', 'Head circumference (cm)')],
             ],
         ] + $details) ?>
     </section>
 
-    <section class="mb-4" aria-labelledby="print-schools">
-        <h2 id="print-schools" class="h5 font-weight-bold mb-2"><?= Html::encode(Yii::t('frontend', 'Previous school')) ?></h2>
+    <section class="registration-print-section" aria-labelledby="print-schools">
+        <h2 id="print-schools"><?= Html::encode(Yii::t('frontend', 'Previous school')) ?></h2>
         <?php if ($schools === []): ?>
             <p><?= Html::encode(Yii::t('frontend', 'No data yet.')) ?></p>
         <?php endif; ?>
@@ -53,15 +56,14 @@ $genders = [
                     ['label' => Yii::t('frontend', 'Education level'), 'value' => $school->educationalStage?->title],
                     ['attribute' => 'national_school_principal_number', 'label' => Yii::t('frontend', 'National school number (NPSN)')],
                     ['attribute' => 'national_registration_number', 'label' => Yii::t('frontend', 'National student number (NISN)')],
-                    ['attribute' => 'date_graduation', 'label' => Yii::t('frontend', 'Graduation date'), 'format' => 'date'],
                     ['attribute' => 'address_street', 'label' => Yii::t('frontend', 'Address')],
                 ],
             ] + $details) ?>
         <?php endforeach; ?>
     </section>
 
-    <section class="mb-4" aria-labelledby="print-family">
-        <h2 id="print-family" class="h5 font-weight-bold mb-2"><?= Html::encode(Yii::t('frontend', 'Family')) ?></h2>
+    <section class="registration-print-section" aria-labelledby="print-family">
+        <h2 id="print-family"><?= Html::encode(Yii::t('frontend', 'Family')) ?></h2>
         <?php if ($families === []): ?>
             <p><?= Html::encode(Yii::t('frontend', 'No data yet.')) ?></p>
         <?php endif; ?>
@@ -79,12 +81,12 @@ $genders = [
         <?php endforeach; ?>
     </section>
 
-    <section class="mb-4" aria-labelledby="print-grades">
-        <h2 id="print-grades" class="h5 font-weight-bold mb-2"><?= Html::encode(Yii::t('frontend', 'Grades')) ?></h2>
+    <section class="registration-print-section" aria-labelledby="print-grades">
+        <h2 id="print-grades"><?= Html::encode(Yii::t('frontend', 'Grades')) ?></h2>
         <?php if ($grades === []): ?>
             <p><?= Html::encode(Yii::t('frontend', 'No data yet.')) ?></p>
         <?php else: ?>
-            <table class="table table-sm table-bordered mb-0">
+            <table class="registration-print-table">
                 <thead class="thead-light">
                 <tr>
                     <th scope="col"><?= Html::encode(Yii::t('frontend', 'Semester')) ?></th>
@@ -97,7 +99,7 @@ $genders = [
                     <tr>
                         <td><?= Html::encode($grade->semester?->title) ?></td>
                         <td><?= Html::encode($grade->course?->title ?? $grade->title) ?></td>
-                        <td class="text-right"><?= Html::encode(Yii::$app->formatter->asDecimal($grade->grade, 2)) ?></td>
+                        <td class="text-right"><?= $grade->grade === null ? '—' : Html::encode(Yii::$app->formatter->asDecimal($grade->grade, 2)) ?></td>
                     </tr>
                 <?php endforeach; ?>
                 </tbody>
@@ -113,8 +115,8 @@ $genders = [
         <?php endif; ?>
     </section>
 
-    <section class="mb-4" aria-labelledby="print-documents">
-        <h2 id="print-documents" class="h5 font-weight-bold mb-2"><?= Html::encode(Yii::t('frontend', 'Documents')) ?></h2>
+    <section class="registration-print-section" aria-labelledby="print-documents">
+        <h2 id="print-documents"><?= Html::encode(Yii::t('frontend', 'Documents')) ?></h2>
         <?php if ($documents === []): ?>
             <p><?= Html::encode(Yii::t('frontend', 'No data yet.')) ?></p>
         <?php else: ?>
@@ -126,8 +128,8 @@ $genders = [
         <?php endif; ?>
     </section>
 
-    <footer class="border-top pt-3 mt-4 registration-print-keep">
-        <p><?= Html::encode(Yii::t('frontend', 'I declare that the information in this application is correct.')) ?></p>
+    <footer class="registration-print-declaration registration-print-keep">
+        <p>Dengan ini saya menyatakan bahwa data yang diisikan adalah benar. Jika di kemudian hari ditemukan kesalahan, saya siap menerima segala konsekuensi yang diputuskan oleh pihak sekolah.</p>
         <div class="row text-center">
             <div class="col-6">
                 <p><?= Html::encode(Yii::t('frontend', 'Parent or guardian')) ?></p>
