@@ -1,0 +1,17 @@
+# Run from the repository root. Hosting tasks publish the app and prepare its environment.
+tasks:
+  tools:install:
+    command: bash scripts/hosting/install-tools.sh
+
+  tools:check:
+    command: bash scripts/hosting/check-tools.sh
+
+  env:check-install:
+    command: php scripts/hosting/check-env.php install
+
+  env:check:
+    command: php scripts/hosting/check-env.php
+
+  hosting:deploy:
+    interactive: true
+    command: bash scripts/hosting/deploy.sh
