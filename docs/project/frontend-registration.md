@@ -43,13 +43,13 @@ Family expands into Father, Mother and Guardian. Starting a new frontend draft c
 
 Grade expands dynamically into the master courses in sequence order. A new draft receives one blank grade for every course/semester pair within the registration transaction. Each course shows a semester grid with edit only; the score is the only editable business field. A blank score is incomplete and zero is valid. Editable older drafts can initialize missing pairs through a versioned POST; existing scores are preserved and duplicate pairs require administrative review. Historical and finalized applicants are never initialized by this action.
 
-Almamater and Document each have a list, a detail page and dedicated create
+Almamater expands into SD Sederajat and SMP Sederajat. Both records are initialized in the new draft transaction using the corresponding EducationalStage master references. Each level opens its own form or read-only detail. The educational level is fixed; editable older drafts may save missing records without overwriting existing data. Missing or ambiguous references and duplicate school records require administrative review.
+
+Document has a list, a detail page and dedicated create
 and update pages. Each pair of forms shares its own entity partial. The lists use Yii
 GridView, a 20-row ArrayDataProvider, serial numbers and the shared ActionColumn with
 applicant-specific links. The eye opens the detail, the edit icon opens the form and the
 download icon retrieves a managed document. Read-only records have no edit or add actions.
-On narrow screens the Almamater list omit secondary dates and phone numbers.
-Open the detail to see those fields.
 
 The registration stylesheet supplies wrapping and sizing for the CRUD grid, detail table,
 file inputs and summary cards. It loads alongside AdminLTE on registration pages without
@@ -60,7 +60,7 @@ loading the backend asset bundle.
 Summary shows completion and registration status in separate info boxes. The section table
 links to each screen. The percentage counts satisfied requirements in `RegistrationDetails::completeness()`.
 Applicant includes biodata and the stored photo. Family checks both parents and a guardian
-when any guardian data has been entered; an empty guardian placeholder is optional. Almamater checks school fields. Grade checks semester/course combinations
+when any guardian data has been entered; an empty guardian placeholder is optional. Almamater requires both SD and SMP records and checks the fields exposed by the school form. Graduation fields are not required by the current frontend form; historical graduation data is preserved. Grade checks semester/course combinations
 and Document checks readable files for the configured document types. Profile indicates
 whether the account has a linked profile. It contributes no weight and does not block
 finalization.
@@ -84,7 +84,7 @@ a finalized record triggers a warning and the actual percentage remains visible.
 
 Old list URLs with a `detailId` open the update page for editable drafts and the detail
 page for read-only records. Successful saves and Cancel return to the same applicant's
-list, selected family relationship or selected course. A validation failure redisplays the relevant form with the submitted fields and
+list, selected family relationship, selected school level or selected course. A validation failure redisplays the relevant form with the submitted fields and
 errors. The browser requires reselecting any file.
 
 Detail forms use an explicit applicant `id` and an optional `detailId`. The legacy start
