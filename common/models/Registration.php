@@ -105,6 +105,7 @@ final class Registration
                     throw new DomainException('The registration draft could not be saved.');
                 }
                 ApplicantFamily::initializeFor($draft);
+                ApplicantAlmamater::initializeFor($draft);
                 ApplicantGrade::initializeFor($draft);
                 return $draft;
             });
