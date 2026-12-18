@@ -67,7 +67,7 @@ return [
     'Summary' => 'Ringkasan',
     'Almamater' => 'Almamater',
     'Document' => 'Dokumen',
-    'Event' => 'Event',
+    'Event' => 'Agenda',
     'User' => 'Pengguna',
     'Complete' => 'Lengkap',
     'Incomplete' => 'Belum lengkap',
