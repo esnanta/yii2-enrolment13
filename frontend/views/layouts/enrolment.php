@@ -2,6 +2,7 @@
 
 use common\assets\AdminLte;
 use common\models\ApplicantFamily;
+use common\models\EducationalStage;
 use frontend\controllers\RegistrationBaseController;
 use frontend\models\RegistrationNavigation;
 use rmrevin\yii\fontawesome\FAS;
@@ -108,6 +109,24 @@ $this->beginPage();
                                                         FAS::icon('circle', ['class' => 'nav-icon']) . Html::tag('p', Html::encode($courseTitle)),
                                                         $url + ['courseId' => $courseId],
                                                         ['class' => ['nav-link', $active === 'grade' && ($this->params['gradeCourseId'] ?? null) === (int) $courseId ? 'active' : null]],
+                                                    ) ?></li>
+                                                <?php endforeach; ?>
+                                            </ul>
+                                        </li>
+                                        <?php continue; ?>
+                                    <?php endif; ?>
+                                    <?php if ($key === 'school' && $url !== null): ?>
+                                        <li class="nav-item has-treeview<?= $active === 'school' ? ' menu-open' : '' ?>">
+                                            <a href="#" class="nav-link<?= $active === 'school' ? ' active' : '' ?>">
+                                                <?= FAS::icon('circle', ['class' => 'nav-icon']) ?>
+                                                <p><?= Html::encode($label) ?><?= FAS::icon('angle-left', ['class' => 'right']) ?></p>
+                                            </a>
+                                            <ul class="nav nav-treeview pl-3">
+                                                <?php foreach (EducationalStage::PREVIOUS_SCHOOL_LEVELS as $level => $schoolTitle): ?>
+                                                    <li class="nav-item"><?= Html::a(
+                                                        FAS::icon('circle', ['class' => 'nav-icon']) . Html::tag('p', Html::encode($schoolTitle)),
+                                                        $url + ['level' => $level],
+                                                        ['class' => ['nav-link', $active === 'school' && ($this->params['schoolLevel'] ?? null) === $level ? 'active' : null]],
                                                     ) ?></li>
                                                 <?php endforeach; ?>
                                             </ul>
