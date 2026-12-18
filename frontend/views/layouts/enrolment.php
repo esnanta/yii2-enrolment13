@@ -53,7 +53,7 @@ $this->beginPage();
     <title><?= Html::encode($this->title) ?></title>
     <?php $this->head(); ?>
 </head>
-<body class="hold-transition sidebar-mini">
+<body class="hold-transition sidebar-mini<?= !empty($this->params['printPreview']) ? ' registration-print-preview' : '' ?>">
 <?php $this->beginBody(); ?>
 <div class="wrapper">
     <nav class="main-header navbar navbar-expand navbar-white navbar-light">
