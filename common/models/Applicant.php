@@ -10,6 +10,7 @@ use yii\db\StaleObjectException;
 class Applicant extends BaseApplicant
 {
     public const SCENARIO_ADMIN_EDIT = 'adminEdit';
+    public const SCENARIO_REGISTRATION = 'registration';
     public const GENDER_STATUS_MALE = 1;
     public const GENDER_STATUS_FEMALE = 2;
     public const BLOOD_TYPE_A = 1;
@@ -39,7 +40,13 @@ class Applicant extends BaseApplicant
         return array_merge(parent::rules(), [
             ['title', 'trim', 'on' => self::SCENARIO_ADMIN_EDIT],
             ['title', 'required', 'on' => self::SCENARIO_ADMIN_EDIT],
-            ['email', 'email', 'on' => self::SCENARIO_ADMIN_EDIT],
+            ['email', 'email', 'on' => [self::SCENARIO_ADMIN_EDIT, self::SCENARIO_REGISTRATION]],
+            ['title', 'trim', 'on' => self::SCENARIO_REGISTRATION],
+            ['title', 'required', 'on' => self::SCENARIO_REGISTRATION],
+            [['height', 'weight', 'head_circle', 'birth_order'], 'integer', 'min' => 1,
+                'on' => self::SCENARIO_REGISTRATION],
+            [['number_of_sibling', 'number_of_step_sibling', 'number_of_dependent'], 'integer', 'min' => 0,
+                'on' => self::SCENARIO_REGISTRATION],
             ['gender_status', 'in', 'range' => [self::GENDER_STATUS_MALE, self::GENDER_STATUS_FEMALE]],
             ['blood_type', 'in', 'range' => [self::BLOOD_TYPE_A, self::BLOOD_TYPE_B, self::BLOOD_TYPE_AB, self::BLOOD_TYPE_O]],
             ['child_status', 'in', 'range' => [self::CHILD_STATUS_BIOLOGICAL, self::CHILD_STATUS_STEP, self::CHILD_STATUS_ADOPTED]],
@@ -61,6 +68,7 @@ class Applicant extends BaseApplicant
     public function scenarios(): array
     {
         return array_replace(parent::scenarios(), [
+            self::SCENARIO_REGISTRATION => parent::scenarios()[self::SCENARIO_DEFAULT],
             self::SCENARIO_ADMIN_EDIT => [
                 'title', 'nick_name', 'identity_number', 'gender_status', 'birth_place', 'date_birth',
                 'email', 'phone_number', 'religion_id', 'citizenship_status',
