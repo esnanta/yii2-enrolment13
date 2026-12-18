@@ -699,6 +699,15 @@ final class EnrolmentRegistrationCest
         }
     }
 
+    public function schoolCompletenessIgnoresLegacyGraduationFields(FunctionalTester $I): void
+    {
+        $details = new RegistrationDetails('school');
+        foreach (['date_graduation', 'certificate_serial_number', 'examination_serial_number', 'examination_card_number'] as $field) {
+            Assert::assertNotContains($field, $details->requiredFields());
+        }
+        Assert::assertContains('title', $details->requiredFields());
+    }
+
     public function incompleteDraftCanFinalizeWithoutPhoto(FunctionalTester $I): void
     {
         $event = new Event(['title' => 'Incomplete finalization event',
