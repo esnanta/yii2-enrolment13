@@ -12,8 +12,8 @@ Use the [documented rehearsal procedure](../docs/project/installation-project.md
 - [x] Local: clear the target and verify it is empty (44 objects removed; owner log, 2026-12-18).
 - [x] Local: import the pinned raw legacy SQL fixture and verify import and orphan audit results (38 tables, 39 foreign keys, 21,689 rows; six orphan references on `tx_auth_item_child_ibfk_2`, consistent with the known legacy RBAC anomaly by count; owner log, 2026-12-18). No setup or replay commands were run. Exact orphan set remains subject to RBAC conversion preflight.
 - [x] Local: redirect the application connection to the imported schema and verify raw-legacy dry-run (owner log, 2026-12-18: `State: raw legacy`, 12 approved legacy tables planned for removal, `tx_migration` and physical files retained, two pending project RBAC migrations; no writes).
-- [ ] Local: verify the restorable raw backup and stopped writers, confirm the detected administrator and complete interactive update.
-- [ ] Local: verify converted-legacy dry-run and zero pending migrations.
+- [x] Local: confirm backup, stopped writers, target and detected administrator interactively; complete `project/update` (owner log, 2026-12-18: all eight conversion stages OK, obsolete-table cleanup migration and both project RBAC migrations applied, `Legacy conversion and migration histories verified.`). The actual backup restoration test remains separately open.
+- [x] Local: verify converted-legacy dry-run (owner log, 2026-12-18: `State: converted legacy`; zero pending migrations in all four streams; `Database is up to date. No changes made.`).
 - [ ] Local: owner accepts frontend, backend, authentication and permissions, applicant workflows, reports and relevant storage screens.
 - [ ] Hosting: rehearse against a private copy of the actual source, verify backups, convert only after local acceptance, and check console and web results.
 
