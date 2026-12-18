@@ -28,7 +28,7 @@ docker compose exec console php console/yii project/update --dry-run
 
 Review the target and dry-run output before applying changes. Back up existing databases and stop concurrent writers. `project/setup` and `project/update` manage project schema and RBAC in the required order; do not substitute `fresh` on project migration streams.
 
-The matching Taskctl shortcuts are defined in [`taskctl.enrolment.yaml`](../../taskctl.enrolment.yaml): `setup-base`, `setup-plan`, `setup`, `update-plan`, `update`, `seed`, and `keys`. `update` needs the Linux `script` utility to support interactive prompts. See the [installation guide](installation-project.md) for Taskctl and hosting commands.
+The matching Taskctl shortcuts are defined in [`scripts/taskctl.project.yaml`](../../scripts/taskctl.project.yaml): `app:setup`, `project:setup:plan`, `project:setup`, `project:update:plan`, `project:update`, `project:seed`, and `app:keys`. `project:update` needs the Linux `script` utility to support interactive prompts. See the [installation guide](installation-project.md) for Taskctl and hosting commands.
 
 ## Migration streams
 
