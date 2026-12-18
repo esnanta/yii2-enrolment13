@@ -665,6 +665,8 @@ final class EnrolmentRegistrationCest
                 $I->seeInSource('Applicant &lt;Print&gt;');
                 $I->seeElement('img[src*="applicant/portrait"]');
                 $I->seeElement('#registration-print-button');
+                $I->seeElement('body.registration-print-preview .main-sidebar');
+                $I->seeElement('.main-sidebar a[href*="applicant/index"]');
                 $I->seeInSource('window.print()');
                 Assert::assertSame('private, no-store', Yii::$app->response->headers->get('Cache-Control'));
                 $I->amOnRoute('/registration/view', ['id' => $final->id]);
@@ -677,11 +679,17 @@ final class EnrolmentRegistrationCest
             $I->see('Synthetic print course');
             $I->see(Yii::$app->formatter->asDecimal(40, 2), 'tfoot td');
             $I->see('Synthetic print document');
+            $I->see('saya siap menerima segala konsekuensi');
+            $I->dontSeeInSource('&lt;span class=&quot;not-set&quot;');
             $I->dontSeeInSource('registration/print-evidence.pdf');
 
             $I->amOnRoute('/registration/print-card', ['id' => $final->id]);
             $I->see('0123456789');
             $I->see('Verifikasi pengawas');
+            $I->see('Jadwal Kegiatan PPDB TP 2024/2025');
+            $I->see('Perlengkapan Peserta Tes');
+            $I->see('Laptop atau smartphone');
+            $I->see('Tes Akademik');
             $I->dontSee('Synthetic parent name');
 
             Assert::assertTrue($final->setFinalized(false, 0));
