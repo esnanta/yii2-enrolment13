@@ -27,7 +27,6 @@ $controller = Yii::$app->controller->uniqueId;
 $items = RegistrationNavigation::links($this->params['registrationId'] ?? null);
 $gradeCourses = $items['grade'][2] ?? [];
 $active = match ($controller) {
-    'user/default' => 'profile',
     'registration' => $route === 'registration/home' ? null : 'summary',
     'applicant' => 'applicant',
     default => array_search($controller, RegistrationNavigation::DETAILS, true),
