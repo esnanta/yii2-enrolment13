@@ -26,7 +26,7 @@ $this->params['breadcrumbs'] = [$this->title];
     $final = $applicant->isFinalized();
     $percent = $completeness['percent'];
     $links = RegistrationNavigation::links($applicant->id);
-    $sections = ['profile' => ['percent' => $profileComplete ? 100 : 0]] + $completeness['sections'];
+    $sections = $completeness['sections'];
     ?>
     <section id="registration-completeness">
         <div class="row">
@@ -90,11 +90,7 @@ $this->params['breadcrumbs'] = [$this->title];
                         <tr>
                             <th scope="row" class="pl-3 align-middle font-weight-normal">
                                 <?= Html::encode($links[$key][0]) ?>
-                                <?php if ($key === 'profile'): ?>
-                                    <small class="d-block text-muted"><?= Yii::t('frontend', 'Profile does not affect finalization.') ?></small>
-                                <?php else: ?>
-                                    <small class="text-muted ml-1"><?= $section['filled'] ?>/<?= $section['required'] ?></small>
-                                <?php endif; ?>
+                                <small class="text-muted ml-1"><?= $section['filled'] ?>/<?= $section['required'] ?></small>
                             </th>
                             <td class="align-middle">
                                 <span class="<?= $complete ? 'text-success' : 'text-dark' ?>">
@@ -137,6 +133,7 @@ $this->params['breadcrumbs'] = [$this->title];
                         <?= Html::hiddenInput('expectedVersion', (string) $applicant->verlock) ?>
                         <?= Html::submitButton(FAS::icon('check') . ' ' . Yii::t('frontend', 'Finalize'), [
                             'class' => 'btn btn-success',
+                            'type' => 'submit',
                             'data-confirm' => $completeness['complete']
                                 ? Yii::t('frontend', 'Finalize this registration? The data will become read-only.')
                                 : Yii::t('frontend', 'Some registration data is incomplete. Finalize anyway? The data will become read-only.'),
