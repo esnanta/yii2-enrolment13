@@ -1,21 +1,5 @@
 # Run from the repository root. Root taskctl.yaml remains Starter Kit-owned.
 tasks:
-  tools:install:
-    command: bash scripts/hosting/install-tools.sh
-
-  tools:check:
-    command: bash scripts/hosting/check-tools.sh
-
-  install:local:
-    command: composer install --prefer-dist --optimize-autoloader && bash scripts/node.sh npm ci
-
-  install:hosting:
-    command: composer install --no-dev --prefer-dist --optimize-autoloader && bash scripts/node.sh npm ci
-
-  app:setup:
-    interactive: true
-    command: php console/yii app/setup
-
   project:setup:plan:
     command: php console/yii project/setup --dry-run
 
@@ -35,24 +19,8 @@ tasks:
     # Legacy conversion checks that both stdin and stdout are terminals.
     command: script --quiet --return --command 'php console/yii project/update' /dev/null
 
-  app:keys:
-    command: php console/yii app/set-keys
-
   project:documents:audit:
     command: php console/yii legacy-documents/import
 
   project:documents:import:
     command: php console/yii legacy-documents/import --apply=1
-
-  build:assets:
-    command: bash scripts/node.sh npm run build
-
-  env:check:
-    command: php scripts/hosting/check-env.php
-
-  env:check-install:
-    command: php scripts/hosting/check-env.php install
-
-  hosting:deploy:
-    interactive: true
-    command: bash scripts/hosting/deploy.sh
