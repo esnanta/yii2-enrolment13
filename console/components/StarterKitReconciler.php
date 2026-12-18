@@ -2,6 +2,7 @@
 
 namespace console\components;
 
+use common\migrations\project\SchemaMetadata;
 use RuntimeException;
 use Yii;
 use yii\db\Connection;
@@ -59,7 +60,7 @@ final class StarterKitReconciler extends MigrateController
         }
         foreach ($definitions as $column => [$type,$nullable]) {
             $actual = $schema->columns[$column] ?? null;
-            if (!$actual || strtolower($actual->dbType) !== $type || $actual->allowNull !== $nullable) {
+            if (!$actual || !SchemaMetadata::sameType($actual->dbType, $type) || $actual->allowNull !== $nullable) {
                 throw new RuntimeException('Unexpected column contract: ' . $name . '.' . $column);
             }
         }

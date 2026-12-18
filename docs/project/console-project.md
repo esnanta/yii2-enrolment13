@@ -71,7 +71,11 @@ server-version gate. It verifies the target schema and server fingerprint across
 mysql client. The fingerprint includes the hostname, port, server ID, data directory and
 selected database, plus a server UUID or UID when available. Without a native unique ID it
 is a best-effort identity check, not a globally unique identifier. Rehearse on the same database
-engine as hosting before approving production conversion.
+engine as hosting before approving production conversion. Schema contracts compare integer
+storage types independently of display widths (preserving signedness and ZEROFILL), normalize
+InnoDB NO ACTION/RESTRICT synonyms, and accept MariaDB's unquoted NULL metadata for nullable
+columns without accepting a literal string default. Column sizes, nullability, keys, collations,
+and data verification remain enforced.
 
 Preview first, then apply:
 
