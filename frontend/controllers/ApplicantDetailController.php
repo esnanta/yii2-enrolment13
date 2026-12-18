@@ -76,7 +76,7 @@ abstract class ApplicantDetailController extends RegistrationBaseController
     {
         $applicant = $this->findOwn($id);
         $details = new RegistrationDetails(static::SECTION);
-        $detail = $details->record($applicant, $detailId) ?? throw new NotFoundHttpException();
+        $detail = $this->saveRecord($details, $applicant, $detailId);
         $input = $this->formInput($detail->formName());
         $detailVersion = $detailId === null ? null : $this->expectedVersion('detailVersion');
         try {
@@ -85,7 +85,7 @@ abstract class ApplicantDetailController extends RegistrationBaseController
                 $id,
                 $this->expectedVersion(),
                 function (Applicant $locked) use ($details, $detailId, $detailVersion, $input): BaseActiveRecord {
-                    $row = $details->record($locked, $detailId) ?? throw new NotFoundHttpException();
+                    $row = $this->saveRecord($details, $locked, $detailId);
                     if ($detailId !== null && !$row->matchesLockVersion($detailVersion)) {
                         throw new StaleObjectException(Yii::t('frontend', 'This data changed after the form was opened.'));
                     }
@@ -102,7 +102,17 @@ abstract class ApplicantDetailController extends RegistrationBaseController
             return $this->renderDetail($applicant, $details, $detail, $detailId === null ? 'create' : 'update');
         }
         $this->flashSuccess(Yii::t('frontend', 'Registration details saved.'));
-        return $this->redirect(['index', 'id' => $id]);
+        return $this->redirect($this->savedRoute($id, $detail));
+    }
+
+    protected function saveRecord(RegistrationDetails $details, Applicant $applicant, ?int $detailId): BaseActiveRecord
+    {
+        return $details->record($applicant, $detailId) ?? throw new NotFoundHttpException();
+    }
+
+    protected function savedRoute(int $id, BaseActiveRecord $detail): array
+    {
+        return ['index', 'id' => $id];
     }
 
     protected function saveValidated(BaseActiveRecord $row): void
@@ -112,7 +122,7 @@ abstract class ApplicantDetailController extends RegistrationBaseController
         }
     }
 
-    private function renderDetail(
+    protected function renderDetail(
         Applicant $applicant,
         RegistrationDetails $details,
         BaseActiveRecord $detail,

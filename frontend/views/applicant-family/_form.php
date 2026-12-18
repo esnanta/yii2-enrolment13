@@ -5,7 +5,7 @@ use yii\helpers\Html;
 
 $form = ActiveForm::begin([
     'id' => 'registration-detail',
-    'action' => ['save', 'id' => $applicant->id, 'detailId' => $detail->id],
+    'action' => ['save', 'id' => $applicant->id, 'detailId' => $detail->id, 'type' => $detail->family_type],
     'options' => ['class' => 'enrolment-crud-form'],
 ]);
 ?>
@@ -20,7 +20,7 @@ $form = ActiveForm::begin([
         <div class="row">
             <div class="col-md-6">
                 <?= $form->field($detail, 'family_type')
-                    ->dropDownList($options['family_type'], ['prompt' => Yii::t('frontend', 'Select')])
+                    ->dropDownList($options['family_type'], ['disabled' => true])
                     ->label(Yii::t('frontend', 'Family relationship')) ?>
             </div>
             <div class="col-md-6">
@@ -101,6 +101,6 @@ $form = ActiveForm::begin([
             </div>
         </div>
     </div>
-    <?= $this->render('/registration/_formFooter', compact('applicant', 'detail')) ?>
+    <?= $this->render('/registration/_formFooter', compact('applicant', 'detail') + ['cancelRoute' => ['index', 'id' => $applicant->id, 'type' => $detail->family_type]]) ?>
 </div>
 <?php ActiveForm::end(); ?>

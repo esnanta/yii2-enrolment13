@@ -55,6 +55,7 @@ final class RegistrationNavigation
         foreach (RegistrationDetails::sections() as $key => $label) {
             $links[$key] = [$label, $id === null ? null : ['/' . self::DETAILS[$key] . '/index'] + $params];
         }
+        $links['grade'][2] = $id === null ? [] : (new RegistrationDetails('grade'))->options()['course_id'];
         $links['summary'] = [Yii::t('frontend', 'Summary'), ['/registration/index'] + $params];
         return $links;
     }

@@ -97,13 +97,17 @@ final class Registration
             $draft->setAttributes(array_intersect_key($input ?? [], array_flip(self::FIELDS)));
             $offices = Office::find()->select('id')->limit(2)->column();
             $draft->office_id = count($offices) === 1 ? $offices[0] : null;
-            if (!$draft->save()) {
-                if ($input !== null && $draft->hasErrors()) {
-                    return $draft;
+            return Applicant::getDb()->transaction(static function () use ($draft, $input): Applicant {
+                if (!$draft->save()) {
+                    if ($input !== null && $draft->hasErrors()) {
+                        return $draft;
+                    }
+                    throw new DomainException('The registration draft could not be saved.');
                 }
-                throw new DomainException('The registration draft could not be saved.');
-            }
-            return $draft;
+                ApplicantFamily::initializeFor($draft);
+                ApplicantGrade::initializeFor($draft);
+                return $draft;
+            });
         });
     }
 
@@ -172,6 +176,20 @@ final class Registration
                 }
                 self::advanceVersion($applicant, $userId);
                 return $result;
+            });
+        });
+    }
+
+    public function initializeGrades(int $userId, int $id, int $version): int
+    {
+        return Event::withRegistrationLock(function () use ($userId, $id, $version): int {
+            return Applicant::getDb()->transaction(function () use ($userId, $id, $version): int {
+                $applicant = $this->editable($userId, $id, $version);
+                $inserted = ApplicantGrade::initializeFor($applicant);
+                if ($inserted > 0) {
+                    self::advanceVersion($applicant, $userId);
+                }
+                return $inserted;
             });
         });
     }

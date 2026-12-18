@@ -1,9 +1,9 @@
 <?php
 
-$section = Yii::t('frontend', 'Grade');
+$section = $options['course_id'][$detail->course_id] ?? Yii::t('frontend', 'Grade');
 $this->title = Yii::t('frontend', 'Update {section}', ['section' => $section]);
 $this->params['breadcrumbs'] = [
-    ['label' => $section, 'url' => ['index', 'id' => $applicant->id]],
+    ['label' => $section, 'url' => ['index', 'id' => $applicant->id, 'courseId' => $detail->course_id]],
     Yii::t('frontend', 'Update'),
 ];
 ?>

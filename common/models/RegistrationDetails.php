@@ -74,7 +74,9 @@ final class RegistrationDetails
     {
         $fields = array_flip($this->fields());
         $options = array_intersect_key([
-            'family_type' => [1 => Yii::t('frontend', 'Father'), 2 => Yii::t('frontend', 'Mother'), 3 => Yii::t('frontend', 'Guardian')],
+            'family_type' => [ApplicantFamily::FAMILY_TYPE_FATHER => Yii::t('frontend', 'Father'),
+                ApplicantFamily::FAMILY_TYPE_MOTHER => Yii::t('frontend', 'Mother'),
+                ApplicantFamily::FAMILY_TYPE_GUARDIAN => Yii::t('frontend', 'Guardian')],
             'citizenship_status' => [Applicant::CITIZENSHIP_STATUS_WNI => Yii::t('frontend', 'Indonesian'), Applicant::CITIZENSHIP_STATUS_WNA => Yii::t('frontend', 'Foreign')],
             'school_status' => [1 => Yii::t('frontend', 'Public'), 2 => Yii::t('frontend', 'Private'), 3 => 'MTsN', 4 => 'MTsS'],
             'tuition_payer' => [1 => Yii::t('frontend', 'Father'), 2 => Yii::t('frontend', 'Mother'), 3 => Yii::t('frontend', 'Father and mother'), 4 => Yii::t('frontend', 'Guardian'), 5 => Yii::t('frontend', 'Self')],
@@ -146,7 +148,11 @@ final class RegistrationDetails
                 }
             } elseif ($section === 'family') {
                 $byType = ArrayHelper::index($rows, 'family_type');
-                $types = isset($byType[3]) ? [1, 2, 3] : [1, 2];
+                $guardian = $byType[ApplicantFamily::FAMILY_TYPE_GUARDIAN] ?? null;
+                $types = [ApplicantFamily::FAMILY_TYPE_FATHER, ApplicantFamily::FAMILY_TYPE_MOTHER];
+                if ($guardian !== null && $count($guardian, array_diff($details->fields(), ['family_type'])) > 0) {
+                    $types[] = ApplicantFamily::FAMILY_TYPE_GUARDIAN;
+                }
                 foreach ($types as $type) {
                     $filled += $count($byType[$type] ?? null, $fields, $options);
                     $required += count($fields);
@@ -154,11 +160,12 @@ final class RegistrationDetails
             } elseif ($section === 'grade') {
                 $byPair = [];
                 foreach ($rows as $row) {
-                    $byPair[$row->semester_id][$row->course_id] = $row;
+                    $byPair[$row->semester_id][$row->course_id][] = $row;
                 }
                 foreach (array_keys($options['semester_id']) as $semester) {
                     foreach (array_keys($options['course_id']) as $course) {
-                        $row = $byPair[$semester][$course] ?? null;
+                        $matches = $byPair[$semester][$course] ?? [];
+                        $row = count($matches) === 1 ? $matches[0] : null;
                         ++$required;
                         if ($row !== null && preg_match('/^\\d{1,16}(?:\\.\\d{1,2})?$/D', (string) $row->grade)) {
                             ++$filled;
@@ -188,10 +195,41 @@ final class RegistrationDetails
     public function validate(BaseActiveRecord $detail, array $input): bool
     {
         $fields = $this->fields();
+        if ($this->section === 'family' && $detail->family_type !== null) {
+            if (array_key_exists('family_type', $input)
+                && (!is_scalar($input['family_type']) || (string) $input['family_type'] !== (string) $detail->family_type)) {
+                $detail->addError('family_type', Yii::t('frontend', 'This option is unavailable.'));
+                return false;
+            }
+            unset($input['family_type']);
+        }
+        if ($this->section === 'grade' && !$detail->isNewRecord) {
+            foreach (['course_id', 'semester_id'] as $field) {
+                if (array_key_exists($field, $input)
+                    && (!is_scalar($input[$field]) || (string) $input[$field] !== (string) $detail->$field)) {
+                    $detail->addError($field, Yii::t('frontend', 'This option is unavailable.'));
+                    return false;
+                }
+                unset($input[$field]);
+            }
+        }
         $detail->setAttributes(array_intersect_key($input, array_flip($fields)));
         $detail->validate($fields);
         [, $required, $identity] = self::SECTIONS[$this->section];
         $options = $this->options();
+        if ($this->section === 'family' && (int) $detail->family_type === ApplicantFamily::FAMILY_TYPE_GUARDIAN) {
+            $hasData = false;
+            foreach (array_diff($fields, ['family_type']) as $field) {
+                $value = $detail->getAttribute($field);
+                if ($value !== null && (!is_scalar($value) || trim((string) $value) !== '')) {
+                    $hasData = true;
+                    break;
+                }
+            }
+            if (!$hasData) {
+                $required = ['family_type'];
+            }
+        }
         foreach ($required as $field) {
             $value = $detail->getAttribute($field);
             if ($value === null || (is_string($value) && trim($value) === '')) {
