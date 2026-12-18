@@ -37,11 +37,14 @@ final class ProjectDatabaseInspector
     {
         $db = $this->db;
         if ($db->driverName !== 'mysql' || $db->tablePrefix !== 't_' || $db->charset !== 'utf8mb4'
-            || $db->getTransaction() || !str_starts_with($db->serverVersion, '8.')
+            || $db->getTransaction()
             || (int) $db->createCommand('SELECT @@SESSION.foreign_key_checks')->queryScalar() !== 1) {
-            throw new DomainException('Expected standalone MySQL 8, t_, utf8mb4 and enabled FK checks.');
+            throw new DomainException('Expected a MySQL-compatible connection, t_, utf8mb4, no active transaction and enabled FK checks.');
         }
-        $target = $db->createCommand('SELECT DATABASE() AS db, @@server_uuid AS server')->queryOne();
+        $target = [
+            'db' => $db->createCommand('SELECT DATABASE()')->queryScalar(),
+            'server' => ProjectDatabaseIdentity::read($db),
+        ];
         $tables = $db->schema->getTableNames('', true);
         sort($tables, SORT_STRING);
         if (!$tables || !$target['db']) {

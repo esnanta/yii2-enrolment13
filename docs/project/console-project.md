@@ -66,6 +66,13 @@ Direct `down` or `create` operations do not replace the project setup/update wor
 
 `project/update` converts the known raw `tx_` application database in place. It is not a general-purpose importer. Test on a restorable copy first, use a TCP MySQL DSN, stop writers, and run in an interactive terminal. Production conversion is supported only for this known source; confirm the target, backup, and active legacy administrator when prompted.
 
+The update preflight uses the MySQL driver and required database capabilities rather than a
+server-version gate. It verifies the target schema and server fingerprint across Yii and the
+mysql client. The fingerprint includes the hostname, port, server ID, data directory and
+selected database, plus a server UUID or UID when available. Without a native unique ID it
+is a best-effort identity check, not a globally unique identifier. Rehearse on the same database
+engine as hosting before approving production conversion.
+
 Preview first, then apply:
 
 ```bash
@@ -151,7 +158,7 @@ MySQL history creation and table drops commit independently. A failed transactio
 
 ### Batch 13 — obsolete fixture tables
 
-This maintenance sequence applies only to the isolated, backed-up MySQL 8 fixture after RBAC rebuild. Run the read-only audit before and after cleanup:
+This maintenance sequence applies only to the isolated, backed-up legacy fixture after RBAC rebuild. Run the read-only audit before and after cleanup:
 
 ```bash
 php console/yii project/audit-legacy-cleanup
@@ -179,8 +186,10 @@ including assets, 1,114 users and profiles, 1,114 role assignments, 86 reference
 16,735 applicant and detail rows.
 
 The migration rechecks table definitions and data checksums against the in-memory snapshot after
-confirmation. It executes one atomic multi-table InnoDB DROP with foreign key checks enabled,
-then compares all retained tables before Yii records the new version. A later audit checks inventory,
+confirmation. It executes one multi-table InnoDB DROP with foreign key checks enabled,
+then compares all retained tables before Yii records the new version. On MariaDB, the full
+multi-table DROP is not atomic; a failure or crash can leave partial cleanup. Restore the
+verified backup and investigate before retrying an incomplete conversion. A later audit checks inventory,
 counts and history without access to the original snapshot. A failed history insert cannot roll back
 the DROP. Do not retry blindly or manually mark a failed migration complete.
 

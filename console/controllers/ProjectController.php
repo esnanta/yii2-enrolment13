@@ -4,6 +4,7 @@ namespace console\controllers;
 
 use console\components\FixtureMigrations;
 use console\components\ProjectDatabaseInspector;
+use console\components\ProjectDatabaseIdentity;
 use console\components\ProjectMigrationRunner;
 use RuntimeException;
 use InvalidArgumentException;
@@ -169,7 +170,7 @@ class ProjectController extends Controller
         $db = Yii::$app->db;
         $path = Yii::getAlias('@common/migrations/project/legacy');
         if (!FixtureMigrations::matches($path, ["$path/" . FixtureMigrations::LEGACY[0] . '.php'])
-            || $db->createCommand('SELECT @@server_uuid')->queryScalar() !== $this->conversion['server']
+            || ProjectDatabaseIdentity::read($db) !== $this->conversion['server']
             || (new \yii\db\Query())->from('tx_session')->where('expire >= UNIX_TIMESTAMP()')->exists($db)) {
             throw new \DomainException('Check migration inventory, server and active legacy sessions.');
         }
@@ -1513,8 +1514,8 @@ class ProjectController extends Controller
             [$target, $arguments, $password] = $this->legacyConnection();
             $db = $this->legacyDatabase($password);
             if ($db->createCommand('SELECT DATABASE()')->queryScalar() !== $target['dbname']
-                || $db->createCommand('SELECT @@server_uuid')->queryScalar()
-                    !== $this->runMysql($arguments, $password, 'SELECT @@server_uuid;')) {
+                || ProjectDatabaseIdentity::read($db)
+                    !== $this->runMysql($arguments, $password, ProjectDatabaseIdentity::sql($db) . ';')) {
                 throw new RuntimeException('Unexpected fixture connection.');
             }
             $this->stdout("Target: {$target['host']}:{$target['port']}/{$target['dbname']}\n");
@@ -1598,7 +1599,7 @@ class ProjectController extends Controller
         }
         $db = Yii::$app->db;
         $connection = $this->mysqlConnection($this->conversion['target'], $db->username, $db->password);
-        if ($this->runMysql($connection[1], $connection[2], 'SELECT @@server_uuid;') !== $this->conversion['server']) {
+        if ($this->runMysql($connection[1], $connection[2], ProjectDatabaseIdentity::sql($db) . ';') !== $this->conversion['server']) {
             throw new RuntimeException('Unexpected mysql client server.');
         }
         return $connection;
@@ -1612,7 +1613,7 @@ class ProjectController extends Controller
             'username' => $source ? $source->username : (string) env('TEST_DB_USERNAME'),
             'password' => $password, 'charset' => 'utf8mb4', 'tablePrefix' => env('DB_TABLE_PREFIX'),
         ]);
-        if ($source && $db->createCommand('SELECT @@server_uuid')->queryScalar() !== $this->conversion['server']) {
+        if ($source && ProjectDatabaseIdentity::read($db) !== $this->conversion['server']) {
             throw new RuntimeException('Unexpected migration server.');
         }
         return $db;

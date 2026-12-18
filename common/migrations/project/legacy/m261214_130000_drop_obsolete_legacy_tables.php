@@ -56,7 +56,8 @@ final class m261214_130000_drop_obsolete_legacy_tables extends Migration
             return false;
         }
 
-        // MySQL 8 can commit a single multi-table InnoDB DROP atomically. Keep FK checks enabled.
+        // Keep FK checks enabled. MariaDB may partially commit a multi-table DROP on failure.
+        // Any incomplete cleanup requires recovery from the verified backup, never a blind retry.
         $tables = array_map([$this->db, 'quoteTableName'], array_keys(self::CANDIDATES));
         $this->execute('DROP TABLE ' . implode(', ', $tables));
         $this->db->schema->refresh();
@@ -77,9 +78,8 @@ final class m261214_130000_drop_obsolete_legacy_tables extends Migration
     {
         $db = $this->db;
         if ($db->driverName !== 'mysql' || $db->getTransaction() || $db->tablePrefix !== 't_'
-            || !str_starts_with($db->serverVersion, '8.')
             || (int) $db->createCommand('SELECT @@SESSION.foreign_key_checks')->queryScalar() !== 1) {
-            throw new RuntimeException('Expected standalone MySQL 8 fixture with foreign key checks.');
+            throw new RuntimeException('Expected a MySQL-compatible fixture, t_, no active transaction and enabled foreign key checks.');
         }
 
         $expected = ['tx_migration' => 8];
