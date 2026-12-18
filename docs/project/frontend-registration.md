@@ -36,8 +36,7 @@ Detail updates additionally check the parent relation and submitted detail versi
 ## Registration screens
 
 The registration pages use the existing AdminLTE layout. The content header shows the page
-title and a breadcrumb back to the selected Summary. The Applicant page has separate
-biodata and portrait forms. The portrait card appears after the first save.
+title and a breadcrumb back to the selected Summary. The Applicant page has one multipart biodata form including an optional portrait. It covers identity, address and contact, physical measurements, health and family background. A successful initial biodata save enables the detail menus; a portrait may be added or replaced later using the same form. The separate portrait endpoint remains available for compatibility.
 
 Family expands into Father, Mother and Guardian. Starting a new frontend draft creates all three rows in the same transaction. Each relationship opens its own form or read-only detail; existing draft relationships are preserved and missing legacy rows can be saved from their form. Duplicate legacy relationships require administrative review.
 
@@ -59,7 +58,7 @@ loading the backend asset bundle.
 
 Summary shows completion and registration status in separate info boxes. The section table
 links to each screen. The percentage counts satisfied requirements in `RegistrationDetails::completeness()`.
-Applicant includes biodata and the stored photo. Family checks both parents and a guardian
+Applicant includes required biodata and the stored photo. Nickname, birth certificate number, hobby, blood type, medical history, disability and description are optional; an uploaded portrait is required only for finalization. Family checks both parents and a guardian
 when any guardian data has been entered; an empty guardian placeholder is optional. Almamater requires both SD and SMP records and checks the fields exposed by the school form. Graduation fields are not required by the current frontend form; historical graduation data is preserved. Grade checks semester/course combinations
 and Document checks readable files for the configured document types. Profile indicates
 whether the account has a linked profile. It contributes no weight and does not block
@@ -88,5 +87,5 @@ list, selected family relationship, selected school level or selected course. A 
 errors. The browser requires reselecting any file.
 
 Detail forms use an explicit applicant `id` and an optional `detailId`. The legacy start
-request with only `eventId` resumes an existing registration. Repeating a new Applicant
+request with only `eventId` resumes an existing registration or redirects to the Applicant form without creating a blank draft. Repeating a new Applicant
 form submission returns a conflict and leaves the original data intact.
