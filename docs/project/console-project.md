@@ -84,7 +84,9 @@ These commands use `TEST_DB_*`, not the configured application database. Use onl
 | `project/audit-rbac`, `project/rebuild-rbac` | Audit or rebuild permissions for the converted fixture. Rebuild requires interactive approval of the administrator account. |
 | `project/audit-legacy-cleanup`, `project/cleanup-legacy` | Audit or remove approved obsolete fixture tables. Cleanup is destructive and interactive. |
 
-Prefer `project/replay-legacy` for a new fixture. Run individual stages only when following their exact prerequisites and recovery procedure in the [fixture procedure](#manual-fixture-replay). Verify the displayed target and a restorable backup, and stop concurrent writers before any write command.
+For a local rehearsal of the hosting `project/update` command, use the [step-by-step installation procedure](installation-project.md#manual-local-rehearsal-from-the-legacy-sql-fixture). It clears and imports via `TEST_DB_*`, then explicitly points `DB_*` at the same imported schema and restores a separate `TEST_DB_*` configuration before running the update. `project/update --dry-run` validates the converted schema and migration histories without applying changes. Never clear or import a fixture on hosting.
+
+Prefer `project/replay-legacy` when testing the standalone fixture runner. Run individual stages only when following their exact prerequisites and recovery procedure in the [fixture procedure](#manual-fixture-replay). Verify the displayed target and a restorable backup, and stop concurrent writers before any write command.
 
 For the orchestrated fixture workflow, see [Interactive fixture replay](console-project.md#interactive-fixture-replay). For the final obsolete-table cleanup, see [Batch 13](console-project.md#batch-13--obsolete-fixture-tables).
 
@@ -184,7 +186,7 @@ php console/yii legacy-documents/import
 php console/yii legacy-documents/import --apply=1
 ```
 
-It matches exact filenames, validates PDF/JPEG/PNG files, copies them to private storage, and updates database references. Resolve duplicate names, missing files, or invalid files before importing. Run as the PHP application account. For `TEST_DB`, use `php tests/bin/yii`. See [Applicant documents](installation-project.md#applicant-documents).
+It matches exact filenames, validates PDF/JPEG/PNG files, copies them to private storage, and updates database references. Resolve duplicate names, missing files, or invalid files before importing. Run as the PHP application account. For `TEST_DB`, use `php tests/bin/yii`. Run the audit before applying and keep the source archive outside public web directories.
 
 ## Project code generation
 
