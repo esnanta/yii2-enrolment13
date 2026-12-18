@@ -40,6 +40,12 @@ final class EnrolmentRegistrationCest
         }
         $db->open();
         Assert::assertNotNull($db->getTransaction(), 'Synthetic registrations require the suite transaction.');
+        foreach (EducationalStage::PREVIOUS_SCHOOL_LEVELS as $level => $title) {
+            if (EducationalStage::findPreviousSchoolStage($level) === null) {
+                $stage = new EducationalStage(['title' => $title]);
+                Assert::assertTrue($stage->save(), json_encode($stage->errors));
+            }
+        }
         $I->setCookie('_locale', 'id-ID');
     }
 
@@ -199,7 +205,7 @@ final class EnrolmentRegistrationCest
         $I->seeNumberOfElements('#registration-completeness tbody tr', 6);
         $I->see('Belum lengkap', '#registration-completeness tbody .text-dark');
         $I->seeElement('#registration-completeness [aria-valuenow="' . RegistrationDetails::completeness($draft)['percent'] . '"]');
-        foreach (['almamater' => 'Almamater', 'document' => 'Dokumen'] as $route => $label) {
+        foreach (['document' => 'Dokumen'] as $route => $label) {
             $I->amOnRoute('/applicant-' . $route . '/index');
             $I->see($label, '.menu-open .nav-treeview .active');
             $I->see('Current name', '#registration-context .mr-3');
@@ -296,6 +302,51 @@ final class EnrolmentRegistrationCest
         $I->seeResponseCodeIs(409);
         Assert::assertSame('New parent', ApplicantFamily::findOne($family->id)->title);
         Assert::assertSame(1, (int) Applicant::findOne($draft->id)->verlock);
+    }
+
+    public function previousSchoolsAreInitializedAndLevelsAreFixed(FunctionalTester $I): void
+    {
+        $event = new Event(['title' => 'Synthetic school event',
+            'date_start' => gmdate('Y-m-d H:i:s', time() - 60),
+            'date_end' => gmdate('Y-m-d H:i:s', time() + 3600),
+            'is_open_registration' => Event::IS_OPEN_REGISTRATION_ENABLED]);
+        Assert::assertTrue($event->save());
+        Event::updateAll(['is_active' => Event::IS_ACTIVE_ENABLED], ['id' => $event->id]);
+        LoginPage::openBy($I)->login('user', 'user');
+        $start = Url::to(['/registration/start']);
+        $I->sendAjaxPostRequest($start, ['eventId' => $event->id]);
+        $draft = Applicant::findOne(['user_id' => User::findByUsername('user')->id, 'event_id' => $event->id]);
+        Assert::assertNotNull($draft);
+        $query = ApplicantAlmamater::find()->andWhere(['applicant_id' => $draft->id]);
+        Assert::assertSame(2, (int) $query->count());
+        $I->sendAjaxPostRequest($start, ['eventId' => $event->id]);
+        Assert::assertSame(2, (int) $query->count());
+        foreach (EducationalStage::PREVIOUS_SCHOOL_LEVELS as $level => $title) {
+            $I->amOnRoute('/applicant-almamater/index', ['id' => $draft->id, 'level' => $level]);
+            $I->seeLink($title);
+            $I->seeElement('#applicantalmamater-educational_stage_id[disabled]');
+            $I->seeElement('input[name="detailVersion"]');
+        }
+        $sd = EducationalStage::findPreviousSchoolStage('sd');
+        $smp = EducationalStage::findPreviousSchoolStage('smp');
+        $row = (clone $query)->andWhere(['educational_stage_id' => $sd->id])->one();
+        $save = Url::to(['/applicant-almamater/save', 'id' => $draft->id, 'detailId' => $row->id]);
+        $input = ['expectedVersion' => $draft->verlock, 'detailVersion' => $row->verlock,
+            'ApplicantAlmamater' => ['title' => 'Synthetic SD', 'educational_stage_id' => $smp->id]];
+        $I->sendAjaxPostRequest($save, $input);
+        $row->refresh();
+        Assert::assertNull($row->title);
+        unset($input['ApplicantAlmamater']['educational_stage_id']);
+        $I->sendAjaxPostRequest($save, $input);
+        $I->seeResponseCodeIs(302);
+        $row->refresh();
+        Assert::assertSame('Synthetic SD', $row->title);
+        Assert::assertSame((int) $sd->id, (int) $row->educational_stage_id);
+        Assert::assertSame(2, (int) $query->count());
+        $I->sendAjaxPostRequest($save, $input);
+        $I->seeResponseCodeIs(409);
+        $I->amOnRoute('/applicant-almamater/index', ['id' => $draft->id, 'level' => 'sma']);
+        $I->seeResponseCodeIs(404);
     }
 
     public function gradesAreInitializedAndOnlyScoresCanBeEdited(FunctionalTester $I): void
@@ -439,40 +490,12 @@ final class EnrolmentRegistrationCest
         $I->seeElement('.main-sidebar');
         $I->seeLink('Almamater');
 
-        $cases = [
-            'school' => [ApplicantAlmamater::class, ['educational_stage_id' => $stage->id, 'title' => 'Test school',
-                'date_graduation' => '2025-06-20']],
-        ];
-        foreach ($cases as $section => [$class, $attributes]) {
-            $I->amOnRoute('/registration/detail', ['id' => $draft->id, 'section' => $section]);
-            $I->seeResponseCodeIs(200);
-            $I->click('.card-header a.btn-success');
-            $formName = (new $class())->formName();
-            $fields = [];
-            foreach ($attributes as $name => $value) {
-                $fields[$formName . '[' . $name . ']'] = (string) $value;
-            }
-            $I->submitForm('#registration-detail', $fields);
-            $I->seeResponseCodeIs(200);
-            $record = $class::findOne(['applicant_id' => $draft->id]);
-            Assert::assertInstanceOf($class, $record);
-            Assert::assertSame($event->id, $record->event_id);
-            $I->seeCurrentUrlMatches('~/index~');
-            $I->dontSeeElement('#registration-detail');
-            $I->seeElement('a.btn-info .fa-eye');
-            $I->seeElement('a.btn-warning .fa-edit');
-            $I->dontSeeElement('.fa-trash');
-            $I->click('a.btn-info');
-            $I->see('Detail', '.breadcrumb .active');
-            $I->seeElement('table.enrolment-crud-detail');
-            $I->click('.card-header a.btn-primary');
-            $I->seeCurrentUrlMatches('~/update~');
-            $I->seeElement('input[name="detailVersion"]');
-            $I->seeElement('#registration-detail .card-footer button.btn-primary');
-            $I->see('Synthetic detail event', '#registration-context');
-            $I->seeElement('.menu-open .nav-treeview a.active[href*="applicant-"]');
-            $I->seeNumberOfElements('.breadcrumb li', 3);
-        }
+        $I->amOnRoute('/applicant-almamater/index', ['id' => $draft->id, 'level' => 'sd']);
+        $I->seeElement('#registration-detail');
+        $I->seeElement('#applicantalmamater-educational_stage_id[disabled]');
+        $I->submitForm('#registration-detail', ['ApplicantAlmamater[title]' => 'Test school']);
+        $I->seeResponseCodeIs(200);
+        $I->seeElement('input[name="detailVersion"]');
         ApplicantGrade::initializeFor($draft);
         $I->amOnRoute('/applicant-grade/index', ['id' => $draft->id, 'courseId' => $course->id]);
         $grade = ApplicantGrade::findOne(['applicant_id' => $draft->id, 'course_id' => $course->id, 'semester_id' => $semester->id]);
@@ -489,9 +512,9 @@ final class EnrolmentRegistrationCest
         Assert::assertSame(3, (int) $draft->verlock);
 
         $school = ApplicantAlmamater::findOne(['applicant_id' => $draft->id]);
-        Assert::assertSame('2025-06-20 12:00:00', $school->date_graduation);
+        Assert::assertNull($school->date_graduation);
         $I->amOnRoute('/applicant-almamater/index', ['id' => $draft->id, 'detailId' => $school->id]);
-        $I->seeCurrentUrlMatches('~applicant-almamater/update~');
+        $I->seeElement('#registration-detail');
         $I->submitForm('#registration-detail', ['ApplicantAlmamater[title]' => '']);
         $I->see('Kolom ini wajib diisi.', '#registration-detail .alert-danger');
         $I->seeElement('#registration-detail input[name="detailVersion"][value="0"]');
@@ -796,18 +819,20 @@ final class EnrolmentRegistrationCest
             $address = ['address_street' => 'Test street', 'address_village' => 'Test village',
                 'address_sub_district' => 'Test district', 'address_city' => 'Test city',
                 'address_province' => 'Test province', 'phone_number' => '081234567890'];
-            $school = (new RegistrationDetails('school'))->record($draft, null);
-            $school->setAttributes($address + [
-                'educational_stage_id' => $stage->id, 'title' => 'Test school',
-                'national_school_principal_number' => '12345678', 'school_status' => 1,
-                'national_registration_number' => '1234567890', 'school_registration_number' => '1234',
-                'tuition_payer' => 3, 'study_time_length' => 6, 'date_graduation' => '2025-06-20 12:00:00',
-                'examination_serial_number' => 'EX123', 'examination_card_number' => 'CARD123',
-                'residence_id' => $residence->id, 'transportation_id' => $transportation->id, 'distance' => 0,
-            ]);
-            Assert::assertTrue($school->save(), json_encode($school->errors));
-            Assert::assertNull($school->description);
-            Assert::assertNull($school->certificate_serial_number);
+            foreach (EducationalStage::PREVIOUS_SCHOOL_LEVELS as $level => $title) {
+                $stage = EducationalStage::findPreviousSchoolStage($level);
+                $school = ApplicantAlmamater::findOne(['applicant_id' => $draft->id, 'educational_stage_id' => $stage->id]);
+                Assert::assertNotNull($school);
+                $school->setAttributes($address + [
+                    'title' => 'Test school ' . $level,
+                    'national_school_principal_number' => '12345678', 'school_status' => 1,
+                    'national_registration_number' => '1234567890', 'school_registration_number' => '1234',
+                    'tuition_payer' => 3, 'study_time_length' => 6,
+                    'residence_id' => $residence->id, 'transportation_id' => $transportation->id, 'distance' => 0,
+                ]);
+                Assert::assertTrue($school->save(), json_encode($school->errors));
+                Assert::assertNull($school->date_graduation);
+            }
             foreach ([1, 2] as $type) {
                 $family = ApplicantFamily::findOne(['applicant_id' => $draft->id, 'family_type' => $type]);
                 $family->setAttributes($address + [
@@ -884,7 +909,7 @@ final class EnrolmentRegistrationCest
                 $I->dontSeeElement('.enrolment-crud-grid .fa-edit');
                 if ($section === 'grade') {
                     $I->amOnRoute('/applicant-grade/view', ['id' => $draft->id, 'detailId' => $row->id]);
-                } elseif ($section !== 'family') {
+                } elseif (!in_array($section, ['family', 'school'], true)) {
                     $I->click('.enrolment-crud-grid a.btn-info');
                 }
                 $I->seeElement('table.enrolment-crud-detail');
