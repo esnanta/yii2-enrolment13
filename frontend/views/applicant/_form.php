@@ -44,7 +44,7 @@ $form = ActiveForm::begin([
                 <?= $form->field($applicant, 'gender_status')->dropDownList([
                     Applicant::GENDER_STATUS_MALE => Yii::t('frontend', 'Male'),
                     Applicant::GENDER_STATUS_FEMALE => Yii::t('frontend', 'Female'),
-                ], ['prompt' => Yii::t('frontend', 'Select if available')])->label(Yii::t('frontend', 'Gender')) ?>
+                ], ['prompt' => Yii::t('frontend', 'Select')])->label(Yii::t('frontend', 'Gender')) ?>
             </div>
             <div class="col-12">
                 <?= $form->field($applicant, 'address_street')->textInput()->label(Yii::t('frontend', 'Address')) ?>
