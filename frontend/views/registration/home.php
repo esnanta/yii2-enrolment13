@@ -3,7 +3,7 @@
 use rmrevin\yii\fontawesome\FAS;
 use yii\helpers\Html;
 
-$this->title = Yii::t('frontend', 'New student admissions');
+$this->title = Yii::t('frontend', 'SMA Negeri Modal Bangsa Arun');
 $guest = Yii::$app->user->isGuest;
 $utc = new DateTimeZone('UTC');
 $formatter = clone Yii::$app->formatter;

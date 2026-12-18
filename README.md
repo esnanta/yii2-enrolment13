@@ -22,11 +22,18 @@ Apache must support rewrite rules; the local configuration also uses `proxy_fcgi
 
 ## Quickstart
 
-The installation guide covers fresh installations and migration from the old `tx_` database. Both environments support Taskctl or direct console commands.
+The [project installation guide](docs/project/installation-project.md) covers local setup and
+migration from the old `tx_` database. The [installation and deployment guide](scripts/README.md)
+separates inherited Starter Kit commands, project Console operations, and hosting publication.
+Use `make env` for environment-file creation; project Taskctl tasks extend rather than replace the
+Starter Kit configuration.
 
 - [Local development](docs/project/installation-project.md#local-development), including Apache at `http://enrolment.localhost/`.
 - [Manual local legacy migration rehearsal](docs/project/installation-project.md#manual-local-rehearsal-from-the-legacy-sql-fixture), from the disposable SQL fixture through console validation and screen tests.
 - [Shared hosting](docs/project/installation-project.md#shared-hosting), including HTTPS publication.
+
+The root `taskctl.yaml` and `Makefile` remain the Starter Kit configuration. Additional project
+and hosting tasks and reusable scripts are documented in [Installation and Deployment](scripts/README.md).
 
 ## Documentation
 

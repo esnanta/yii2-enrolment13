@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+
+fail() { printf 'Error: %s\n' "$*" >&2; exit 1; }
+[[ $# -eq 0 ]] || fail 'Usage: bash scripts/hosting/install-tools.sh'
+[[ $(id -u) != 0 ]] || fail 'Run as the hosting account, not root'
+home=$(cd "${HOME:?HOME must be set}" && pwd -P)
+bin="$home/.local/bin"
+export PATH="$bin:$PATH"
+
+for tool in php curl git mktemp install sha256sum tar awk uname id mkdir chmod rm mv ln find cmp readlink make; do
+    command -v "$tool" >/dev/null || fail "$tool is required"
+done
+php -r 'exit(PHP_VERSION_ID >= 80400 ? 0 : 1);' || fail 'PHP CLI 8.4+ is required'
+[[ ! -L "$home/.local" && ! -L "$bin" ]] || fail 'Refusing symlinked installation directory'
+mkdir -p "$bin"
+php -r 'foreach (["intl", "gd", "pdo_mysql", "fileinfo", "zip"] as $ext) { if (!extension_loaded($ext)) { fwrite(STDERR, "Missing PHP extension: $ext\n"); exit(1); } }'
+tmp=$(mktemp -d "$bin/.install-tools.XXXXXX")
+trap 'rm -rf -- "$tmp"' EXIT
+
+download() {
+    curl --proto '=https' --proto-redir '=https' --tlsv1.2 -fsSL --retry 2 -o "$2" "$1"
+}
+for name in composer; do
+    [[ ! -L "$bin/$name" ]] || fail "Refusing symlink: $bin/$name"
+    [[ ! -e "$bin/$name" || -f "$bin/$name" ]] || fail "Unexpected path: $bin/$name"
+done
+
+if command -v composer >/dev/null; then
+    version=$(composer --version --no-ansi)
+    [[ "$version" == "Composer version 2."* ]] || fail 'Existing Composer is not version 2; resolve it manually'
+    printf 'Using existing %s\n' "$version"
+elif [[ -e "$bin/composer" ]]; then
+    fail 'Existing Composer file is not executable; resolve it manually'
+else
+    printf 'Installing Composer 2...\n'
+    download https://getcomposer.org/installer "$tmp/composer-setup.php"
+    download https://composer.github.io/installer.sig "$tmp/composer.sig"
+    php -r 'exit(hash_equals(trim(file_get_contents($argv[1])), hash_file("sha384", $argv[2])) ? 0 : 1);' \
+        "$tmp/composer.sig" "$tmp/composer-setup.php" || fail 'Composer installer checksum mismatch'
+    php "$tmp/composer-setup.php" --2 --install-dir="$tmp" --filename=composer
+    version=$("$tmp/composer" --version --no-ansi)
+    [[ "$version" == "Composer version 2."* ]] || fail 'Unexpected Composer version'
+    install -m 0755 "$tmp/composer" "$bin/composer"
+fi
+
+# Install NVM without editing shell startup files.
+export NVM_DIR="$home/.nvm"
+[[ ! -L "$NVM_DIR" ]] || fail 'Refusing symlinked NVM directory'
+if [[ ! -s "$NVM_DIR/nvm.sh" ]]; then
+    [[ ! -e "$NVM_DIR" ]] || fail 'Existing incomplete NVM directory; resolve it manually'
+    git clone --depth 1 --branch v0.40.3 https://github.com/nvm-sh/nvm.git "$tmp/nvm"
+    mv -T -- "$tmp/nvm" "$NVM_DIR"
+fi
+# NVM is not designed to run with nounset.
+set +u
+. "$NVM_DIR/nvm.sh" --no-use
+if ! nvm use 24; then
+    nvm install 24
+    nvm use 24
+fi
+set -u
+node -e 'process.exit(Number(process.versions.node.split(".")[0]) >= 24 ? 0 : 1)'
+npm --version
+composer --version --no-ansi
+nvm --version
+printf '\nOptional command-line utilities:\n'
+for tool in mysql script; do
+    if command -v "$tool" >/dev/null; then
+        printf '%s: available (%s)\n' "$tool" "$(command -v "$tool")"
+    else
+        printf '%s: not available\n' "$tool"
+    fi
+done
+printf '\nFor the current shell: export PATH="$HOME/.local/bin:$PATH"\n'
+printf '%s\n' 'export NVM_DIR="$HOME/.nvm"; . "$NVM_DIR/nvm.sh"; nvm use 24'
+printf '%s\n' 'For non-interactive Starter Kit Taskctl commands, run: bash scripts/node.sh taskctl install'

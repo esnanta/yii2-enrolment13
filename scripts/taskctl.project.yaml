@@ -1,39 +1,26 @@
-# Project tasks for a private checkout. Publication uses taskctl.hosting.yaml.
+# Run from the repository root. Root taskctl.yaml remains Starter Kit-owned.
 tasks:
-  prepare-local:
-    command: composer install --prefer-dist --optimize-autoloader && npm ci && npm run build
-
-  prepare-hosting:
-    command: composer install --no-dev --prefer-dist --optimize-autoloader && npm ci && npm run build
-
-  setup-base:
-    interactive: true
-    command: php console/yii app/setup
-
-  setup-plan:
+  project:setup:plan:
     command: php console/yii project/setup --dry-run
 
-  setup:
+  project:setup:
     interactive: true
     command: php console/yii project/setup
 
-  seed:
+  project:seed:
     interactive: true
     command: php console/yii project-seed-migrate/up
 
-  update-plan:
+  project:update:plan:
     command: php console/yii project/update --dry-run
 
-  update:
+  project:update:
     interactive: true
     # Legacy conversion checks that both stdin and stdout are terminals.
     command: script --quiet --return --command 'php console/yii project/update' /dev/null
 
-  keys:
-    command: php console/yii app/set-keys
-
-  documents-audit:
+  project:documents:audit:
     command: php console/yii legacy-documents/import
 
-  documents-import:
+  project:documents:import:
     command: php console/yii legacy-documents/import --apply=1
