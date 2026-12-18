@@ -134,11 +134,14 @@ final class RegistrationDetails
                 'percent' => $required === 0 ? 100 : (int) floor(100 * $filled / $required)];
         };
         $biodata = clone $applicant;
+        $biodata->scenario = Applicant::SCENARIO_REGISTRATION;
         $biodata->validate(Registration::FIELDS);
-        $valid = array_diff(Registration::FIELDS, array_keys($biodata->errors));
+        $requiredBiodata = Registration::requiredBiodataFields();
+        $valid = array_diff($requiredBiodata, array_keys($biodata->errors));
+        $invalidOptional = count(array_intersect(Registration::OPTIONAL_FIELDS, array_keys($biodata->errors)));
         $add('applicant', Yii::t('frontend', 'Applicant'),
             $count($applicant, $valid) + (int) $storage->hasPortrait($applicant->file_name),
-            count(Registration::FIELDS) + 1);
+            count($requiredBiodata) + 1 + $invalidOptional);
         foreach (self::sections() as $section => $label) {
             $details = new self($section);
             $rows = $details->rows($applicant);
