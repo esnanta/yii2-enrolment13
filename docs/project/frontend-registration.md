@@ -59,7 +59,7 @@ loading the backend asset bundle.
 Summary shows completion and registration status in separate info boxes. The section table
 links to each screen. The percentage counts satisfied requirements in `RegistrationDetails::completeness()`.
 Applicant includes required biodata and the stored photo. Nickname, birth certificate number, hobby, blood type, medical history, disability and description are optional; a stored portrait contributes to completeness but is not required for finalization. Family checks both parents and a guardian
-when any guardian data has been entered; an empty guardian placeholder is optional. Almamater requires both SD and SMP records and checks the fields exposed by the school form. Graduation fields are not required by the current frontend form; historical graduation data is preserved. Grade checks semester/course combinations
+when any guardian data has been entered; an empty guardian placeholder is optional. Almamater requires both SD and SMP records and checks the fields exposed by the school form. The legacy fields `date_graduation`, `certificate_serial_number`, `examination_serial_number` and `examination_card_number` are excluded from both the numerator and denominator of completeness and ignored by frontend saves. They remain in the database pending a separate removal decision; historical values are preserved. Grade checks semester/course combinations
 and Document checks readable files for the configured document types. Profile indicates
 whether the account has a linked profile. It contributes no weight and does not block
 finalization.
