@@ -60,7 +60,7 @@ class ApplicantController extends RegistrationBaseController
         }
 
         try {
-            $applicant = (new Registration())->start(Yii::$app->user->identity, $eventId, $input);
+            $applicant = (new Registration())->start(Yii::$app->user->identity, $eventId, $input, UploadedFile::getInstanceByName('portrait'));
         } catch (DomainException $exception) {
             throw new ConflictHttpException($exception->getMessage());
         }
@@ -82,7 +82,7 @@ class ApplicantController extends RegistrationBaseController
         $version = $this->expectedVersion();
         $input = $this->formInput('Applicant');
         try {
-            $applicant = (new Registration())->updateDraft((int) Yii::$app->user->id, $id, $version, $input);
+            $applicant = (new Registration())->updateDraft((int) Yii::$app->user->id, $id, $version, $input, UploadedFile::getInstanceByName('portrait'));
         } catch (DomainException | StaleObjectException $exception) {
             throw new ConflictHttpException($exception->getMessage());
         }
