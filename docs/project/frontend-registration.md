@@ -58,16 +58,19 @@ loading the backend asset bundle.
 
 Summary shows completion and registration status in separate info boxes. The section table
 links to each screen. The percentage counts satisfied requirements in `RegistrationDetails::completeness()`.
-Applicant includes required biodata and the stored photo. Nickname, birth certificate number, hobby, blood type, medical history, disability and description are optional; an uploaded portrait is required only for finalization. Family checks both parents and a guardian
+Applicant includes required biodata and the stored photo. Nickname, birth certificate number, hobby, blood type, medical history, disability and description are optional; a stored portrait contributes to completeness but is not required for finalization. Family checks both parents and a guardian
 when any guardian data has been entered; an empty guardian placeholder is optional. Almamater requires both SD and SMP records and checks the fields exposed by the school form. Graduation fields are not required by the current frontend form; historical graduation data is preserved. Grade checks semester/course combinations
 and Document checks readable files for the configured document types. Profile indicates
 whether the account has a linked profile. It contributes no weight and does not block
 finalization.
 
-A complete draft remains a draft until the owner confirms the POST on Summary. The server
-checks the open event, draft, version and completeness again under the registration lock
-and transaction. Finalized records offer the packet and participant card. Missing data on
-a finalized record triggers a warning and the actual percentage remains visible.
+A draft remains a draft until the owner confirms the POST on Summary. Finalization is allowed
+at any completeness percentage, including without a portrait. Incomplete drafts show a warning
+with the actual percentage and a separate confirmation that data will become read-only.
+The server checks ownership, the open event, draft status and expected version under the
+registration lock and transaction. Completeness is advisory and does not block this transition.
+Finalized records offer the packet and participant card. Missing data on a finalized record
+triggers a warning and the actual percentage remains visible.
 
 ## Routes
 
