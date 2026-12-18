@@ -106,7 +106,12 @@ final class RegistrationDetails
     /** Required fields for finalization, independently of draft validation. */
     public function requiredFields(): array
     {
-        return array_values(array_diff($this->fields(), ['description', 'certificate_serial_number']));
+        $optional = ['description', 'certificate_serial_number'];
+        if ($this->section === 'school') {
+            // Graduation fields are not exposed by the current frontend form.
+            $optional = array_merge($optional, ['date_graduation', 'examination_serial_number', 'examination_card_number']);
+        }
+        return array_values(array_diff($this->fields(), $optional));
     }
 
     public static function completeness(Applicant $applicant): array
@@ -142,8 +147,18 @@ final class RegistrationDetails
             $filled = 0;
             $required = 0;
             if ($section === 'school') {
-                foreach ($rows ?: [null] as $row) {
-                    $filled += $count($row, $fields, $options);
+                $byStage = [];
+                foreach ($rows as $row) {
+                    $byStage[$row->educational_stage_id][] = $row;
+                }
+                foreach (EducationalStage::PREVIOUS_SCHOOL_LEVELS as $level => $title) {
+                    try {
+                        $stage = EducationalStage::findPreviousSchoolStage($level);
+                    } catch (DomainException) {
+                        $stage = null;
+                    }
+                    $matches = $stage === null ? [] : ($byStage[$stage->id] ?? []);
+                    $filled += $count(count($matches) === 1 ? $matches[0] : null, $fields, $options);
                     $required += count($fields);
                 }
             } elseif ($section === 'family') {
@@ -202,6 +217,19 @@ final class RegistrationDetails
                 return false;
             }
             unset($input['family_type']);
+        }
+        if ($this->section === 'school') {
+            $field = 'educational_stage_id';
+            if (array_key_exists($field, $input)
+                && (!is_scalar($input[$field]) || (string) $input[$field] !== (string) $detail->$field)) {
+                $detail->addError($field, Yii::t('frontend', 'This option is unavailable.'));
+                return false;
+            }
+            unset($input[$field]);
+            // Preserve historical graduation data; these fields are not exposed in the form.
+            foreach (['date_graduation', 'certificate_serial_number', 'examination_serial_number', 'examination_card_number'] as $field) {
+                unset($input[$field]);
+            }
         }
         if ($this->section === 'grade' && !$detail->isNewRecord) {
             foreach (['course_id', 'semester_id'] as $field) {
