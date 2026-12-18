@@ -68,7 +68,7 @@ at any completeness percentage, including without a portrait. Incomplete drafts 
 with the actual percentage and a separate confirmation that data will become read-only.
 The server checks ownership, the open event, draft status and expected version under the
 registration lock and transaction. Completeness is advisory and does not block this transition.
-Finalized records offer the packet and participant card. Missing data on a finalized record
+Finalized records offer the packet and participant card. Both previews use the registration layout and preserve the selected applicant navigation. Print media rules hide the sidebar, header and controls, and use compact inline label/value fields. The participant card restores the historical schedule, exam requirements and supervisor checks from master theme token 018. The 2024/2025 schedule is intentionally retained at the owner's request; update the arrays in `frontend/views/registration/print-card.php` before publishing a new intake. Missing data on a finalized record
 triggers a warning and the actual percentage remains visible.
 
 ## Routes
