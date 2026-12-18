@@ -95,14 +95,13 @@ final class Registration
             && (int) $event->id === (int) $applicant->event_id;
     }
 
-    public function start(User $owner, int $eventId, ?array $input = null): Applicant
+    public function start(User $owner, int $eventId, ?array $input = null, ?UploadedFile $file = null): Applicant
     {
-        return Event::withRegistrationLock(function () use ($owner, $eventId, $input): Applicant {
+        return Event::withRegistrationLock(function () use ($owner, $eventId, $input, $file): Applicant {
             $draft = Applicant::newForRegistration($owner);
             if ((int) $draft->event_id !== $eventId) {
                 throw new DomainException('The active event has changed. Reload registration.');
             }
-
             $existing = self::forEvent((int) $owner->id, $eventId);
             if ($existing !== null) {
                 if ($input !== null) {
@@ -117,37 +116,72 @@ final class Registration
             $draft->setAttributes(array_intersect_key($input, array_flip(self::FIELDS)));
             $offices = Office::find()->select('id')->limit(2)->column();
             $draft->office_id = count($offices) === 1 ? $offices[0] : null;
-            return Applicant::getDb()->transaction(static function () use ($draft, $input): Applicant {
-                if (!$draft->save()) {
-                    if ($input !== null && $draft->hasErrors()) {
-                        return $draft;
-                    }
-                    throw new DomainException('The registration draft could not be saved.');
-                }
-                ApplicantFamily::initializeFor($draft);
-                ApplicantAlmamater::initializeFor($draft);
-                ApplicantGrade::initializeFor($draft);
-                return $draft;
-            });
+            return $this->persistBiodata($draft, $file, true);
         });
     }
 
-    public function updateDraft(int $userId, int $id, int $version, array $input): Applicant
+    public function updateDraft(int $userId, int $id, int $version, array $input, ?UploadedFile $file = null): Applicant
     {
-        return Event::withRegistrationLock(function () use ($userId, $id, $version, $input): Applicant {
+        return Event::withRegistrationLock(function () use ($userId, $id, $version, $input, $file): Applicant {
             $applicant = $this->editable($userId, $id, $version);
-            // Activation is exclusive. A different event cannot also be open for this draft.
             if (array_key_exists('event_id', $input) && (!is_scalar($input['event_id'])
                 || (string) $input['event_id'] !== (string) $applicant->event_id)) {
                 throw new DomainException(Yii::t('frontend', 'The selected event is unavailable.'));
             }
             $applicant->scenario = Applicant::SCENARIO_REGISTRATION;
             $applicant->setAttributes(array_intersect_key($input, array_flip(self::FIELDS)));
-            if (!$applicant->save(true, self::FIELDS) && !$applicant->hasErrors()) {
-                throw new DomainException(Yii::t('frontend', 'Registration details could not be saved.'));
-            }
-            return $applicant;
+            return $this->persistBiodata($applicant, $file, false);
         });
+    }
+
+    private function persistBiodata(Applicant $applicant, ?UploadedFile $file, bool $new): Applicant
+    {
+        if (!$applicant->validate($new ? null : self::FIELDS)) {
+            return $applicant;
+        }
+        $storage = new RegistrationDocuments();
+        $previous = $applicant->file_name;
+        $path = null;
+        if ($file !== null) {
+            try {
+                $path = $storage->storePortrait($file);
+            } catch (DomainException $exception) {
+                $applicant->addError('file_name', $exception->getMessage());
+                return $applicant;
+            }
+            $applicant->file_name = $path;
+        }
+        $attributes = $applicant->getAttributes();
+        $old = $applicant->getOldAttributes();
+        $saved = false;
+        try {
+            Applicant::getDb()->transaction(static function () use ($applicant, $new, $path): void {
+                $fields = $path === null ? self::FIELDS : array_merge(self::FIELDS, ['file_name']);
+                if (!$applicant->save(false, $new ? null : $fields)) {
+                    throw new DomainException(Yii::t('frontend', 'Registration details could not be saved.'));
+                }
+                if ($new) {
+                    ApplicantFamily::initializeFor($applicant);
+                    ApplicantAlmamater::initializeFor($applicant);
+                    ApplicantGrade::initializeFor($applicant);
+                }
+            });
+            $saved = true;
+        } finally {
+            if (!$saved) {
+                $applicant->setAttributes($attributes, false);
+                $applicant->setOldAttributes($old);
+                $applicant->file_name = $previous;
+            }
+            if ($path !== null) {
+                if (!$saved) {
+                    $storage->removeUnused($path);
+                } elseif (RegistrationDocuments::isPortrait($previous)) {
+                    $storage->removeUnused($previous);
+                }
+            }
+        }
+        return $applicant;
     }
 
     public function savePortrait(int $userId, int $id, int $version, ?UploadedFile $file): Applicant
